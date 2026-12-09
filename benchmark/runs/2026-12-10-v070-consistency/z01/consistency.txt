@@ -1,0 +1,14 @@
+Consistency of 5 pages: pagination, filter bar and page header
+
+Page             Pagination                 Filter bar                                   Page header
+employees        range, size, prev/next     search left, status tabs, inline filters     h1 20px, action right
+timesheets       range, size, prev/next     search left, status tabs, inline filters     h1 20px, action right
+leave-requests   range, size, prev/next     search left, status tabs, inline filters     h1 20px, action right
+reports          none                       inline filters                               h1 20px
+settings         none                       none                                         h1 20px
+
+✓ Pagination: the same on 3 pages (none on reports and settings)
+✓ Filter bar: the same on 4 pages (none on settings)
+✓ Page header: the same on 5 pages
+
+No page differs. none: not on the page, not compared

@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Payslip · October 2026</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  [hidden] { display: none !important; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #0f172a; background: #f8fafc; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .sheet table th, .sheet table td { padding: 8px 12px; line-height: 1.45; }
+  .sheet thead th { background: #f1f5f9; border-bottom: 1px solid #94a3b8; text-align: left; font-weight: 600; color: #0f172a; }
+  .sheet thead th.num { text-align: right; }
+  .sheet tbody td { border-bottom: 1px solid #cbd5e1; }
+  .sheet tfoot td { border-top: 1px solid #64748b; font-weight: 600; }
+  .skel { background: #e2e8f0; border-radius: 4px; animation: pulse 1.2s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .5; } }
+  @page { size: A4; margin: 14mm 12mm 16mm; }
+  @media print {
+    html, body { background: #fff; }
+    header.app-header, .page-actions, .no-print, [role="status"], [role="alert"], .toast, .assumption-screen { display: none !important; }
+    main { margin: 0 !important; padding: 0 !important; max-width: none !important; }
+    .sheet { margin: 0 !important; padding: 0 !important; max-width: none !important; border: 0 !important; }
+    table { border-collapse: collapse; width: 100%; }
+    thead { display: table-header-group; }
+    tfoot { display: table-row-group; }
+    tr, .totals, .parties, .netbox { break-inside: avoid; }
+    h1, h2 { break-after: avoid; }
+    a { color: inherit; text-decoration: none; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body class="min-h-screen">
+
+<header class="app-header border-b border-slate-300 bg-white">
+  <div class="mx-auto flex h-12 max-w-[1100px] items-center justify-between px-4">
+    <span class="text-sm font-semibold">Minh Phát HR portal</span>
+    <span class="text-sm text-slate-600">Lê Thị Thu Hà · EMP-0412</span>
+  </div>
+</header>
+
+<main class="mx-auto max-w-[1100px] px-4 py-6">
+  <div class="page-actions mb-4">
+    <nav aria-label="Breadcrumb" class="mb-2 text-sm text-slate-600">
+      <a href="#" class="text-blue-700 hover:underline">My pay</a> <span aria-hidden="true">/</span> <span>Payslip 10/2026</span>
+    </nav>
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-3">
+        <h2 class="text-xl font-semibold">Payslip · October 2026</h2>
+        <span class="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-800">Paid 05/11/2026</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <label for="period" class="text-sm font-medium">Period</label>
+        <select id="period" class="h-8 rounded border border-slate-300 bg-white px-2 text-sm">
+          <option>October 2026</option>
+        </select>
+        <button id="printBtn" type="button" class="inline-flex h-8 items-center gap-2 rounded bg-blue-700 px-3 text-sm font-medium text-white hover:bg-blue-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          Print payslip
+        </button>
+      </div>
+    </div>
+    <p class="mt-2 text-sm text-slate-600">Amounts in VND · Updated 05/11/2026 09:00 · Last changed by Nguyễn Thanh Hương (Payroll) on 04/11/2026 17:20</p>
+  </div>
+
+  <div id="live" role="status" class="sr-only"></div>
+
+  <!-- error -->
+  <div id="errorBox" role="alert" hidden class="mx-auto max-w-[210mm] rounded-md border border-red-300 bg-red-50 p-4 text-sm text-red-800">
+    <p class="font-medium">The payslip for October 2026 could not be loaded.</p>
+    <button id="retryBtn" type="button" class="mt-3 inline-flex h-8 items-center rounded border border-red-700 bg-white px-3 font-medium text-red-700 hover:bg-red-50">Retry</button>
+  </div>
+  <!-- empty -->
+  <div id="emptyBox" hidden class="mx-auto max-w-[210mm] rounded-md border border-slate-300 bg-white p-8 text-center text-sm">
+    <p class="font-medium">No payslip for October 2026 yet</p>
+    <p class="mt-1 text-slate-600">Payslips appear here after payroll is closed. Choose another period.</p>
+    <a href="?" class="mt-4 inline-flex h-8 items-center rounded border border-slate-400 bg-white px-3 font-medium text-blue-700 hover:bg-slate-50">View latest payslip</a>
+  </div>
+  <!-- skeleton -->
+  <div id="skeleton" hidden aria-hidden="true" class="mx-auto max-w-[210mm] space-y-4 rounded-md border border-slate-300 bg-white p-8">
+    <div class="skel h-6 w-1/2"></div><div class="skel h-4 w-1/3"></div>
+    <div class="skel h-24 w-full"></div><div class="skel h-8 w-full"></div><div class="skel h-8 w-full"></div><div class="skel h-8 w-full"></div><div class="skel h-8 w-full"></div>
+  </div>
+
+  <article id="sheet" hidden class="sheet mx-auto max-w-[210mm] rounded-md border border-slate-300 bg-white p-8 text-sm">
+    <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-400 pb-4">
+      <div>
+        <h1 class="text-xl font-semibold">Payslip PL-2026-10-0412</h1>
+        <p class="mt-1 text-slate-700">Pay period 01/10/2026 – 31/10/2026</p>
+      </div>
+      <dl class="grid grid-cols-[auto_auto] gap-x-4 gap-y-1">
+        <dt class="text-slate-700">Payslip no.</dt><dd class="font-medium">PL-2026-10-0412</dd>
+        <dt class="text-slate-700">Issue date</dt><dd class="font-medium tabular-nums">04/11/2026</dd>
+        <dt class="text-slate-700">Payment date</dt><dd class="font-medium tabular-nums">05/11/2026</dd>
+        <dt class="text-slate-700">Status</dt><dd class="font-medium">Paid</dd>
+      </dl>
+    </div>
+
+    <section class="parties mt-4 grid gap-4 sm:grid-cols-2" aria-label="Parties">
+      <div>
+        <h2 class="mb-1 text-sm font-semibold">Employer</h2>
+        <p class="font-medium">Công ty TNHH Minh Phát</p>
+        <p class="text-slate-700">128 Nguyễn Văn Linh, Quận 7, TP. Hồ Chí Minh</p>
+        <p class="text-slate-700">MST: <span class="tabular-nums">0312345678</span></p>
+      </div>
+      <div>
+        <h2 class="mb-1 text-sm font-semibold">Employee</h2>
+        <p class="font-medium">Lê Thị Thu Hà</p>
+        <p class="text-slate-700">EMP-0412 · Accounting department · Senior accountant</p>
+        <p class="text-slate-700">Personal MST: <span class="tabular-nums">8456123907</span> · Dependants: <span id="depCount">1</span></p>
+        <p class="text-slate-700">Bank: Vietcombank · <span class="tabular-nums">•••• 4821</span></p>
+      </div>
+    </section>
+
+    <section class="mt-6" aria-label="Earnings">
+      <h2 class="mb-2 text-sm font-semibold">1. Earnings</h2>
+      <table>
+        <thead><tr>
+          <th scope="col" style="width:40px">No.</th>
+          <th scope="col">Description</th>
+          <th scope="col">Basis</th>
+          <th scope="col" class="num">Amount (VND)</th>
+        </tr></thead>
+        <tbody id="earnBody"></tbody>
+        <tfoot><tr><td colspan="3">Gross pay</td><td class="num" id="grossCell"></td></tr></tfoot>
+      </table>
+    </section>
+
+    <section class="mt-6" aria-label="Deductions">
+      <h2 class="mb-2 text-sm font-semibold">2. Deductions</h2>
+      <table>
+        <thead><tr>
+          <th scope="col" style="width:40px">No.</th>
+          <th scope="col">Description</th>
+          <th scope="col">Basis</th>
+          <th scope="col" class="num">Amount (VND)</th>
+        </tr></thead>
+        <tbody id="dedBody"></tbody>
+        <tfoot><tr><td colspan="3">Total deductions</td><td class="num" id="dedCell"></td></tr></tfoot>
+      </table>
+    </section>
+
+    <section class="mt-6" aria-label="Personal income tax calculation">
+      <h2 class="mb-2 text-sm font-semibold">3. Personal income tax calculation</h2>
+      <table>
+        <thead><tr>
+          <th scope="col">Step</th>
+          <th scope="col">Working</th>
+          <th scope="col" class="num">Amount (VND)</th>
+        </tr></thead>
+        <tbody id="taxBody"></tbody>
+        <tfoot><tr><td colspan="2">Personal income tax</td><td class="num" id="taxCell"></td></tr></tfoot>
+      </table>
+    </section>
+
+    <section class="totals netbox mt-6 rounded border border-slate-500 p-4" aria-label="Net pay">
+      <h2 class="text-sm font-semibold">Net pay</h2>
+      <dl class="mt-2 grid grid-cols-[1fr_auto] gap-x-6 gap-y-1">
+        <dt>Gross pay</dt><dd class="num" id="nGross"></dd>
+        <dt>Less: insurance (employee share)</dt><dd class="num" id="nIns"></dd>
+        <dt>Less: personal income tax</dt><dd class="num" id="nTax"></dd>
+        <dt class="border-t border-slate-500 pt-2 text-base font-semibold">Net pay</dt>
+        <dd class="num border-t border-slate-500 pt-2 text-lg font-semibold" id="nNet"></dd>
+      </dl>
+      <p class="mt-2 text-slate-700">Bằng chữ: <span id="words" class="font-medium text-slate-900"></span></p>
+    </section>
+
+    <section class="mt-6 border-t border-slate-300 pt-4" aria-label="Assumptions">
+      <h2 class="mb-1 text-sm font-semibold">Calculation rules applied</h2>
+      <ul class="list-disc space-y-1 pl-5 text-slate-700">
+        <li>Insurance is calculated on the contract salary of <span id="ruleContract" class="tabular-nums"></span>, not on gross pay: social 8%, health 1.5%, unemployment 1%.</li>
+        <li>Overtime (weekdays) = basic salary ÷ 22 days ÷ 8 hours × 150% × hours.</li>
+        <li>Deductions before tax: personal 15.500.000 ₫ + 6.200.000 ₫ per dependant.</li>
+        <li><strong>Assumed:</strong> basic salary equals the contract salary; all listed allowances and the bonus are taxable; tax uses the progressive bands shown in section 3 (not given in the brief).</li>
+      </ul>
+      <p class="mt-3 text-xs text-slate-600">Confidential. Issued by Payroll, Công ty TNHH Minh Phát. Questions: payroll@minhphat.example</p>
+    </section>
+  </article>
+</main>
+
+<div id="toast" role="status" class="toast fixed bottom-4 right-4 hidden rounded-md border border-slate-300 bg-white px-4 py-2 text-sm shadow-lg"></div>
+
+<script>
+const LOCALE = 'vi-VN';
+const money = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 0 });
+const fmt = v => money.format(v);
+const pct = new Intl.NumberFormat(LOCALE, { style: 'percent', maximumFractionDigits: 1 });
+const hrs = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 2 });
+
+// ---- Mock data -------------------------------------------------------------
+const DATA = {
+  contractSalary: 12000000,   // insurance base
+  basicSalary: 12000000,      // overtime base (assumed = contract salary)
+  allowances: [
+    { name: 'Position allowance', amount: 3000000 },
+    { name: 'Performance bonus Q3/2026', amount: 10000000 }
+  ],
+  overtime: { hours: 12, multiplier: 1.5, days: 22, hoursPerDay: 8 },
+  dependants: 1,
+  rates: { social: 0.08, health: 0.015, unemployment: 0.01 },
+  personalDeduction: 15500000,
+  dependantDeduction: 6200000,
+  bands: [ // monthly progressive bands (assumed)
+    { upTo: 10000000, rate: 0.05 },
+    { upTo: 30000000, rate: 0.10 },
+    { upTo: 60000000, rate: 0.20 },
+    { upTo: 100000000, rate: 0.30 },
+    { upTo: Infinity, rate: 0.35 }
+  ]
+};
+
+// ---- Calculation -----------------------------------------------------------
+function calc(d) {
+  const hourly = d.basicSalary / d.overtime.days / d.overtime.hoursPerDay;
+  const otPay = Math.round(hourly * d.overtime.multiplier * d.overtime.hours);
+  const earnings = [
+    { name: 'Basic salary', basis: 'Monthly contract', amount: d.basicSalary },
+    ...d.allowances.map(a => ({ name: a.name, basis: 'Fixed', amount: a.amount })),
+    { name: 'Weekday overtime', basis: `${hrs.format(d.overtime.hours)} h × ${fmt(Math.round(hourly))} ₫/h × ${pct.format(d.overtime.multiplier)}`, amount: otPay }
+  ];
+  const gross = earnings.reduce((s, e) => s + e.amount, 0);
+
+  const ins = [
+    { name: 'Social insurance', rate: d.rates.social },
+    { name: 'Health insurance', rate: d.rates.health },
+    { name: 'Unemployment insurance', rate: d.rates.unemployment }
+  ].map(i => ({ ...i, amount: Math.round(d.contractSalary * i.rate) }));
+  const insTotal = ins.reduce((s, i) => s + i.amount, 0);
+
+  const family = d.personalDeduction + d.dependantDeduction * d.dependants;
+  const taxable = Math.max(0, gross - insTotal - family);
+  let rest = taxable, prev = 0, tax = 0, bandRows = [];
+  for (const b of d.bands) {
+    if (rest <= 0) break;
+    const slice = Math.min(rest, b.upTo - prev);
+    const t = Math.round(slice * b.rate);
+    bandRows.push({ from: prev, upTo: b.upTo, rate: b.rate, slice, tax: t });
+    tax += t; rest -= slice; prev = b.upTo;
+  }
+  const totalDed = insTotal + tax;
+  return { hourly, otPay, earnings, gross, ins, insTotal, family, taxable, bandRows, tax, totalDed, net: gross - totalDed };
+}
+
+// ---- Amount in words (Vietnamese) -----------------------------------------
+function vnWords(n) {
+  const dg = ['không','một','hai','ba','bốn','năm','sáu','bảy','tám','chín'];
+  const three = (x, full) => {
+    const h = Math.floor(x / 100), t = Math.floor((x % 100) / 10), u = x % 10; let s = [];
+    if (h > 0 || full) s.push(dg[h] + ' trăm');
+    if (t > 1) { s.push(dg[t] + ' mươi'); if (u === 1) s.push('mốt'); else if (u === 5) s.push('lăm'); else if (u > 0) s.push(dg[u]); }
+    else if (t === 1) { s.push('mười'); if (u === 5) s.push('lăm'); else if (u > 0) s.push(dg[u]); }
+    else if (u > 0) { if (h > 0 || full) s.push('lẻ'); s.push(dg[u]); }
+    return s.join(' ');
+  };
+  const units = ['', ' nghìn', ' triệu', ' tỷ'];
+  let parts = [], i = 0, started = false;
+  const groups = [];
+  while (n > 0) { groups.push(n % 1000); n = Math.floor(n / 1000); }
+  for (let g = groups.length - 1; g >= 0; g--) {
+    if (groups[g] === 0) { if (started) {} continue; }
+    parts.push(three(groups[g], started) + units[g]); started = true;
+  }
+  const s = parts.join(' ') + ' đồng';
+  return s.charAt(0).toUpperCase() + s.slice(1) + ' chẵn.';
+}
+
+// ---- Render ----------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const td = (t, c = '') => `<td class="${c}">${t}</td>`;
+
+function render() {
+  const d = DATA, r = calc(d);
+  $('depCount').textContent = d.dependants;
+  $('ruleContract').textContent = fmt(d.contractSalary) + ' ₫';
+
+  $('earnBody').innerHTML = r.earnings.map((e, i) =>
+    `<tr>${td(i + 1)}${td(e.name)}${td(e.basis, 'text-slate-700')}${td(fmt(e.amount), 'num')}</tr>`).join('');
+  $('grossCell').textContent = fmt(r.gross);
+
+  $('dedBody').innerHTML = r.ins.map((x, i) =>
+    `<tr>${td(i + 1)}${td(x.name)}${td(`${pct.format(x.rate)} × ${fmt(d.contractSalary)} (contract salary)`, 'text-slate-700')}${td(fmt(x.amount), 'num')}</tr>`).join('')
+    + `<tr>${td(r.ins.length + 1)}${td('Personal income tax')}${td('See section 3', 'text-slate-700')}${td(fmt(r.tax), 'num')}</tr>`;
+  $('dedCell').textContent = fmt(r.totalDed);
+
+  const rows = [
+    ['A. Gross pay', 'From section 1', r.gross],
+    ['B. Insurance (employee share)', `8% + 1,5% + 1% on ${fmt(d.contractSalary)}`, -r.insTotal],
+    ['C. Personal deduction', fmt(d.personalDeduction), -d.personalDeduction],
+    ['D. Dependant deduction', `${d.dependants} × ${fmt(d.dependantDeduction)}`, -d.dependantDeduction * d.dependants],
+    ['E. Taxable income', 'A − B − C − D (not below 0)', r.taxable]
+  ];
+  let html = rows.map(x => `<tr>${td(x[0], x[0].startsWith('E') ? 'font-medium' : '')}${td(x[1], 'text-slate-700')}${td(x[2] < 0 ? '-' + fmt(-x[2]) : fmt(x[2]), 'num')}</tr>`).join('');
+  html += r.bandRows.map((b, i) => `<tr>${td('F' + (i + 1) + '. Tax band ' + pct.format(b.rate))}${td(`${fmt(b.slice)} taxed at ${pct.format(b.rate)} (band ${fmt(b.from)} – ${b.upTo === Infinity ? 'above' : fmt(b.upTo)})`, 'text-slate-700')}${td(fmt(b.tax), 'num')}</tr>`).join('');
+  if (!r.bandRows.length) html += `<tr>${td('F. Tax')}${td('No taxable income', 'text-slate-700')}${td('0', 'num')}</tr>`;
+  $('taxBody').innerHTML = html;
+  $('taxCell').textContent = fmt(r.tax);
+
+  $('nGross').textContent = fmt(r.gross) + ' ₫';
+  $('nIns').textContent = '-' + fmt(r.insTotal) + ' ₫';
+  $('nTax').textContent = '-' + fmt(r.tax) + ' ₫';
+  $('nNet').textContent = fmt(r.net) + ' ₫';
+  $('words').textContent = vnWords(r.net);
+}
+
+function show(which) {
+  ['sheet', 'skeleton', 'errorBox', 'emptyBox'].forEach(id => $(id).hidden = id !== which);
+  $('printBtn').disabled = which !== 'sheet';
+  $('printBtn').classList.toggle('opacity-50', which !== 'sheet');
+  $('live').textContent = which === 'sheet' ? 'Payslip October 2026 loaded' : '';
+}
+
+function load() {
+  const st = new URLSearchParams(location.search).get('state');
+  if (st === 'loading') return show('skeleton');
+  if (st === 'error') return show('errorBox');
+  if (st === 'empty') return show('emptyBox');
+  show('skeleton');
+  setTimeout(() => { render(); show('sheet'); }, 400);
+}
+
+$('retryBtn').addEventListener('click', () => { location.search = ''; });
+$('printBtn').addEventListener('click', () => {
+  try { window.print(); } catch (e) {}
+  const t = $('toast'); t.textContent = 'Payslip PL-2026-10-0412 sent to print'; t.classList.remove('hidden');
+  setTimeout(() => t.classList.add('hidden'), 3000);
+});
+load();
+</script>
+</body>
+</html>

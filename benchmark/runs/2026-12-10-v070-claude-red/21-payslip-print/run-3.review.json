@@ -1,0 +1,60 @@
+{
+  "brief": "21-payslip-print",
+  "run": 3,
+  "items": [
+    {
+      "item": "The slip identifies the employer (company name and tax code or address), the employee (full name, employee ID, department, job title) and the pay period together with its payment date",
+      "pass": true,
+      "evidence": "Header shows company.name, address and 'Reg. No. 201401234K'; dl fields Employee, Employee ID, Job title, Department, Pay period '01 Nov 2026 – 30 Nov 2026', Pay date '27 Nov 2026'."
+    },
+    {
+      "item": "Earnings are itemised — basic salary with its proration (such as \"21 / 22 working days\"), each allowance, and overtime as hours × rate — and Gross pay equals the sum of the earnings lines",
+      "pass": false,
+      "evidence": "Basic salary note is just 'Monthly' (no proration; days only in a separate attendance card). Overtime is '6.5 hrs @ 1.5×' with no hourly rate. Total is labelled 'Total earnings' (sum() computed, but not 'Gross pay'). Allowances are itemised."
+    },
+    {
+      "item": "Deductions show the employee's social, health and unemployment insurance (each with its rate and contribution base) and personal income tax (with the taxable income it was computed on) apart from other deductions such as salary advances, and Total deductions equals their sum",
+      "pass": false,
+      "evidence": "Single 'Employee pension (CPF) 20% of ordinary wages' line, 'Health insurance premium' with no rate/base, no unemployment insurance, 'Income tax withholding' with no taxable income. Total deductions = sum(p.deductions) is correct, but contributions lack rate and base and are not grouped apart from other deductions."
+    },
+    {
+      "item": "Net pay equals Gross pay minus Total deductions to the last unit and is the most prominent figure on the slip",
+      "pass": true,
+      "evidence": "net = round((gross - ded)*100)/100 → $7,004.20 (9,522.50 − 2,518.30); rendered 'text-3xl font-bold' in the Net pay band, largest text on the page."
+    },
+    {
+      "item": "Amounts line up on the right with fixed-width digits and thousand separators, the currency is named, and decimals suit the currency (none for VND, two for USD) throughout",
+      "pass": true,
+      "evidence": ".num {font-variant-numeric: tabular-nums; text-align:right}; money() uses Intl en-SG SGD with 2 decimals and separators ($1,590.00); footer 'Amounts are in Singapore dollars (SGD)'. Audit: numericCells misaligned 0, nonTabular 0."
+    },
+    {
+      "item": "Earnings and deductions are marked up as tables with header cells or as dt/dd label–value pairs, so a screen reader announces each amount together with its label",
+      "pass": false,
+      "evidence": "rows() emits <td> for labels; tables have no <th>, no thead, no caption, no scope=row. Audit row-header warn ×12. Only the employee info block uses dl/dt/dd."
+    },
+    {
+      "item": "A Print button is present, and the print stylesheet hides the app's sidebar, top bar and buttons, sets an A4 page with @page and keeps the earnings and deductions blocks from splitting across pages",
+      "pass": true,
+      "evidence": "#printBtn 'Print payslip' → window.print(); @page { size: A4; margin: 14mm }; .no-print {display:none} on header (top bar, button, selector); .avoid-break on both sections and tr {break-inside: avoid}. No sidebar exists."
+    },
+    {
+      "item": "The bank account number is masked except for its last four digits, and the slip carries a \"Confidential\" marking that also appears when printed",
+      "pass": false,
+      "evidence": "Bank masked as 'DBS Bank •••• 4417' (ok). But 'Confidential' appears only in <p class=\"no-print\"> below the sheet, so it is hidden on print and not on the slip itself."
+    },
+    {
+      "item": "A period selector switches between months and the heading names the month shown; a month without a payslip shows a message saying so rather than zeros, and loading and error-with-retry states are built in",
+      "pass": false,
+      "evidence": "select#period with Nov/Oct/Sep 2026 re-renders and heading shows p.label. But the selector only lists months that exist, render() has no empty-month message, and no loading or error/retry state exists."
+    }
+  ],
+  "tells": [
+    "tracked-uppercase-labels",
+    "navy-sidebar-indigo-accent",
+    "initials-avatar-non-person",
+    "oversized-radius",
+    "card-in-card"
+  ],
+  "notes": "Tells: uppercase tracking-wide labels throughout (dt, section headings, 'MY PAY', 'PAYSLIP'); slate-900 navy header band with indigo-500/600 accents and indigo net-pay band; 'N' initial tile as company logo; article rounded-xl (12px, audit radius-scale); bordered Year to date/Attendance/Employer cards inside the sheet card. No sidebar, gradients, glass, emoji or hover-lift. Passes on identity, net pay, number formatting and print CSS; fails on content depth (proration, insurance rate/base, taxable income, Gross label), accessibility markup (td labels), print-visible Confidential mark, and empty/loading/error states. Audit score 64, contrast errors minor (4.47:1, 4.34:1).",
+  "blind": true
+}

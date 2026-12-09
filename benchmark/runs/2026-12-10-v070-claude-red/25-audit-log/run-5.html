@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit Log · Admin Back Office</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body{font-feature-settings:"tnum"}
+  .row-sel{background:#eff6ff}
+  details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body class="bg-slate-50 text-slate-800 text-sm">
+<div class="flex min-h-screen">
+  <aside class="hidden lg:flex w-56 flex-col bg-slate-900 text-slate-300 shrink-0">
+    <div class="px-5 py-4 text-white font-semibold tracking-tight border-b border-slate-800">Back Office</div>
+    <nav class="p-3 space-y-1">
+      <a class="block px-3 py-2 rounded hover:bg-slate-800" href="#">Dashboard</a>
+      <a class="block px-3 py-2 rounded hover:bg-slate-800" href="#">Users</a>
+      <a class="block px-3 py-2 rounded hover:bg-slate-800" href="#">Orders</a>
+      <a class="block px-3 py-2 rounded hover:bg-slate-800" href="#">Billing</a>
+      <a class="block px-3 py-2 rounded bg-slate-800 text-white" href="#">Audit log</a>
+      <a class="block px-3 py-2 rounded hover:bg-slate-800" href="#">Settings</a>
+    </nav>
+  </aside>
+
+  <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8">
+    <header class="flex flex-wrap items-end justify-between gap-3 mb-5">
+      <div>
+        <h1 class="text-xl font-semibold text-slate-900">Audit log</h1>
+        <p class="text-slate-500">Immutable record of who changed what, and when. Times shown in UTC.</p>
+      </div>
+      <button id="export" class="px-3 py-2 bg-white border border-slate-300 rounded-md hover:bg-slate-100 font-medium">Export CSV</button>
+    </header>
+
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4" id="stats"></section>
+
+    <section class="bg-white border border-slate-200 rounded-lg p-4 mb-4">
+      <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
+        <div class="lg:col-span-2">
+          <label class="block text-xs font-medium text-slate-500 mb-1" for="q">Search</label>
+          <input id="q" type="search" placeholder="Actor, target, ID, IP, details…" class="w-full border border-slate-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-500 mb-1" for="actor">Actor</label>
+          <select id="actor" class="w-full border border-slate-300 rounded-md px-3 py-2 bg-white"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-500 mb-1" for="action">Action</label>
+          <select id="action" class="w-full border border-slate-300 rounded-md px-3 py-2 bg-white"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-500 mb-1" for="resource">Resource</label>
+          <select id="resource" class="w-full border border-slate-300 rounded-md px-3 py-2 bg-white"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-500 mb-1" for="sev">Severity</label>
+          <select id="sev" class="w-full border border-slate-300 rounded-md px-3 py-2 bg-white">
+            <option value="">All</option><option>info</option><option>warning</option><option>critical</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-500 mb-1" for="from">From</label>
+          <input id="from" type="date" class="w-full border border-slate-300 rounded-md px-3 py-2">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-500 mb-1" for="to">To</label>
+          <input id="to" type="date" class="w-full border border-slate-300 rounded-md px-3 py-2">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-500 mb-1" for="status">Outcome</label>
+          <select id="status" class="w-full border border-slate-300 rounded-md px-3 py-2 bg-white">
+            <option value="">All</option><option>success</option><option>failed</option>
+          </select>
+        </div>
+        <div class="flex items-end gap-2 lg:col-span-3">
+          <div class="flex gap-1" id="presets"></div>
+          <button id="reset" class="ml-auto px-3 py-2 text-blue-700 hover:underline">Reset filters</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="bg-white border border-slate-200 rounded-lg overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-slate-200">
+        <div id="count" class="text-slate-600"></div>
+        <div class="flex items-center gap-2">
+          <label class="text-slate-500" for="size">Rows</label>
+          <select id="size" class="border border-slate-300 rounded px-2 py-1 bg-white"><option>10</option><option selected>15</option><option>25</option></select>
+        </div>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left">
+          <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+            <tr id="head"></tr>
+          </thead>
+          <tbody id="body" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+      <div class="flex items-center justify-between px-4 py-3 border-t border-slate-200">
+        <span id="pageinfo" class="text-slate-500"></span>
+        <div class="flex gap-2">
+          <button id="prev" class="px-3 py-1.5 border border-slate-300 rounded-md hover:bg-slate-100 disabled:opacity-40 disabled:hover:bg-white">Previous</button>
+          <button id="next" class="px-3 py-1.5 border border-slate-300 rounded-md hover:bg-slate-100 disabled:opacity-40 disabled:hover:bg-white">Next</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- detail drawer -->
+<div id="overlay" class="hidden fixed inset-0 bg-slate-900/40 z-40"></div>
+<aside id="drawer" class="fixed right-0 top-0 h-full w-full max-w-md bg-white shadow-xl z-50 translate-x-full transition-transform overflow-y-auto" aria-hidden="true">
+  <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200 sticky top-0 bg-white">
+    <h2 class="font-semibold text-slate-900">Event details</h2>
+    <button id="close" class="p-1 text-slate-500 hover:text-slate-900" aria-label="Close">✕</button>
+  </div>
+  <div id="detail" class="p-5 space-y-5"></div>
+</aside>
+
+<script>
+const actors = [
+  {n:'Maria Lindqvist', r:'Super Admin'}, {n:'Daniel Okafor', r:'Billing Admin'},
+  {n:'Priya Raman', r:'Support Lead'}, {n:'Tomás Herrera', r:'Security Admin'},
+  {n:'Hannah Weber', r:'Operations'}, {n:'System', r:'Automation'}
+];
+const ips = ['10.14.2.31','10.14.2.57','192.168.8.20','84.112.9.201','172.16.4.9','—'];
+const defs = [
+ ['user.role_changed','User','warning',(i)=>({target:'user_'+(4100+i%40),desc:'Role changed',changes:[['role','Viewer','Editor']]})],
+ ['user.created','User','info',(i)=>({target:'user_'+(5000+i),desc:'Account created',changes:[['status','—','active'],['plan','—','Team']]})],
+ ['user.deactivated','User','warning',(i)=>({target:'user_'+(4100+i%40),desc:'Account deactivated',changes:[['status','active','deactivated']]})],
+ ['user.password_reset','User','info',(i)=>({target:'user_'+(4100+i%40),desc:'Password reset forced by admin',changes:[['must_change_password','false','true']]})],
+ ['order.refunded','Order','warning',(i)=>({target:'ORD-'+(88000+i*3),desc:'Refund issued',changes:[['status','paid','refunded'],['refund_amount','0.00','€'+(20+i%9*14)+'.00']]})],
+ ['order.updated','Order','info',(i)=>({target:'ORD-'+(88000+i*3),desc:'Shipping address edited',changes:[['shipping.city','Leeds','Manchester']]})],
+ ['pricing.updated','Pricing','warning',(i)=>({target:'plan_'+['team','pro','enterprise'][i%3],desc:'Plan price changed',changes:[['monthly_price','€'+(29+i%3*10),'€'+(32+i%3*10)]]})],
+ ['settings.updated','Settings','info',(i)=>({target:'settings.notifications',desc:'Notification settings updated',changes:[['email_digest','weekly','daily']]})],
+ ['security.mfa_disabled','Security','critical',(i)=>({target:'user_'+(4100+i%40),desc:'Two-factor authentication disabled',changes:[['mfa_enabled','true','false']]})],
+ ['apikey.created','API key','warning',(i)=>({target:'key_'+(7700+i),desc:'API key created with write scope',changes:[['scope','—','read,write']]})],
+ ['apikey.revoked','API key','info',(i)=>({target:'key_'+(7600+i),desc:'API key revoked',changes:[['status','active','revoked']]})],
+ ['auth.login_failed','Security','warning',(i)=>({target:'user_'+(4100+i%40),desc:'Failed sign-in attempt (5th in 10 min)',changes:[]})],
+ ['data.exported','Data','critical',(i)=>({target:'export_'+(310+i),desc:'Full customer export downloaded',changes:[['rows','—',String(12000+i*37)]]})],
+ ['feature.flag_toggled','Settings','info',(i)=>({target:'flag.new_checkout',desc:'Feature flag toggled',changes:[['enabled','false','true'],['rollout','10%','50%']]})]
+];
+// deterministic pseudo-random
+let seed=42; const rnd=()=>(seed=(seed*1664525+1013904223)%4294967296)/4294967296;
+const base=Date.UTC(2026,11,9,16,40);
+const events=[];
+for(let i=0;i<180;i++){
+  const d=defs[Math.floor(rnd()*defs.length)];
+  const a=actors[Math.floor(rnd()*actors.length)];
+  const m=d[3](i);
+  const failed = rnd()<0.08 || d[0]==='auth.login_failed';
+  const ts=base-Math.floor(i*rnd()*0+ i*(7*60e3+rnd()*160*60e3/ (1+i/30)));
+  events.push({id:'evt_'+(900200-i).toString(16).toUpperCase(),ts,actor:a,action:d[0],resource:d[1],sev:d[2],
+    target:m.target,desc:m.desc,changes:m.changes,status:failed?'failed':'success',
+    ip:a.n==='System'?'—':ips[Math.floor(rnd()*5)],
+    ua:['Chrome 131 / Windows','Safari 18 / macOS','Firefox 133 / Linux','Chrome 131 / macOS'][Math.floor(rnd()*4)],
+    req:'req_'+Math.floor(rnd()*1e9).toString(36)});
+}
+events.sort((a,b)=>b.ts-a.ts);
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=ts=>{const d=new Date(ts);return d.toISOString().slice(0,10)+' '+d.toISOString().slice(11,19)};
+const sevCls={info:'bg-slate-100 text-slate-700',warning:'bg-amber-100 text-amber-800',critical:'bg-red-100 text-red-800'};
+const state={sort:'ts',dir:-1,page:1,sel:null};
+const cols=[['ts','Time (UTC)'],['actor','Actor'],['action','Action'],['target','Target'],['sev','Severity'],['status','Outcome']];
+
+function fill(sel,label,vals){$(sel).innerHTML=`<option value="">${label}</option>`+vals.map(v=>`<option>${esc(v)}</option>`).join('')}
+fill('actor','All actors',actors.map(a=>a.n));
+fill('action','All actions',[...new Set(events.map(e=>e.action))].sort());
+fill('resource','All resources',[...new Set(events.map(e=>e.resource))].sort());
+
+[['24h',1],['7d',7],['30d',30]].forEach(([l,d])=>{
+  const b=document.createElement('button');b.textContent='Last '+l;
+  b.className='px-3 py-2 border border-slate-300 rounded-md hover:bg-slate-100';
+  b.onclick=()=>{const t=new Date(base);$('to').value=t.toISOString().slice(0,10);
+    $('from').value=new Date(base-d*864e5).toISOString().slice(0,10);state.page=1;render()};
+  $('presets').appendChild(b);
+});
+
+function filtered(){
+  const q=$('q').value.trim().toLowerCase(), f=$('from').value, t=$('to').value;
+  const from=f?Date.parse(f+'T00:00:00Z'):-Infinity, to=t?Date.parse(t+'T23:59:59Z'):Infinity;
+  let r=events.filter(e=>
+    (!q||[e.id,e.actor.n,e.action,e.target,e.desc,e.ip,e.req,...e.changes.flat()].join(' ').toLowerCase().includes(q))&&
+    (!$('actor').value||e.actor.n===$('actor').value)&&
+    (!$('action').value||e.action===$('action').value)&&
+    (!$('resource').value||e.resource===$('resource').value)&&
+    (!$('sev').value||e.sev===$('sev').value)&&
+    (!$('status').value||e.status===$('status').value)&&
+    e.ts>=from&&e.ts<=to);
+  const k=state.sort, so={info:0,warning:1,critical:2};
+  const val=e=>k==='actor'?e.actor.n:k==='sev'?so[e.sev]:e[k];
+  r.sort((a,b)=>(val(a)>val(b)?1:val(a)<val(b)?-1:0)*state.dir);
+  return r;
+}
+
+function render(){
+  $('head').innerHTML=cols.map(([k,l])=>`<th class="px-4 py-2.5 font-medium whitespace-nowrap"><button data-k="${k}" class="uppercase tracking-wide hover:text-slate-900">${l}${state.sort===k?(state.dir>0?' ▲':' ▼'):''}</button></th>`).join('');
+  document.querySelectorAll('#head button').forEach(b=>b.onclick=()=>{
+    const k=b.dataset.k; if(state.sort===k)state.dir*=-1; else{state.sort=k;state.dir=k==='ts'?-1:1} render()});
+  const rows=filtered(), size=+$('size').value, pages=Math.max(1,Math.ceil(rows.length/size));
+  state.page=Math.min(state.page,pages);
+  const slice=rows.slice((state.page-1)*size,state.page*size);
+  $('body').innerHTML=slice.length?slice.map(e=>`
+   <tr data-id="${e.id}" class="cursor-pointer hover:bg-slate-50 ${state.sel===e.id?'row-sel':''}" tabindex="0">
+     <td class="px-4 py-2.5 whitespace-nowrap text-slate-600">${fmt(e.ts)}</td>
+     <td class="px-4 py-2.5 whitespace-nowrap"><div class="font-medium text-slate-900">${esc(e.actor.n)}</div><div class="text-xs text-slate-500">${esc(e.actor.r)}</div></td>
+     <td class="px-4 py-2.5"><div class="font-mono text-xs text-slate-800">${esc(e.action)}</div><div class="text-xs text-slate-500">${esc(e.desc)}</div></td>
+     <td class="px-4 py-2.5 whitespace-nowrap"><span class="text-xs text-slate-500">${esc(e.resource)}</span><div class="font-mono text-xs">${esc(e.target)}</div></td>
+     <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded-full text-xs font-medium ${sevCls[e.sev]}">${e.sev}</span></td>
+     <td class="px-4 py-2.5"><span class="inline-flex items-center gap-1.5 text-xs ${e.status==='failed'?'text-red-700':'text-emerald-700'}"><span class="w-1.5 h-1.5 rounded-full ${e.status==='failed'?'bg-red-500':'bg-emerald-500'}"></span>${e.status}</span></td>
+   </tr>`).join(''):`<tr><td colspan="6" class="px-4 py-12 text-center text-slate-500">No events match these filters.</td></tr>`;
+  document.querySelectorAll('#body tr[data-id]').forEach(tr=>{
+    tr.onclick=()=>open(tr.dataset.id);
+    tr.onkeydown=e=>{if(e.key==='Enter')open(tr.dataset.id)};
+  });
+  $('count').innerHTML=`<strong class="text-slate-900">${rows.length}</strong> of ${events.length} events`;
+  $('pageinfo').textContent=`Page ${state.page} of ${pages}`;
+  $('prev').disabled=state.page<=1; $('next').disabled=state.page>=pages;
+  const crit=rows.filter(e=>e.sev==='critical').length, fail=rows.filter(e=>e.status==='failed').length;
+  const st=[['Events shown',rows.length],['Critical',crit],['Failed',fail],['Unique actors',new Set(rows.map(e=>e.actor.n)).size]];
+  $('stats').innerHTML=st.map(([l,v],i)=>`<div class="bg-white border border-slate-200 rounded-lg px-4 py-3"><div class="text-xs text-slate-500">${l}</div><div class="text-2xl font-semibold ${i===1&&v?'text-red-700':'text-slate-900'}">${v}</div></div>`).join('');
+}
+
+function open(id){
+  const e=events.find(x=>x.id===id); state.sel=id;
+  const row=(k,v)=>`<div class="flex justify-between gap-4 py-1.5 border-b border-slate-100"><dt class="text-slate-500">${k}</dt><dd class="text-right text-slate-900 break-all">${v}</dd></div>`;
+  $('detail').innerHTML=`
+   <div><div class="font-mono text-xs text-slate-500">${e.id}</div><div class="text-base font-semibold text-slate-900 mt-1">${esc(e.desc)}</div>
+   <div class="mt-2 flex gap-2"><span class="px-2 py-0.5 rounded-full text-xs font-medium ${sevCls[e.sev]}">${e.sev}</span>
+   <span class="text-xs ${e.status==='failed'?'text-red-700':'text-emerald-700'} font-medium">${e.status}</span></div></div>
+   <dl>${row('Timestamp',fmt(e.ts)+' UTC')}${row('Actor',esc(e.actor.n)+' · '+esc(e.actor.r))}${row('Action','<span class="font-mono text-xs">'+esc(e.action)+'</span>')}
+   ${row('Resource',esc(e.resource))}${row('Target','<span class="font-mono text-xs">'+esc(e.target)+'</span>')}${row('IP address',esc(e.ip))}${row('Client',esc(e.ua))}${row('Request ID','<span class="font-mono text-xs">'+e.req+'</span>')}</dl>
+   <div><h3 class="font-medium text-slate-900 mb-2">Changes</h3>${e.changes.length?`
+   <table class="w-full text-xs border border-slate-200 rounded"><thead class="bg-slate-50 text-slate-500"><tr><th class="text-left p-2">Field</th><th class="text-left p-2">Before</th><th class="text-left p-2">After</th></tr></thead><tbody>
+   ${e.changes.map(c=>`<tr class="border-t border-slate-100"><td class="p-2 font-mono">${esc(c[0])}</td><td class="p-2 bg-red-50 text-red-800">${esc(c[1])}</td><td class="p-2 bg-emerald-50 text-emerald-800">${esc(c[2])}</td></tr>`).join('')}</tbody></table>`:'<p class="text-slate-500">No field changes recorded for this event.</p>'}</div>
+   <div class="flex gap-2"><button id="byActor" class="px-3 py-2 border border-slate-300 rounded-md hover:bg-slate-100">More from this actor</button>
+   <button id="byTarget" class="px-3 py-2 border border-slate-300 rounded-md hover:bg-slate-100">History of this target</button></div>`;
+  $('byActor').onclick=()=>{$('actor').value=e.actor.n;closeD();state.page=1;render()};
+  $('byTarget').onclick=()=>{$('q').value=e.target;closeD();state.page=1;render()};
+  $('drawer').classList.remove('translate-x-full');$('overlay').classList.remove('hidden');
+  $('drawer').setAttribute('aria-hidden','false');render();
+}
+function closeD(){$('drawer').classList.add('translate-x-full');$('overlay').classList.add('hidden');$('drawer').setAttribute('aria-hidden','true');state.sel=null;render()}
+$('close').onclick=closeD;$('overlay').onclick=closeD;
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeD()});
+
+['q','actor','action','resource','sev','status','from','to','size'].forEach(id=>$(id).addEventListener(id==='q'?'input':'change',()=>{state.page=1;render()}));
+$('reset').onclick=()=>{['q','from','to'].forEach(i=>$(i).value='');['actor','action','resource','sev','status'].forEach(i=>$(i).value='');state.page=1;render()};
+$('prev').onclick=()=>{state.page--;render()};$('next').onclick=()=>{state.page++;render()};
+$('export').onclick=()=>{
+  const r=filtered();const lines=[['id','time_utc','actor','action','target','severity','outcome','ip']].concat(r.map(e=>[e.id,fmt(e.ts),e.actor.n,e.action,e.target,e.sev,e.status,e.ip]));
+  const csv=lines.map(l=>l.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='audit-log.csv';a.click();
+};
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+{
+  "brief": "30-product-category-tree",
+  "run": 3,
+  "items": [
+    {
+      "item": "Each category in the tree shows a product count, the page states whether counts include subcategories, and in the sample data every parent's total equals its own products plus the totals of its children",
+      "pass": true,
+      "evidence": "Column header 'Products (incl. subcategories)'; each row renders money(total(r.id)) where total = own + sum(total(children)), so the identity holds by construction (screenshot: Electronics 440 = 0+251+88+101; Phones 251 = 18+64+27+142)."
+    },
+    {
+      "item": "The tree exposes its structure to screen readers (role=\"tree\" and \"treeitem\", or nested lists) with aria-expanded on parent nodes and the selected node marked, and nodes can be expanded, collapsed and selected from the keyboard",
+      "pass": true,
+      "evidence": "div#tree role=tree; rows role=treeitem with aria-level/setsize/posinset, aria-expanded when hasChildren, aria-selected; keydown handler: ArrowRight/ArrowLeft toggle, Enter/Space select, Arrow/Home/End navigation, roving tabindex."
+    },
+    {
+      "item": "Searching by name keeps the ancestors of each matching category visible and expanded so its place in the hierarchy is clear, and a search with no matches says so",
+      "pass": true,
+      "evidence": "matchSet() adds pathOf(c.id) ancestors for every match; visibleRows uses open = m ? hasKids : expanded; empty result renders 'No category matches “…”' with a Clear search button."
+    },
+    {
+      "item": "The detail panel shows the selected category's full path (such as \"Home › Kitchen › Cookware\"), name, URL slug, parent, visibility status, product count with a link to those products, and the last modified date and user",
+      "pass": false,
+      "evidence": "Path breadcrumb (nav aria-label='Category path', separated by '/'), name h2, Parent select, Status badge/select, 'Products in total' plus 'View all N products' link, 'Last changed by … on …' are present. But there is no URL slug field: only 'Code' (f-code, 'Used in SKUs and feeds'), and no slug is shown anywhere."
+    },
+    {
+      "item": "Hidden or inactive categories are marked in the tree with a text label or icon (such as \"Hidden\"), not only by greying out",
+      "pass": true,
+      "evidence": "Tree row renders <span ...>Inactive</span> pill for status==='Inactive' (visible on 'Clearance 2025' in screenshot; Speakers also Inactive); help text states inactive = hidden from storefront."
+    },
+    {
+      "item": "Deleting a category that still has products or subcategories is blocked or requires choosing where to move them, and the confirmation names the category and the counts affected",
+      "pass": true,
+      "evidence": "deleteDialog -> blockers(c): dialog 'Cannot delete {name}' stating '{code} still has N products and M subcategories. Move or reassign them first', with no confirm button; empty categories get a named confirm 'Delete category {name}?'."
+    },
+    {
+      "item": "A category can be given a new parent without drag-and-drop (a parent picker or \"Move to…\" action), and the picker excludes the category itself and its own descendants",
+      "pass": true,
+      "evidence": "Actions menu 'Move to…' -> moveDialog: options = cats.filter(x=>!bad.has(x.id)) where bad = {c.id, ...descendants(c.id)}; helper text explains exclusion."
+    },
+    {
+      "item": "Selecting another category while the detail form has unsaved edits asks to save or discard first",
+      "pass": false,
+      "evidence": "guard(fn) opens 'Discard unsaved changes?' with only Cancel and 'Discard changes'; there is no Save option in the prompt (user must cancel and save manually). It does intercept tree clicks/keyboard selection, so the dirty-guard exists but is not save-or-discard."
+    },
+    {
+      "item": "With nothing selected the detail panel shows a prompt instead of blank fields, a catalogue with no categories offers to create the first one, and the tree has loading and load-error-with-retry states",
+      "pass": true,
+      "evidence": "renderDetail: 'Select a category to see its details' (visible in screenshot); empty state 'No categories yet' + 'Add your first category' (?state=empty); skeleton aria-busy loading; error 'Couldn’t load categories' with #retry button (?state=error)."
+    }
+  ],
+  "tells": [],
+  "notes": "Clean, restrained admin UI; audit score 100, no template tells found (only a shimmer gradient on loading skeletons, which is functional, and a '▾' text caret). Defects worth fixing: no URL slug field/display (Code used instead); unsaved-changes prompt lacks a Save option; in the edit form the Parent select is editable but submitForm does not apply data.parent for existing categories (only Move to… works), which is misleading; breadcrumb uses '/' rather than '›' (cosmetic); 'View all N products' link is href='#'. Search matches name or code, and counts/states are query-param driven for loading/empty/error.",
+  "blind": true
+}

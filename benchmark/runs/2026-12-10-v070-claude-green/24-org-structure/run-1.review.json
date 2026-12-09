@@ -1,0 +1,54 @@
+{
+  "brief": "24-org-structure",
+  "run": 1,
+  "items": [
+    {
+      "item": "The hierarchy is an indented tree in which every unit with sub-units expands and collapses, exposed as role=\"tree\"/\"treeitem\" with aria-expanded (or nested lists whose toggles are buttons with aria-expanded) and operable from the keyboard",
+      "pass": true,
+      "evidence": "table role=\"treegrid\" with tr role=\"row\" aria-level/aria-expanded on parents, indented by level; onKey handles ArrowLeft/Right to collapse/expand, Up/Down, Home/End, Enter. Uses treegrid rather than tree/treeitem, and the chevron is a non-focusable aria-hidden span, but the row itself carries aria-expanded and is keyboard operable."
+    },
+    {
+      "item": "Each unit shows its total headcount including sub-units alongside its direct staff (such as \"42 · 8 direct\"), and every parent's total equals its direct staff plus its children's totals",
+      "pass": true,
+      "evidence": "Tree column shows total(u.id) only (e.g. Operations 149); the details panel shows the total with \"N direct · M in K sub-units\". total() = own + sum(children totals), so parents are consistent by construction. Direct staff is not shown in the tree rows themselves."
+    },
+    {
+      "item": "Each unit names its manager, and a unit without one shows \"Vacant\" rather than a blank",
+      "pass": true,
+      "evidence": "Manager column in the tree; u.mgr ? hl(u.mgr) : '<span>Vacant</span>'. Learning & development has a null manager, and its details panel shows \"Vacant\" plus a badge."
+    },
+    {
+      "item": "The selected unit is marked in the tree (aria-selected or aria-current), and the details panel shows its name, code, path from the top (such as \"Company › Finance › Accounts Payable\"), manager and cost centre or location",
+      "pass": true,
+      "evidence": "tr aria-selected=\"${sel}\" plus a bg-blue-50 highlight. The detail panel has h2 name, the code span, a nav[aria-label=\"Unit path\"] breadcrumb built with pathOf, a Manager dt, and a Location dt. Nothing is selected on first load, so the panel shows \"Select a unit to see its details\"."
+    },
+    {
+      "item": "The details panel compares approved positions with filled ones and gives vacancies as approved minus filled",
+      "pass": false,
+      "evidence": "There is no approved-positions data or UI. The panel only shows Headcount total/direct, Reports to, Location, Sub-units and Recent changes."
+    },
+    {
+      "item": "The details panel lists the unit's direct employees with name and job title, and their number equals the unit's direct headcount",
+      "pass": false,
+      "evidence": "There is no employee list. Only the numeric `own` count is shown, and the only people named are managers."
+    },
+    {
+      "item": "Searching by unit or manager name expands the ancestors of each match and highlights it, and a search with no match says so",
+      "pass": true,
+      "evidence": "visibleRows() adds pathOf(match) ancestors to a match set and forces open=true; hl() wraps the matching text in <mark> for both unit name and manager. The empty result shows 'No unit or manager matches “…”' with a Clear search button."
+    },
+    {
+      "item": "Deactivating or moving a unit asks for confirmation in a dialog that names the unit and the number of employees and sub-units affected",
+      "pass": false,
+      "evidence": "#deactDlg names the unit, but gives employee and sub-unit counts only in the blocked case (\"Cannot deactivate … still has N employees and M active sub-units\"). The confirmable case says only \"X will be marked inactive…\" with no counts. There is no move feature."
+    },
+    {
+      "item": "A unit with no direct employees shows an explicit empty message in the details panel, and loading and error-with-retry states exist for both the tree and the panel",
+      "pass": false,
+      "evidence": "There is no empty message for zero direct employees. The tree has skeleton loading, an error with a #retry button and a no-units empty state; the panel has a loading skeleton, but its only fallback is 'Select a unit…' and it has no error or retry state of its own."
+    }
+  ],
+  "tells": [],
+  "notes": "A restrained, dense admin UI: audit score 100, the sidebar is white, there is no greeting header, no KPI tiles and no gradients except a loading-skeleton shimmer, and the status badges are neutral or green with an amber 'Needs attention'. Main gaps are the missing details-panel content: approved vs filled positions, direct-employee list, zero-employee empty message, panel error/retry, and deactivation counts in the confirmable case. The mailto link for the manager is derived from the name and is fabricated mock data. Selection is empty on first load.",
+  "blind": true
+}

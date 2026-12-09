@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Delivery note DN-2026-04218</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  [hidden] { display: none !important; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #0f172a; }
+  .num { font-variant-numeric: tabular-nums; }
+  .skel { background: #e2e8f0; border-radius: 4px; animation: pulse 1.4s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .5; } }
+  .print-foot { display: none; }
+  @page { size: A4; margin: 14mm 12mm 16mm; }
+  @media print {
+    html, body { background: #fff !important; }
+    nav, aside, header.app-header, .page-actions, .no-print, .toast, #toast { display: none !important; }
+    .shell { display: block !important; }
+    main, .sheet { margin: 0 !important; padding: 0 !important; max-width: none !important; border: 0 !important; box-shadow: none !important; }
+    .sheet { padding: 0 !important; }
+    table { border-collapse: collapse; width: 100%; }
+    thead { display: table-header-group; }
+    tfoot { display: table-row-group; }
+    tr, .totals, .parties, .signatures { break-inside: avoid; }
+    h1, h2 { break-after: avoid; }
+    a { color: inherit; text-decoration: none; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .print-foot { display: block; position: fixed; bottom: 0; left: 0; right: 0; font-size: 10px; color: #475569; border-top: 1px solid #94a3b8; padding-top: 3px; }
+    .print-foot .pg::after { content: "Page " counter(page) " of " counter(pages); }
+  }
+</style>
+</head>
+<body class="bg-slate-50 text-sm">
+<div class="shell flex min-h-screen">
+  <aside class="no-print hidden lg:flex w-56 shrink-0 flex-col border-r border-slate-200 bg-white">
+    <div class="h-14 px-4 flex items-center border-b border-slate-200 font-semibold">Northport WMS</div>
+    <nav class="p-2 text-sm" aria-label="Main">
+      <p class="px-2 pt-2 pb-1 text-xs text-slate-600">Outbound</p>
+      <a href="#" class="block h-8 leading-8 px-2 rounded text-slate-700 hover:bg-slate-100">Sales orders</a>
+      <a href="#" class="block h-8 leading-8 px-2 rounded text-slate-700 hover:bg-slate-100">Picking</a>
+      <a href="#" aria-current="page" class="block h-8 leading-8 px-2 rounded bg-blue-50 text-blue-700 font-medium">Delivery notes</a>
+      <a href="#" class="block h-8 leading-8 px-2 rounded text-slate-700 hover:bg-slate-100">Carriers</a>
+      <p class="px-2 pt-4 pb-1 text-xs text-slate-600">Inventory</p>
+      <a href="#" class="block h-8 leading-8 px-2 rounded text-slate-700 hover:bg-slate-100">Stock levels</a>
+      <a href="#" class="block h-8 leading-8 px-2 rounded text-slate-700 hover:bg-slate-100">Receipts</a>
+    </nav>
+  </aside>
+
+  <main class="flex-1 min-w-0">
+    <header class="app-header no-print border-b border-slate-200 bg-white px-4 sm:px-6 py-3">
+      <nav aria-label="Breadcrumb" class="text-xs text-slate-600 mb-2">
+        <a href="#" class="hover:underline">Delivery notes</a> <span aria-hidden="true">/</span> <span aria-current="page">DN-2026-04218</span>
+      </nav>
+      <div class="flex flex-wrap items-center gap-3">
+        <h1 class="text-xl font-semibold">Delivery note DN-2026-04218</h1>
+        <span id="statusBadge" class="inline-flex items-center rounded-full border border-blue-200 bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-700">Dispatched</span>
+        <div class="page-actions ml-auto flex flex-wrap items-center gap-2">
+          <button id="dl" class="h-8 px-3 rounded border border-slate-300 bg-white text-slate-800 hover:bg-slate-50">Export CSV</button>
+          <button id="more" class="h-8 px-3 rounded border border-slate-300 bg-white text-slate-800 hover:bg-slate-50" aria-label="Actions for delivery note DN-2026-04218" aria-haspopup="true" aria-expanded="false">⋯</button>
+          <button id="printBtn" class="h-8 px-3 rounded bg-blue-700 text-white font-medium hover:bg-blue-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2">Print delivery note</button>
+        </div>
+      </div>
+      <p class="mt-2 text-xs text-slate-600">Last changed by Phạm Quốc Bảo on 09/12/2026 16:42 · <a href="#" class="text-blue-700 underline">View history</a></p>
+    </header>
+
+    <div id="toast" role="status" class="no-print fixed right-4 top-4 z-20 rounded border border-slate-300 bg-white px-3 py-2 shadow-md" hidden></div>
+
+    <div class="px-4 sm:px-6 py-6">
+      <!-- error -->
+      <div id="error" role="alert" class="no-print mx-auto max-w-[210mm] rounded-md border border-red-300 bg-red-50 p-4 text-red-800" hidden>
+        <p class="font-medium">Could not load delivery note DN-2026-04218.</p>
+        <p class="mt-1">The warehouse service did not respond. Nothing was changed.</p>
+        <button id="retry" class="mt-3 h-8 px-3 rounded border border-red-300 bg-white text-red-800 hover:bg-red-100">Retry</button>
+      </div>
+      <!-- skeleton -->
+      <div id="skeleton" class="mx-auto max-w-[210mm] rounded-md border border-slate-300 bg-white p-8 space-y-4" aria-busy="true" hidden>
+        <div class="skel h-6 w-1/2"></div><div class="skel h-20"></div><div class="skel h-6"></div><div class="skel h-6"></div><div class="skel h-6"></div><div class="skel h-6"></div><div class="skel h-24"></div>
+      </div>
+
+      <article id="sheet" class="sheet mx-auto max-w-[210mm] rounded-md border border-slate-300 bg-white p-6 sm:p-10 text-[13px]" hidden>
+        <!-- title + identity -->
+        <div class="flex flex-wrap justify-between gap-6 pb-5 border-b-2 border-slate-800">
+          <div class="min-w-0">
+            <p id="sellerName" class="text-lg font-semibold"></p>
+            <p id="sellerAddr" class="text-slate-700"></p>
+            <p id="sellerMeta" class="text-slate-700"></p>
+          </div>
+          <div class="text-right">
+            <h2 class="text-2xl font-semibold tracking-tight">Delivery note</h2>
+            <dl class="mt-2 grid grid-cols-[auto_auto] gap-x-4 gap-y-0.5 justify-end text-left" id="identity"></dl>
+          </div>
+        </div>
+
+        <!-- parties -->
+        <section class="parties grid sm:grid-cols-3 gap-6 py-5 border-b border-slate-400" aria-label="Parties">
+          <div class="min-w-0">
+            <h2 class="text-xs font-semibold text-slate-700 mb-1">Sender (dispatched from)</h2>
+            <div id="from" class="text-slate-900 space-y-0.5"></div>
+          </div>
+          <div class="min-w-0">
+            <h2 class="text-xs font-semibold text-slate-700 mb-1">Customer</h2>
+            <div id="customer" class="space-y-0.5"></div>
+          </div>
+          <div class="min-w-0">
+            <h2 class="text-xs font-semibold text-slate-700 mb-1">Deliver to</h2>
+            <div id="shipTo" class="space-y-0.5"></div>
+          </div>
+        </section>
+
+        <!-- transport -->
+        <section class="py-4 border-b border-slate-400" aria-label="Transport">
+          <h2 class="sr-only">Transport details</h2>
+          <dl id="transport" class="grid grid-cols-2 sm:grid-cols-4 gap-x-6 gap-y-3"></dl>
+        </section>
+
+        <!-- lines -->
+        <section class="pt-5" aria-label="Goods">
+          <h2 class="text-sm font-semibold mb-2">Goods shipped</h2>
+          <div class="overflow-x-auto print:overflow-visible">
+            <table class="w-full border-collapse text-[13px]">
+              <thead>
+                <tr class="bg-slate-100 text-slate-900">
+                  <th scope="col" class="border border-slate-500 px-2 h-9 text-left font-semibold w-10">No.</th>
+                  <th scope="col" class="border border-slate-500 px-2 h-9 text-left font-semibold">SKU</th>
+                  <th scope="col" class="border border-slate-500 px-2 h-9 text-left font-semibold">Description</th>
+                  <th scope="col" class="border border-slate-500 px-2 h-9 text-left font-semibold">Lot</th>
+                  <th scope="col" class="border border-slate-500 px-2 h-9 text-right font-semibold">Ordered</th>
+                  <th scope="col" class="border border-slate-500 px-2 h-9 text-right font-semibold">Shipped</th>
+                  <th scope="col" class="border border-slate-500 px-2 h-9 text-left font-semibold">Unit</th>
+                  <th scope="col" class="border border-slate-500 px-2 h-9 text-right font-semibold">Weight (kg)</th>
+                  <th scope="col" class="border border-slate-500 px-2 h-9 text-center font-semibold w-16">Checked</th>
+                </tr>
+              </thead>
+              <tbody id="lines"></tbody>
+              <tfoot>
+                <tr class="font-semibold">
+                  <th scope="row" colspan="5" class="border border-slate-500 px-2 h-9 text-left">Total</th>
+                  <td id="totQty" class="border border-slate-500 px-2 text-right num"></td>
+                  <td class="border border-slate-500 px-2 text-slate-700 font-normal" id="totUnits"></td>
+                  <td id="totWeight" class="border border-slate-500 px-2 text-right num"></td>
+                  <td class="border border-slate-500"></td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+          <p id="summary" class="mt-2 text-slate-700"></p>
+          <p id="backorder" class="mt-1 text-slate-900 font-medium" hidden></p>
+        </section>
+
+        <!-- notes -->
+        <section class="mt-5 grid sm:grid-cols-2 gap-6">
+          <div>
+            <h2 class="text-xs font-semibold text-slate-700 mb-1">Delivery instructions</h2>
+            <p id="instructions" class="text-slate-900"></p>
+          </div>
+          <div>
+            <h2 class="text-xs font-semibold text-slate-700 mb-1">Terms</h2>
+            <p class="text-slate-800">Goods remain the property of the sender until paid in full. Report shortages or damage on this note at the time of delivery, and in writing within 48 hours.</p>
+          </div>
+        </section>
+
+        <!-- signatures -->
+        <section class="signatures mt-8" aria-label="Signatures">
+          <h2 class="text-sm font-semibold mb-3">Signatures</h2>
+          <div class="grid grid-cols-3 gap-4" id="sigs"></div>
+          <p class="mt-4 text-slate-700">Receiver's condition of goods on arrival: <span class="inline-block w-5 h-5 align-middle border border-slate-700 mx-1"></span> Complete and undamaged <span class="inline-block w-5 h-5 align-middle border border-slate-700 mx-1 ml-4"></span> Exceptions noted: <span class="inline-block border-b border-slate-700 w-40 align-bottom"></span></p>
+        </section>
+
+        <p class="mt-6 text-[11px] text-slate-700">Original for the customer · Copy 1 for the carrier · Copy 2 for the warehouse file.</p>
+      </article>
+    </div>
+  </main>
+</div>
+<div class="print-foot"><div class="flex justify-between"><span id="footNo"></span><span class="pg"></span></div></div>
+
+<script>
+const DN = {
+  number: 'DN-2026-04218', issued: '2026-12-09', dispatch: '2026-12-10', expected: '2026-12-11',
+  soRef: 'SO-2026-31877', poRef: 'PO-HK-55102', invoiceRef: 'HĐ-2026-0187',
+  seller: { name: 'Northport Distribution Co., Ltd', addr: '88 Nguyễn Văn Linh, Tân Phong, Quận 7, TP. Hồ Chí Minh', tax: '0312 456 789', phone: '+84 28 3775 1200', email: 'dispatch@northport.example' },
+  from: { name: 'Warehouse WH-02 Long Hậu', addr: 'Lô C3, KCN Long Hậu, Cần Giuộc, Long An', contact: 'Phạm Quốc Bảo · +84 903 114 207' },
+  customer: { name: 'Công ty TNHH Minh Phát Retail', addr: '215 Điện Biên Phủ, Phường 15, Bình Thạnh, TP. Hồ Chí Minh', tax: '0309 887 421', contact: 'Lê Thu Hà · purchasing@minhphat.example' },
+  shipTo: { name: 'Minh Phát DC Thủ Đức', addr: 'Kho 4, 12 Đường số 9, Hiệp Bình Phước, TP. Thủ Đức, TP. Hồ Chí Minh', contact: 'Nguyễn Văn Tài · +84 912 660 318', dock: 'Dock 3, receiving 07:00–16:00 Mon–Sat' },
+  carrier: 'Gia Hưng Logistics', vehicle: '51D-482.17', driver: 'Trần Minh Quân', driverPhone: '+84 907 553 019',
+  packages: 14, pallets: 3,
+  instructions: 'Call receiving 30 minutes before arrival. Pallets are not exchangeable. Keep chilled items (CH-) below 8 °C; temperature log is attached to pallet 3.',
+  lines: [
+    ['NP-10021','Instant coffee 3-in-1, box of 20 sachets','L2611A',120,120,'box',0.36],
+    ['NP-10045','Green tea bags, carton of 24 boxes','L2609C',60,60,'carton',4.8],
+    ['NP-20310','Mineral water 500 ml, shrink pack of 24','L2612B',200,200,'pack',12.4],
+    ['NP-20318','Mineral water 1.5 L, shrink pack of 6','L2612B',150,150,'pack',9.6],
+    ['NP-31007','Rice 5 kg, ST25 premium','L2610F',80,80,'bag',5.1],
+    ['NP-31012','Cooking oil 2 L, bottle','L2608D',96,96,'bottle',1.9],
+    ['NP-40133','Fish sauce 500 ml, case of 12','L2611K',40,40,'case',7.2],
+    ['NP-40150','Instant noodles, carton of 30 packs','L2612A',100,100,'carton',2.6],
+    ['NP-52004','Fresh milk 1 L, tray of 12 (chilled)','CH-1209',50,50,'tray',12.8],
+    ['NP-52019','Yoghurt cups 100 g, tray of 24 (chilled)','CH-1207',30,30,'tray',3.1],
+    ['NP-60077','Paper towels, pack of 6 rolls','L2610P',70,70,'pack',1.4],
+    ['NP-60081','Dishwashing liquid 750 ml, case of 12','L2611M',36,24,'case',10.2],
+    ['NP-60090','Laundry detergent 3.6 kg','L2609Q',48,48,'bag',3.7]
+  ]
+};
+const fmtN = new Intl.NumberFormat('en-US');
+const fmtW = new Intl.NumberFormat('en-US',{minimumFractionDigits:1,maximumFractionDigits:1});
+const fmtD = iso => { const [y,m,d]=iso.split('-'); return `${d}/${m}/${y}`; };
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function render() {
+  const d = DN;
+  $('sellerName').textContent = d.seller.name;
+  $('sellerAddr').textContent = d.seller.addr;
+  $('sellerMeta').textContent = `Tax code (MST): ${d.seller.tax} · ${d.seller.phone} · ${d.seller.email}`;
+  const ident = [['Delivery note no.',d.number],['Issue date',fmtD(d.issued)],['Dispatch date',fmtD(d.dispatch)],['Expected delivery',fmtD(d.expected)],['Sales order',d.soRef],['Customer PO',d.poRef],['Invoice',d.invoiceRef]];
+  $('identity').innerHTML = ident.map(([k,v])=>`<dt class="text-slate-700">${esc(k)}</dt><dd class="font-medium num">${esc(v)}</dd>`).join('');
+  $('from').innerHTML = `<p class="font-medium">${esc(d.from.name)}</p><p>${esc(d.from.addr)}</p><p class="text-slate-700">${esc(d.from.contact)}</p>`;
+  $('customer').innerHTML = `<p class="font-medium">${esc(d.customer.name)}</p><p>${esc(d.customer.addr)}</p><p>Tax code (MST): <span class="num">${esc(d.customer.tax)}</span></p><p class="text-slate-700">${esc(d.customer.contact)}</p>`;
+  $('shipTo').innerHTML = `<p class="font-medium">${esc(d.shipTo.name)}</p><p>${esc(d.shipTo.addr)}</p><p class="text-slate-700">${esc(d.shipTo.contact)}</p><p class="text-slate-700">${esc(d.shipTo.dock)}</p>`;
+  const tr = [['Carrier',d.carrier],['Vehicle plate',d.vehicle],['Driver',`${d.driver} · ${d.driverPhone}`],['Packages / pallets',`${d.packages} packages · ${d.pallets} pallets`]];
+  $('transport').innerHTML = tr.map(([k,v])=>`<div class="min-w-0"><dt class="text-xs text-slate-700">${esc(k)}</dt><dd class="font-medium">${esc(v)}</dd></div>`).join('');
+
+  let qty=0, ord=0, wt=0, short=[];
+  $('lines').innerHTML = d.lines.map((l,i)=>{
+    const [sku,desc,lot,o,s,unit,w]=l; const lw=s*w; qty+=s; ord+=o; wt+=lw;
+    if (s<o) short.push(`${sku} (${o-s} ${unit}${o-s>1?'s':''} short)`);
+    return `<tr class="h-9 ${s<o?'font-medium':''}">
+      <td class="border border-slate-500 px-2 num">${i+1}</td>
+      <td class="border border-slate-500 px-2 num whitespace-nowrap">${esc(sku)}</td>
+      <td class="border border-slate-500 px-2">${esc(desc)}</td>
+      <td class="border border-slate-500 px-2 num whitespace-nowrap">${esc(lot)}</td>
+      <td class="border border-slate-500 px-2 text-right num">${fmtN.format(o)}</td>
+      <td class="border border-slate-500 px-2 text-right num">${fmtN.format(s)}${s<o?' *':''}</td>
+      <td class="border border-slate-500 px-2">${esc(unit)}</td>
+      <td class="border border-slate-500 px-2 text-right num">${fmtW.format(lw)}</td>
+      <td class="border border-slate-500 px-2 text-center"><span class="inline-block w-4 h-4 border border-slate-700 align-middle" aria-label="Receiver check box"></span></td></tr>`;
+  }).join('');
+  $('totQty').textContent = fmtN.format(qty);
+  $('totUnits').textContent = 'units';
+  $('totWeight').textContent = fmtW.format(wt);
+  $('summary').textContent = `${d.lines.length} line items · ${fmtN.format(qty)} units shipped of ${fmtN.format(ord)} ordered · gross weight ${fmtW.format(wt)} kg.`;
+  if (short.length) { $('backorder').hidden=false; $('backorder').textContent = `* Short shipped, balance on back order: ${short.join('; ')}.`; }
+  $('instructions').textContent = d.instructions;
+  $('sigs').innerHTML = [
+    ['Prepared by (warehouse)','Phạm Quốc Bảo, Dispatch supervisor'],
+    ['Carrier / driver',`${d.driver}, ${d.carrier}`],
+    ['Received by (customer)','Name, position, date and stamp']
+  ].map(([t,s])=>`<div class="min-w-0"><p class="font-medium">${esc(t)}</p><div class="h-20 border-b border-slate-700"></div><p class="mt-1 text-xs text-slate-700">${esc(s)}</p><p class="mt-3 text-xs text-slate-700">Date: ____ / ____ / ________</p></div>`).join('');
+  $('footNo').textContent = `${d.number} · ${d.seller.name}`;
+  document.title = `Delivery note ${d.number}`;
+}
+
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.hidden=false; clearTimeout(toast.t); toast.t=setTimeout(()=>t.hidden=true,3500); }
+
+function show(which){ $('skeleton').hidden = which!=='loading'; $('error').hidden = which!=='error'; $('sheet').hidden = which!=='data'; }
+function load(){
+  const st = new URLSearchParams(location.search).get('state');
+  show('loading');
+  if (st==='loading') return;
+  setTimeout(()=>{ if (st==='error') show('error'); else if (st==='empty') { DN.lines=[]; render(); show('data'); $('lines').innerHTML='<tr><td colspan="9" class="border border-slate-500 px-2 py-4 text-center text-slate-700">No goods on this delivery note. Add lines from the sales order before dispatch.</td></tr>'; } else { render(); show('data'); } }, st?100:450);
+}
+$('retry').onclick = ()=>{ history.replaceState(null,'',location.pathname); load(); };
+$('printBtn').onclick = ()=>window.print();
+$('more').onclick = ()=>toast('No other actions are available for a dispatched note.');
+$('dl').onclick = ()=>{
+  const rows=[['No','SKU','Description','Lot','Ordered','Shipped','Unit','Weight kg']].concat(DN.lines.map((l,i)=>[i+1,l[0],l[1],l[2],l[3],l[4],l[5],(l[4]*l[6]).toFixed(1)]));
+  const csv=rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download=`delivery-note-${DN.number}.csv`; a.click();
+  toast(`Delivery note ${DN.number} exported`);
+};
+load();
+</script>
+</body>
+</html>

@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>User Management · Admin Console</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+<header class="bg-white border-b border-slate-200">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-4 flex-wrap">
+    <div>
+      <p class="text-xs uppercase tracking-wide text-slate-500">Admin Console / Access</p>
+      <h1 class="text-xl font-semibold">User management</h1>
+    </div>
+    <button id="inviteBtn" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-4 py-2 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">Invite user</button>
+  </div>
+</header>
+
+<main class="max-w-6xl mx-auto px-4 sm:px-6 py-6">
+  <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5" id="stats"></div>
+
+  <div class="flex flex-col sm:flex-row gap-3 mb-4">
+    <input id="search" type="search" placeholder="Search by name or email" aria-label="Search users" class="flex-1 border border-slate-300 rounded-md px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+    <select id="roleFilter" aria-label="Filter by role" class="border border-slate-300 rounded-md px-3 py-2 text-sm bg-white">
+      <option value="">All roles</option><option>Admin</option><option>Manager</option><option>Editor</option><option>Viewer</option>
+    </select>
+    <select id="statusFilter" aria-label="Filter by status" class="border border-slate-300 rounded-md px-3 py-2 text-sm bg-white">
+      <option value="">All statuses</option><option>Active</option><option>Invited</option><option>Deactivated</option>
+    </select>
+  </div>
+
+  <div class="bg-white border border-slate-200 rounded-lg overflow-x-auto">
+    <table class="w-full text-sm text-left">
+      <thead class="bg-slate-50 text-xs uppercase text-slate-500 border-b border-slate-200">
+        <tr>
+          <th class="px-4 py-3 font-medium">User</th>
+          <th class="px-4 py-3 font-medium">Role</th>
+          <th class="px-4 py-3 font-medium">Status</th>
+          <th class="px-4 py-3 font-medium whitespace-nowrap">Last sign-in</th>
+          <th class="px-4 py-3 font-medium text-right">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="rows" class="divide-y divide-slate-100"></tbody>
+    </table>
+    <p id="empty" class="hidden p-8 text-center text-slate-500">No users match your filters.</p>
+  </div>
+  <p id="count" class="text-xs text-slate-500 mt-3"></p>
+</main>
+
+<div id="toast" role="status" aria-live="polite" class="fixed bottom-4 right-4 bg-slate-900 text-white text-sm px-4 py-2 rounded-md shadow-lg hidden"></div>
+
+<!-- Modal -->
+<div id="modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="bg-white rounded-lg shadow-xl w-full max-w-md p-6">
+    <h2 id="mTitle" class="text-lg font-semibold"></h2>
+    <div id="mBody" class="mt-3 text-sm text-slate-600"></div>
+    <div class="mt-6 flex justify-end gap-2">
+      <button id="mCancel" class="px-4 py-2 text-sm rounded-md border border-slate-300 hover:bg-slate-50">Cancel</button>
+      <button id="mOk" class="px-4 py-2 text-sm rounded-md text-white"></button>
+    </div>
+  </div>
+</div>
+
+<script>
+const now = new Date('2026-12-09T10:00:00');
+const ago = (h) => new Date(now.getTime() - h * 3600e3).toISOString();
+let users = [
+  {id:1,name:'Amelia Hartwell',email:'amelia.hartwell@northwind.io',role:'Admin',status:'Active',last:ago(0.5)},
+  {id:2,name:'Daniel Okafor',email:'daniel.okafor@northwind.io',role:'Manager',status:'Active',last:ago(3)},
+  {id:3,name:'Priya Raman',email:'priya.raman@northwind.io',role:'Editor',status:'Active',last:ago(26)},
+  {id:4,name:'Lucas Ferreira',email:'lucas.ferreira@northwind.io',role:'Viewer',status:'Active',last:ago(80)},
+  {id:5,name:'Sofia Lindqvist',email:'sofia.lindqvist@northwind.io',role:'Manager',status:'Active',last:ago(190)},
+  {id:6,name:'Marcus Webb',email:'marcus.webb@northwind.io',role:'Editor',status:'Deactivated',last:ago(1200)},
+  {id:7,name:'Hana Takeda',email:'hana.takeda@northwind.io',role:'Viewer',status:'Invited',last:null},
+  {id:8,name:'Tomás Herrera',email:'tomas.herrera@northwind.io',role:'Editor',status:'Active',last:ago(7)},
+  {id:9,name:'Grace Mbeki',email:'grace.mbeki@northwind.io',role:'Admin',status:'Active',last:ago(52)},
+  {id:10,name:'Oliver Grant',email:'oliver.grant@partner-co.com',role:'Viewer',status:'Invited',last:null},
+  {id:11,name:'Yuki Nakamura',email:'yuki.nakamura@northwind.io',role:'Viewer',status:'Deactivated',last:ago(2400)},
+  {id:12,name:'Elena Petrova',email:'elena.petrova@northwind.io',role:'Editor',status:'Active',last:ago(400)}
+];
+const ME = 1;
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const badge = {
+  Active:'bg-emerald-50 text-emerald-700 ring-emerald-600/20',
+  Invited:'bg-amber-50 text-amber-700 ring-amber-600/20',
+  Deactivated:'bg-slate-100 text-slate-600 ring-slate-500/20'
+};
+const roleBadge = {Admin:'bg-indigo-50 text-indigo-700',Manager:'bg-sky-50 text-sky-700',Editor:'bg-violet-50 text-violet-700',Viewer:'bg-slate-100 text-slate-700'};
+
+function rel(iso) {
+  if (!iso) return 'Never';
+  const h = (now - new Date(iso)) / 3600e3;
+  if (h < 1) return Math.max(1, Math.round(h * 60)) + ' min ago';
+  if (h < 24) return Math.round(h) + ' hr ago';
+  const d = Math.round(h / 24);
+  return d < 60 ? d + (d === 1 ? ' day ago' : ' days ago') : new Date(iso).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+}
+function initials(n){return n.split(' ').map(p=>p[0]).slice(0,2).join('')}
+
+function render() {
+  const q = $('#search').value.trim().toLowerCase(), r = $('#roleFilter').value, s = $('#statusFilter').value;
+  const list = users.filter(u => (!q || u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q)) && (!r || u.role===r) && (!s || u.status===s));
+  $('#rows').innerHTML = list.map(u => {
+    const isMe = u.id === ME, off = u.status === 'Deactivated';
+    return `<tr class="hover:bg-slate-50">
+      <td class="px-4 py-3"><div class="flex items-center gap-3">
+        <span class="h-9 w-9 shrink-0 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-xs font-semibold ${off?'opacity-60':''}">${esc(initials(u.name))}</span>
+        <div class="min-w-0"><div class="font-medium ${off?'text-slate-500':''}">${esc(u.name)}${isMe?' <span class="text-xs text-slate-400 font-normal">(you)</span>':''}</div>
+        <div class="text-xs text-slate-500 truncate">${esc(u.email)}</div></div></div></td>
+      <td class="px-4 py-3"><span class="inline-flex px-2 py-0.5 rounded text-xs font-medium ${roleBadge[u.role]}">${u.role}</span></td>
+      <td class="px-4 py-3"><span class="inline-flex px-2 py-0.5 rounded-full text-xs font-medium ring-1 ring-inset ${badge[u.status]}">${u.status}</span></td>
+      <td class="px-4 py-3 whitespace-nowrap text-slate-600" title="${u.last?new Date(u.last).toLocaleString():''}">${rel(u.last)}</td>
+      <td class="px-4 py-3 text-right whitespace-nowrap">
+        ${u.status==='Invited'?`<button data-a="resend" data-id="${u.id}" class="text-indigo-600 hover:underline text-sm mr-3">Resend invite</button>`:''}
+        ${u.status==='Active'?`<button data-a="reset" data-id="${u.id}" class="text-indigo-600 hover:underline text-sm mr-3">Reset password</button>`:''}
+        ${off?`<button data-a="reactivate" data-id="${u.id}" class="text-indigo-600 hover:underline text-sm">Reactivate</button>`
+          : isMe?`<span class="text-slate-300 text-sm" title="You cannot deactivate your own account">Deactivate</span>`
+          :`<button data-a="deactivate" data-id="${u.id}" class="text-red-600 hover:underline text-sm">Deactivate</button>`}
+      </td></tr>`;
+  }).join('');
+  $('#empty').classList.toggle('hidden', list.length > 0);
+  $('#count').textContent = `Showing ${list.length} of ${users.length} users`;
+  const c = (st) => users.filter(u=>u.status===st).length;
+  $('#stats').innerHTML = [['Total users',users.length],['Active',c('Active')],['Pending invites',c('Invited')],['Deactivated',c('Deactivated')]]
+    .map(([l,v])=>`<div class="bg-white border border-slate-200 rounded-lg px-4 py-3"><div class="text-xs text-slate-500">${l}</div><div class="text-2xl font-semibold">${v}</div></div>`).join('');
+}
+
+let toastT;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.remove('hidden');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.add('hidden'),3000)}
+
+let onOk = null;
+function openModal({title, body, ok, danger, action}) {
+  $('#mTitle').textContent = title; $('#mBody').innerHTML = body;
+  const b = $('#mOk'); b.textContent = ok;
+  b.className = 'px-4 py-2 text-sm rounded-md text-white ' + (danger ? 'bg-red-600 hover:bg-red-700' : 'bg-indigo-600 hover:bg-indigo-700');
+  onOk = action; $('#modal').classList.remove('hidden'); $('#modal').classList.add('flex');
+  const f = $('#mBody input'); (f || b).focus();
+}
+function closeModal(){$('#modal').classList.add('hidden');$('#modal').classList.remove('flex');onOk=null}
+$('#mCancel').onclick = closeModal;
+$('#modal').addEventListener('click', e => { if (e.target.id==='modal') closeModal(); });
+document.addEventListener('keydown', e => { if (e.key==='Escape') closeModal(); });
+$('#mOk').onclick = () => { if (onOk && onOk() === false) return; closeModal(); };
+
+$('#inviteBtn').onclick = () => openModal({
+  title:'Invite user', ok:'Send invite',
+  body:`<label class="block text-sm font-medium text-slate-700 mb-1" for="iEmail">Email address</label>
+    <input id="iEmail" type="email" placeholder="name@company.com" class="w-full border border-slate-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+    <label class="block text-sm font-medium text-slate-700 mt-3 mb-1" for="iRole">Role</label>
+    <select id="iRole" class="w-full border border-slate-300 rounded-md px-3 py-2 text-sm"><option>Viewer</option><option>Editor</option><option>Manager</option><option>Admin</option></select>
+    <p id="iErr" class="text-red-600 text-xs mt-2 h-4"></p>`,
+  action(){
+    const email = $('#iEmail').value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { $('#iErr').textContent='Enter a valid email address.'; return false; }
+    if (users.some(u=>u.email.toLowerCase()===email.toLowerCase())) { $('#iErr').textContent='A user with this email already exists.'; return false; }
+    const local = email.split('@')[0].split(/[._-]/).map(p=>p.charAt(0).toUpperCase()+p.slice(1)).join(' ');
+    users.unshift({id:Date.now(),name:local,email,role:$('#iRole').value,status:'Invited',last:null});
+    render(); toast('Invitation sent to ' + email);
+  }
+});
+
+$('#rows').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-a]'); if (!btn) return;
+  const u = users.find(x => x.id == btn.dataset.id), a = btn.dataset.a;
+  if (a==='deactivate') openModal({title:'Deactivate account', danger:true, ok:'Deactivate',
+    body:`<b>${esc(u.name)}</b> will be signed out and unable to access the console. You can reactivate the account later.`,
+    action(){u.status='Deactivated';render();toast(u.name+' was deactivated')}});
+  if (a==='reactivate') openModal({title:'Reactivate account', ok:'Reactivate',
+    body:`Restore access for <b>${esc(u.name)}</b>?`, action(){u.status='Active';render();toast(u.name+' was reactivated')}});
+  if (a==='reset') openModal({title:'Reset password', ok:'Send reset link',
+    body:`A password reset link will be emailed to <b>${esc(u.email)}</b>. Their current password stays valid until they set a new one.`,
+    action(){toast('Reset link sent to '+u.email)}});
+  if (a==='resend') { toast('Invitation resent to '+u.email); }
+});
+['search','roleFilter','statusFilter'].forEach(id => $('#'+id).addEventListener('input', render));
+render();
+</script>
+</body>
+</html>

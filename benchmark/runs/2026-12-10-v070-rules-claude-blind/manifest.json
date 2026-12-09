@@ -1,0 +1,35 @@
+{
+  "seed": 20261212,
+  "pages": [
+    {
+      "code": "P010N",
+      "brief": "21r-payslip-print-rules",
+      "source": "page.html"
+    },
+    {
+      "code": "PPB98",
+      "brief": "21r-payslip-print-rules",
+      "source": "page.html"
+    },
+    {
+      "code": "PH8NN",
+      "brief": "20r-ar-aging-report-rules",
+      "source": "page.html"
+    },
+    {
+      "code": "P1EYE",
+      "brief": "20r-ar-aging-report-rules",
+      "source": "page.html"
+    },
+    {
+      "code": "PX2Y4",
+      "brief": "20r-ar-aging-report-rules",
+      "source": "page.html"
+    },
+    {
+      "code": "PCADE",
+      "brief": "21r-payslip-print-rules",
+      "source": "page.html"
+    }
+  ]
+}

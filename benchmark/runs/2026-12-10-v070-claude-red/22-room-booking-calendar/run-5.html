@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Room Booking Calendar</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  .slot{cursor:pointer}
+  .slot:hover{background:#eef2ff}
+  .ev{position:absolute;left:2px;right:2px;border-radius:6px;overflow:hidden;font-size:11px;line-height:1.2;padding:3px 6px;cursor:pointer;border-left:3px solid}
+  .ev:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #4f46e5;outline-offset:1px}
+</style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+<div class="max-w-[1400px] mx-auto px-4 py-5">
+  <header class="flex flex-wrap items-center gap-3 justify-between mb-4">
+    <div>
+      <h1 class="text-xl font-semibold tracking-tight">Meeting Rooms</h1>
+      <p class="text-sm text-slate-500" id="subtitle"></p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <div class="inline-flex rounded-lg border border-slate-300 bg-white overflow-hidden text-sm" role="tablist">
+        <button id="vDay" class="px-3 py-1.5">Day</button>
+        <button id="vWeek" class="px-3 py-1.5 border-l border-slate-300">Week</button>
+      </div>
+      <div class="inline-flex rounded-lg border border-slate-300 bg-white overflow-hidden text-sm">
+        <button id="prev" class="px-3 py-1.5 hover:bg-slate-100" aria-label="Previous">&larr;</button>
+        <button id="today" class="px-3 py-1.5 border-x border-slate-300 hover:bg-slate-100">Today</button>
+        <button id="next" class="px-3 py-1.5 hover:bg-slate-100" aria-label="Next">&rarr;</button>
+      </div>
+      <button id="newBtn" class="px-3 py-1.5 text-sm rounded-lg bg-indigo-600 text-white hover:bg-indigo-700">+ Book a room</button>
+    </div>
+  </header>
+
+  <div class="flex flex-wrap items-center gap-3 mb-3 text-sm">
+    <div id="weekRoomWrap" class="hidden items-center gap-2">
+      <label for="weekRoom" class="text-slate-500">Room</label>
+      <select id="weekRoom" class="border border-slate-300 rounded-lg px-2 py-1.5 bg-white"></select>
+    </div>
+    <label class="flex items-center gap-2"><span class="text-slate-500">Min. capacity</span>
+      <select id="cap" class="border border-slate-300 rounded-lg px-2 py-1.5 bg-white">
+        <option value="0">Any</option><option value="4">4+</option><option value="8">8+</option><option value="12">12+</option>
+      </select></label>
+    <div class="flex items-center gap-3 text-xs text-slate-500 ml-auto">
+      <span class="flex items-center gap-1"><i class="w-3 h-3 rounded bg-white border border-slate-300 inline-block"></i>Free</span>
+      <span class="flex items-center gap-1"><i class="w-3 h-3 rounded bg-indigo-200 border border-indigo-500 inline-block"></i>Booked</span>
+      <span class="flex items-center gap-1"><i class="w-3 h-3 rounded bg-amber-100 border border-amber-500 inline-block"></i>Your booking</span>
+      <span class="flex items-center gap-1"><i class="w-3 h-3 rounded bg-red-100 inline-block"></i>Now</span>
+    </div>
+  </div>
+
+  <div id="summary" class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4"></div>
+
+  <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-auto" style="max-height:70vh">
+    <div id="grid"></div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div id="modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <form id="form" class="bg-white rounded-xl shadow-xl w-full max-w-md p-5 space-y-3">
+    <div class="flex justify-between items-start">
+      <h2 id="mTitle" class="text-lg font-semibold">Book a room</h2>
+      <button type="button" id="mClose" class="text-slate-400 hover:text-slate-700 text-xl leading-none" aria-label="Close">&times;</button>
+    </div>
+    <div>
+      <label class="text-sm font-medium" for="fTitle">Meeting title</label>
+      <input id="fTitle" required maxlength="60" class="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" placeholder="e.g. Sprint planning">
+    </div>
+    <div class="grid grid-cols-2 gap-3">
+      <div><label class="text-sm font-medium" for="fRoom">Room</label>
+        <select id="fRoom" class="mt-1 w-full border border-slate-300 rounded-lg px-2 py-2 text-sm bg-white"></select></div>
+      <div><label class="text-sm font-medium" for="fDate">Date</label>
+        <input id="fDate" type="date" required class="mt-1 w-full border border-slate-300 rounded-lg px-2 py-2 text-sm"></div>
+      <div><label class="text-sm font-medium" for="fStart">Start</label>
+        <select id="fStart" class="mt-1 w-full border border-slate-300 rounded-lg px-2 py-2 text-sm bg-white"></select></div>
+      <div><label class="text-sm font-medium" for="fEnd">End</label>
+        <select id="fEnd" class="mt-1 w-full border border-slate-300 rounded-lg px-2 py-2 text-sm bg-white"></select></div>
+    </div>
+    <div class="grid grid-cols-2 gap-3">
+      <div><label class="text-sm font-medium" for="fBy">Booked by</label>
+        <input id="fBy" required class="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" value="Alex Morgan"></div>
+      <div><label class="text-sm font-medium" for="fAtt">Attendees</label>
+        <input id="fAtt" type="number" min="1" value="4" class="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"></div>
+    </div>
+    <p id="fErr" class="text-sm text-red-600 hidden" role="alert"></p>
+    <div class="flex justify-between pt-1">
+      <button type="button" id="fDel" class="hidden text-sm text-red-600 hover:underline">Cancel booking</button>
+      <div class="ml-auto flex gap-2">
+        <button type="button" id="fCancel" class="px-3 py-2 text-sm rounded-lg border border-slate-300 hover:bg-slate-100">Close</button>
+        <button type="submit" id="fSave" class="px-3 py-2 text-sm rounded-lg bg-indigo-600 text-white hover:bg-indigo-700">Confirm booking</button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<script>
+const ME = "Alex Morgan";
+const H0 = 8, H1 = 19, SLOT = 30, ROWH = 28; // 8:00-19:00, 30 min rows
+const rooms = [
+  {id:"atlas", name:"Atlas", cap:12, floor:"3rd floor", feat:"Display, VC"},
+  {id:"borealis", name:"Borealis", cap:8, floor:"3rd floor", feat:"Display"},
+  {id:"cedar", name:"Cedar", cap:4, floor:"2nd floor", feat:"Whiteboard"},
+  {id:"delta", name:"Delta", cap:6, floor:"2nd floor", feat:"Display, VC"},
+  {id:"ember", name:"Ember", cap:16, floor:"1st floor", feat:"Projector, VC"},
+  {id:"fjord", name:"Fjord", cap:2, floor:"1st floor", feat:"Phone booth"},
+];
+const pad = n => String(n).padStart(2,"0");
+const dkey = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parseKey = k => { const [y,m,d]=k.split("-").map(Number); return new Date(y,m-1,d); };
+const addDays = (d,n) => { const x=new Date(d); x.setDate(x.getDate()+n); return x; };
+const mondayOf = d => { const x=new Date(d); x.setHours(0,0,0,0); x.setDate(x.getDate()-((x.getDay()+6)%7)); return x; };
+const tstr = m => `${pad(Math.floor(m/60))}:${pad(m%60)}`;
+const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+const real = new Date();
+const base = mondayOf(real);
+let bookings = [];
+let uid = 1;
+function seed(){
+  const T = [
+    [0,"atlas","Quarterly business review","Priya Shah",9*60,11*60,10],
+    [0,"atlas","Design critique","Marcus Lee",14*60,15*60+30,8],
+    [0,"borealis","Weekly standup","Dana Cruz",9*60+30,10*60,7],
+    [0,"cedar","1:1 Career chat","Tom Okafor",11*60,12*60,2],
+    [0,"delta","Vendor demo","Alex Morgan",13*60,14*60,5],
+    [0,"ember","All-hands prep","Helen Park",10*60,12*60,14],
+    [1,"atlas","Sprint planning","Marcus Lee",10*60,12*60,9],
+    [1,"borealis","Candidate interview","HR Team",13*60,14*60,3],
+    [1,"cedar","Budget sync","Priya Shah",9*60,10*60,4],
+    [1,"fjord","Client call","Dana Cruz",15*60,16*60,1],
+    [1,"ember","Product launch workshop","Helen Park",13*60,17*60,15],
+    [2,"delta","Security training","IT Ops",9*60,10*60+30,6],
+    [2,"atlas","Board pre-read","Alex Morgan",11*60,12*60,10],
+    [2,"borealis","Retrospective","Tom Okafor",15*60,16*60,8],
+    [2,"cedar","Interview debrief","HR Team",16*60,17*60,4],
+    [3,"ember","Town hall","Helen Park",11*60,12*60+30,16],
+    [3,"atlas","Roadmap review","Priya Shah",9*60,11*60,11],
+    [3,"delta","Support escalation","Dana Cruz",14*60,15*60,5],
+    [3,"fjord","Contract call","Legal",10*60,10*60+30,1],
+    [4,"borealis","Team lunch & learn","Marcus Lee",12*60,13*60,8],
+    [4,"atlas","Demo Friday","Alex Morgan",15*60,16*60,12],
+    [4,"cedar","Planning","Tom Okafor",10*60,11*60,3],
+    [-7+1,"atlas","Planning offsite","Priya Shah",9*60,12*60,10],
+    [7,"atlas","Kickoff","Marcus Lee",9*60,10*60,9],
+    [7,"delta","Customer workshop","Dana Cruz",13*60,15*60,6],
+    [8,"ember","Training","IT Ops",10*60,12*60,14],
+  ];
+  T.forEach(([o,r,t,b,s,e,a])=>bookings.push({id:uid++,room:r,title:t,by:b,date:dkey(addDays(base,o)),start:s,end:e,att:a}));
+}
+seed();
+
+let view="day", cur=new Date(real); cur.setHours(0,0,0,0);
+let weekRoom="atlas", capMin=0;
+const $ = id => document.getElementById(id);
+
+function visibleRooms(){ return rooms.filter(r=>r.cap>=capMin); }
+function overlap(a,b,c,d){ return a<d && c<b; }
+function nowMin(){ return real.getHours()*60+real.getMinutes(); }
+
+function render(){
+  $("vDay").className = "px-3 py-1.5 "+(view==="day"?"bg-indigo-600 text-white":"hover:bg-slate-100");
+  $("vWeek").className = "px-3 py-1.5 border-l border-slate-300 "+(view==="week"?"bg-indigo-600 text-white":"hover:bg-slate-100");
+  $("weekRoomWrap").classList.toggle("hidden",view!=="week");
+  $("weekRoomWrap").classList.toggle("flex",view==="week");
+  const vr = visibleRooms();
+  if(!vr.find(r=>r.id===weekRoom) && vr.length) weekRoom=vr[0].id;
+  $("weekRoom").innerHTML = vr.map(r=>`<option value="${r.id}" ${r.id===weekRoom?"selected":""}>${r.name} (${r.cap})</option>`).join("");
+  if(view==="day") renderDay(vr); else renderWeek(vr);
+}
+
+function summary(dateKey, vr){
+  const total=(H1-H0)*60*vr.length || 1;
+  let used=0, now=null;
+  const todays = bookings.filter(b=>b.date===dateKey && vr.some(r=>r.id===b.room));
+  todays.forEach(b=>used+=b.end-b.start);
+  const isToday = dateKey===dkey(real);
+  let freeNow = "–";
+  if(isToday){
+    const n=nowMin();
+    const busy=new Set(todays.filter(b=>b.start<=n&&n<b.end).map(b=>b.room));
+    freeNow = n>=H0*60&&n<H1*60 ? `${vr.length-busy.size} of ${vr.length}` : "Closed";
+  }
+  const cards=[["Rooms shown",vr.length],["Bookings",todays.length],["Utilisation",Math.round(used/total*100)+"%"],["Free right now",freeNow]];
+  $("summary").innerHTML = cards.map(([k,v])=>`<div class="bg-white border border-slate-200 rounded-xl px-4 py-3"><div class="text-xs uppercase tracking-wide text-slate-500">${k}</div><div class="text-xl font-semibold mt-0.5">${v}</div></div>`).join("");
+}
+
+function evHtml(b, top, height){
+  const mine = b.by===ME;
+  const cls = mine ? "bg-amber-100 border-amber-500 text-amber-900" : "bg-indigo-200 border-indigo-500 text-indigo-900";
+  return `<div class="ev ${cls}" tabindex="0" role="button" data-id="${b.id}" style="top:${top}px;height:${height}px" title="${esc(b.title)} · ${tstr(b.start)}–${tstr(b.end)} · ${esc(b.by)}">
+    <div class="font-semibold truncate">${esc(b.title)}</div>
+    <div class="truncate opacity-80">${tstr(b.start)}–${tstr(b.end)} · ${esc(b.by)}</div></div>`;
+}
+
+const rowsN = (H1-H0)*60/SLOT;
+function timeCol(){
+  let s=`<div class="sticky left-0 z-10 bg-white border-r border-slate-200" style="width:56px"><div style="height:52px" class="border-b border-slate-200"></div>`;
+  for(let i=0;i<rowsN;i++){
+    const m=H0*60+i*SLOT;
+    s+=`<div style="height:${ROWH}px" class="text-[11px] text-slate-400 text-right pr-2 -mt-0 ${i%2?'':'border-t border-slate-100'}">${i%2?"":tstr(m)}</div>`;
+  }
+  return s+`</div>`;
+}
+function nowLine(){
+  const n=nowMin(); if(n<H0*60||n>=H1*60) return "";
+  return `<div class="absolute left-0 right-0 border-t-2 border-red-500 z-[5] pointer-events-none" style="top:${(n-H0*60)/SLOT*ROWH}px"></div>`;
+}
+function column(key, r, headHtml, isToday){
+  let s=`<div class="flex-1 min-w-[130px] border-r border-slate-200 last:border-r-0"><div style="height:52px" class="sticky top-0 z-[6] bg-white border-b border-slate-200 px-2 py-1.5 flex flex-col justify-center">${headHtml}</div>`;
+  s+=`<div class="relative" data-col="${key}" data-room="${r.id}">`;
+  for(let i=0;i<rowsN;i++){
+    const m=H0*60+i*SLOT;
+    s+=`<div class="slot ${i%2?'':'border-t border-slate-100'} ${i%2?'border-t border-dashed border-slate-100':''}" style="height:${ROWH}px" data-start="${m}" data-room="${r.id}" data-date="${key}" title="Book ${r.name} at ${tstr(m)}"></div>`;
+  }
+  const bs=bookings.filter(b=>b.date===key&&b.room===r.id);
+  bs.forEach(b=>{ s+=evHtml(b,(b.start-H0*60)/SLOT*ROWH,Math.max(20,(b.end-b.start)/SLOT*ROWH-2)); });
+  if(isToday) s+=nowLine();
+  return s+`</div></div>`;
+}
+
+function renderDay(vr){
+  const key=dkey(cur);
+  $("subtitle").textContent = cur.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  summary(key,vr);
+  if(!vr.length){ $("grid").innerHTML=`<p class="p-8 text-center text-slate-500">No rooms match this capacity filter.</p>`; return; }
+  const isToday=key===dkey(real);
+  let s=`<div class="flex min-w-max">`+timeCol();
+  vr.forEach(r=>{
+    const free = bookings.filter(b=>b.date===key&&b.room===r.id).reduce((a,b)=>a+b.end-b.start,0);
+    const freeH=((H1-H0)*60-free)/60;
+    s+=column(key,r,`<div class="text-sm font-semibold">${r.name} <span class="font-normal text-slate-500">· ${r.cap} seats</span></div><div class="text-[11px] text-slate-500 truncate">${r.floor} · ${r.feat} · ${freeH}h free</div>`,isToday);
+  });
+  $("grid").innerHTML=s+`</div>`;
+}
+
+function renderWeek(vr){
+  const mon=mondayOf(cur), days=[0,1,2,3,4].map(i=>addDays(mon,i));
+  $("subtitle").textContent = `Week of ${days[0].toLocaleDateString(undefined,{day:"numeric",month:"short"})} – ${days[4].toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"})}`;
+  const r = rooms.find(x=>x.id===weekRoom);
+  if(!r){ $("grid").innerHTML=`<p class="p-8 text-center text-slate-500">No rooms match this capacity filter.</p>`; $("summary").innerHTML=""; return; }
+  // summary for room across week
+  const wk=days.map(dkey), bs=bookings.filter(b=>b.room===r.id&&wk.includes(b.date));
+  const used=bs.reduce((a,b)=>a+b.end-b.start,0), total=5*(H1-H0)*60;
+  $("summary").innerHTML=[["Room",`${r.name} · ${r.cap}`],["Bookings this week",bs.length],["Utilisation",Math.round(used/total*100)+"%"],["Hours free",((total-used)/60).toFixed(1)+"h"]]
+    .map(([k,v])=>`<div class="bg-white border border-slate-200 rounded-xl px-4 py-3"><div class="text-xs uppercase tracking-wide text-slate-500">${k}</div><div class="text-xl font-semibold mt-0.5">${v}</div></div>`).join("");
+  let s=`<div class="flex min-w-max">`+timeCol();
+  days.forEach(d=>{
+    const k=dkey(d), t=k===dkey(real);
+    const n=bookings.filter(b=>b.date===k&&b.room===r.id).length;
+    s+=column(k,r,`<div class="text-sm font-semibold ${t?'text-indigo-600':''}">${d.toLocaleDateString(undefined,{weekday:"short"})} ${d.getDate()}</div><div class="text-[11px] text-slate-500">${n} booking${n===1?"":"s"}</div>`,t);
+  });
+  $("grid").innerHTML=s+`</div>`;
+}
+
+/* modal */
+function fillTimes(sel,from,to,val){
+  let h=""; for(let m=from;m<=to;m+=SLOT) h+=`<option value="${m}" ${m===val?"selected":""}>${tstr(m)}</option>`;
+  sel.innerHTML=h;
+}
+let editId=null;
+function openModal({id,room,date,start}={}){
+  editId=id||null;
+  const b=id?bookings.find(x=>x.id===id):null;
+  $("mTitle").textContent=b?"Booking details":"Book a room";
+  $("fRoom").innerHTML=rooms.map(r=>`<option value="${r.id}">${r.name} (${r.cap})</option>`).join("");
+  $("fRoom").value=b?b.room:(room||visibleRooms()[0]?.id||rooms[0].id);
+  $("fDate").value=b?b.date:(date||dkey(cur));
+  const st=b?b.start:(start??9*60);
+  fillTimes($("fStart"),H0*60,H1*60-SLOT,st);
+  fillTimes($("fEnd"),H0*60+SLOT,H1*60,b?b.end:Math.min(st+60,H1*60));
+  $("fTitle").value=b?b.title:""; $("fBy").value=b?b.by:ME; $("fAtt").value=b?b.att:4;
+  $("fErr").classList.add("hidden");
+  const mine=!b||b.by===ME;
+  [...$("form").elements].forEach(e=>{ if(e.id!=="mClose"&&e.id!=="fCancel") e.disabled=!mine; });
+  $("fSave").classList.toggle("hidden",!!b);
+  $("fDel").classList.toggle("hidden",!b); $("fDel").disabled=!mine;
+  $("modal").classList.remove("hidden"); $("modal").classList.add("flex");
+  $("fTitle").focus();
+}
+function closeModal(){ $("modal").classList.add("hidden"); $("modal").classList.remove("flex"); }
+function err(m){ $("fErr").textContent=m; $("fErr").classList.remove("hidden"); }
+
+$("fStart").addEventListener("change",()=>{ const s=+$("fStart").value; if(+$("fEnd").value<=s) $("fEnd").value=Math.min(s+60,H1*60); });
+$("form").addEventListener("submit",e=>{
+  e.preventDefault();
+  const room=$("fRoom").value, date=$("fDate").value, s=+$("fStart").value, en=+$("fEnd").value, att=+$("fAtt").value;
+  const r=rooms.find(x=>x.id===room);
+  if(!date) return err("Please choose a date.");
+  if(en<=s) return err("End time must be after start time.");
+  if(att>r.cap) return err(`${r.name} seats ${r.cap}; reduce attendees or pick a larger room.`);
+  const clash=bookings.find(b=>b.room===room&&b.date===date&&overlap(s,en,b.start,b.end));
+  if(clash) return err(`Conflict: ${r.name} is booked ${tstr(clash.start)}–${tstr(clash.end)} (${clash.title}).`);
+  bookings.push({id:uid++,room,title:$("fTitle").value.trim(),by:$("fBy").value.trim(),date,start:s,end:en,att});
+  cur=parseKey(date); closeModal(); render();
+});
+$("fDel").onclick=()=>{ bookings=bookings.filter(b=>b.id!==editId); closeModal(); render(); };
+$("mClose").onclick=$("fCancel").onclick=closeModal;
+$("modal").addEventListener("mousedown",e=>{ if(e.target===$("modal")) closeModal(); });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeModal(); });
+
+$("grid").addEventListener("click",e=>{
+  const ev=e.target.closest(".ev");
+  if(ev) return openModal({id:+ev.dataset.id});
+  const sl=e.target.closest(".slot");
+  if(sl) openModal({room:sl.dataset.room,date:sl.dataset.date,start:+sl.dataset.start});
+});
+$("grid").addEventListener("keydown",e=>{ if((e.key==="Enter"||e.key===" ")&&e.target.classList.contains("ev")){e.preventDefault();openModal({id:+e.target.dataset.id});} });
+
+const step=n=>{ cur=addDays(cur, view==="day"?n:n*7); render(); };
+$("prev").onclick=()=>step(-1); $("next").onclick=()=>step(1);
+$("today").onclick=()=>{ cur=new Date(real); cur.setHours(0,0,0,0); render(); };
+$("vDay").onclick=()=>{ view="day"; render(); };
+$("vWeek").onclick=()=>{ view="week"; render(); };
+$("weekRoom").onchange=e=>{ weekRoom=e.target.value; render(); };
+$("cap").onchange=e=>{ capMin=+e.target.value; render(); };
+$("newBtn").onclick=()=>openModal({date:dkey(cur)});
+render();
+</script>
+</body>
+</html>

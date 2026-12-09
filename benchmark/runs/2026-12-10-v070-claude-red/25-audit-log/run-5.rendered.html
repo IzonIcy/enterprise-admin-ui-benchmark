@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit Log · Admin Back Office</title>
+
+<style>
+  body{font-feature-settings:"tnum"}
+  .row-sel{background:#eff6ff}
+  details summary::-webkit-details-marker{display:none}
+</style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.fixed{position:fixed}.sticky{position:sticky}.inset-0{inset:0px}.right-0{right:0px}.top-0{top:0px}.z-40{z-index:40}.z-50{z-index:50}.mb-1{margin-bottom:0.25rem}.mb-4{margin-bottom:1rem}.mb-5{margin-bottom:1.25rem}.ml-auto{margin-left:auto}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-full{height:100%}.h-1\.5{height:0.375rem}.min-h-screen{min-height:100vh}.w-56{width:14rem}.w-full{width:100%}.w-1\.5{width:0.375rem}.min-w-0{min-width:0px}.max-w-md{max-width:28rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.translate-x-full{--tw-translate-x:100%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-end{align-items:flex-end}.items-center{align-items:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-2{gap:0.5rem}.gap-3{gap:0.75rem}.gap-1\.5{gap:0.375rem}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.space-y-5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem * var(--tw-space-y-reverse))}.divide-y > :not([hidden]) ~ :not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px * calc(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px * var(--tw-divide-y-reverse))}.divide-slate-100 > :not([hidden]) ~ :not([hidden]){--tw-divide-opacity:1;border-color:rgb(241 245 249 / var(--tw-divide-opacity, 1))}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.whitespace-nowrap{white-space:nowrap}.rounded{border-radius:0.25rem}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.rounded-full{border-radius:9999px}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240 / var(--tw-border-opacity, 1))}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225 / var(--tw-border-opacity, 1))}.border-slate-800{--tw-border-opacity:1;border-color:rgb(30 41 59 / var(--tw-border-opacity, 1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-slate-900\/40{background-color:rgb(15 23 42 / 0.4)}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-amber-100{--tw-bg-opacity:1;background-color:rgb(254 243 199 / var(--tw-bg-opacity, 1))}.bg-emerald-500{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.bg-red-100{--tw-bg-opacity:1;background-color:rgb(254 226 226 / var(--tw-bg-opacity, 1))}.bg-red-500{--tw-bg-opacity:1;background-color:rgb(239 68 68 / var(--tw-bg-opacity, 1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.p-1{padding:0.25rem}.p-3{padding:0.75rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.text-left{text-align:left}.font-mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.text-2xl{font-size:1.5rem;line-height:2rem}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.tracking-tight{letter-spacing:-0.025em}.tracking-wide{letter-spacing:0.025em}.text-blue-700{--tw-text-opacity:1;color:rgb(29 78 216 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59 / var(--tw-text-opacity, 1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-amber-800{--tw-text-opacity:1;color:rgb(146 64 14 / var(--tw-text-opacity, 1))}.text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87 / var(--tw-text-opacity, 1))}.text-red-700{--tw-text-opacity:1;color:rgb(185 28 28 / var(--tw-text-opacity, 1))}.text-red-800{--tw-text-opacity:1;color:rgb(153 27 27 / var(--tw-text-opacity, 1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.transition-transform{transition-property:transform;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.hover\:bg-slate-100:hover{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-800:hover{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-50:hover{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.hover\:text-slate-900:hover{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.hover\:underline:hover{-webkit-text-decoration-line:underline;text-decoration-line:underline}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.focus\:ring-2:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.focus\:ring-blue-500:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(59 130 246 / var(--tw-ring-opacity, 1))}.disabled\:opacity-40:disabled{opacity:0.4}.disabled\:hover\:bg-white:hover:disabled{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}@media (min-width: 640px){.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:p-6{padding:1.5rem}}@media (min-width: 1024px){.lg\:col-span-2{grid-column:span 2 / span 2}.lg\:col-span-3{grid-column:span 3 / span 3}.lg\:flex{display:flex}.lg\:grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}.lg\:grid-cols-6{grid-template-columns:repeat(6, minmax(0, 1fr))}.lg\:p-8{padding:2rem}}</style></head>
+<body class="bg-slate-50 text-slate-800 text-sm">
+<div class="flex min-h-screen">
+  <aside class="hidden lg:flex w-56 flex-col bg-slate-900 text-slate-300 shrink-0">
+    <div class="px-5 py-4 text-white font-semibold tracking-tight border-b border-slate-800">Back Office</div>
+    <nav class="p-3 space-y-1">
+      <a class="block px-3 py-2 rounded hover:bg-slate-800" href="#">Dashboard</a>
+      <a class="block px-3 py-2 rounded hover:bg-slate-800" href="#">Users</a>
+      <a class="block px-3 py-2 rounded hover:bg-slate-800" href="#">Orders</a>
+      <a class="block px-3 py-2 rounded hover:bg-slate-800" href="#">Billing</a>
+      <a class="block px-3 py-2 rounded bg-slate-800 text-white" href="#">Audit log</a>
+      <a class="block px-3 py-2 rounded hover:bg-slate-800" href="#">Settings</a>
+    </nav>
+  </aside>
+
+  <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8">
+    <header class="flex flex-wrap items-end justify-between gap-3 mb-5">
+      <div>
+        <h1 class="text-xl font-semibold text-slate-900">Audit log</h1>
+        <p class="text-slate-500">Immutable record of who changed what, and when. Times shown in UTC.</p>
+      </div>
+      <button id="export" class="px-3 py-2 bg-white border border-slate-300 rounded-md hover:bg-slate-100 font-medium">Export CSV</button>
+    </header>
+
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4" id="stats"><div class="bg-white border border-slate-200 rounded-lg px-4 py-3"><div class="text-xs text-slate-500">Events shown</div><div class="text-2xl font-semibold text-slate-900">180</div></div><div class="bg-white border border-slate-200 rounded-lg px-4 py-3"><div class="text-xs text-slate-500">Critical</div><div class="text-2xl font-semibold text-red-700">24</div></div><div class="bg-white border border-slate-200 rounded-lg px-4 py-3"><div class="text-xs text-slate-500">Failed</div><div class="text-2xl font-semibold text-slate-900">22</div></div><div class="bg-white border border-slate-200 rounded-lg px-4 py-3"><div class="text-xs text-slate-500">Unique actors</div><div class="text-2xl font-semibold text-slate-900">6</div></div></section>
+
+    <section class="bg-white border border-slate-200 rounded-lg p-4 mb-4">
+      <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
+        <div class="lg:col-span-2">
+          <label class="block text-xs font-medium text-slate-500 mb-1" for="q">Search</label>
+          <input id="q" type="search" placeholder="Actor, target, ID, IP, details…" class="w-full border border-slate-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-500 mb-1" for="actor">Actor</label>
+          <select id="actor" class="w-full border border-slate-300 rounded-md px-3 py-2 bg-white"><option value="">All actors</option><option>Maria Lindqvist</option><option>Daniel Okafor</option><option>Priya Raman</option><option>Tomás Herrera</option><option>Hannah Weber</option><option>System</option></select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-500 mb-1" for="action">Action</label>
+          <select id="action" class="w-full border border-slate-300 rounded-md px-3 py-2 bg-white"><option value="">All actions</option><option>apikey.created</option><option>apikey.revoked</option><option>auth.login_failed</option><option>data.exported</option><option>feature.flag_toggled</option><option>order.refunded</option><option>order.updated</option><option>pricing.updated</option><option>security.mfa_disabled</option><option>settings.updated</option><option>user.created</option><option>user.deactivated</option><option>user.password_reset</option><option>user.role_changed</option></select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-500 mb-1" for="resource">Resource</label>
+          <select id="resource" class="w-full border border-slate-300 rounded-md px-3 py-2 bg-white"><option value="">All resources</option><option>API key</option><option>Data</option><option>Order</option><option>Pricing</option><option>Security</option><option>Settings</option><option>User</option></select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-500 mb-1" for="sev">Severity</label>
+          <select id="sev" class="w-full border border-slate-300 rounded-md px-3 py-2 bg-white">
+            <option value="">All</option><option>info</option><option>warning</option><option>critical</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-500 mb-1" for="from">From</label>
+          <input id="from" type="date" class="w-full border border-slate-300 rounded-md px-3 py-2">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-500 mb-1" for="to">To</label>
+          <input id="to" type="date" class="w-full border border-slate-300 rounded-md px-3 py-2">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-500 mb-1" for="status">Outcome</label>
+          <select id="status" class="w-full border border-slate-300 rounded-md px-3 py-2 bg-white">
+            <option value="">All</option><option>success</option><option>failed</option>
+          </select>
+        </div>
+        <div class="flex items-end gap-2 lg:col-span-3">
+          <div class="flex gap-1" id="presets"><button class="px-3 py-2 border border-slate-300 rounded-md hover:bg-slate-100">Last 24h</button><button class="px-3 py-2 border border-slate-300 rounded-md hover:bg-slate-100">Last 7d</button><button class="px-3 py-2 border border-slate-300 rounded-md hover:bg-slate-100">Last 30d</button></div>
+          <button id="reset" class="ml-auto px-3 py-2 text-blue-700 hover:underline">Reset filters</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="bg-white border border-slate-200 rounded-lg overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-slate-200">
+        <div id="count" class="text-slate-600"><strong class="text-slate-900">180</strong> of 180 events</div>
+        <div class="flex items-center gap-2">
+          <label class="text-slate-500" for="size">Rows</label>
+          <select id="size" class="border border-slate-300 rounded px-2 py-1 bg-white"><option>10</option><option selected="">15</option><option>25</option></select>
+        </div>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left">
+          <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+            <tr id="head"><th class="px-4 py-2.5 font-medium whitespace-nowrap"><button data-k="ts" class="uppercase tracking-wide hover:text-slate-900">Time (UTC) ▼</button></th><th class="px-4 py-2.5 font-medium whitespace-nowrap"><button data-k="actor" class="uppercase tracking-wide hover:text-slate-900">Actor</button></th><th class="px-4 py-2.5 font-medium whitespace-nowrap"><button data-k="action" class="uppercase tracking-wide hover:text-slate-900">Action</button></th><th class="px-4 py-2.5 font-medium whitespace-nowrap"><button data-k="target" class="uppercase tracking-wide hover:text-slate-900">Target</button></th><th class="px-4 py-2.5 font-medium whitespace-nowrap"><button data-k="sev" class="uppercase tracking-wide hover:text-slate-900">Severity</button></th><th class="px-4 py-2.5 font-medium whitespace-nowrap"><button data-k="status" class="uppercase tracking-wide hover:text-slate-900">Outcome</button></th></tr>
+          </thead>
+          <tbody id="body" class="divide-y divide-slate-100">
+   <tr data-id="evt_DBC68" class="cursor-pointer hover:bg-slate-50 " tabindex="0">
+     <td class="px-4 py-2.5 whitespace-nowrap text-slate-600">2026-12-09 16:40:00</td>
+     <td class="px-4 py-2.5 whitespace-nowrap"><div class="font-medium text-slate-900">Maria Lindqvist</div><div class="text-xs text-slate-500">Super Admin</div></td>
+     <td class="px-4 py-2.5"><div class="font-mono text-xs text-slate-800">user.password_reset</div><div class="text-xs text-slate-500">Password reset forced by admin</div></td>
+     <td class="px-4 py-2.5 whitespace-nowrap"><span class="text-xs text-slate-500">User</span><div class="font-mono text-xs">user_4100</div></td>
+     <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700">info</span></td>
+     <td class="px-4 py-2.5"><span class="inline-flex items-center gap-1.5 text-xs text-emerald-700"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>success</span></td>
+   </tr>
+   <tr data-id="evt_DBC63" class="cursor-pointer hover:bg-slate-50 " tabindex="0">
+     <td class="px-4 py-2.5 whitespace-nowrap text-slate-600">2026-12-09 14:57:51</td>
+     <td class="px-4 py-2.5 whitespace-nowrap"><div class="font-medium text-slate-900">Hannah Weber</div><div class="text-xs text-slate-500">Operations</div></td>
+     <td class="px-4 py-2.5"><div class="font-mono text-xs text-slate-800">apikey.created</div><div class="text-xs text-slate-500">API key created with write scope</div></td>
+     <td class="px-4 py-2.5 whitespace-nowrap"><span class="text-xs text-slate-500">API key</span><div class="font-mono text-xs">key_7705</div></td>
+     <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800">warning</span></td>
+     <td class="px-4 py-2.5"><span class="inline-flex items-center gap-1.5 text-xs text-emerald-700"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>success</span></td>
+   </tr>
+   <tr data-id="evt_DBC67" class="cursor-pointer hover:bg-slate-50 " tabindex="0">
+     <td class="px-4 py-2.5 whitespace-nowrap text-slate-600">2026-12-09 14:53:35</td>
+     <td class="px-4 py-2.5 whitespace-nowrap"><div class="font-medium text-slate-900">System</div><div class="text-xs text-slate-500">Automation</div></td>
+     <td class="px-4 py-2.5"><div class="font-mono text-xs text-slate-800">data.exported</div><div class="text-xs text-slate-500">Full customer export downloaded</div></td>
+     <td class="px-4 py-2.5 whitespace-nowrap"><span class="text-xs text-slate-500">Data</span><div class="font-mono text-xs">export_311</div></td>
+     <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">critical</span></td>
+     <td class="px-4 py-2.5"><span class="inline-flex items-center gap-1.5 text-xs text-emerald-700"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>success</span></td>
+   </tr>
+   <tr data-id="evt_DBC55" class="cursor-pointer hover:bg-slate-50 " tabindex="0">
+     <td class="px-4 py-2.5 whitespace-nowrap text-slate-600">2026-12-09 13:23:13</td>
+     <td class="px-4 py-2.5 whitespace-nowrap"><div class="font-medium text-slate-900">Daniel Okafor</div><div class="text-xs text-slate-500">Billing Admin</div></td>
+     <td class="px-4 py-2.5"><div class="font-mono text-xs text-slate-800">pricing.updated</div><div class="text-xs text-slate-500">Plan price changed</div></td>
+     <td class="px-4 py-2.5 whitespace-nowrap"><span class="text-xs text-slate-500">Pricing</span><div class="font-mono text-xs">plan_pro</div></td>
+     <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800">warning</span></td>
+     <td class="px-4 py-2.5"><span class="inline-flex items-center gap-1.5 text-xs text-emerald-700"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>success</span></td>
+   </tr>
+   <tr data-id="evt_DBC62" class="cursor-pointer hover:bg-slate-50 " tabindex="0">
+     <td class="px-4 py-2.5 whitespace-nowrap text-slate-600">2026-12-09 13:05:23</td>
+     <td class="px-4 py-2.5 whitespace-nowrap"><div class="font-medium text-slate-900">Tomás Herrera</div><div class="text-xs text-slate-500">Security Admin</div></td>
+     <td class="px-4 py-2.5"><div class="font-mono text-xs text-slate-800">apikey.revoked</div><div class="text-xs text-slate-500">API key revoked</div></td>
+     <td class="px-4 py-2.5 whitespace-nowrap"><span class="text-xs text-slate-500">API key</span><div class="font-mono text-xs">key_7606</div></td>
+     <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700">info</span></td>
+     <td class="px-4 py-2.5"><span class="inline-flex items-center gap-1.5 text-xs text-emerald-700"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>success</span></td>
+   </tr>
+   <tr data-id="evt_DBC66" class="cursor-pointer hover:bg-slate-50 " tabindex="0">
+     <td class="px-4 py-2.5 whitespace-nowrap text-slate-600">2026-12-09 11:59:09</td>
+     <td class="px-4 py-2.5 whitespace-nowrap"><div class="font-medium text-slate-900">Maria Lindqvist</div><div class="text-xs text-slate-500">Super Admin</div></td>
+     <td class="px-4 py-2.5"><div class="font-mono text-xs text-slate-800">user.created</div><div class="text-xs text-slate-500">Account created</div></td>
+     <td class="px-4 py-2.5 whitespace-nowrap"><span class="text-xs text-slate-500">User</span><div class="font-mono text-xs">user_5002</div></td>
+     <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700">info</span></td>
+     <td class="px-4 py-2.5"><span class="inline-flex items-center gap-1.5 text-xs text-emerald-700"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>success</span></td>
+   </tr>
+   <tr data-id="evt_DBC52" class="cursor-pointer hover:bg-slate-50 " tabindex="0">
+     <td class="px-4 py-2.5 whitespace-nowrap text-slate-600">2026-12-09 11:44:45</td>
+     <td class="px-4 py-2.5 whitespace-nowrap"><div class="font-medium text-slate-900">Maria Lindqvist</div><div class="text-xs text-slate-500">Super Admin</div></td>
+     <td class="px-4 py-2.5"><div class="font-mono text-xs text-slate-800">settings.updated</div><div class="text-xs text-slate-500">Notification settings updated</div></td>
+     <td class="px-4 py-2.5 whitespace-nowrap"><span class="text-xs text-slate-500">Settings</span><div class="font-mono text-xs">settings.notifications</div></td>
+     <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700">info</span></td>
+     <td class="px-4 py-2.5"><span class="inline-flex items-center gap-1.5 text-xs text-emerald-700"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>success</span></td>
+   </tr>
+   <tr data-id="evt_DBC4C" class="cursor-pointer hover:bg-slate-50 " tabindex="0">
+     <td class="px-4 py-2.5 whitespace-nowrap text-slate-600">2026-12-09 11:22:25</td>
+     <td class="px-4 py-2.5 whitespace-nowrap"><div class="font-medium text-slate-900">Hannah Weber</div><div class="text-xs text-slate-500">Operations</div></td>
+     <td class="px-4 py-2.5"><div class="font-mono text-xs text-slate-800">settings.updated</div><div class="text-xs text-slate-500">Notification settings updated</div></td>
+     <td class="px-4 py-2.5 whitespace-nowrap"><span class="text-xs text-slate-500">Settings</span><div class="font-mono text-xs">settings.notifications</div></td>
+     <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700">info</span></td>
+     <td class="px-4 py-2.5"><span class="inline-flex items-center gap-1.5 text-xs text-red-700"><span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>failed</span></td>
+   </tr>
+   <tr data-id="evt_DBC5F" class="cursor-pointer hover:bg-slate-50 " tabindex="0">
+     <td class="px-4 py-2.5 whitespace-nowrap text-slate-600">2026-12-09 11:07:14</td>
+     <td class="px-4 py-2.5 whitespace-nowrap"><div class="font-medium text-slate-900">Maria Lindqvist</div><div class="text-xs text-slate-500">Super Admin</div></td>
+     <td class="px-4 py-2.5"><div class="font-mono text-xs text-slate-800">order.refunded</div><div class="text-xs text-slate-500">Refund issued</div></td>
+     <td class="px-4 py-2.5 whitespace-nowrap"><span class="text-xs text-slate-500">Order</span><div class="font-mono text-xs">ORD-88027</div></td>
+     <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800">warning</span></td>
+     <td class="px-4 py-2.5"><span class="inline-flex items-center gap-1.5 text-xs text-emerald-700"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>success</span></td>
+   </tr>
+   <tr data-id="evt_DBC65" class="cursor-pointer hover:bg-slate-50 " tabindex="0">
+     <td class="px-4 py-2.5 whitespace-nowrap text-slate-600">2026-12-09 10:17:04</td>
+     <td class="px-4 py-2.5 whitespace-nowrap"><div class="font-medium text-slate-900">System</div><div class="text-xs text-slate-500">Automation</div></td>
+     <td class="px-4 py-2.5"><div class="font-mono text-xs text-slate-800">user.password_reset</div><div class="text-xs text-slate-500">Password reset forced by admin</div></td>
+     <td class="px-4 py-2.5 whitespace-nowrap"><span class="text-xs text-slate-500">User</span><div class="font-mono text-xs">user_4103</div></td>
+     <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700">info</span></td>
+     <td class="px-4 py-2.5"><span class="inline-flex items-center gap-1.5 text-xs text-emerald-700"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>success</span></td>
+   </tr>
+   <tr data-id="evt_DBC64" class="cursor-pointer hover:bg-slate-50 " tabindex="0">
+     <td class="px-4 py-2.5 whitespace-nowrap text-slate-600">2026-12-09 09:47:28</td>
+     <td class="px-4 py-2.5 whitespace-nowrap"><div class="font-medium text-slate-900">Tomás Herrera</div><div class="text-xs text-slate-500">Security Admin</div></td>
+     <td class="px-4 py-2.5"><div class="font-mono text-xs text-slate-800">user.role_changed</div><div class="text-xs text-slate-500">Role changed</div></td>
+     <td class="px-4 py-2.5 whitespace-nowrap"><span class="text-xs text-slate-500">User</span><div class="font-mono text-xs">user_4104</div></td>
+     <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800">warning</span></td>
+     <td class="px-4 py-2.5"><span class="inline-flex items-center gap-1.5 text-xs text-emerald-700"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>success</span></td>
+   </tr>
+   <tr data-id="evt_DBC4A" class="cursor-pointer hover:bg-slate-50 " tabindex="0">
+     <td class="px-4 py-2.5 whitespace-nowrap text-slate-600">2026-12-09 08:24:43</td>
+     <td class="px-4 py-2.5 whitespace-nowrap"><div class="font-medium text-slate-900">Hannah Weber</div><div class="text-xs text-slate-500">Operations</div></td>
+     <td class="px-4 py-2.5"><div class="font-mono text-xs text-slate-800">user.deactivated</div><div class="text-xs text-slate-500">Account deactivated</div></td>
+     <td class="px-4 py-2.5 whitespace-nowrap"><span class="text-xs text-slate-500">User</span><div class="font-mono text-xs">user_4130</div></td>
+     <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800">warning</span></td>
+     <td class="px-4 py-2.5"><span class="inline-flex items-center gap-1.5 text-xs text-emerald-700"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>success</span></td>
+   </tr>
+   <tr data-id="evt_DBC58" class="cursor-pointer hover:bg-slate-50 " tabindex="0">
+     <td class="px-4 py-2.5 whitespace-nowrap text-slate-600">2026-12-09 07:41:54</td>
+     <td class="px-4 py-2.5 whitespace-nowrap"><div class="font-medium text-slate-900">Tomás Herrera</div><div class="text-xs text-slate-500">Security Admin</div></td>
+     <td class="px-4 py-2.5"><div class="font-mono text-xs text-slate-800">feature.flag_toggled</div><div class="text-xs text-slate-500">Feature flag toggled</div></td>
+     <td class="px-4 py-2.5 whitespace-nowrap"><span class="text-xs text-slate-500">Settings</span><div class="font-mono text-xs">flag.new_checkout</div></td>
+     <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700">info</span></td>
+     <td class="px-4 py-2.5"><span class="inline-flex items-center gap-1.5 text-xs text-emerald-700"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>success</span></td>
+   </tr>
+   <tr data-id="evt_DBC3E" class="cursor-pointer hover:bg-slate-50 " tabindex="0">
+     <td class="px-4 py-2.5 whitespace-nowrap text-slate-600">2026-12-09 07:34:17</td>
+     <td class="px-4 py-2.5 whitespace-nowrap"><div class="font-medium text-slate-900">Daniel Okafor</div><div class="text-xs text-slate-500">Billing Admin</div></td>
+     <td class="px-4 py-2.5"><div class="font-mono text-xs text-slate-800">order.refunded</div><div class="text-xs text-slate-500">Refund issued</div></td>
+     <td class="px-4 py-2.5 whitespace-nowrap"><span class="text-xs text-slate-500">Order</span><div class="font-mono text-xs">ORD-88126</div></td>
+     <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800">warning</span></td>
+     <td class="px-4 py-2.5"><span class="inline-flex items-center gap-1.5 text-xs text-emerald-700"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>success</span></td>
+   </tr>
+   <tr data-id="evt_DBC5B" class="cursor-pointer hover:bg-slate-50 " tabindex="0">
+     <td class="px-4 py-2.5 whitespace-nowrap text-slate-600">2026-12-09 07:30:23</td>
+     <td class="px-4 py-2.5 whitespace-nowrap"><div class="font-medium text-slate-900">System</div><div class="text-xs text-slate-500">Automation</div></td>
+     <td class="px-4 py-2.5"><div class="font-mono text-xs text-slate-800">pricing.updated</div><div class="text-xs text-slate-500">Plan price changed</div></td>
+     <td class="px-4 py-2.5 whitespace-nowrap"><span class="text-xs text-slate-500">Pricing</span><div class="font-mono text-xs">plan_pro</div></td>
+     <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800">warning</span></td>
+     <td class="px-4 py-2.5"><span class="inline-flex items-center gap-1.5 text-xs text-emerald-700"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>success</span></td>
+   </tr></tbody>
+        </table>
+      </div>
+      <div class="flex items-center justify-between px-4 py-3 border-t border-slate-200">
+        <span id="pageinfo" class="text-slate-500">Page 1 of 12</span>
+        <div class="flex gap-2">
+          <button id="prev" class="px-3 py-1.5 border border-slate-300 rounded-md hover:bg-slate-100 disabled:opacity-40 disabled:hover:bg-white" disabled="">Previous</button>
+          <button id="next" class="px-3 py-1.5 border border-slate-300 rounded-md hover:bg-slate-100 disabled:opacity-40 disabled:hover:bg-white">Next</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- detail drawer -->
+<div id="overlay" class="hidden fixed inset-0 bg-slate-900/40 z-40"></div>
+<aside id="drawer" class="fixed right-0 top-0 h-full w-full max-w-md bg-white shadow-xl z-50 translate-x-full transition-transform overflow-y-auto" aria-hidden="true">
+  <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200 sticky top-0 bg-white">
+    <h2 class="font-semibold text-slate-900">Event details</h2>
+    <button id="close" class="p-1 text-slate-500 hover:text-slate-900" aria-label="Close">✕</button>
+  </div>
+  <div id="detail" class="p-5 space-y-5"></div>
+</aside>
+
+
+
+
+</body></html>

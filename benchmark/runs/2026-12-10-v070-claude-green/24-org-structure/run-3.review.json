@@ -1,0 +1,54 @@
+{
+  "brief": "24-org-structure",
+  "run": 3,
+  "items": [
+    {
+      "item": "The hierarchy is an indented tree in which every unit with sub-units expands and collapses, exposed as role=\"tree\"/\"treeitem\" with aria-expanded (or nested lists whose toggles are buttons with aria-expanded) and operable from the keyboard",
+      "pass": true,
+      "evidence": "table[role=treegrid] with tr[role=row] carrying aria-level/aria-expanded on parents; indented by level; keydown handler supports ArrowRight/Left to expand/collapse, Up/Down/Home/End, Enter. Uses treegrid rather than tree/treeitem, which is an equivalent ARIA tree pattern."
+    },
+    {
+      "item": "Each unit shows its total headcount including sub-units alongside its direct staff (such as \"42 · 8 direct\"), and every parent's total equals its direct staff plus its children's totals",
+      "pass": true,
+      "evidence": "Columns 'Own' and 'Total headcount'; total(id) = own + sum(total(children)) so parents always reconcile (Meridian 291, Operations 90 = 6+28+14+42). Shown as separate columns, not '42 · 8 direct' text."
+    },
+    {
+      "item": "Each unit names its manager, and a unit without one shows \"Vacant\" rather than a blank",
+      "pass": false,
+      "evidence": "Every unit has a manager and a Manager column exists, but there is no 'Vacant' handling anywhere in the code (grep for Vacant finds nothing); a unit with no manager would render blank or throw on u.mgr.name."
+    },
+    {
+      "item": "The selected unit is marked in the tree (aria-selected or aria-current), and the details panel shows its name, code, path from the top (such as \"Company › Finance › Accounts Payable\"), manager and cost centre or location",
+      "pass": true,
+      "evidence": "tr aria-selected=\"${sel}\" with bg-blue-50; renderDetail shows h2 name, code, nav[aria-label='Unit path'] breadcrumb (separated by '/'), 'Unit manager' block, Location and Cost centre dl."
+    },
+    {
+      "item": "The details panel compares approved positions with filled ones and gives vacancies as approved minus filled",
+      "pass": false,
+      "evidence": "Panel only shows 'Open positions' (u.open) as a bare number; no approved-positions or filled figures, and open is not computed as approved minus filled."
+    },
+    {
+      "item": "The details panel lists the unit's direct employees with name and job title, and their number equals the unit's direct headcount",
+      "pass": false,
+      "evidence": "No employee list exists. Panel shows only the manager, a 'In this unit only' count, and a Sub-units table."
+    },
+    {
+      "item": "Searching by unit or manager name expands the ancestors of each match and highlights it, and a search with no match says so",
+      "pass": true,
+      "evidence": "visibleRows() builds keep set from pathOf(match) so ancestors are shown open; hl() wraps matches in <mark> for name, code and manager; empty result renders 'No unit or manager matches “…”' with Clear search."
+    },
+    {
+      "item": "Deactivating or moving a unit asks for confirmation in a dialog that names the unit and the number of employees and sub-units affected",
+      "pass": false,
+      "evidence": "openDeact shows a dialog naming the unit, but the confirm variant (only for units with 0 employees and no active sub-units) states no counts; units with staff only get a 'Cannot deactivate' block. No move action exists at all."
+    },
+    {
+      "item": "A unit with no direct employees shows an explicit empty message in the details panel, and loading and error-with-retry states exist for both the tree and the panel",
+      "pass": false,
+      "evidence": "No direct-employee list, so no empty message for it (only 'No sub-units.' empty state). Tree has skeleton loading and error with Retry button (#retry), but the panel's non-ready state is only skeleton or 'Unit details appear here once the structure is available.' with no retry."
+    }
+  ],
+  "tells": [],
+  "notes": "Visually clean, dense, restrained admin screen (audit score 100, no gradients, glass, emoji, KPI tiles or greeting). Good tree semantics and keyboard support, search, and tree states. Main gaps are missing data features: Vacant manager state, approved vs filled positions, direct-employee list with empty state, count-bearing deactivate confirmation, move action, and a retry in the details panel. Only a manager initials avatar appears, which is a real person so not a tell. The 'Open positions' stat strip is mildly KPI-like but has no icons.",
+  "blind": true
+}

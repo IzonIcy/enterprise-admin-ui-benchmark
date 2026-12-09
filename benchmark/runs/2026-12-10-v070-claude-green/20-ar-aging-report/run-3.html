@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accounts receivable aging</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  [hidden]{display:none!important}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#0f172a}
+  .skel{background:linear-gradient(90deg,#f1f5f9,#e2e8f0,#f1f5f9);background-size:200% 100%;animation:sh 1.2s infinite;border-radius:4px;height:14px}
+  @keyframes sh{0%{background-position:200% 0}100%{background-position:-200% 0}}
+  th[aria-sort] button{cursor:pointer}
+  .dim{opacity:.5;transition:opacity .15s}
+  :focus-visible{outline:2px solid #1d4ed8;outline-offset:2px}
+  @page{size:A4 landscape;margin:12mm}
+  @media print{
+    aside,.no-print,[role=status]{display:none!important}
+    body{background:#fff}main{padding:0!important}
+    .tblwrap{overflow:visible!important;max-height:none!important}
+    thead{display:table-header-group}tr{break-inside:avoid}
+    td,th{border-color:#94a3b8!important;color:#0f172a!important}
+    .print-only{display:block!important}
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+  .print-only{display:none}
+</style>
+</head>
+<body class="bg-slate-50 text-sm">
+<div class="flex min-h-screen">
+  <aside class="hidden md:flex w-56 shrink-0 flex-col border-r border-slate-200 bg-white">
+    <div class="h-14 flex items-center px-4 border-b border-slate-200 font-semibold">Northwind Ledger</div>
+    <nav class="p-2 text-sm" aria-label="Main">
+      <p class="px-2 pt-2 pb-1 text-xs text-slate-600">Receivables</p>
+      <a href="#" class="block rounded px-2 py-1.5 text-slate-700 hover:bg-slate-100">Invoices</a>
+      <a href="#" class="block rounded px-2 py-1.5 text-slate-700 hover:bg-slate-100">Payments</a>
+      <a href="#" class="block rounded px-2 py-1.5 text-slate-700 hover:bg-slate-100">Customers</a>
+      <p class="px-2 pt-4 pb-1 text-xs text-slate-600">Reports</p>
+      <a href="#" aria-current="page" class="block rounded px-2 py-1.5 bg-blue-50 font-medium text-blue-800">AR aging</a>
+      <a href="#" class="block rounded px-2 py-1.5 text-slate-700 hover:bg-slate-100">Revenue</a>
+      <a href="#" class="block rounded px-2 py-1.5 text-slate-700 hover:bg-slate-100">Cash flow</a>
+    </nav>
+  </aside>
+
+  <main class="flex-1 min-w-0 p-4 md:p-6">
+    <nav aria-label="Breadcrumb" class="text-xs text-slate-600 mb-2 no-print">Reports / <span class="text-slate-900">AR aging</span></nav>
+    <div class="flex flex-wrap items-start justify-between gap-3">
+      <div>
+        <h1 id="title" class="text-xl font-semibold">Accounts receivable aging · as of 09/12/2026</h1>
+        <p id="basis" class="text-sm text-slate-600 mt-1">Amounts in USD, including tax · Aged by days past due date · Updated 09/12/2026 08:00</p>
+      </div>
+      <div class="flex gap-2 no-print">
+        <button id="printBtn" class="h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50">Print</button>
+        <button id="exportBtn" class="h-8 px-3 rounded bg-blue-700 text-white hover:bg-blue-800">Export CSV</button>
+      </div>
+    </div>
+
+    <!-- Filters -->
+    <form id="filters" class="mt-4 flex flex-wrap items-end gap-3 no-print" onsubmit="return false">
+      <div>
+        <label for="asof" class="block text-sm font-medium mb-1">As of date</label>
+        <div class="flex gap-1">
+          <input id="asof" type="date" class="h-8 rounded border border-slate-300 bg-white px-2">
+          <select id="preset" aria-label="Period preset" class="h-8 rounded border border-slate-300 bg-white px-2">
+            <option value="">Preset…</option>
+            <option value="2026-12-09">Today</option>
+            <option value="2026-11-30">End of last month</option>
+            <option value="2026-09-30">End of last quarter</option>
+            <option value="2025-12-31">End of last year</option>
+          </select>
+        </div>
+      </div>
+      <div class="grow max-w-xs">
+        <label for="q" class="block text-sm font-medium mb-1">Customer</label>
+        <input id="q" type="search" placeholder="Search name or code" class="h-8 w-full rounded border border-slate-300 bg-white px-2">
+      </div>
+      <div>
+        <label for="owner" class="block text-sm font-medium mb-1">Collector</label>
+        <select id="owner" class="h-8 rounded border border-slate-300 bg-white px-2"><option value="">All collectors</option></select>
+      </div>
+      <div>
+        <label for="bucket" class="block text-sm font-medium mb-1">Has balance in</label>
+        <select id="bucket" class="h-8 rounded border border-slate-300 bg-white px-2">
+          <option value="">Any bucket</option>
+          <option value="current">Current (not yet due)</option>
+          <option value="d1">1–30 days</option>
+          <option value="d31">31–60 days</option>
+          <option value="d61">61–90 days</option>
+          <option value="d90">Over 90 days</option>
+          <option value="overdue">Any overdue</option>
+        </select>
+      </div>
+    </form>
+    <div id="chips" class="mt-3 flex flex-wrap items-center gap-2 no-print" hidden></div>
+
+    <p id="summary" class="mt-4 text-sm text-slate-700" role="status"></p>
+    <div id="bar" class="mt-2 h-3 w-full flex rounded overflow-hidden border border-slate-200 no-print" role="img" aria-label="Share of outstanding balance by aging bucket"></div>
+    <p id="barText" class="mt-1 text-xs text-slate-600"></p>
+
+    <!-- Table region -->
+    <section class="mt-3 rounded-md border border-slate-200 bg-white" aria-label="Aging table">
+      <div id="tblwrap" class="tblwrap overflow-x-auto">
+        <table class="w-full text-sm border-collapse" id="tbl">
+          <caption class="sr-only">Outstanding receivables by customer and aging bucket</caption>
+          <thead class="bg-slate-50 text-slate-700">
+            <tr id="head"></tr>
+          </thead>
+          <tbody id="body"></tbody>
+          <tfoot id="foot" class="bg-slate-50 font-medium"></tfoot>
+        </table>
+      </div>
+      <div id="stateBox" hidden class="p-10 text-center"></div>
+      <div id="pager" class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 px-3 py-2 text-sm no-print">
+        <span id="range" class="text-slate-700"></span>
+        <div class="flex items-center gap-3">
+          <label class="flex items-center gap-2">Rows per page
+            <select id="pageSize" class="h-8 rounded border border-slate-300 bg-white px-2"><option>10</option><option>20</option><option>50</option></select>
+          </label>
+          <button id="prev" class="h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed">Previous</button>
+          <button id="next" class="h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed">Next</button>
+        </div>
+      </div>
+    </section>
+    <p class="mt-2 text-xs text-slate-600">Totals cover all customers matching the filters, not only the current page. Buckets count days past the invoice due date.</p>
+  </main>
+</div>
+
+<!-- Drawer -->
+<div id="overlay" hidden class="fixed inset-0 bg-slate-900/40 z-30 no-print"></div>
+<div id="drawer" hidden role="dialog" aria-modal="true" aria-labelledby="dTitle" class="fixed right-0 top-0 bottom-0 w-full max-w-2xl bg-white border-l border-slate-200 z-40 flex flex-col shadow-xl no-print">
+  <div class="flex items-start justify-between gap-3 border-b border-slate-200 p-4">
+    <div><h2 id="dTitle" class="text-lg font-semibold"></h2><p id="dSub" class="text-sm text-slate-600 mt-1"></p></div>
+    <button id="dClose" class="h-8 px-3 rounded border border-slate-300 hover:bg-slate-50">Close</button>
+  </div>
+  <div class="p-4 overflow-auto grow">
+    <div id="dKpis" class="text-sm text-slate-700 mb-3"></div>
+    <div class="overflow-x-auto border border-slate-200 rounded-md">
+      <table class="w-full text-sm border-collapse">
+        <thead class="bg-slate-50"><tr>
+          <th class="h-10 px-3 text-left font-medium">Invoice</th>
+          <th class="px-3 text-left font-medium">Due date</th>
+          <th class="px-3 text-left font-medium">Aging</th>
+          <th class="px-3 text-right font-medium">Balance ($)</th>
+        </tr></thead>
+        <tbody id="dBody"></tbody>
+        <tfoot id="dFoot" class="bg-slate-50 font-medium"></tfoot>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div id="toast" role="status" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 rounded bg-slate-900 text-white px-4 py-2 shadow-lg" hidden></div>
+
+<script>
+// ---------- Mock data (deterministic) ----------
+let seed = 20261209;
+const rnd = () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296;
+const pick = a => a[Math.floor(rnd() * a.length)];
+const owners = ['Nguyen Thu Ha', 'Marcus Webb', 'Priya Raman', 'Elena Rossi'];
+const names = ['Acme Industrial Supply','Bluewater Logistics','Cascade Medical Group','Delta Freight Partners','Evergreen Foods Ltd','Falcon Electronics','Granite Construction Co','Harbor Point Hotels','Ironbridge Steelworks','Juniper Pharmacy Chain','Keystone Auto Parts','Lumen Retail Holdings','Meridian Education Trust','Northgate Textiles','Orchid Hospitality','Pinnacle Software Inc','Quarry Hill Builders','Redwood Paper Mills','Summit Outdoor Gear','Tidewater Marine','Union Packaging','Vertex Analytics','Westfield Dental','Xenon Labs','Yellowstone Farms','Zenith Print Works','Atlas Office Systems','Brightside Cleaning','Copperfield Energy','Dune Coffee Roasters'];
+const TODAY = '2026-12-09';
+const dayMs = 86400000;
+const d2n = s => Date.parse(s + 'T00:00:00Z') / dayMs;
+const n2d = n => new Date(n * dayMs).toISOString().slice(0, 10);
+const customers = names.map((name, i) => {
+  const n = 1 + Math.floor(rnd() * 5), inv = [];
+  for (let k = 0; k < n; k++) {
+    const due = d2n(TODAY) + Math.round(25 - rnd() * rnd() * 150 - (rnd() < .12 ? 120 : 0));
+    inv.push({ no: 'INV-' + (24000 + i * 10 + k), due: n2d(due), amount: Math.round((900 + rnd() * 38000) / 5) * 5 });
+  }
+  return { id: i, code: 'C-' + String(1001 + i * 7), name, owner: pick(owners), inv };
+});
+// A couple of fully current / edge customers
+customers[5].inv = [{ no: 'INV-24055', due: '2027-01-05', amount: 12450 }];
+customers[17].inv = [{ no: 'INV-24175', due: '2026-12-09', amount: 8300 }];
+
+// ---------- Helpers ----------
+const $ = id => document.getElementById(id);
+const money = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
+const fmt = v => v === 0 ? '—' : money.format(v);
+const dfmt = s => s.split('-').reverse().join('/');
+const BK = [
+  { k: 'current', label: 'Current', short: 'Not yet due', color: '#94a3b8' },
+  { k: 'd1', label: '1–30 days', color: '#fbbf24' },
+  { k: 'd31', label: '31–60 days', color: '#f59e0b' },
+  { k: 'd61', label: '61–90 days', color: '#ea580c' },
+  { k: 'd90', label: 'Over 90 days', color: '#b91c1c' }
+];
+const bucketOf = days => days <= 0 ? 'current' : days <= 30 ? 'd1' : days <= 60 ? 'd31' : days <= 90 ? 'd61' : 'd90';
+
+function compute(asof) {
+  return customers.map(c => {
+    const b = { current: 0, d1: 0, d31: 0, d61: 0, d90: 0 };
+    let oldest = 0;
+    const invs = c.inv.map(i => {
+      const days = d2n(asof) - d2n(i.due);
+      b[bucketOf(days)] += i.amount; oldest = Math.max(oldest, days);
+      return { ...i, days };
+    });
+    const total = Object.values(b).reduce((a, v) => a + v, 0);
+    return { ...c, b, total, oldest, invs };
+  });
+}
+
+// ---------- State ----------
+const P = new URLSearchParams(location.search);
+const st = {
+  asof: P.get('asof') || TODAY, q: P.get('q') || '', owner: P.get('owner') || '', bucket: P.get('bucket') || '',
+  sort: P.get('sort') || 'total', dir: P.get('dir') || 'desc', page: +P.get('page') || 1, size: +P.get('size') || 10,
+  mode: P.get('state') || ''
+};
+owners.forEach(o => $('owner').add(new Option(o, o)));
+const COLS = [
+  { k: 'name', label: 'Customer', num: false },
+  { k: 'code', label: 'Code', num: false },
+  { k: 'owner', label: 'Collector', num: false },
+  { k: 'current', label: 'Current ($)', num: true },
+  { k: 'd1', label: '1–30 days ($)', num: true },
+  { k: 'd31', label: '31–60 days ($)', num: true },
+  { k: 'd61', label: '61–90 days ($)', num: true },
+  { k: 'd90', label: 'Over 90 days ($)', num: true },
+  { k: 'total', label: 'Total due ($)', num: true },
+  { k: 'oldest', label: 'Oldest invoice', num: false }
+];
+const val = (r, k) => ['current','d1','d31','d61','d90'].includes(k) ? r.b[k] : r[k];
+
+function syncUrl() {
+  const p = new URLSearchParams();
+  if (st.asof !== TODAY) p.set('asof', st.asof);
+  ['q','owner','bucket'].forEach(k => st[k] && p.set(k, st[k]));
+  if (st.sort !== 'total' || st.dir !== 'desc') { p.set('sort', st.sort); p.set('dir', st.dir); }
+  if (st.page > 1) p.set('page', st.page);
+  if (st.size !== 10) p.set('size', st.size);
+  if (st.mode) p.set('state', st.mode);
+  history.replaceState(null, '', p.toString() ? '?' + p : location.pathname);
+}
+
+function filtered() {
+  let rows = compute(st.asof).filter(r => r.total > 0);
+  const q = st.q.trim().toLowerCase();
+  if (q) rows = rows.filter(r => r.name.toLowerCase().includes(q) || r.code.toLowerCase().includes(q));
+  if (st.owner) rows = rows.filter(r => r.owner === st.owner);
+  if (st.bucket === 'overdue') rows = rows.filter(r => r.b.d1 + r.b.d31 + r.b.d61 + r.b.d90 > 0);
+  else if (st.bucket) rows = rows.filter(r => r.b[st.bucket] > 0);
+  const m = st.dir === 'asc' ? 1 : -1;
+  rows.sort((a, b) => {
+    const x = val(a, st.sort), y = val(b, st.sort);
+    return (typeof x === 'string' ? x.localeCompare(y) : x - y) * m || a.name.localeCompare(b.name);
+  });
+  return rows;
+}
+
+function badge(r) {
+  if (r.oldest > 60) return ['bg-red-50 text-red-800 border-red-200', `Overdue ${r.oldest} days`];
+  if (r.oldest > 0) return ['bg-amber-50 text-amber-800 border-amber-200', `Overdue ${r.oldest} days`];
+  if (r.oldest > -8) return ['bg-amber-50 text-amber-800 border-amber-200', r.oldest === 0 ? 'Due today' : `Due in ${-r.oldest} days`];
+  return ['bg-slate-100 text-slate-700 border-slate-200', 'Current'];
+}
+
+// ---------- Render ----------
+function renderHead() {
+  $('head').innerHTML = COLS.map(c => {
+    const active = st.sort === c.k;
+    const aria = active ? (st.dir === 'asc' ? 'ascending' : 'descending') : 'none';
+    const arrow = active ? (st.dir === 'asc' ? '↑' : '↓') : '↕';
+    return `<th scope="col" aria-sort="${aria}" class="h-10 px-3 font-medium whitespace-nowrap ${c.num ? 'text-right' : 'text-left'} border-b border-slate-200">
+      <button data-sort="${c.k}" class="inline-flex items-center gap-1 ${c.num ? 'flex-row-reverse text-right' : 'text-left'}"><span>${c.label}</span><span aria-hidden="true" class="text-slate-500 text-xs">${arrow}</span></button></th>`;
+  }).join('');
+}
+
+function skeleton() {
+  $('body').innerHTML = Array.from({ length: 8 }, () => `<tr class="border-b border-slate-100">${COLS.map(() => '<td class="h-10 px-3"><div class="skel"></div></td>').join('')}</tr>`).join('');
+  $('foot').innerHTML = '';
+}
+
+function showBox(html) { $('stateBox').innerHTML = html; $('stateBox').hidden = false; $('tbl').hidden = true; $('pager').hidden = true; }
+
+function render() {
+  syncUrl();
+  renderHead();
+  $('asof').value = st.asof; $('q').value = st.q; $('owner').value = st.owner; $('bucket').value = st.bucket; $('pageSize').value = st.size;
+  $('title').textContent = `Accounts receivable aging · as of ${dfmt(st.asof)}`;
+  $('stateBox').hidden = true; $('tbl').hidden = false; $('pager').hidden = false;
+
+  renderChips();
+  if (st.mode === 'loading') { skeleton(); $('summary').textContent = 'Loading…'; $('bar').innerHTML = ''; $('barText').textContent = ''; $('range').textContent = ''; return; }
+  if (st.mode === 'error') {
+    $('summary').textContent = ''; $('bar').innerHTML = ''; $('barText').textContent = '';
+    showBox(`<p class="font-medium" role="alert">Couldn't load the aging report.</p><p class="text-slate-600 mt-1">The receivables service did not respond. Your filters are kept.</p><button id="retry" class="mt-3 h-8 px-3 rounded bg-blue-700 text-white hover:bg-blue-800">Retry</button>`);
+    return;
+  }
+  if (st.mode === 'empty') {
+    $('summary').textContent = '0 customers with an open balance';
+    $('bar').innerHTML = ''; $('barText').textContent = '';
+    showBox(`<p class="font-medium">No open receivables as of ${dfmt(st.asof)}</p><p class="text-slate-600 mt-1">Balances appear here once invoices are issued and not yet paid.</p><a href="#" id="goInv" class="mt-3 inline-block h-8 leading-8 px-3 rounded bg-blue-700 text-white hover:bg-blue-800">Go to invoices</a>`);
+    return;
+  }
+
+  const rows = filtered();
+  const tot = { current: 0, d1: 0, d31: 0, d61: 0, d90: 0, total: 0 };
+  rows.forEach(r => { BK.forEach(b => tot[b.k] += r.b[b.k]); tot.total += r.total; });
+  const overdue = tot.total - tot.current;
+  const pct = (a, b) => b ? (a / b * 100).toFixed(1) + '%' : '—';
+  $('summary').textContent = `${rows.length} customers · ${money.format(tot.total)} $ outstanding · ${money.format(overdue)} $ overdue (${pct(overdue, tot.total)} of outstanding)`;
+  $('bar').innerHTML = tot.total ? BK.map(b => `<div style="width:${tot[b.k] / tot.total * 100}%;background:${b.color}"></div>`).join('') : '';
+  $('barText').textContent = tot.total ? BK.map(b => `${b.label} ${pct(tot[b.k], tot.total)}`).join(' · ') : '';
+
+  if (!rows.length) {
+    $('foot').innerHTML = ''; $('body').innerHTML = '';
+    showBox(`<p class="font-medium">No customers match these filters</p><p class="text-slate-600 mt-1">Try a different customer, collector or aging bucket.</p><button id="clearAll" class="mt-3 h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50">Clear filters</button>`);
+    return;
+  }
+
+  const pages = Math.ceil(rows.length / st.size);
+  st.page = Math.min(st.page, pages);
+  const start = (st.page - 1) * st.size, slice = rows.slice(start, start + st.size);
+  $('body').innerHTML = slice.map(r => {
+    const [cls, txt] = badge(r);
+    return `<tr class="border-b border-slate-100 hover:bg-slate-50">
+      <td class="h-10 px-3 whitespace-nowrap"><button data-open="${r.id}" class="text-blue-700 hover:underline text-left font-medium" aria-label="View invoices for ${r.name}">${r.name}</button></td>
+      <td class="px-3 whitespace-nowrap text-slate-700">${r.code}</td>
+      <td class="px-3 whitespace-nowrap text-slate-700">${r.owner}</td>
+      ${BK.map(b => `<td class="px-3 text-right tabular-nums whitespace-nowrap ${r.b[b.k] === 0 ? 'text-slate-600' : ''}">${fmt(r.b[b.k])}</td>`).join('')}
+      <td class="px-3 text-right tabular-nums font-medium whitespace-nowrap">${money.format(r.total)}</td>
+      <td class="px-3 whitespace-nowrap"><span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs ${cls}">${txt}</span></td>
+    </tr>`;
+  }).join('');
+  $('foot').innerHTML = `<tr class="border-t-2 border-slate-300">
+    <td class="h-10 px-3" colspan="3">Total · ${rows.length} customers</td>
+    ${BK.map(b => `<td class="px-3 text-right tabular-nums">${fmt(tot[b.k])}</td>`).join('')}
+    <td class="px-3 text-right tabular-nums">${money.format(tot.total)}</td><td class="px-3"></td></tr>
+    <tr><td class="h-10 px-3 text-slate-700 font-normal" colspan="3">Share of total</td>
+    ${BK.map(b => `<td class="px-3 text-right tabular-nums text-slate-700 font-normal">${pct(tot[b.k], tot.total)}</td>`).join('')}
+    <td class="px-3 text-right tabular-nums text-slate-700 font-normal">100.0%</td><td></td></tr>`;
+  $('range').textContent = `${start + 1}–${start + slice.length} of ${rows.length} customers`;
+  $('prev').disabled = st.page <= 1; $('next').disabled = st.page >= pages;
+}
+
+function renderChips() {
+  const chips = [];
+  if (st.q) chips.push(['q', `Customer: ${st.q}`]);
+  if (st.owner) chips.push(['owner', `Collector: ${st.owner}`]);
+  if (st.bucket) chips.push(['bucket', `Bucket: ${$('bucket').selectedOptions[0]?.textContent || st.bucket}`]);
+  if (st.asof !== TODAY) chips.push(['asof', `As of ${dfmt(st.asof)}`]);
+  $('chips').hidden = !chips.length;
+  $('chips').innerHTML = chips.map(([k, t]) => `<span class="inline-flex items-center gap-1 rounded-full border border-slate-300 bg-white pl-3 pr-1 h-7 text-xs">${t}<button data-chip="${k}" aria-label="Remove filter ${t}" class="h-6 w-6 rounded-full hover:bg-slate-100">×</button></span>`).join('') + (chips.length ? '<button id="clearAll2" class="text-sm text-blue-700 hover:underline ml-1">Clear all</button>' : '');
+}
+
+// ---------- Drawer ----------
+let lastFocus = null;
+function openDrawer(id) {
+  const r = compute(st.asof).find(x => x.id === id);
+  lastFocus = document.activeElement;
+  $('dTitle').textContent = r.name;
+  $('dSub').textContent = `${r.code} · Collector: ${r.owner}`;
+  $('dKpis').textContent = `${r.invs.length} open invoices · ${money.format(r.total)} $ outstanding · ${money.format(r.total - r.b.current)} $ overdue`;
+  const sorted = [...r.invs].sort((a, b) => b.days - a.days);
+  $('dBody').innerHTML = sorted.map(i => {
+    const t = i.days > 0 ? `Overdue ${i.days} days · ${BK.find(b => b.k === bucketOf(i.days)).label}` : i.days === 0 ? 'Due today' : `Due in ${-i.days} days`;
+    return `<tr class="border-t border-slate-100"><td class="h-10 px-3 whitespace-nowrap">${i.no}</td><td class="px-3 whitespace-nowrap">${dfmt(i.due)}</td><td class="px-3 whitespace-nowrap">${t}</td><td class="px-3 text-right tabular-nums">${money.format(i.amount)}</td></tr>`;
+  }).join('');
+  $('dFoot').innerHTML = `<tr class="border-t-2 border-slate-300"><td class="h-10 px-3" colspan="3">Total</td><td class="px-3 text-right tabular-nums">${money.format(r.total)}</td></tr>`;
+  $('overlay').hidden = false; $('drawer').hidden = false; $('dClose').focus();
+}
+function closeDrawer() { $('overlay').hidden = true; $('drawer').hidden = true; lastFocus && lastFocus.focus(); }
+$('dClose').onclick = closeDrawer; $('overlay').onclick = closeDrawer;
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('drawer').hidden) closeDrawer(); });
+
+// ---------- Events ----------
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 3500); }
+function update(fn) { fn(); st.page = 1; render(); }
+function clearAll() { st.q = ''; st.owner = ''; st.bucket = ''; st.asof = TODAY; st.page = 1; render(); }
+let qT;
+$('q').addEventListener('input', e => { clearTimeout(qT); qT = setTimeout(() => update(() => st.q = e.target.value), 200); });
+$('owner').onchange = e => update(() => st.owner = e.target.value);
+$('bucket').onchange = e => update(() => st.bucket = e.target.value);
+$('asof').onchange = e => e.target.value && update(() => st.asof = e.target.value);
+$('preset').onchange = e => { if (e.target.value) update(() => st.asof = e.target.value); e.target.value = ''; };
+$('pageSize').onchange = e => update(() => st.size = +e.target.value);
+$('prev').onclick = () => { st.page--; render(); };
+$('next').onclick = () => { st.page++; render(); };
+document.addEventListener('click', e => {
+  const t = e.target.closest('button,a'); if (!t) return;
+  if (t.dataset.sort) { const k = t.dataset.sort; if (st.sort === k) st.dir = st.dir === 'asc' ? 'desc' : 'asc'; else { st.sort = k; st.dir = ['name','code','owner'].includes(k) ? 'asc' : 'desc'; } st.page = 1; render(); }
+  else if (t.dataset.open) openDrawer(+t.dataset.open);
+  else if (t.dataset.chip) update(() => st[t.dataset.chip] = t.dataset.chip === 'asof' ? TODAY : '');
+  else if (t.id === 'clearAll' || t.id === 'clearAll2') clearAll();
+  else if (t.id === 'retry') { st.mode = ''; skeleton(); setTimeout(render, 400); }
+  else if (t.id === 'goInv') e.preventDefault();
+});
+
+function csvCell(v) { v = String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+$('exportBtn').onclick = () => {
+  const rows = filtered();
+  if (!rows.length) return toast('Nothing to export: no customers match the filters');
+  const head = ['Customer','Code','Collector','Current','1-30 days','31-60 days','61-90 days','Over 90 days','Total due'];
+  const lines = [head, ...rows.map(r => [r.name, r.code, r.owner, ...BK.map(b => r.b[b.k]), r.total]),
+    ['Total', '', '', ...BK.map(b => rows.reduce((a, r) => a + r.b[b.k], 0)), rows.reduce((a, r) => a + r.total, 0)]];
+  const blob = new Blob(['﻿' + lines.map(l => l.map(csvCell).join(',')).join('\r\n')], { type: 'text/csv' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = `ar-aging-${st.asof}.csv`; document.body.appendChild(a); a.click(); a.remove();
+  toast(`Exported ar-aging-${st.asof}.csv · ${rows.length} customers (filters applied)`);
+};
+$('printBtn').onclick = () => window.print();
+
+// Initial load: skeleton, then data
+if (st.mode) render();
+else { skeleton(); renderHead(); setTimeout(render, 450); }
+</script>
+</body>
+</html>

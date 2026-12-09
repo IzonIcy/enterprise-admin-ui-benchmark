@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="vi"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accounts receivable aging</title>
+
+<style>
+  [hidden] { display: none !important; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; color: #0f172a; }
+  .tnum { font-variant-numeric: tabular-nums; }
+  .skel { background: #e2e8f0; border-radius: 4px; height: 14px; animation: pulse 1.4s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .5; } }
+  :focus-visible { outline: 2px solid #1d4ed8; outline-offset: 2px; }
+  dialog::backdrop { background: rgba(15,23,42,.4); }
+  .tbl-wrap { max-height: 640px; overflow: auto; }
+  thead th { position: sticky; top: 0; background: #f8fafc; z-index: 1; }
+  tfoot td { position: sticky; bottom: 0; background: #f8fafc; }
+  @page { size: A4 landscape; margin: 12mm; }
+  @media print {
+    aside, .no-print, .toast { display: none !important; }
+    .tbl-wrap { max-height: none; overflow: visible; }
+    thead { display: table-header-group; } tfoot { display: table-row-group; }
+    tr { break-inside: avoid; }
+    thead th, tfoot td { position: static; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    body { background: #fff; }
+  }
+</style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0, 0, 0, 0);white-space:nowrap;border-width:0}.fixed{position:fixed}.bottom-4{bottom:1rem}.right-4{right:1rem}.mb-1{margin-bottom:0.25rem}.mb-2{margin-bottom:0.5rem}.mt-0\.5{margin-top:0.125rem}.mt-1{margin-top:0.25rem}.mt-3{margin-top:0.75rem}.mt-4{margin-top:1rem}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.hidden{display:none}.h-10{height:2.5rem}.h-14{height:3.5rem}.h-4{height:1rem}.h-8{height:2rem}.max-h-\[60vh\]{max-height:60vh}.min-h-screen{min-height:100vh}.w-4{width:1rem}.w-40{width:10rem}.w-56{width:14rem}.w-\[min\(760px\2c 94vw\)\]{width:min(760px,94vw)}.w-full{width:100%}.min-w-0{min-width:0px}.min-w-\[12rem\]{min-width:12rem}.min-w-\[560px\]{min-width:560px}.min-w-\[960px\]{min-width:960px}.max-w-sm{max-width:24rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.border-collapse{border-collapse:collapse}.cursor-pointer{cursor:pointer}.flex-row-reverse{flex-direction:row-reverse}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-end{align-items:flex-end}.items-center{align-items:center}.justify-between{justify-content:space-between}.gap-2{gap:0.5rem}.gap-3{gap:0.75rem}.gap-1{gap:0.25rem}.overflow-auto{overflow:auto}.whitespace-nowrap{white-space:nowrap}.rounded{border-radius:0.25rem}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.rounded-full{border-radius:9999px}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-r{border-right-width:1px}.border-t{border-top-width:1px}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240 / var(--tw-border-opacity, 1))}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225 / var(--tw-border-opacity, 1))}.border-slate-100{--tw-border-opacity:1;border-color:rgb(241 245 249 / var(--tw-border-opacity, 1))}.border-amber-200{--tw-border-opacity:1;border-color:rgb(253 230 138 / var(--tw-border-opacity, 1))}.border-red-200{--tw-border-opacity:1;border-color:rgb(254 202 202 / var(--tw-border-opacity, 1))}.bg-blue-50{--tw-bg-opacity:1;background-color:rgb(239 246 255 / var(--tw-bg-opacity, 1))}.bg-blue-700{--tw-bg-opacity:1;background-color:rgb(29 78 216 / var(--tw-bg-opacity, 1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235 / var(--tw-bg-opacity, 1))}.bg-red-50{--tw-bg-opacity:1;background-color:rgb(254 242 242 / var(--tw-bg-opacity, 1))}.p-0{padding:0px}.p-2{padding:0.5rem}.p-3{padding:0.75rem}.p-4{padding:1rem}.p-6{padding:1.5rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-4{padding-left:1rem;padding-right:1rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-5{padding-top:1.25rem;padding-bottom:1.25rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.pb-1{padding-bottom:0.25rem}.pt-2{padding-top:0.5rem}.pt-4{padding-top:1rem}.text-left{text-align:left}.text-right{text-align:right}.text-base{font-size:1rem;line-height:1.5rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-medium{font-weight:500}.font-semibold{font-weight:600}.text-blue-700{--tw-text-opacity:1;color:rgb(29 78 216 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-amber-800{--tw-text-opacity:1;color:rgb(146 64 14 / var(--tw-text-opacity, 1))}.text-red-800{--tw-text-opacity:1;color:rgb(153 27 27 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.accent-blue-700{accent-color:#1d4ed8}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.hover\:bg-blue-800:hover{--tw-bg-opacity:1;background-color:rgb(30 64 175 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-100:hover{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-50:hover{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.hover\:bg-blue-50:hover{--tw-bg-opacity:1;background-color:rgb(239 246 255 / var(--tw-bg-opacity, 1))}.hover\:text-blue-700:hover{--tw-text-opacity:1;color:rgb(29 78 216 / var(--tw-text-opacity, 1))}.disabled\:bg-slate-50:disabled{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.disabled\:text-slate-500:disabled{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}@media (min-width: 640px){.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}}@media (min-width: 1024px){.lg\:flex{display:flex}}</style></head>
+<body class="bg-slate-50 text-sm text-slate-900">
+<div class="flex min-h-screen">
+  <aside class="hidden lg:flex w-56 shrink-0 flex-col border-r border-slate-200 bg-white" aria-label="Main navigation">
+    <div class="h-14 px-4 flex items-center border-b border-slate-200 font-semibold">Sổ kế toán</div>
+    <nav class="p-2 text-sm">
+      <p class="px-2 pt-2 pb-1 text-xs text-slate-600">Accounting</p>
+      <a href="#" class="block rounded px-2 py-1.5 text-slate-700 hover:bg-slate-100">Invoices</a>
+      <a href="#" class="block rounded px-2 py-1.5 text-slate-700 hover:bg-slate-100">Payments</a>
+      <p class="px-2 pt-4 pb-1 text-xs text-slate-600">Reports</p>
+      <a href="#" aria-current="page" class="block rounded px-2 py-1.5 bg-blue-50 text-blue-700 font-medium">Receivables aging</a>
+      <a href="#" class="block rounded px-2 py-1.5 text-slate-700 hover:bg-slate-100">Payables aging</a>
+      <a href="#" class="block rounded px-2 py-1.5 text-slate-700 hover:bg-slate-100">Revenue</a>
+    </nav>
+  </aside>
+
+  <main class="min-w-0 flex-1 px-4 sm:px-6 py-5">
+    <nav aria-label="Breadcrumb" class="text-xs text-slate-600 mb-1">Reports / Receivables</nav>
+    <header class="flex flex-wrap items-start justify-between gap-3">
+      <div class="min-w-0">
+        <h1 class="text-xl font-semibold" id="title">Receivables aging · as of 30/11/2026</h1>
+        <p class="mt-1 text-slate-600" id="basis">Amounts in VND, VAT included · Aged from invoice due date · Updated 01/12/2026 08:00</p>
+      </div>
+      <div class="flex flex-wrap gap-2 no-print">
+        <button id="btnPrint" class="h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50">Print</button>
+        <button id="btnExport" class="h-8 px-3 rounded bg-blue-700 text-white font-medium hover:bg-blue-800">Export CSV</button>
+      </div>
+    </header>
+
+    <section class="mt-4 rounded-md border border-slate-200 bg-white p-3 no-print" aria-label="Filters">
+      <div class="flex flex-wrap items-end gap-3">
+        <div>
+          <label for="asof" class="block text-sm font-medium mb-1">As-of date</label>
+          <input id="asof" type="date" class="h-8 w-40 rounded border border-slate-300 px-2 tnum">
+        </div>
+        <div>
+          <label for="preset" class="block text-sm font-medium mb-1">Period</label>
+          <select id="preset" class="h-8 rounded border border-slate-300 bg-white px-2">
+            <option value="last">End of last month</option>
+            <option value="prev2">End of 2 months ago</option>
+            <option value="today">Today</option>
+            <option value="custom">Custom date</option>
+          </select>
+        </div>
+        <div class="min-w-[12rem] flex-1 max-w-sm">
+          <label for="q" class="block text-sm font-medium mb-1">Search customer</label>
+          <input id="q" type="search" placeholder="Name or code" class="h-8 w-full rounded border border-slate-300 px-2">
+        </div>
+        <div>
+          <label for="status" class="block text-sm font-medium mb-1">Status</label>
+          <select id="status" class="h-8 rounded border border-slate-300 bg-white px-2">
+            <option value="all">All statuses</option>
+            <option value="hold">Credit hold</option>
+            <option value="overdue">Has overdue balance</option>
+            <option value="current">Current only</option>
+          </select>
+        </div>
+        <label class="inline-flex items-center gap-2 h-8 cursor-pointer">
+          <input id="small" type="checkbox" class="h-4 w-4 accent-blue-700">
+          <span>Show small balances</span>
+        </label>
+      </div>
+      <div id="chips" class="mt-3 flex flex-wrap items-center gap-2" hidden=""></div>
+    </section>
+
+    <p id="summary" class="mt-4 mb-2 text-slate-700" role="status">31 customers · Total balance 2.400.638.001&nbsp;₫ · 5 on credit hold · 2 small balances hidden (under 1.000.000&nbsp;₫)</p>
+
+    <section class="rounded-md border border-slate-200 bg-white" aria-label="Aging table">
+      <div id="errorBox" role="alert" class="p-6" hidden="">
+        <p class="font-medium">Could not load the aging report.</p>
+        <p class="text-slate-600 mt-1">The ledger service did not respond. Nothing was changed.</p>
+        <button id="retry" class="mt-3 h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50">Retry</button>
+      </div>
+      <div id="emptyBox" class="p-6" hidden="">
+        <p class="font-medium" id="emptyTitle"></p>
+        <p class="text-slate-600 mt-1" id="emptyText"></p>
+        <button id="emptyAction" class="mt-3 h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50"></button>
+      </div>
+      <div id="tableBox" class="tbl-wrap">
+        <table class="w-full min-w-[960px] border-collapse">
+          <thead class="border-b border-slate-200">
+            <tr id="headRow"><th scope="col" aria-sort="none" class="h-10 px-3 font-medium text-left">
+        <button data-sort="code" class="inline-flex  items-center gap-1 font-medium hover:text-blue-700">Code<svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 15l5 5 5-5M7 9l5-5 5 5"></path></svg></button></th><th scope="col" aria-sort="none" class="h-10 px-3 font-medium text-left">
+        <button data-sort="name" class="inline-flex  items-center gap-1 font-medium hover:text-blue-700">Customer<svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 15l5 5 5-5M7 9l5-5 5 5"></path></svg></button></th><th scope="col" aria-sort="none" class="h-10 px-3 font-medium text-left">
+        <button data-sort="status" class="inline-flex  items-center gap-1 font-medium hover:text-blue-700">Status<svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 15l5 5 5-5M7 9l5-5 5 5"></path></svg></button></th><th scope="col" aria-sort="none" class="h-10 px-3 font-medium text-right">
+        <button data-sort="cur" class="inline-flex flex-row-reverse text-right items-center gap-1 font-medium hover:text-blue-700">Not yet due<svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 15l5 5 5-5M7 9l5-5 5 5"></path></svg></button></th><th scope="col" aria-sort="none" class="h-10 px-3 font-medium text-right">
+        <button data-sort="b1" class="inline-flex flex-row-reverse text-right items-center gap-1 font-medium hover:text-blue-700">1–30 days<svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 15l5 5 5-5M7 9l5-5 5 5"></path></svg></button></th><th scope="col" aria-sort="none" class="h-10 px-3 font-medium text-right">
+        <button data-sort="b2" class="inline-flex flex-row-reverse text-right items-center gap-1 font-medium hover:text-blue-700">31–60 days<svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 15l5 5 5-5M7 9l5-5 5 5"></path></svg></button></th><th scope="col" aria-sort="none" class="h-10 px-3 font-medium text-right">
+        <button data-sort="b3" class="inline-flex flex-row-reverse text-right items-center gap-1 font-medium hover:text-blue-700">61–90 days<svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 15l5 5 5-5M7 9l5-5 5 5"></path></svg></button></th><th scope="col" aria-sort="none" class="h-10 px-3 font-medium text-right">
+        <button data-sort="b4" class="inline-flex flex-row-reverse text-right items-center gap-1 font-medium hover:text-blue-700">Over 90 days<svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 15l5 5 5-5M7 9l5-5 5 5"></path></svg></button></th><th scope="col" aria-sort="descending" class="h-10 px-3 font-medium text-right">
+        <button data-sort="total" class="inline-flex flex-row-reverse text-right items-center gap-1 font-medium hover:text-blue-700">Total balance (VND)<svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 15l5 5 5-5M7 9l5-5 5 5"></path></svg></button></th><th scope="col" class="h-10 px-3"><span class="sr-only">Actions</span></th></tr>
+          </thead>
+          <tbody id="body"><tr class="border-b border-slate-100 hover:bg-slate-50">
+      <td class="h-10 px-3 whitespace-nowrap text-slate-700">KH007</td>
+      <td class="h-10 px-3 whitespace-nowrap font-medium">Công ty TNHH Dệt may Phương Đông</td>
+      <td class="h-10 px-3 whitespace-nowrap"><span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium bg-red-50 text-red-800 border-red-200">Credit hold</span></td>
+      <td class="h-10 px-3 text-right tnum whitespace-nowrap"><span class="text-slate-500">0</span></td><td class="h-10 px-3 text-right tnum whitespace-nowrap">76.090.000</td><td class="h-10 px-3 text-right tnum whitespace-nowrap">59.396.000</td><td class="h-10 px-3 text-right tnum whitespace-nowrap"><span class="text-slate-500">0</span></td><td class="h-10 px-3 text-right tnum whitespace-nowrap">239.921.000</td>
+      <td class="h-10 px-3 text-right tnum whitespace-nowrap font-medium">375.407.000</td>
+      <td class="h-10 px-3 text-right no-print"><button data-open="KH007" aria-label="View invoices of Công ty TNHH Dệt may Phương Đông" class="h-8 px-2 rounded text-blue-700 hover:bg-blue-50">Invoices</button></td></tr><tr class="border-b border-slate-100 hover:bg-slate-50">
+      <td class="h-10 px-3 whitespace-nowrap text-slate-700">KH024</td>
+      <td class="h-10 px-3 whitespace-nowrap font-medium">Công ty CP Ô tô Trường Hải Plus</td>
+      <td class="h-10 px-3 whitespace-nowrap"><span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium bg-amber-50 text-amber-800 border-amber-200">Overdue</span></td>
+      <td class="h-10 px-3 text-right tnum whitespace-nowrap">131.285.000</td><td class="h-10 px-3 text-right tnum whitespace-nowrap">64.248.000</td><td class="h-10 px-3 text-right tnum whitespace-nowrap">56.906.000</td><td class="h-10 px-3 text-right tnum whitespace-nowrap">100.152.000</td><td class="h-10 px-3 text-right tnum whitespace-nowrap"><span class="text-slate-500">0</span></td>
+      <td class="h-10 px-3 text-right tnum whitespace-nowrap font-medium">352.591.000</td>
+      <td class="h-10 px-3 text-right no-print"><button data-open="KH024" aria-label="View invoices of Công ty CP Ô tô Trường Hải Plus" class="h-8 px-2 rounded text-blue-700 hover:bg-blue-50">Invoices</button></td></tr><tr class="border-b border-slate-100 hover:bg-slate-50">
+      <td class="h-10 px-3 whitespace-nowrap text-slate-700">KH001</td>
+      <td class="h-10 px-3 whitespace-nowrap font-medium">Công ty TNHH Minh Phát</td>
+      <td class="h-10 px-3 whitespace-nowrap"><span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium bg-red-50 text-red-800 border-red-200">Credit hold</span></td>
+      <td class="h-10 px-3 text-right tnum whitespace-nowrap"><span class="text-slate-500">0</span></td><td class="h-10 px-3 text-right tnum whitespace-nowrap"><span class="text-slate-500">0</span></td><td class="h-10 px-3 text-right tnum whitespace-nowrap">130.789.000</td><td class="h-10 px-3 text-right tnum whitespace-nowrap"><span class="text-slate-500">0</span></td><td class="h-10 px-3 text-right tnum whitespace-nowrap">180.489.000</td>
+      <td class="h-10 px-3 text-right tnum whitespace-nowrap font-medium">311.278.000</td>
+      <td class="h-10 px-3 text-right no-print"><button data-open="KH001" aria-label="View invoices of Công ty TNHH Minh Phát" class="h-8 px-2 rounded text-blue-700 hover:bg-blue-50">Invoices</button></td></tr><tr class="border-b border-slate-100 hover:bg-slate-50">
+      <td class="h-10 px-3 whitespace-nowrap text-slate-700">KH003</td>
+      <td class="h-10 px-3 whitespace-nowrap font-medium">Công ty TNHH Xây dựng Hòa Bình</td>
+      <td class="h-10 px-3 whitespace-nowrap"><span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium bg-red-50 text-red-800 border-red-200">Credit hold</span></td>
+      <td class="h-10 px-3 text-right tnum whitespace-nowrap"><span class="text-slate-500">0</span></td><td class="h-10 px-3 text-right tnum whitespace-nowrap">87.806.000</td><td class="h-10 px-3 text-right tnum whitespace-nowrap">18.809.000</td><td class="h-10 px-3 text-right tnum whitespace-nowrap"><span class="text-slate-500">0</span></td><td class="h-10 px-3 text-right tnum whitespace-nowrap">92.157.000</td>
+      <td class="h-10 px-3 text-right tnum whitespace-nowrap font-medium">198.772.000</td>
+      <td class="h-10 px-3 text-right no-print"><button data-open="KH003" aria-label="View invoices of Công ty TNHH Xây dựng Hòa Bình" class="h-8 px-2 rounded text-blue-700 hover:bg-blue-50">Invoices</button></td></tr><tr class="border-b border-slate-100 hover:bg-slate-50">
+      <td class="h-10 px-3 whitespace-nowrap text-slate-700">KH010</td>
+      <td class="h-10 px-3 whitespace-nowrap font-medium">Công ty CP Logistics Đông Á</td>
+      <td class="h-10 px-3 whitespace-nowrap"><span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium bg-amber-50 text-amber-800 border-amber-200">Overdue</span></td>
+      <td class="h-10 px-3 text-right tnum whitespace-nowrap">25.711.000</td><td class="h-10 px-3 text-right tnum whitespace-nowrap"><span class="text-slate-500">0</span></td><td class="h-10 px-3 text-right tnum whitespace-nowrap">68.500.000</td><td class="h-10 px-3 text-right tnum whitespace-nowrap"><span class="text-slate-500">0</span></td><td class="h-10 px-3 text-right tnum whitespace-nowrap">18.964.000</td>
+      <td class="h-10 px-3 text-right tnum whitespace-nowrap font-medium">113.175.000</td>
+      <td class="h-10 px-3 text-right no-print"><button data-open="KH010" aria-label="View invoices of Công ty CP Logistics Đông Á" class="h-8 px-2 rounded text-blue-700 hover:bg-blue-50">Invoices</button></td></tr><tr class="border-b border-slate-100 hover:bg-slate-50">
+      <td class="h-10 px-3 whitespace-nowrap text-slate-700">KH004</td>
+      <td class="h-10 px-3 whitespace-nowrap font-medium">Công ty CP Thực phẩm Việt Hương</td>
+      <td class="h-10 px-3 whitespace-nowrap"><span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium bg-amber-50 text-amber-800 border-amber-200">Overdue</span></td>
+      <td class="h-10 px-3 text-right tnum whitespace-nowrap">36.423.000</td><td class="h-10 px-3 text-right tnum whitespace-nowrap">22.696.000</td><td class="h-10 px-3 text-right tnum whitespace-nowrap">14.435.000</td><td class="h-10 px-3 text-right tnum whitespace-nowrap">29.211.000</td><td class="h-10 px-3 text-right tnum whitespace-nowrap"><span class="text-slate-500">0</span></td>
+      <td class="h-10 px-3 text-right tnum whitespace-nowrap font-medium">102.765.000</td>
+      <td class="h-10 px-3 text-right no-print"><button data-open="KH004" aria-label="View invoices of Công ty CP Thực phẩm Việt Hương" class="h-8 px-2 rounded text-blue-700 hover:bg-blue-50">Invoices</button></td></tr><tr class="border-b border-slate-100 hover:bg-slate-50">
+      <td class="h-10 px-3 whitespace-nowrap text-slate-700">KH015</td>
+      <td class="h-10 px-3 whitespace-nowrap font-medium">Công ty TNHH Thiết bị Y tế Đức Tín</td>
+      <td class="h-10 px-3 whitespace-nowrap"><span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium bg-red-50 text-red-800 border-red-200">Credit hold</span></td>
+      <td class="h-10 px-3 text-right tnum whitespace-nowrap"><span class="text-slate-500">0</span></td><td class="h-10 px-3 text-right tnum whitespace-nowrap"><span class="text-slate-500">0</span></td><td class="h-10 px-3 text-right tnum whitespace-nowrap">42.154.000</td><td class="h-10 px-3 text-right tnum whitespace-nowrap"><span class="text-slate-500">0</span></td><td class="h-10 px-3 text-right tnum whitespace-nowrap">54.578.000</td>
+      <td class="h-10 px-3 text-right tnum whitespace-nowrap font-medium">96.732.000</td>
+      <td class="h-10 px-3 text-right no-print"><button data-open="KH015" aria-label="View invoices of Công ty TNHH Thiết bị Y tế Đức Tín" class="h-8 px-2 rounded text-blue-700 hover:bg-blue-50">Invoices</button></td></tr><tr class="border-b border-slate-100 hover:bg-slate-50">
+      <td class="h-10 px-3 whitespace-nowrap text-slate-700">KH002</td>
+      <td class="h-10 px-3 whitespace-nowrap font-medium">Công ty CP Thương mại Đại Nam</td>
+      <td class="h-10 px-3 whitespace-nowrap"><span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium bg-amber-50 text-amber-800 border-amber-200">Overdue</span></td>
+      <td class="h-10 px-3 text-right tnum whitespace-nowrap"><span class="text-slate-500">0</span></td><td class="h-10 px-3 text-right tnum whitespace-nowrap">53.500.000</td><td class="h-10 px-3 text-right tnum whitespace-nowrap">41.545.000</td><td class="h-10 px-3 text-right tnum whitespace-nowrap"><span class="text-slate-500">0</span></td><td class="h-10 px-3 text-right tnum whitespace-nowrap"><span class="text-slate-500">0</span></td>
+      <td class="h-10 px-3 text-right tnum whitespace-nowrap font-medium">95.045.000</td>
+      <td class="h-10 px-3 text-right no-print"><button data-open="KH002" aria-label="View invoices of Công ty CP Thương mại Đại Nam" class="h-8 px-2 rounded text-blue-700 hover:bg-blue-50">Invoices</button></td></tr><tr class="border-b border-slate-100 hover:bg-slate-50">
+      <td class="h-10 px-3 whitespace-nowrap text-slate-700">KH016</td>
+      <td class="h-10 px-3 whitespace-nowrap font-medium">Công ty CP Vật liệu Xanh</td>
+      <td class="h-10 px-3 whitespace-nowrap"><span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium bg-amber-50 text-amber-800 border-amber-200">Overdue</span></td>
+      <td class="h-10 px-3 text-right tnum whitespace-nowrap"><span class="text-slate-500">0</span></td><td class="h-10 px-3 text-right tnum whitespace-nowrap">30.354.000</td><td class="h-10 px-3 text-right tnum whitespace-nowrap">22.857.000</td><td class="h-10 px-3 text-right tnum whitespace-nowrap">23.700.000</td><td class="h-10 px-3 text-right tnum whitespace-nowrap">11.512.000</td>
+      <td class="h-10 px-3 text-right tnum whitespace-nowrap font-medium">88.423.000</td>
+      <td class="h-10 px-3 text-right no-print"><button data-open="KH016" aria-label="View invoices of Công ty CP Vật liệu Xanh" class="h-8 px-2 rounded text-blue-700 hover:bg-blue-50">Invoices</button></td></tr><tr class="border-b border-slate-100 hover:bg-slate-50">
+      <td class="h-10 px-3 whitespace-nowrap text-slate-700">KH005</td>
+      <td class="h-10 px-3 whitespace-nowrap font-medium">Công ty TNHH Vận tải Sao Mai</td>
+      <td class="h-10 px-3 whitespace-nowrap"><span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium bg-amber-50 text-amber-800 border-amber-200">Overdue</span></td>
+      <td class="h-10 px-3 text-right tnum whitespace-nowrap"><span class="text-slate-500">0</span></td><td class="h-10 px-3 text-right tnum whitespace-nowrap">38.947.000</td><td class="h-10 px-3 text-right tnum whitespace-nowrap">36.229.000</td><td class="h-10 px-3 text-right tnum whitespace-nowrap"><span class="text-slate-500">0</span></td><td class="h-10 px-3 text-right tnum whitespace-nowrap"><span class="text-slate-500">0</span></td>
+      <td class="h-10 px-3 text-right tnum whitespace-nowrap font-medium">75.176.000</td>
+      <td class="h-10 px-3 text-right no-print"><button data-open="KH005" aria-label="View invoices of Công ty TNHH Vận tải Sao Mai" class="h-8 px-2 rounded text-blue-700 hover:bg-blue-50">Invoices</button></td></tr><tr class="border-b border-slate-100 hover:bg-slate-50">
+      <td class="h-10 px-3 whitespace-nowrap text-slate-700">KH027</td>
+      <td class="h-10 px-3 whitespace-nowrap font-medium">Công ty TNHH Hóa chất Đông Dương</td>
+      <td class="h-10 px-3 whitespace-nowrap"><span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium bg-amber-50 text-amber-800 border-amber-200">Overdue</span></td>
+      <td class="h-10 px-3 text-right tnum whitespace-nowrap">23.614.000</td><td class="h-10 px-3 text-right tnum whitespace-nowrap">14.305.000</td><td class="h-10 px-3 text-right tnum whitespace-nowrap"><span class="text-slate-500">0</span></td><td class="h-10 px-3 text-right tnum whitespace-nowrap"><span class="text-slate-500">0</span></td><td class="h-10 px-3 text-right tnum whitespace-nowrap">22.831.000</td>
+      <td class="h-10 px-3 text-right tnum whitespace-nowrap font-medium">60.750.000</td>
+      <td class="h-10 px-3 text-right no-print"><button data-open="KH027" aria-label="View invoices of Công ty TNHH Hóa chất Đông Dương" class="h-8 px-2 rounded text-blue-700 hover:bg-blue-50">Invoices</button></td></tr><tr class="border-b border-slate-100 hover:bg-slate-50">
+      <td class="h-10 px-3 whitespace-nowrap text-slate-700">KH012</td>
+      <td class="h-10 px-3 whitespace-nowrap font-medium">Công ty CP Nhựa Bình Minh</td>
+      <td class="h-10 px-3 whitespace-nowrap"><span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium bg-amber-50 text-amber-800 border-amber-200">Overdue</span></td>
+      <td class="h-10 px-3 text-right tnum whitespace-nowrap"><span class="text-slate-500">0</span></td><td class="h-10 px-3 text-right tnum whitespace-nowrap">31.316.000</td><td class="h-10 px-3 text-right tnum whitespace-nowrap">29.219.000</td><td class="h-10 px-3 text-right tnum whitespace-nowrap"><span class="text-slate-500">0</span></td><td class="h-10 px-3 text-right tnum whitespace-nowrap"><span class="text-slate-500">0</span></td>
+      <td class="h-10 px-3 text-right tnum whitespace-nowrap font-medium">60.535.000</td>
+      <td class="h-10 px-3 text-right no-print"><button data-open="KH012" aria-label="View invoices of Công ty CP Nhựa Bình Minh" class="h-8 px-2 rounded text-blue-700 hover:bg-blue-50">Invoices</button></td></tr><tr class="border-b border-slate-100 hover:bg-slate-50">
+      <td class="h-10 px-3 whitespace-nowrap text-slate-700">KH102</td>
+      <td class="h-10 px-3 whitespace-nowrap font-medium">Công ty TNHH Ngưỡng Biên B (vượt 50 triệu)</td>
+      <td class="h-10 px-3 whitespace-nowrap"><span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium bg-red-50 text-red-800 border-red-200">Credit hold</span></td>
+      <td class="h-10 px-3 text-right tnum whitespace-nowrap"><span class="text-slate-500">0</span></td><td class="h-10 px-3 text-right tnum whitespace-nowrap">4.000.000</td><td class="h-10 px-3 text-right tnum whitespace-nowrap"><span class="text-slate-500">0</span></td><td class="h-10 px-3 text-right tnum whitespace-nowrap"><span class="text-slate-500">0</span></td><td class="h-10 px-3 text-right tnum whitespace-nowrap">50.000.001</td>
+      <td class="h-10 px-3 text-right tnum whitespace-nowrap font-medium">54.000.001</td>
+      <td class="h-10 px-3 text-right no-print"><button data-open="KH102" aria-label="View invoices of Công ty TNHH Ngưỡng Biên B (vượt 50 triệu)" class="h-8 px-2 rounded text-blue-700 hover:bg-blue-50">Invoices</button></td></tr><tr class="border-b border-slate-100 hover:bg-slate-50">
+      <td class="h-10 px-3 whitespace-nowrap text-slate-700">KH101</td>
+      <td class="h-10 px-3 whitespace-nowrap font-medium">Công ty TNHH Ngưỡng Biên A (đúng 50 triệu quá hạn &gt;90)</td>
+      <td class="h-10 px-3 whitespace-nowrap"><span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium bg-amber-50 text-amber-800 border-amber-200">Overdue</span></td>
+      <td class="h-10 px-3 text-right tnum whitespace-nowrap"><span class="text-slate-500">0</span></td><td class="h-10 px-3 text-right tnum whitespace-nowrap"><span class="text-slate-500">0</span></td><td class="h-10 px-3 text-right tnum whitespace-nowrap"><span class="text-slate-500">0</span></td><td class="h-10 px-3 text-right tnum whitespace-nowrap"><span class="text-slate-500">0</span></td><td class="h-10 px-3 text-right tnum whitespace-nowrap">50.000.000</td>
+      <td class="h-10 px-3 text-right tnum whitespace-nowrap font-medium">50.000.000</td>
+      <td class="h-10 px-3 text-right no-print"><button data-open="KH101" aria-label="View invoices of Công ty TNHH Ngưỡng Biên A (đúng 50 triệu quá hạn &gt;90)" class="h-8 px-2 rounded text-blue-700 hover:bg-blue-50">Invoices</button></td></tr><tr class="border-b border-slate-100 hover:bg-slate-50">
+      <td class="h-10 px-3 whitespace-nowrap text-slate-700">KH019</td>
+      <td class="h-10 px-3 whitespace-nowrap font-medium">Công ty TNHH Phân phối Nam Việt</td>
+      <td class="h-10 px-3 whitespace-nowrap"><span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium bg-amber-50 text-amber-800 border-amber-200">Overdue</span></td>
+      <td class="h-10 px-3 text-right tnum whitespace-nowrap">7.627.000</td><td class="h-10 px-3 text-right tnum whitespace-nowrap">16.683.000</td><td class="h-10 px-3 text-right tnum whitespace-nowrap">21.236.000</td><td class="h-10 px-3 text-right tnum whitespace-nowrap"><span class="text-slate-500">0</span></td><td class="h-10 px-3 text-right tnum whitespace-nowrap"><span class="text-slate-500">0</span></td>
+      <td class="h-10 px-3 text-right tnum whitespace-nowrap font-medium">45.546.000</td>
+      <td class="h-10 px-3 text-right no-print"><button data-open="KH019" aria-label="View invoices of Công ty TNHH Phân phối Nam Việt" class="h-8 px-2 rounded text-blue-700 hover:bg-blue-50">Invoices</button></td></tr><tr class="border-b border-slate-100 hover:bg-slate-50">
+      <td class="h-10 px-3 whitespace-nowrap text-slate-700">KH006</td>
+      <td class="h-10 px-3 whitespace-nowrap font-medium">Công ty CP Điện máy Thành Công</td>
+      <td class="h-10 px-3 whitespace-nowrap"><span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium bg-amber-50 text-amber-800 border-amber-200">Overdue</span></td>
+      <td class="h-10 px-3 text-right tnum whitespace-nowrap">18.369.000</td><td class="h-10 px-3 text-right tnum whitespace-nowrap">20.226.000</td><td class="h-10 px-3 text-right tnum whitespace-nowrap">6.764.000</td><td class="h-10 px-3 text-right tnum whitespace-nowrap"><span class="text-slate-500">0</span></td><td class="h-10 px-3 text-right tnum whitespace-nowrap"><span class="text-slate-500">0</span></td>
+      <td class="h-10 px-3 text-right tnum whitespace-nowrap font-medium">45.359.000</td>
+      <td class="h-10 px-3 text-right no-print"><button data-open="KH006" aria-label="View invoices of Công ty CP Điện máy Thành Công" class="h-8 px-2 rounded text-blue-700 hover:bg-blue-50">Invoices</button></td></tr><tr class="border-b border-slate-100 hover:bg-slate-50">
+      <td class="h-10 px-3 whitespace-nowrap text-slate-700">KH022</td>
+      <td class="h-10 px-3 whitespace-nowrap font-medium">Công ty CP Thủy sản Cửu Long</td>
+      <td class="h-10 px-3 whitespace-nowrap"><span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium bg-amber-50 text-amber-800 border-amber-200">Overdue</span></td>
+      <td class="h-10 px-3 text-right tnum whitespace-nowrap"><span class="text-slate-500">0</span></td><td class="h-10 px-3 text-right tnum whitespace-nowrap">7.837.000</td><td class="h-10 px-3 text-right tnum whitespace-nowrap"><span class="text-slate-500">0</span></td><td class="h-10 px-3 text-right tnum whitespace-nowrap"><span class="text-slate-500">0</span></td><td class="h-10 px-3 text-right tnum whitespace-nowrap">26.262.000</td>
+      <td class="h-10 px-3 text-right tnum whitespace-nowrap font-medium">34.099.000</td>
+      <td class="h-10 px-3 text-right no-print"><button data-open="KH022" aria-label="View invoices of Công ty CP Thủy sản Cửu Long" class="h-8 px-2 rounded text-blue-700 hover:bg-blue-50">Invoices</button></td></tr><tr class="border-b border-slate-100 hover:bg-slate-50">
+      <td class="h-10 px-3 whitespace-nowrap text-slate-700">KH009</td>
+      <td class="h-10 px-3 whitespace-nowrap font-medium">Công ty TNHH Nội thất An Cư</td>
+      <td class="h-10 px-3 whitespace-nowrap"><span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium bg-amber-50 text-amber-800 border-amber-200">Overdue</span></td>
+      <td class="h-10 px-3 text-right tnum whitespace-nowrap">10.438.000</td><td class="h-10 px-3 text-right tnum whitespace-nowrap">6.013.000</td><td class="h-10 px-3 text-right tnum whitespace-nowrap">16.901.000</td><td class="h-10 px-3 text-right tnum whitespace-nowrap"><span class="text-slate-500">0</span></td><td class="h-10 px-3 text-right tnum whitespace-nowrap"><span class="text-slate-500">0</span></td>
+      <td class="h-10 px-3 text-right tnum whitespace-nowrap font-medium">33.352.000</td>
+      <td class="h-10 px-3 text-right no-print"><button data-open="KH009" aria-label="View invoices of Công ty TNHH Nội thất An Cư" class="h-8 px-2 rounded text-blue-700 hover:bg-blue-50">Invoices</button></td></tr><tr class="border-b border-slate-100 hover:bg-slate-50">
+      <td class="h-10 px-3 whitespace-nowrap text-slate-700">KH011</td>
+      <td class="h-10 px-3 whitespace-nowrap font-medium">Công ty TNHH Cơ khí Tân Tiến</td>
+      <td class="h-10 px-3 whitespace-nowrap"><span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium bg-amber-50 text-amber-800 border-amber-200">Overdue</span></td>
+      <td class="h-10 px-3 text-right tnum whitespace-nowrap">10.895.000</td><td class="h-10 px-3 text-right tnum whitespace-nowrap">5.455.000</td><td class="h-10 px-3 text-right tnum whitespace-nowrap">7.262.000</td><td class="h-10 px-3 text-right tnum whitespace-nowrap"><span class="text-slate-500">0</span></td><td class="h-10 px-3 text-right tnum whitespace-nowrap">7.693.000</td>
+      <td class="h-10 px-3 text-right tnum whitespace-nowrap font-medium">31.305.000</td>
+      <td class="h-10 px-3 text-right no-print"><button data-open="KH011" aria-label="View invoices of Công ty TNHH Cơ khí Tân Tiến" class="h-8 px-2 rounded text-blue-700 hover:bg-blue-50">Invoices</button></td></tr><tr class="border-b border-slate-100 hover:bg-slate-50">
+      <td class="h-10 px-3 whitespace-nowrap text-slate-700">KH025</td>
+      <td class="h-10 px-3 whitespace-nowrap font-medium">Công ty TNHH Siêu thị Bách Hóa Mới</td>
+      <td class="h-10 px-3 whitespace-nowrap"><span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium bg-amber-50 text-amber-800 border-amber-200">Overdue</span></td>
+      <td class="h-10 px-3 text-right tnum whitespace-nowrap"><span class="text-slate-500">0</span></td><td class="h-10 px-3 text-right tnum whitespace-nowrap"><span class="text-slate-500">0</span></td><td class="h-10 px-3 text-right tnum whitespace-nowrap">14.642.000</td><td class="h-10 px-3 text-right tnum whitespace-nowrap">14.973.000</td><td class="h-10 px-3 text-right tnum whitespace-nowrap"><span class="text-slate-500">0</span></td>
+      <td class="h-10 px-3 text-right tnum whitespace-nowrap font-medium">29.615.000</td>
+      <td class="h-10 px-3 text-right no-print"><button data-open="KH025" aria-label="View invoices of Công ty TNHH Siêu thị Bách Hóa Mới" class="h-8 px-2 rounded text-blue-700 hover:bg-blue-50">Invoices</button></td></tr><tr class="border-b border-slate-100 hover:bg-slate-50">
+      <td class="h-10 px-3 whitespace-nowrap text-slate-700">KH028</td>
+      <td class="h-10 px-3 whitespace-nowrap font-medium">Công ty CP Đầu tư Phú Gia</td>
+      <td class="h-10 px-3 whitespace-nowrap"><span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium bg-amber-50 text-amber-800 border-amber-200">Overdue</span></td>
+      <td class="h-10 px-3 text-right tnum whitespace-nowrap">12.317.000</td><td class="h-10 px-3 text-right tnum whitespace-nowrap">17.018.000</td><td class="h-10 px-3 text-right tnum whitespace-nowrap"><span class="text-slate-500">0</span></td><td class="h-10 px-3 text-right tnum whitespace-nowrap"><span class="text-slate-500">0</span></td><td class="h-10 px-3 text-right tnum whitespace-nowrap"><span class="text-slate-500">0</span></td>
+      <td class="h-10 px-3 text-right tnum whitespace-nowrap font-medium">29.335.000</td>
+      <td class="h-10 px-3 text-right no-print"><button data-open="KH028" aria-label="View invoices of Công ty CP Đầu tư Phú Gia" class="h-8 px-2 rounded text-blue-700 hover:bg-blue-50">Invoices</button></td></tr><tr class="border-b border-slate-100 hover:bg-slate-50">
+      <td class="h-10 px-3 whitespace-nowrap text-slate-700">KH018</td>
+      <td class="h-10 px-3 whitespace-nowrap font-medium">Công ty CP Bao bì Tân Hiệp</td>
+      <td class="h-10 px-3 whitespace-nowrap"><span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium bg-amber-50 text-amber-800 border-amber-200">Overdue</span></td>
+      <td class="h-10 px-3 text-right tnum whitespace-nowrap">11.652.000</td><td class="h-10 px-3 text-right tnum whitespace-nowrap">15.274.000</td><td class="h-10 px-3 text-right tnum whitespace-nowrap"><span class="text-slate-500">0</span></td><td class="h-10 px-3 text-right tnum whitespace-nowrap"><span class="text-slate-500">0</span></td><td class="h-10 px-3 text-right tnum whitespace-nowrap"><span class="text-slate-500">0</span></td>
+      <td class="h-10 px-3 text-right tnum whitespace-nowrap font-medium">26.926.000</td>
+      <td class="h-10 px-3 text-right no-print"><button data-open="KH018" aria-label="View invoices of Công ty CP Bao bì Tân Hiệp" class="h-8 px-2 rounded text-blue-700 hover:bg-blue-50">Invoices</button></td></tr><tr class="border-b border-slate-100 hover:bg-slate-50">
+      <td class="h-10 px-3 whitespace-nowrap text-slate-700">KH017</td>
+      <td class="h-10 px-3 whitespace-nowrap font-medium">Công ty TNHH Điện lạnh Hải Âu</td>
+      <td class="h-10 px-3 whitespace-nowrap"><span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium bg-amber-50 text-amber-800 border-amber-200">Overdue</span></td>
+      <td class="h-10 px-3 text-right tnum whitespace-nowrap"><span class="text-slate-500">0</span></td><td class="h-10 px-3 text-right tnum whitespace-nowrap">7.262.000</td><td class="h-10 px-3 text-right tnum whitespace-nowrap">15.920.000</td><td class="h-10 px-3 text-right tnum whitespace-nowrap"><span class="text-slate-500">0</span></td><td class="h-10 px-3 text-right tnum whitespace-nowrap"><span class="text-slate-500">0</span></td>
+      <td class="h-10 px-3 text-right tnum whitespace-nowrap font-medium">23.182.000</td>
+      <td class="h-10 px-3 text-right no-print"><button data-open="KH017" aria-label="View invoices of Công ty TNHH Điện lạnh Hải Âu" class="h-8 px-2 rounded text-blue-700 hover:bg-blue-50">Invoices</button></td></tr><tr class="border-b border-slate-100 hover:bg-slate-50">
+      <td class="h-10 px-3 whitespace-nowrap text-slate-700">KH008</td>
+      <td class="h-10 px-3 whitespace-nowrap font-medium">Công ty CP Dược phẩm Hà Thanh</td>
+      <td class="h-10 px-3 whitespace-nowrap"><span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium bg-amber-50 text-amber-800 border-amber-200">Overdue</span></td>
+      <td class="h-10 px-3 text-right tnum whitespace-nowrap"><span class="text-slate-500">0</span></td><td class="h-10 px-3 text-right tnum whitespace-nowrap">4.196.000</td><td class="h-10 px-3 text-right tnum whitespace-nowrap">9.991.000</td><td class="h-10 px-3 text-right tnum whitespace-nowrap"><span class="text-slate-500">0</span></td><td class="h-10 px-3 text-right tnum whitespace-nowrap">5.288.000</td>
+      <td class="h-10 px-3 text-right tnum whitespace-nowrap font-medium">19.475.000</td>
+      <td class="h-10 px-3 text-right no-print"><button data-open="KH008" aria-label="View invoices of Công ty CP Dược phẩm Hà Thanh" class="h-8 px-2 rounded text-blue-700 hover:bg-blue-50">Invoices</button></td></tr><tr class="border-b border-slate-100 hover:bg-slate-50">
+      <td class="h-10 px-3 whitespace-nowrap text-slate-700">KH013</td>
+      <td class="h-10 px-3 whitespace-nowrap font-medium">Công ty TNHH In ấn Kim Long</td>
+      <td class="h-10 px-3 whitespace-nowrap"><span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium bg-amber-50 text-amber-800 border-amber-200">Overdue</span></td>
+      <td class="h-10 px-3 text-right tnum whitespace-nowrap"><span class="text-slate-500">0</span></td><td class="h-10 px-3 text-right tnum whitespace-nowrap">6.176.000</td><td class="h-10 px-3 text-right tnum whitespace-nowrap">2.899.000</td><td class="h-10 px-3 text-right tnum whitespace-nowrap">3.271.000</td><td class="h-10 px-3 text-right tnum whitespace-nowrap">2.088.000</td>
+      <td class="h-10 px-3 text-right tnum whitespace-nowrap font-medium">14.434.000</td>
+      <td class="h-10 px-3 text-right no-print"><button data-open="KH013" aria-label="View invoices of Công ty TNHH In ấn Kim Long" class="h-8 px-2 rounded text-blue-700 hover:bg-blue-50">Invoices</button></td></tr></tbody>
+          <tfoot id="foot"><tr class="border-t border-slate-300 font-medium"><td colspan="3" class="h-10 px-3">Total · all 31 matching customers</td><td class="h-10 px-3 text-right tnum whitespace-nowrap">295.522.000</td><td class="h-10 px-3 text-right tnum whitespace-nowrap">539.416.000</td><td class="h-10 px-3 text-right tnum whitespace-nowrap">628.356.000</td><td class="h-10 px-3 text-right tnum whitespace-nowrap">173.452.000</td><td class="h-10 px-3 text-right tnum whitespace-nowrap">763.892.001</td><td class="h-10 px-3 text-right tnum whitespace-nowrap">2.400.638.001</td><td></td></tr></tfoot>
+        </table>
+      </div>
+      <div id="pager" class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 px-3 py-2 no-print">
+        <p id="range" class="text-slate-700 tnum">1–25 of 31</p>
+        <div class="flex items-center gap-3">
+          <label class="flex items-center gap-2">Rows per page
+            <select id="pageSize" class="h-8 rounded border border-slate-300 bg-white px-2"><option>10</option><option selected="">25</option><option>50</option></select>
+          </label>
+          <button id="prev" class="h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50 disabled:text-slate-500 disabled:bg-slate-50" disabled="">Previous</button>
+          <button id="next" class="h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50 disabled:text-slate-500 disabled:bg-slate-50">Next</button>
+        </div>
+      </div>
+    </section>
+    <p class="mt-3 text-xs text-slate-600">Credit hold: over-90-days balance above 50.000.000 ₫. Balances under 1.000.000 ₫ are hidden unless "Show small balances" is on. Only invoices issued on or before the as-of date are included.</p>
+  </main>
+</div>
+
+<dialog id="dlg" aria-labelledby="dlgTitle" class="rounded-lg p-0 w-[min(760px,94vw)] border border-slate-200">
+  <div class="p-4">
+    <div class="flex items-start justify-between gap-3">
+      <div class="min-w-0"><h2 id="dlgTitle" class="text-base font-semibold"></h2><p id="dlgSub" class="text-slate-600 mt-0.5"></p></div>
+      <button id="dlgClose" class="h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50">Close</button>
+    </div>
+    <div class="mt-3 overflow-auto max-h-[60vh]">
+      <table class="w-full min-w-[560px] border-collapse">
+        <thead><tr class="border-b border-slate-200 bg-slate-50 text-left">
+          <th scope="col" class="h-10 px-3 font-medium">Invoice</th>
+          <th scope="col" class="h-10 px-3 font-medium">Due date</th>
+          <th scope="col" class="h-10 px-3 font-medium">Overdue</th>
+          <th scope="col" class="h-10 px-3 font-medium">Bucket</th>
+          <th scope="col" class="h-10 px-3 font-medium text-right">Open amount (VND)</th>
+        </tr></thead>
+        <tbody id="dlgBody"></tbody>
+      </table>
+    </div>
+  </div>
+</dialog>
+<div id="toast" class="toast fixed bottom-4 right-4 rounded-md bg-slate-900 text-white px-4 py-2 shadow-lg" role="status" hidden=""></div>
+
+
+
+
+</body></html>

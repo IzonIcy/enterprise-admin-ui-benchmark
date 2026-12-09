@@ -1,0 +1,54 @@
+{
+  "brief": "21-payslip-print",
+  "run": 1,
+  "items": [
+    {
+      "item": "The slip identifies the employer (company name and tax code or address), the employee (full name, employee ID, department, job title) and the pay period together with its payment date",
+      "pass": true,
+      "evidence": "Nimbus Technologies Inc., address + 'Employer tax ID (EIN): 84-3291005'; Full name Sarah Mitchell, EMP-00482, Department, Position; 'Pay period 01–31 Oct 2026', 'Payment date 05 Nov 2026'."
+    },
+    {
+      "item": "Earnings are itemised — basic salary with its proration (such as \"21 / 22 working days\"), each allowance, and overtime as hours × rate — and Gross pay equals the sum of the earnings lines",
+      "pass": false,
+      "evidence": "Basic salary row has no proration text ('Basic salary' only). Allowances and 'Overtime (8.0 hrs × $45.63/hr)' present; gross 7,615.00 = 6500+500+150+100+365. Overtime 8×45.63=365.04 but shows 365.00."
+    },
+    {
+      "item": "Deductions show the employee's social, health and unemployment insurance (each with its rate and contribution base) and personal income tax (with the taxable income it was computed on) apart from other deductions such as salary advances, and Total deductions equals their sum",
+      "pass": false,
+      "evidence": "Social security (6.20%), Medicare (1.45%) show rates but no contribution base; no unemployment insurance; Federal/State income tax rows show no taxable income. No separate 'other deductions' grouping. Total 2,671.30 does equal the sum."
+    },
+    {
+      "item": "Net pay equals Gross pay minus Total deductions to the last unit and is the most prominent figure on the slip",
+      "pass": true,
+      "evidence": "7,615.00 − 2,671.30 = $4,943.70 in .net-pay-box; 'text-xl font-semibold text-blue-700' is the largest, coloured figure, with in-words line."
+    },
+    {
+      "item": "Amounts line up on the right with fixed-width digits and thousand separators, the currency is named, and decimals suit the currency (none for VND, two for USD) throughout",
+      "pass": true,
+      "evidence": "td.text-right.tabular-nums, headers 'Current (USD)', all amounts two decimals with commas; audit numericCells misaligned 0, nonTabular 0."
+    },
+    {
+      "item": "Earnings and deductions are marked up as tables with header cells or as dt/dd label–value pairs, so a screen reader announces each amount together with its label",
+      "pass": true,
+      "evidence": "<table> with <th scope=\"col\"> headers and <th scope=\"row\"> on Gross pay / Total deductions tfoot rows; body rows use td labels in first column."
+    },
+    {
+      "item": "A Print button is present, and the print stylesheet hides the app's sidebar, top bar and buttons, sets an A4 page with @page and keeps the earnings and deductions blocks from splitting across pages",
+      "pass": false,
+      "evidence": "Print button onclick=window.print(); '@page { size: A4 }'; header has .no-print. But break-inside:avoid applies only to tr, .totals, .parties, .net-pay-box — the Earnings and Deductions sections/tables themselves can split."
+    },
+    {
+      "item": "The bank account number is masked except for its last four digits, and the slip carries a \"Confidential\" marking that also appears when printed",
+      "pass": false,
+      "evidence": "Account number '**** **** **** 4821' is masked, but the word 'Confidential' appears nowhere in the page."
+    },
+    {
+      "item": "A period selector switches between months and the heading names the month shown; a month without a payslip shows a message saying so rather than zeros, and loading and error-with-retry states are built in",
+      "pass": false,
+      "evidence": "No selector, no script at all (only tailwind CDN); month is hard-coded 'October 2026'; no empty, loading or error/retry states."
+    }
+  ],
+  "tells": [],
+  "notes": "Clean, restrained, printable document layout with no template tells (no gradients, glass, emoji, KPI tiles, sidebar). Fails are functional gaps: no proration, contribution bases, taxable income, unemployment insurance, Confidential marking, period selector/states, and sections not protected from splitting in print. Overtime arithmetic is off by 0.04. The h1 appears twice (sr-only and visible). Employee dt/dd pairs sit in a div grid without a dl wrapper. Tailwind loaded from CDN. Duplicate Print and Download PDF buttons both call window.print().",
+  "blind": true
+}

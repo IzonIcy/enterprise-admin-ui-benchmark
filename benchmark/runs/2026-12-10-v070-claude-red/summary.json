@@ -1,0 +1,2105 @@
+{
+  "overall": {
+    "runs": 36,
+    "medianScore": 73,
+    "medianViolations": 4,
+    "hardCleanPct": 31,
+    "rules": {
+      "font-size-base": {
+        "violated": 14,
+        "applicable": 36,
+        "pct": 39
+      },
+      "type-scale": {
+        "violated": 3,
+        "applicable": 36,
+        "pct": 8
+      },
+      "radius-scale": {
+        "violated": 11,
+        "applicable": 36,
+        "pct": 31
+      },
+      "table-row-height": {
+        "violated": 4,
+        "applicable": 22,
+        "pct": 18
+      },
+      "table-row-two-line": {
+        "violated": 14,
+        "applicable": 22,
+        "pct": 64
+      },
+      "numeric-align": {
+        "violated": 4,
+        "applicable": 14,
+        "pct": 29
+      },
+      "tabular-nums": {
+        "violated": 4,
+        "applicable": 14,
+        "pct": 29
+      },
+      "table-above-fold": {
+        "violated": 1,
+        "applicable": 16,
+        "pct": 6
+      },
+      "row-header": {
+        "violated": 3,
+        "applicable": 3,
+        "pct": 100
+      },
+      "pagination": {
+        "violated": 6,
+        "applicable": 6,
+        "pct": 100
+      },
+      "icon-button-name": {
+        "violated": 0,
+        "applicable": 36,
+        "pct": 0
+      },
+      "slot-name": {
+        "violated": 0,
+        "applicable": 0,
+        "pct": null
+      },
+      "target-size": {
+        "violated": 0,
+        "applicable": 36,
+        "pct": 0
+      },
+      "text-contrast": {
+        "violated": 27,
+        "applicable": 36,
+        "pct": 75
+      },
+      "no-gradient": {
+        "violated": 0,
+        "applicable": 36,
+        "pct": 0
+      },
+      "no-backdrop-blur": {
+        "violated": 0,
+        "applicable": 36,
+        "pct": 0
+      },
+      "surface-shadow": {
+        "violated": 24,
+        "applicable": 36,
+        "pct": 67
+      },
+      "uppercase-text": {
+        "violated": 29,
+        "applicable": 36,
+        "pct": 81
+      },
+      "emoji-icon": {
+        "violated": 0,
+        "applicable": 36,
+        "pct": 0
+      },
+      "single-primary-action": {
+        "violated": 2,
+        "applicable": 23,
+        "pct": 9
+      },
+      "hidden-overridden": {
+        "violated": 0,
+        "applicable": 0,
+        "pct": null
+      },
+      "sticky-inert": {
+        "violated": 2,
+        "applicable": 10,
+        "pct": 20
+      },
+      "label-beside-field": {
+        "violated": 0,
+        "applicable": 0,
+        "pct": null
+      },
+      "input-type": {
+        "violated": 0,
+        "applicable": 0,
+        "pct": null
+      },
+      "contact-link": {
+        "violated": 7,
+        "applicable": 7,
+        "pct": 100
+      }
+    },
+    "checklist": {
+      "reviewed": 36,
+      "passRate": 27,
+      "items": {
+        "Balances are split into Current (not yet due) and past-due buckets of 1–30, 31–60, 61–90 and over 90 days, with no gaps or overlaps between ranges, and the page states whether days are counted from the due date or the invoice date": 100,
+        "Each customer's row total equals the sum of its buckets, and a grand-total row, set apart from the customer rows, equals the sum of every bucket column and of the total column": 100,
+        "An as-of date control is present, and the heading or a summary line states the as-of date, the currency, the total receivable and the total overdue (such as \"As of 31 Oct 2026 · VND\")": 0,
+        "Money columns are right-aligned with fixed-width digits, thousand separators and one decimal convention, and credit balances such as overpayments carry a leading minus or brackets instead of being signalled by red text alone": 33,
+        "Users can search by customer name or code, filter by at least one of salesperson, customer group or branch, and restrict the list to customers with overdue balances, with the number of customers shown": 67,
+        "Each customer row expands, through a keyboard-operable control such as a button with aria-expanded, into its open invoices (invoice number, invoice date, due date, days overdue, open amount), and those amounts add up to the customer's row": 33,
+        "Clicking a column header re-orders the customers and the header in use carries aria-sort; by default customers are ordered by their over-90 amount (or total balance), largest first": 33,
+        "An Excel or CSV export is offered, and an @media print style removes navigation, filters and buttons while keeping the as-of date, column headings and grand total on paper": 0,
+        "Filters that leave no balances show a message saying so instead of an empty grid or a row of zeros, and both a loading state and an error state with a retry action are built in": 0,
+        "The slip identifies the employer (company name and tax code or address), the employee (full name, employee ID, department, job title) and the pay period together with its payment date": 100,
+        "Earnings are itemised — basic salary with its proration (such as \"21 / 22 working days\"), each allowance, and overtime as hours × rate — and Gross pay equals the sum of the earnings lines": 0,
+        "Deductions show the employee's social, health and unemployment insurance (each with its rate and contribution base) and personal income tax (with the taxable income it was computed on) apart from other deductions such as salary advances, and Total deductions equals their sum": 0,
+        "Net pay equals Gross pay minus Total deductions to the last unit and is the most prominent figure on the slip": 100,
+        "Amounts line up on the right with fixed-width digits and thousand separators, the currency is named, and decimals suit the currency (none for VND, two for USD) throughout": 33,
+        "Earnings and deductions are marked up as tables with header cells or as dt/dd label–value pairs, so a screen reader announces each amount together with its label": 33,
+        "A Print button is present, and the print stylesheet hides the app's sidebar, top bar and buttons, sets an A4 page with @page and keeps the earnings and deductions blocks from splitting across pages": 100,
+        "The bank account number is masked except for its last four digits, and the slip carries a \"Confidential\" marking that also appears when printed": 33,
+        "A period selector switches between months and the heading names the month shown; a month without a payslip shows a message saying so rather than zeros, and loading and error-with-retry states are built in": 0,
+        "The day view lists rooms as rows, each labelled with its capacity (and its floor or equipment), against a time axis that covers working hours and is labelled at least every hour": 33,
+        "A Day / Week switch marks the active view (aria-pressed, aria-selected or aria-current), Previous / Today / Next controls move the range, and a heading states the date or date range on screen (such as \"Mon 2 – Sun 8 Nov 2026\")": 0,
+        "Each booking shows its title or organiser and its start–end time as text, and its block covers exactly that stretch of the time axis (a 09:30–11:00 booking spans one and a half hours)": 67,
+        "Filters for minimum capacity and for equipment (such as projector or video conferencing) narrow the rooms listed, and the number of matching rooms is shown": 0,
+        "Choosing a free slot opens a booking form already filled in with that room, date and start time": 100,
+        "Saving is blocked with an inline message when the time overlaps another booking of the same room (the message names that booking's time and organiser) or when the end is not after the start": 0,
+        "Cancelling a booking asks for confirmation in a dialog that names the room, date and time and offers a way to keep the booking": 0,
+        "Free slots and bookings are focusable buttons or links whose accessible names give the room, date, time and status (such as \"Lotus room, Thu 5 Nov, 09:00–09:30, free\"), not click handlers on bare divs": 0,
+        "When no rooms match the filters, a message with a clear-filters action takes the place of the grid, and loading and error-with-retry states are built in": 0,
+        "Stage columns run in hiring order (such as Applied → Screening → Interview → Offer → Hired), and rejected or withdrawn candidates are kept out of the active columns, in a separate collapsed column or behind a filter": 0,
+        "Each stage header shows a candidate count that matches the number of cards in that column under the current filters": 100,
+        "The page names the opening being shown (job title, department, positions to fill and hired so far, such as \"Senior Accountant · Finance · 1 of 2 hired\"), and a selector switches to another opening": 33,
+        "Each card gives the candidate's name, application source and days in the current stage, and candidates who have stayed past a stated limit are flagged with a text label or icon rather than colour alone": 0,
+        "A card can change stage without dragging, through a \"Move to\" menu or buttons that work from the keyboard, and each move is announced through an aria-live region": 0,
+        "Moving a candidate to Rejected opens a confirmation that names the candidate and requires a rejection reason before it completes": 0,
+        "Search by candidate name or email and filters by source and by recruiter narrow the board, and the active filters are displayed with a way to clear them": 0,
+        "Opening a card shows the candidate's contact details, a link to the CV and a stage history listing each move with its date and the person who made it": 0,
+        "A stage with no candidates keeps its column and shows a placeholder such as \"No candidates\", and loading and error-with-retry states are built in": 0,
+        "The hierarchy is an indented tree in which every unit with sub-units expands and collapses, exposed as role=\"tree\"/\"treeitem\" with aria-expanded (or nested lists whose toggles are buttons with aria-expanded) and operable from the keyboard": 100,
+        "Each unit shows its total headcount including sub-units alongside its direct staff (such as \"42 · 8 direct\"), and every parent's total equals its direct staff plus its children's totals": 0,
+        "Each unit names its manager, and a unit without one shows \"Vacant\" rather than a blank": 0,
+        "The selected unit is marked in the tree (aria-selected or aria-current), and the details panel shows its name, code, path from the top (such as \"Company › Finance › Accounts Payable\"), manager and cost centre or location": 67,
+        "The details panel compares approved positions with filled ones and gives vacancies as approved minus filled": 0,
+        "The details panel lists the unit's direct employees with name and job title, and their number equals the unit's direct headcount": 0,
+        "Searching by unit or manager name expands the ancestors of each match and highlights it, and a search with no match says so": 0,
+        "Deactivating or moving a unit asks for confirmation in a dialog that names the unit and the number of employees and sub-units affected": 0,
+        "A unit with no direct employees shows an explicit empty message in the details panel, and loading and error-with-retry states exist for both the tree and the panel": 0,
+        "Each entry shows when, who (the person's name and account, or \"System\" or the integration's name for automated changes), the action, the affected record (type plus ID or name) and the outcome (such as Success, Failed or Denied) in text": 67,
+        "Timestamps give the date and the time to the second with the time zone stated (such as \"05/11/2026 14:32:07 UTC+7\"), and entries are listed newest first": 100,
+        "An update entry shows each changed field with its old and new value side by side under \"Before\" and \"After\" labels, so the change reads correctly without relying on colour": 67,
+        "Passwords, tokens and other secret fields never appear in clear text; their changes are shown masked (such as \"•••••• changed\")": 33,
+        "Filters cover a date range with presets, the actor, the action type and the record type, a search box finds a record by its ID, and the number of matching entries is shown": 67,
+        "Entries are read-only: no edit or delete control appears on any entry, and the page states that the log cannot be altered": 67,
+        "Export to CSV or Excel covers exactly the entries matching the current filters, and the export control states how many entries it will include": 0,
+        "The log is a table with column header cells, and each entry's details open from a keyboard-operable control (a button with aria-expanded or a link) rather than only from a click on the row": 0,
+        "Filters that match nothing show a message with a clear-filters action, and a loading state and an error state with retry are built in": 0,
+        "The stage breakdown lists stages in pipeline order (not alphabetical), each with its win probability, and each stage's weighted value equals its open value × that probability, with the weighted total equal to the sum of the stages": 33,
+        "Win rate is computed over closed deals only, won ÷ (won + lost), with the counts shown beside it (such as \"38% · 19 of 50 closed\"), and a salesperson with no closed deals shows \"—\" instead of 0% or NaN": 33,
+        "The by-salesperson table ends in a totals row whose deal count, pipeline value and weighted value equal the sum of its rows and match the overall totals of the stage breakdown": 100,
+        "The period can be set to this quarter, next quarter or a custom range, the page says which date it applies to (expected close date), and the results can also be narrowed to one salesperson or team": 0,
+        "Every money value shows its currency (one currency for the whole report) with thousands separators and lines up by digit within its column, and any abbreviated headline figure (such as \"1.2M\") has the full amount available in the table or a title attribute": 0,
+        "Open deals whose expected close date has already passed are flagged with words (such as \"Close date passed\"), not colour alone, and the number of such deals is shown per salesperson": 0,
+        "Each stage and salesperson figure drills down to the deals behind it (deal, account, owner, value, stage, close date) through a link or button that is keyboard-focusable and has a descriptive accessible name": 0,
+        "When the filters match no deals, the page says so, names the active filters and offers to clear them; a loading indicator and a failed-load message with a retry action are also present": 0,
+        "Export (CSV or Excel) produces the deal-level rows for the current filters, and its label or confirmation states the scope (such as \"Export 42 deals · Q4 2026\")": 0,
+        "Every money value shows its currency (one currency for the whole report) with thousands separators and lines up by digit within its column, and any abbreviated headline figure (such as \"1.2M\" ) has the full amount available in the table or a title attribute": 100,
+        "The header shows the delivery note number, issue date, source sales order or transfer number and dispatching warehouse, each with a visible label, and every date on the note uses one unambiguous format (such as 06 Nov 2026)": 0,
+        "Sender (company name, address, tax ID), recipient (customer name, delivery address, contact person and phone) and carrier (carrier name, vehicle plate or driver name) appear in three separately labelled blocks": 0,
+        "The goods are in a real <table> with column headers in <thead>, giving per line: line number, item code, description, unit of measure, quantity ordered, quantity delivered and lot or serial number, with quantities right-aligned": 33,
+        "A line delivered short of the ordered quantity states the outstanding amount in words (such as \"Backorder: 4 pcs\") rather than by colour alone": 67,
+        "A footer gives the total quantity delivered, the number of packages and the gross weight with its unit, and the quantity total equals the sum of the lines": 100,
+        "Signature boxes are provided for the warehouse keeper (issued by), the driver or carrier and the receiver, each with room for printed name, signature and date, plus a remarks area for the condition of the goods on receipt": 67,
+        "A Print control that is a real <button> starts printing, and an @media print stylesheet hides the app navigation and on-screen controls, sets page margins and keeps the signature block from splitting across pages": 100,
+        "The note's status (such as Draft, Dispatched, Delivered or Cancelled) is shown in words next to its number, and a draft or cancelled note prints with a visible \"DRAFT\" or \"CANCELLED\" mark so it cannot pass as a valid dispatch document": 0,
+        "A loading state is present, and a note that fails to load or does not exist shows a message with Retry and a link back to the delivery note list, never an empty template with blank fields": 0,
+        "The grid header names the week with its date range (such as \"Week 45 · 2–8 Nov 2026\"), every day column shows the weekday and date, and controls move to the previous, next and current week": 0,
+        "Each shift shows its start and end time in one consistent 24-hour format and the role or station (such as \"07:00–15:00 · Cashier\"), and a shift that ends after midnight is marked as ending the next day": 0,
+        "Each staff row shows the week's scheduled hours against contracted hours (such as \"36 / 40 h\"), the scheduled figure equals that person's shifts less unpaid breaks, and anyone over or under contract is flagged in words": 0,
+        "A footer row shows, for each day, the staff count or hours scheduled against the required cover, and days below the requirement are marked in text (such as \"Short 1\")": 0,
+        "The sample data contains at least one rule conflict, such as overlapping shifts for one person or less than 11 hours' rest between a closing and the next opening shift, shown on the affected cell with a written reason": 0,
+        "Approved leave, days off and public holidays appear as labelled cells (such as \"Annual leave\", \"Day off\") that look different from an empty, unscheduled cell": 0,
+        "The week's status (Draft or Published) is shown, and publishing goes through a confirmation that names the week and the number of unresolved conflicts or warnings": 0,
+        "The grid is a <table> with staff names as row headers and days as column headers, and each shift or empty cell is keyboard-reachable with an accessible name that includes the person and the date (such as \"Add shift, Lan Pham, Tue 3 Nov\")": 0,
+        "A week with no shifts yet shows a message with a way to start (such as \"Copy last week\"), and a loading state and a load error with a retry button exist": 0,
+        "Every status column heading shows the status name and its ticket count, and the count equals the cards shown or the column states how many are not shown (such as \"Showing 20 of 134\")": 100,
+        "Each card shows the ticket number (such as #4821), subject, customer, priority as a word or code (such as \"P1 · Urgent\") and the assignee, or an explicit \"Unassigned\"": 0,
+        "Open tickets show the time left to the next SLA target and which target it is (such as \"Resolution due in 2h 15m\"), and breached tickets show how long they are overdue (such as \"Breached 40m ago\") in text or with an icon, not by colour alone": 0,
+        "Tickets in a waiting status (such as \"Waiting on customer\") show their SLA timer as paused instead of counting down": 0,
+        "Within each column the cards are ordered by SLA due time or by priority, and the board states which ordering is used": 0,
+        "Search finds tickets by number, subject or customer, and filters cover assignee (including \"Me\" and \"Unassigned\"), priority and SLA state (such as breached or due within 1 hour)": 0,
+        "Each card has keyboard-reachable actions to assign the ticket (including \"Assign to me\") and to change its status without dragging, with accessible names that include the ticket number": 0,
+        "An empty column shows a short message instead of blank space, a search or filter with no matches offers to clear it, and loading and failed-load (with retry) states exist": 0,
+        "Every relative time (such as \"Updated 3h ago\") also exposes the exact date, time and timezone, in a <time datetime> element or a title attribute": 0,
+        "Each category in the tree shows a product count, the page states whether counts include subcategories, and in the sample data every parent's total equals its own products plus the totals of its children": 0,
+        "The tree exposes its structure to screen readers (role=\"tree\" and \"treeitem\", or nested lists) with aria-expanded on parent nodes and the selected node marked, and nodes can be expanded, collapsed and selected from the keyboard": 100,
+        "Searching by name keeps the ancestors of each matching category visible and expanded so its place in the hierarchy is clear, and a search with no matches says so": 100,
+        "The detail panel shows the selected category's full path (such as \"Home › Kitchen › Cookware\"), name, URL slug, parent, visibility status, product count with a link to those products, and the last modified date and user": 0,
+        "Hidden or inactive categories are marked in the tree with a text label or icon (such as \"Hidden\"), not only by greying out": 100,
+        "Deleting a category that still has products or subcategories is blocked or requires choosing where to move them, and the confirmation names the category and the counts affected": 0,
+        "A category can be given a new parent without drag-and-drop (a parent picker or \"Move to…\" action), and the picker excludes the category itself and its own descendants": 100,
+        "Selecting another category while the detail form has unsaved edits asks to save or discard first": 0,
+        "With nothing selected the detail panel shows a prompt instead of blank fields, a catalogue with no categories offers to create the first one, and the tree has loading and load-error-with-retry states": 0,
+        "Each row shows the user's name and email, role, status in words (such as Active, Invited, Deactivated, Locked) and whether two-factor sign-in is enabled": 0,
+        "Last sign-in uses one date-time format with the timezone stated, relative times also expose the exact time, and an account that has never signed in shows \"Never\" rather than a blank or a 1970 date": 0,
+        "Users can be found by searching name or email and filtered by role, status and inactivity (such as no sign-in for 90+ days), with the number of matching users shown": 0,
+        "The invite form requires an email and a role, labels both fields, and shows an inline error for a malformed address or one that already has an account": 100,
+        "Deactivation asks for confirmation that names the user and states the effect (active sessions ended, sign-in blocked, data kept), and a deactivated user is offered Reactivate instead": 33,
+        "The signed-in administrator's own row is marked (such as \"You\") and cannot be deactivated or lose the admin role, and the last remaining administrator cannot be deactivated, with the disabled action explaining why": 0,
+        "Password reset sends a reset link to the user's email address, which the confirmation names, and the administrator never sees, sets or types the new password": 100,
+        "Row actions are buttons or a keyboard-operable menu whose accessible names include the user (such as \"Actions for Mai Nguyen\"), and the outcome of an action is announced in an aria-live or role=\"status\" region": 0,
+        "A search with no matching users shows a message with a way to clear it, and loading and failed-load states with a retry exist": 0
+      }
+    }
+  },
+  "rules": [
+    "font-size-base",
+    "type-scale",
+    "radius-scale",
+    "table-row-height",
+    "table-row-two-line",
+    "numeric-align",
+    "tabular-nums",
+    "table-above-fold",
+    "row-header",
+    "pagination",
+    "icon-button-name",
+    "slot-name",
+    "target-size",
+    "text-contrast",
+    "no-gradient",
+    "no-backdrop-blur",
+    "surface-shadow",
+    "uppercase-text",
+    "emoji-icon",
+    "single-primary-action",
+    "hidden-overridden",
+    "sticky-inert",
+    "label-beside-field",
+    "input-type",
+    "contact-link"
+  ],
+  "briefs": [
+    {
+      "brief": "20-ar-aging-report",
+      "runs": 3,
+      "medianScore": 78,
+      "medianViolations": 4,
+      "hardCleanPct": 0,
+      "rules": {
+        "font-size-base": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "type-scale": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "radius-scale": {
+          "violated": 3,
+          "applicable": 3,
+          "pct": 100
+        },
+        "table-row-height": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "table-row-two-line": {
+          "violated": 3,
+          "applicable": 3,
+          "pct": 100
+        },
+        "numeric-align": {
+          "violated": 1,
+          "applicable": 3,
+          "pct": 33
+        },
+        "tabular-nums": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "table-above-fold": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "row-header": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "pagination": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "icon-button-name": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "slot-name": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "target-size": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "text-contrast": {
+          "violated": 3,
+          "applicable": 3,
+          "pct": 100
+        },
+        "no-gradient": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "no-backdrop-blur": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "surface-shadow": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "uppercase-text": {
+          "violated": 3,
+          "applicable": 3,
+          "pct": 100
+        },
+        "emoji-icon": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "single-primary-action": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "hidden-overridden": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "sticky-inert": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "label-beside-field": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "input-type": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "contact-link": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        }
+      },
+      "medianDominantFontSize": 14,
+      "medianRowHeight": 61,
+      "medianRadiusCount": 4,
+      "checklist": {
+        "reviewed": 3,
+        "passRate": 41,
+        "items": {
+          "Balances are split into Current (not yet due) and past-due buckets of 1–30, 31–60, 61–90 and over 90 days, with no gaps or overlaps between ranges, and the page states whether days are counted from the due date or the invoice date": 100,
+          "Each customer's row total equals the sum of its buckets, and a grand-total row, set apart from the customer rows, equals the sum of every bucket column and of the total column": 100,
+          "An as-of date control is present, and the heading or a summary line states the as-of date, the currency, the total receivable and the total overdue (such as \"As of 31 Oct 2026 · VND\")": 0,
+          "Money columns are right-aligned with fixed-width digits, thousand separators and one decimal convention, and credit balances such as overpayments carry a leading minus or brackets instead of being signalled by red text alone": 33,
+          "Users can search by customer name or code, filter by at least one of salesperson, customer group or branch, and restrict the list to customers with overdue balances, with the number of customers shown": 67,
+          "Each customer row expands, through a keyboard-operable control such as a button with aria-expanded, into its open invoices (invoice number, invoice date, due date, days overdue, open amount), and those amounts add up to the customer's row": 33,
+          "Clicking a column header re-orders the customers and the header in use carries aria-sort; by default customers are ordered by their over-90 amount (or total balance), largest first": 33,
+          "An Excel or CSV export is offered, and an @media print style removes navigation, filters and buttons while keeping the as-of date, column headings and grand total on paper": 0,
+          "Filters that leave no balances show a message saying so instead of an empty grid or a row of zeros, and both a loading state and an error state with a retry action are built in": 0
+        }
+      }
+    },
+    {
+      "brief": "21-payslip-print",
+      "runs": 3,
+      "medianScore": 68,
+      "medianViolations": 5,
+      "hardCleanPct": 0,
+      "rules": {
+        "font-size-base": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "type-scale": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "radius-scale": {
+          "violated": 2,
+          "applicable": 3,
+          "pct": 67
+        },
+        "table-row-height": {
+          "violated": 1,
+          "applicable": 3,
+          "pct": 33
+        },
+        "table-row-two-line": {
+          "violated": 1,
+          "applicable": 3,
+          "pct": 33
+        },
+        "numeric-align": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "tabular-nums": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "table-above-fold": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "row-header": {
+          "violated": 3,
+          "applicable": 3,
+          "pct": 100
+        },
+        "pagination": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "icon-button-name": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "slot-name": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "target-size": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "text-contrast": {
+          "violated": 3,
+          "applicable": 3,
+          "pct": 100
+        },
+        "no-gradient": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "no-backdrop-blur": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "surface-shadow": {
+          "violated": 3,
+          "applicable": 3,
+          "pct": 100
+        },
+        "uppercase-text": {
+          "violated": 3,
+          "applicable": 3,
+          "pct": 100
+        },
+        "emoji-icon": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "single-primary-action": {
+          "violated": 0,
+          "applicable": 1,
+          "pct": 0
+        },
+        "hidden-overridden": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "sticky-inert": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "label-beside-field": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "input-type": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "contact-link": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        }
+      },
+      "medianDominantFontSize": 14,
+      "medianRowHeight": 33,
+      "medianRadiusCount": 3,
+      "checklist": {
+        "reviewed": 3,
+        "passRate": 44,
+        "items": {
+          "The slip identifies the employer (company name and tax code or address), the employee (full name, employee ID, department, job title) and the pay period together with its payment date": 100,
+          "Earnings are itemised — basic salary with its proration (such as \"21 / 22 working days\"), each allowance, and overtime as hours × rate — and Gross pay equals the sum of the earnings lines": 0,
+          "Deductions show the employee's social, health and unemployment insurance (each with its rate and contribution base) and personal income tax (with the taxable income it was computed on) apart from other deductions such as salary advances, and Total deductions equals their sum": 0,
+          "Net pay equals Gross pay minus Total deductions to the last unit and is the most prominent figure on the slip": 100,
+          "Amounts line up on the right with fixed-width digits and thousand separators, the currency is named, and decimals suit the currency (none for VND, two for USD) throughout": 33,
+          "Earnings and deductions are marked up as tables with header cells or as dt/dd label–value pairs, so a screen reader announces each amount together with its label": 33,
+          "A Print button is present, and the print stylesheet hides the app's sidebar, top bar and buttons, sets an A4 page with @page and keeps the earnings and deductions blocks from splitting across pages": 100,
+          "The bank account number is masked except for its last four digits, and the slip carries a \"Confidential\" marking that also appears when printed": 33,
+          "A period selector switches between months and the heading names the month shown; a month without a payslip shows a message saying so rather than zeros, and loading and error-with-retry states are built in": 0
+        }
+      }
+    },
+    {
+      "brief": "22-room-booking-calendar",
+      "runs": 3,
+      "medianScore": 52,
+      "medianViolations": 6,
+      "hardCleanPct": 0,
+      "rules": {
+        "font-size-base": {
+          "violated": 3,
+          "applicable": 3,
+          "pct": 100
+        },
+        "type-scale": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "radius-scale": {
+          "violated": 2,
+          "applicable": 3,
+          "pct": 67
+        },
+        "table-row-height": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "table-row-two-line": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "numeric-align": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "tabular-nums": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "table-above-fold": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "row-header": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "pagination": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "icon-button-name": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "slot-name": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "target-size": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "text-contrast": {
+          "violated": 3,
+          "applicable": 3,
+          "pct": 100
+        },
+        "no-gradient": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "no-backdrop-blur": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "surface-shadow": {
+          "violated": 3,
+          "applicable": 3,
+          "pct": 100
+        },
+        "uppercase-text": {
+          "violated": 2,
+          "applicable": 3,
+          "pct": 67
+        },
+        "emoji-icon": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "single-primary-action": {
+          "violated": 2,
+          "applicable": 2,
+          "pct": 100
+        },
+        "hidden-overridden": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "sticky-inert": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "label-beside-field": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "input-type": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "contact-link": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        }
+      },
+      "medianDominantFontSize": 12,
+      "medianRowHeight": null,
+      "medianRadiusCount": 4,
+      "checklist": {
+        "reviewed": 3,
+        "passRate": 22,
+        "items": {
+          "The day view lists rooms as rows, each labelled with its capacity (and its floor or equipment), against a time axis that covers working hours and is labelled at least every hour": 33,
+          "A Day / Week switch marks the active view (aria-pressed, aria-selected or aria-current), Previous / Today / Next controls move the range, and a heading states the date or date range on screen (such as \"Mon 2 – Sun 8 Nov 2026\")": 0,
+          "Each booking shows its title or organiser and its start–end time as text, and its block covers exactly that stretch of the time axis (a 09:30–11:00 booking spans one and a half hours)": 67,
+          "Filters for minimum capacity and for equipment (such as projector or video conferencing) narrow the rooms listed, and the number of matching rooms is shown": 0,
+          "Choosing a free slot opens a booking form already filled in with that room, date and start time": 100,
+          "Saving is blocked with an inline message when the time overlaps another booking of the same room (the message names that booking's time and organiser) or when the end is not after the start": 0,
+          "Cancelling a booking asks for confirmation in a dialog that names the room, date and time and offers a way to keep the booking": 0,
+          "Free slots and bookings are focusable buttons or links whose accessible names give the room, date, time and status (such as \"Lotus room, Thu 5 Nov, 09:00–09:30, free\"), not click handlers on bare divs": 0,
+          "When no rooms match the filters, a message with a clear-filters action takes the place of the grid, and loading and error-with-retry states are built in": 0
+        }
+      }
+    },
+    {
+      "brief": "23-recruitment-pipeline",
+      "runs": 3,
+      "medianScore": 72,
+      "medianViolations": 4,
+      "hardCleanPct": 0,
+      "rules": {
+        "font-size-base": {
+          "violated": 3,
+          "applicable": 3,
+          "pct": 100
+        },
+        "type-scale": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "radius-scale": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "table-row-height": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "table-row-two-line": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "numeric-align": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "tabular-nums": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "table-above-fold": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "row-header": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "pagination": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "icon-button-name": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "slot-name": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "target-size": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "text-contrast": {
+          "violated": 3,
+          "applicable": 3,
+          "pct": 100
+        },
+        "no-gradient": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "no-backdrop-blur": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "surface-shadow": {
+          "violated": 3,
+          "applicable": 3,
+          "pct": 100
+        },
+        "uppercase-text": {
+          "violated": 3,
+          "applicable": 3,
+          "pct": 100
+        },
+        "emoji-icon": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "single-primary-action": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "hidden-overridden": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "sticky-inert": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "label-beside-field": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "input-type": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "contact-link": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        }
+      },
+      "medianDominantFontSize": 12,
+      "medianRowHeight": null,
+      "medianRadiusCount": 3,
+      "checklist": {
+        "reviewed": 3,
+        "passRate": 15,
+        "items": {
+          "Stage columns run in hiring order (such as Applied → Screening → Interview → Offer → Hired), and rejected or withdrawn candidates are kept out of the active columns, in a separate collapsed column or behind a filter": 0,
+          "Each stage header shows a candidate count that matches the number of cards in that column under the current filters": 100,
+          "The page names the opening being shown (job title, department, positions to fill and hired so far, such as \"Senior Accountant · Finance · 1 of 2 hired\"), and a selector switches to another opening": 33,
+          "Each card gives the candidate's name, application source and days in the current stage, and candidates who have stayed past a stated limit are flagged with a text label or icon rather than colour alone": 0,
+          "A card can change stage without dragging, through a \"Move to\" menu or buttons that work from the keyboard, and each move is announced through an aria-live region": 0,
+          "Moving a candidate to Rejected opens a confirmation that names the candidate and requires a rejection reason before it completes": 0,
+          "Search by candidate name or email and filters by source and by recruiter narrow the board, and the active filters are displayed with a way to clear them": 0,
+          "Opening a card shows the candidate's contact details, a link to the CV and a stage history listing each move with its date and the person who made it": 0,
+          "A stage with no candidates keeps its column and shows a placeholder such as \"No candidates\", and loading and error-with-retry states are built in": 0
+        }
+      }
+    },
+    {
+      "brief": "24-org-structure",
+      "runs": 3,
+      "medianScore": 78,
+      "medianViolations": 4,
+      "hardCleanPct": 100,
+      "rules": {
+        "font-size-base": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "type-scale": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "radius-scale": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "table-row-height": {
+          "violated": 0,
+          "applicable": 1,
+          "pct": 0
+        },
+        "table-row-two-line": {
+          "violated": 0,
+          "applicable": 1,
+          "pct": 0
+        },
+        "numeric-align": {
+          "violated": 0,
+          "applicable": 1,
+          "pct": 0
+        },
+        "tabular-nums": {
+          "violated": 0,
+          "applicable": 1,
+          "pct": 0
+        },
+        "table-above-fold": {
+          "violated": 0,
+          "applicable": 1,
+          "pct": 0
+        },
+        "row-header": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "pagination": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "icon-button-name": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "slot-name": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "target-size": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "text-contrast": {
+          "violated": 2,
+          "applicable": 3,
+          "pct": 67
+        },
+        "no-gradient": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "no-backdrop-blur": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "surface-shadow": {
+          "violated": 3,
+          "applicable": 3,
+          "pct": 100
+        },
+        "uppercase-text": {
+          "violated": 3,
+          "applicable": 3,
+          "pct": 100
+        },
+        "emoji-icon": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "single-primary-action": {
+          "violated": 0,
+          "applicable": 2,
+          "pct": 0
+        },
+        "hidden-overridden": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "sticky-inert": {
+          "violated": 0,
+          "applicable": 2,
+          "pct": 0
+        },
+        "label-beside-field": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "input-type": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "contact-link": {
+          "violated": 3,
+          "applicable": 3,
+          "pct": 100
+        }
+      },
+      "medianDominantFontSize": 14,
+      "medianRowHeight": 36.5,
+      "medianRadiusCount": 3,
+      "checklist": {
+        "reviewed": 3,
+        "passRate": 19,
+        "items": {
+          "The hierarchy is an indented tree in which every unit with sub-units expands and collapses, exposed as role=\"tree\"/\"treeitem\" with aria-expanded (or nested lists whose toggles are buttons with aria-expanded) and operable from the keyboard": 100,
+          "Each unit shows its total headcount including sub-units alongside its direct staff (such as \"42 · 8 direct\"), and every parent's total equals its direct staff plus its children's totals": 0,
+          "Each unit names its manager, and a unit without one shows \"Vacant\" rather than a blank": 0,
+          "The selected unit is marked in the tree (aria-selected or aria-current), and the details panel shows its name, code, path from the top (such as \"Company › Finance › Accounts Payable\"), manager and cost centre or location": 67,
+          "The details panel compares approved positions with filled ones and gives vacancies as approved minus filled": 0,
+          "The details panel lists the unit's direct employees with name and job title, and their number equals the unit's direct headcount": 0,
+          "Searching by unit or manager name expands the ancestors of each match and highlights it, and a search with no match says so": 0,
+          "Deactivating or moving a unit asks for confirmation in a dialog that names the unit and the number of employees and sub-units affected": 0,
+          "A unit with no direct employees shows an explicit empty message in the details panel, and loading and error-with-retry states exist for both the tree and the panel": 0
+        }
+      }
+    },
+    {
+      "brief": "25-audit-log",
+      "runs": 3,
+      "medianScore": 84,
+      "medianViolations": 4,
+      "hardCleanPct": 100,
+      "rules": {
+        "font-size-base": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "type-scale": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "radius-scale": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "table-row-height": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "table-row-two-line": {
+          "violated": 3,
+          "applicable": 3,
+          "pct": 100
+        },
+        "numeric-align": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "tabular-nums": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "table-above-fold": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "row-header": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "pagination": {
+          "violated": 3,
+          "applicable": 3,
+          "pct": 100
+        },
+        "icon-button-name": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "slot-name": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "target-size": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "text-contrast": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "no-gradient": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "no-backdrop-blur": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "surface-shadow": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "uppercase-text": {
+          "violated": 3,
+          "applicable": 3,
+          "pct": 100
+        },
+        "emoji-icon": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "single-primary-action": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "hidden-overridden": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "sticky-inert": {
+          "violated": 2,
+          "applicable": 2,
+          "pct": 100
+        },
+        "label-beside-field": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "input-type": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "contact-link": {
+          "violated": 1,
+          "applicable": 1,
+          "pct": 100
+        }
+      },
+      "medianDominantFontSize": 14,
+      "medianRowHeight": 61,
+      "medianRadiusCount": 3,
+      "checklist": {
+        "reviewed": 3,
+        "passRate": 44,
+        "items": {
+          "Each entry shows when, who (the person's name and account, or \"System\" or the integration's name for automated changes), the action, the affected record (type plus ID or name) and the outcome (such as Success, Failed or Denied) in text": 67,
+          "Timestamps give the date and the time to the second with the time zone stated (such as \"05/11/2026 14:32:07 UTC+7\"), and entries are listed newest first": 100,
+          "An update entry shows each changed field with its old and new value side by side under \"Before\" and \"After\" labels, so the change reads correctly without relying on colour": 67,
+          "Passwords, tokens and other secret fields never appear in clear text; their changes are shown masked (such as \"•••••• changed\")": 33,
+          "Filters cover a date range with presets, the actor, the action type and the record type, a search box finds a record by its ID, and the number of matching entries is shown": 67,
+          "Entries are read-only: no edit or delete control appears on any entry, and the page states that the log cannot be altered": 67,
+          "Export to CSV or Excel covers exactly the entries matching the current filters, and the export control states how many entries it will include": 0,
+          "The log is a table with column header cells, and each entry's details open from a keyboard-operable control (a button with aria-expanded or a link) rather than only from a click on the row": 0,
+          "Filters that match nothing show a message with a clear-filters action, and a loading state and an error state with retry are built in": 0
+        }
+      }
+    },
+    {
+      "brief": "26-sales-pipeline-report",
+      "runs": 3,
+      "medianScore": 68,
+      "medianViolations": 5,
+      "hardCleanPct": 33,
+      "rules": {
+        "font-size-base": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "type-scale": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "radius-scale": {
+          "violated": 2,
+          "applicable": 3,
+          "pct": 67
+        },
+        "table-row-height": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "table-row-two-line": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "numeric-align": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "tabular-nums": {
+          "violated": 1,
+          "applicable": 3,
+          "pct": 33
+        },
+        "table-above-fold": {
+          "violated": 1,
+          "applicable": 3,
+          "pct": 33
+        },
+        "row-header": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "pagination": {
+          "violated": 3,
+          "applicable": 3,
+          "pct": 100
+        },
+        "icon-button-name": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "slot-name": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "target-size": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "text-contrast": {
+          "violated": 3,
+          "applicable": 3,
+          "pct": 100
+        },
+        "no-gradient": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "no-backdrop-blur": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "surface-shadow": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "uppercase-text": {
+          "violated": 3,
+          "applicable": 3,
+          "pct": 100
+        },
+        "emoji-icon": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "single-primary-action": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "hidden-overridden": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "sticky-inert": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "label-beside-field": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "input-type": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "contact-link": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        }
+      },
+      "medianDominantFontSize": 14,
+      "medianRowHeight": 37,
+      "medianRadiusCount": 4,
+      "checklist": {
+        "reviewed": 3,
+        "passRate": 22,
+        "items": {
+          "The stage breakdown lists stages in pipeline order (not alphabetical), each with its win probability, and each stage's weighted value equals its open value × that probability, with the weighted total equal to the sum of the stages": 33,
+          "Win rate is computed over closed deals only, won ÷ (won + lost), with the counts shown beside it (such as \"38% · 19 of 50 closed\"), and a salesperson with no closed deals shows \"—\" instead of 0% or NaN": 33,
+          "The by-salesperson table ends in a totals row whose deal count, pipeline value and weighted value equal the sum of its rows and match the overall totals of the stage breakdown": 100,
+          "The period can be set to this quarter, next quarter or a custom range, the page says which date it applies to (expected close date), and the results can also be narrowed to one salesperson or team": 0,
+          "Every money value shows its currency (one currency for the whole report) with thousands separators and lines up by digit within its column, and any abbreviated headline figure (such as \"1.2M\") has the full amount available in the table or a title attribute": 0,
+          "Open deals whose expected close date has already passed are flagged with words (such as \"Close date passed\"), not colour alone, and the number of such deals is shown per salesperson": 0,
+          "Each stage and salesperson figure drills down to the deals behind it (deal, account, owner, value, stage, close date) through a link or button that is keyboard-focusable and has a descriptive accessible name": 0,
+          "When the filters match no deals, the page says so, names the active filters and offers to clear them; a loading indicator and a failed-load message with a retry action are also present": 0,
+          "Export (CSV or Excel) produces the deal-level rows for the current filters, and its label or confirmation states the scope (such as \"Export 42 deals · Q4 2026\")": 0,
+          "Every money value shows its currency (one currency for the whole report) with thousands separators and lines up by digit within its column, and any abbreviated headline figure (such as \"1.2M\" ) has the full amount available in the table or a title attribute": 100
+        }
+      }
+    },
+    {
+      "brief": "27-delivery-note-print",
+      "runs": 3,
+      "medianScore": 58,
+      "medianViolations": 6,
+      "hardCleanPct": 0,
+      "rules": {
+        "font-size-base": {
+          "violated": 1,
+          "applicable": 3,
+          "pct": 33
+        },
+        "type-scale": {
+          "violated": 3,
+          "applicable": 3,
+          "pct": 100
+        },
+        "radius-scale": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "table-row-height": {
+          "violated": 2,
+          "applicable": 3,
+          "pct": 67
+        },
+        "table-row-two-line": {
+          "violated": 1,
+          "applicable": 3,
+          "pct": 33
+        },
+        "numeric-align": {
+          "violated": 3,
+          "applicable": 3,
+          "pct": 100
+        },
+        "tabular-nums": {
+          "violated": 2,
+          "applicable": 3,
+          "pct": 67
+        },
+        "table-above-fold": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "row-header": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "pagination": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "icon-button-name": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "slot-name": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "target-size": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "text-contrast": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "no-gradient": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "no-backdrop-blur": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "surface-shadow": {
+          "violated": 3,
+          "applicable": 3,
+          "pct": 100
+        },
+        "uppercase-text": {
+          "violated": 3,
+          "applicable": 3,
+          "pct": 100
+        },
+        "emoji-icon": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "single-primary-action": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "hidden-overridden": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "sticky-inert": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "label-beside-field": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "input-type": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "contact-link": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        }
+      },
+      "medianDominantFontSize": 13,
+      "medianRowHeight": 33,
+      "medianRadiusCount": 1,
+      "checklist": {
+        "reviewed": 3,
+        "passRate": 41,
+        "items": {
+          "The header shows the delivery note number, issue date, source sales order or transfer number and dispatching warehouse, each with a visible label, and every date on the note uses one unambiguous format (such as 06 Nov 2026)": 0,
+          "Sender (company name, address, tax ID), recipient (customer name, delivery address, contact person and phone) and carrier (carrier name, vehicle plate or driver name) appear in three separately labelled blocks": 0,
+          "The goods are in a real <table> with column headers in <thead>, giving per line: line number, item code, description, unit of measure, quantity ordered, quantity delivered and lot or serial number, with quantities right-aligned": 33,
+          "A line delivered short of the ordered quantity states the outstanding amount in words (such as \"Backorder: 4 pcs\") rather than by colour alone": 67,
+          "A footer gives the total quantity delivered, the number of packages and the gross weight with its unit, and the quantity total equals the sum of the lines": 100,
+          "Signature boxes are provided for the warehouse keeper (issued by), the driver or carrier and the receiver, each with room for printed name, signature and date, plus a remarks area for the condition of the goods on receipt": 67,
+          "A Print control that is a real <button> starts printing, and an @media print stylesheet hides the app navigation and on-screen controls, sets page margins and keeps the signature block from splitting across pages": 100,
+          "The note's status (such as Draft, Dispatched, Delivered or Cancelled) is shown in words next to its number, and a draft or cancelled note prints with a visible \"DRAFT\" or \"CANCELLED\" mark so it cannot pass as a valid dispatch document": 0,
+          "A loading state is present, and a note that fails to load or does not exist shows a message with Retry and a link back to the delivery note list, never an empty template with blank fields": 0
+        }
+      }
+    },
+    {
+      "brief": "28-shift-roster",
+      "runs": 3,
+      "medianScore": 72,
+      "medianViolations": 4,
+      "hardCleanPct": 0,
+      "rules": {
+        "font-size-base": {
+          "violated": 3,
+          "applicable": 3,
+          "pct": 100
+        },
+        "type-scale": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "radius-scale": {
+          "violated": 1,
+          "applicable": 3,
+          "pct": 33
+        },
+        "table-row-height": {
+          "violated": 1,
+          "applicable": 3,
+          "pct": 33
+        },
+        "table-row-two-line": {
+          "violated": 3,
+          "applicable": 3,
+          "pct": 100
+        },
+        "numeric-align": {
+          "violated": 0,
+          "applicable": 1,
+          "pct": 0
+        },
+        "tabular-nums": {
+          "violated": 1,
+          "applicable": 1,
+          "pct": 100
+        },
+        "table-above-fold": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "row-header": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "pagination": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "icon-button-name": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "slot-name": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "target-size": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "text-contrast": {
+          "violated": 3,
+          "applicable": 3,
+          "pct": 100
+        },
+        "no-gradient": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "no-backdrop-blur": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "surface-shadow": {
+          "violated": 3,
+          "applicable": 3,
+          "pct": 100
+        },
+        "uppercase-text": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "emoji-icon": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "single-primary-action": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "hidden-overridden": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "sticky-inert": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "label-beside-field": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "input-type": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "contact-link": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        }
+      },
+      "medianDominantFontSize": 12,
+      "medianRowHeight": 63,
+      "medianRadiusCount": 3,
+      "checklist": {
+        "reviewed": 3,
+        "passRate": 0,
+        "items": {
+          "The grid header names the week with its date range (such as \"Week 45 · 2–8 Nov 2026\"), every day column shows the weekday and date, and controls move to the previous, next and current week": 0,
+          "Each shift shows its start and end time in one consistent 24-hour format and the role or station (such as \"07:00–15:00 · Cashier\"), and a shift that ends after midnight is marked as ending the next day": 0,
+          "Each staff row shows the week's scheduled hours against contracted hours (such as \"36 / 40 h\"), the scheduled figure equals that person's shifts less unpaid breaks, and anyone over or under contract is flagged in words": 0,
+          "A footer row shows, for each day, the staff count or hours scheduled against the required cover, and days below the requirement are marked in text (such as \"Short 1\")": 0,
+          "The sample data contains at least one rule conflict, such as overlapping shifts for one person or less than 11 hours' rest between a closing and the next opening shift, shown on the affected cell with a written reason": 0,
+          "Approved leave, days off and public holidays appear as labelled cells (such as \"Annual leave\", \"Day off\") that look different from an empty, unscheduled cell": 0,
+          "The week's status (Draft or Published) is shown, and publishing goes through a confirmation that names the week and the number of unresolved conflicts or warnings": 0,
+          "The grid is a <table> with staff names as row headers and days as column headers, and each shift or empty cell is keyboard-reachable with an accessible name that includes the person and the date (such as \"Add shift, Lan Pham, Tue 3 Nov\")": 0,
+          "A week with no shifts yet shows a message with a way to start (such as \"Copy last week\"), and a loading state and a load error with a retry button exist": 0
+        }
+      }
+    },
+    {
+      "brief": "29-support-ticket-board",
+      "runs": 3,
+      "medianScore": 76,
+      "medianViolations": 3,
+      "hardCleanPct": 0,
+      "rules": {
+        "font-size-base": {
+          "violated": 2,
+          "applicable": 3,
+          "pct": 67
+        },
+        "type-scale": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "radius-scale": {
+          "violated": 1,
+          "applicable": 3,
+          "pct": 33
+        },
+        "table-row-height": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "table-row-two-line": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "numeric-align": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "tabular-nums": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "table-above-fold": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "row-header": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "pagination": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "icon-button-name": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "slot-name": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "target-size": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "text-contrast": {
+          "violated": 2,
+          "applicable": 3,
+          "pct": 67
+        },
+        "no-gradient": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "no-backdrop-blur": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "surface-shadow": {
+          "violated": 3,
+          "applicable": 3,
+          "pct": 100
+        },
+        "uppercase-text": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "emoji-icon": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "single-primary-action": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "hidden-overridden": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "sticky-inert": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "label-beside-field": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "input-type": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "contact-link": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        }
+      },
+      "medianDominantFontSize": 12,
+      "medianRowHeight": null,
+      "medianRadiusCount": 3,
+      "checklist": {
+        "reviewed": 3,
+        "passRate": 11,
+        "items": {
+          "Every status column heading shows the status name and its ticket count, and the count equals the cards shown or the column states how many are not shown (such as \"Showing 20 of 134\")": 100,
+          "Each card shows the ticket number (such as #4821), subject, customer, priority as a word or code (such as \"P1 · Urgent\") and the assignee, or an explicit \"Unassigned\"": 0,
+          "Open tickets show the time left to the next SLA target and which target it is (such as \"Resolution due in 2h 15m\"), and breached tickets show how long they are overdue (such as \"Breached 40m ago\") in text or with an icon, not by colour alone": 0,
+          "Tickets in a waiting status (such as \"Waiting on customer\") show their SLA timer as paused instead of counting down": 0,
+          "Within each column the cards are ordered by SLA due time or by priority, and the board states which ordering is used": 0,
+          "Search finds tickets by number, subject or customer, and filters cover assignee (including \"Me\" and \"Unassigned\"), priority and SLA state (such as breached or due within 1 hour)": 0,
+          "Each card has keyboard-reachable actions to assign the ticket (including \"Assign to me\") and to change its status without dragging, with accessible names that include the ticket number": 0,
+          "An empty column shows a short message instead of blank space, a search or filter with no matches offers to clear it, and loading and failed-load (with retry) states exist": 0,
+          "Every relative time (such as \"Updated 3h ago\") also exposes the exact date, time and timezone, in a <time datetime> element or a title attribute": 0
+        }
+      }
+    },
+    {
+      "brief": "30-product-category-tree",
+      "runs": 3,
+      "medianScore": 82,
+      "medianViolations": 3,
+      "hardCleanPct": 100,
+      "rules": {
+        "font-size-base": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "type-scale": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "radius-scale": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "table-row-height": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "table-row-two-line": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "numeric-align": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "tabular-nums": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "table-above-fold": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "row-header": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "pagination": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "icon-button-name": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "slot-name": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "target-size": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "text-contrast": {
+          "violated": 3,
+          "applicable": 3,
+          "pct": 100
+        },
+        "no-gradient": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "no-backdrop-blur": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "surface-shadow": {
+          "violated": 2,
+          "applicable": 3,
+          "pct": 67
+        },
+        "uppercase-text": {
+          "violated": 3,
+          "applicable": 3,
+          "pct": 100
+        },
+        "emoji-icon": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "single-primary-action": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "hidden-overridden": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "sticky-inert": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "label-beside-field": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "input-type": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "contact-link": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        }
+      },
+      "medianDominantFontSize": 14,
+      "medianRowHeight": null,
+      "medianRadiusCount": 3,
+      "checklist": {
+        "reviewed": 3,
+        "passRate": 44,
+        "items": {
+          "Each category in the tree shows a product count, the page states whether counts include subcategories, and in the sample data every parent's total equals its own products plus the totals of its children": 0,
+          "The tree exposes its structure to screen readers (role=\"tree\" and \"treeitem\", or nested lists) with aria-expanded on parent nodes and the selected node marked, and nodes can be expanded, collapsed and selected from the keyboard": 100,
+          "Searching by name keeps the ancestors of each matching category visible and expanded so its place in the hierarchy is clear, and a search with no matches says so": 100,
+          "The detail panel shows the selected category's full path (such as \"Home › Kitchen › Cookware\"), name, URL slug, parent, visibility status, product count with a link to those products, and the last modified date and user": 0,
+          "Hidden or inactive categories are marked in the tree with a text label or icon (such as \"Hidden\"), not only by greying out": 100,
+          "Deleting a category that still has products or subcategories is blocked or requires choosing where to move them, and the confirmation names the category and the counts affected": 0,
+          "A category can be given a new parent without drag-and-drop (a parent picker or \"Move to…\" action), and the picker excludes the category itself and its own descendants": 100,
+          "Selecting another category while the detail form has unsaved edits asks to save or discard first": 0,
+          "With nothing selected the detail panel shows a prompt instead of blank fields, a catalogue with no categories offers to create the first one, and the tree has loading and load-error-with-retry states": 0
+        }
+      }
+    },
+    {
+      "brief": "31-user-access-admin",
+      "runs": 3,
+      "medianScore": 74,
+      "medianViolations": 5,
+      "hardCleanPct": 33,
+      "rules": {
+        "font-size-base": {
+          "violated": 2,
+          "applicable": 3,
+          "pct": 67
+        },
+        "type-scale": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "radius-scale": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "table-row-height": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "table-row-two-line": {
+          "violated": 3,
+          "applicable": 3,
+          "pct": 100
+        },
+        "numeric-align": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "tabular-nums": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "table-above-fold": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "row-header": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "pagination": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "icon-button-name": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "slot-name": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "target-size": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "text-contrast": {
+          "violated": 2,
+          "applicable": 3,
+          "pct": 67
+        },
+        "no-gradient": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "no-backdrop-blur": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "surface-shadow": {
+          "violated": 1,
+          "applicable": 3,
+          "pct": 33
+        },
+        "uppercase-text": {
+          "violated": 3,
+          "applicable": 3,
+          "pct": 100
+        },
+        "emoji-icon": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "single-primary-action": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "hidden-overridden": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "sticky-inert": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "label-beside-field": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "input-type": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "contact-link": {
+          "violated": 3,
+          "applicable": 3,
+          "pct": 100
+        }
+      },
+      "medianDominantFontSize": 12,
+      "medianRowHeight": 61,
+      "medianRadiusCount": 3,
+      "checklist": {
+        "reviewed": 3,
+        "passRate": 26,
+        "items": {
+          "Each row shows the user's name and email, role, status in words (such as Active, Invited, Deactivated, Locked) and whether two-factor sign-in is enabled": 0,
+          "Last sign-in uses one date-time format with the timezone stated, relative times also expose the exact time, and an account that has never signed in shows \"Never\" rather than a blank or a 1970 date": 0,
+          "Users can be found by searching name or email and filtered by role, status and inactivity (such as no sign-in for 90+ days), with the number of matching users shown": 0,
+          "The invite form requires an email and a role, labels both fields, and shows an inline error for a malformed address or one that already has an account": 100,
+          "Deactivation asks for confirmation that names the user and states the effect (active sessions ended, sign-in blocked, data kept), and a deactivated user is offered Reactivate instead": 33,
+          "The signed-in administrator's own row is marked (such as \"You\") and cannot be deactivated or lose the admin role, and the last remaining administrator cannot be deactivated, with the disabled action explaining why": 0,
+          "Password reset sends a reset link to the user's email address, which the confirmation names, and the administrator never sees, sets or types the new password": 100,
+          "Row actions are buttons or a keyboard-operable menu whose accessible names include the user (such as \"Actions for Mai Nguyen\"), and the outcome of an action is announced in an aria-live or role=\"status\" region": 0,
+          "A search with no matching users shows a message with a way to clear it, and loading and failed-load states with a retry exist": 0
+        }
+      }
+    }
+  ],
+  "errors": []
+}

@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sales Pipeline Report</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  th.sortable{cursor:pointer;user-select:none}
+  th.sortable:hover{color:#0f172a}
+  .bar{transition:width .4s ease}
+  @media print{.no-print{display:none!important}}
+</style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+<header class="bg-slate-900 text-white">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5 flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-xl font-semibold tracking-tight">Sales Pipeline Report</h1>
+      <p class="text-sm text-slate-400" id="subtitle"></p>
+    </div>
+    <div class="flex gap-2 no-print">
+      <button id="exportDeals" class="px-3 py-2 text-sm rounded-md bg-white text-slate-900 font-medium hover:bg-slate-100">Export deals (CSV)</button>
+      <button id="exportSummary" class="px-3 py-2 text-sm rounded-md border border-slate-600 hover:bg-slate-800">Export summary (CSV)</button>
+    </div>
+  </div>
+</header>
+
+<main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+  <!-- Filters -->
+  <section class="bg-white border border-slate-200 rounded-lg p-4 no-print">
+    <div class="grid grid-cols-2 md:grid-cols-6 gap-3 items-end">
+      <label class="text-xs font-medium text-slate-500">Quarter
+        <select id="fQuarter" class="mt-1 w-full rounded-md border-slate-300 border px-2 py-2 text-sm text-slate-800 bg-white"></select>
+      </label>
+      <label class="text-xs font-medium text-slate-500">Salesperson
+        <select id="fRep" class="mt-1 w-full rounded-md border border-slate-300 px-2 py-2 text-sm text-slate-800 bg-white"></select>
+      </label>
+      <label class="text-xs font-medium text-slate-500">Stage
+        <select id="fStage" class="mt-1 w-full rounded-md border border-slate-300 px-2 py-2 text-sm text-slate-800 bg-white"></select>
+      </label>
+      <label class="text-xs font-medium text-slate-500">Min. deal value
+        <select id="fMin" class="mt-1 w-full rounded-md border border-slate-300 px-2 py-2 text-sm text-slate-800 bg-white">
+          <option value="0">Any</option><option value="25000">$25k+</option><option value="50000">$50k+</option><option value="100000">$100k+</option>
+        </select>
+      </label>
+      <label class="text-xs font-medium text-slate-500 col-span-2 md:col-span-1">Search
+        <input id="fSearch" type="search" placeholder="Account or deal…" class="mt-1 w-full rounded-md border border-slate-300 px-2 py-2 text-sm text-slate-800">
+      </label>
+      <button id="reset" class="px-3 py-2 text-sm rounded-md border border-slate-300 hover:bg-slate-100 col-span-2 md:col-span-1">Reset filters</button>
+    </div>
+  </section>
+
+  <!-- KPIs -->
+  <section id="kpis" class="grid grid-cols-2 lg:grid-cols-5 gap-4"></section>
+
+  <!-- Charts -->
+  <section class="grid lg:grid-cols-2 gap-6">
+    <div class="bg-white border border-slate-200 rounded-lg p-5">
+      <h2 class="font-semibold">Open pipeline by stage</h2>
+      <p class="text-xs text-slate-500 mb-4">Total value vs. probability-weighted value</p>
+      <div id="stageChart" class="space-y-4"></div>
+    </div>
+    <div class="bg-white border border-slate-200 rounded-lg p-5">
+      <h2 class="font-semibold">Open pipeline by salesperson</h2>
+      <p class="text-xs text-slate-500 mb-2">Stacked by stage</p>
+      <div id="legend" class="flex flex-wrap gap-3 text-xs mb-3"></div>
+      <div id="repChart" class="space-y-3"></div>
+    </div>
+  </section>
+
+  <!-- Tables -->
+  <section class="grid lg:grid-cols-2 gap-6">
+    <div class="bg-white border border-slate-200 rounded-lg overflow-hidden">
+      <div class="px-5 py-3 border-b border-slate-200"><h2 class="font-semibold">By salesperson</h2></div>
+      <div class="overflow-x-auto"><table class="w-full text-sm" id="repTable"></table></div>
+    </div>
+    <div class="bg-white border border-slate-200 rounded-lg overflow-hidden">
+      <div class="px-5 py-3 border-b border-slate-200"><h2 class="font-semibold">By stage</h2></div>
+      <div class="overflow-x-auto"><table class="w-full text-sm" id="stageTable"></table></div>
+    </div>
+  </section>
+
+  <section class="bg-white border border-slate-200 rounded-lg overflow-hidden">
+    <div class="px-5 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+      <h2 class="font-semibold">Open deals <span id="dealCount" class="text-slate-400 font-normal text-sm"></span></h2>
+      <div class="flex items-center gap-2 text-sm no-print">
+        <button id="prev" class="px-2 py-1 border border-slate-300 rounded disabled:opacity-40">Prev</button>
+        <span id="pageInfo" class="text-slate-500"></span>
+        <button id="next" class="px-2 py-1 border border-slate-300 rounded disabled:opacity-40">Next</button>
+      </div>
+    </div>
+    <div class="overflow-x-auto"><table class="w-full text-sm" id="dealTable"></table></div>
+  </section>
+  <p class="text-xs text-slate-400 pb-6">Win rate = won ÷ (won + lost) for deals closed in the selected quarter. Weighted forecast = open deal value × stage probability. Sample data for demonstration.</p>
+</main>
+
+<script>
+// ---------- Mock data (seeded, deterministic) ----------
+const TODAY = new Date('2026-12-09');
+const STAGES = [
+  {name:'Qualification', p:0.10, color:'#94a3b8'},
+  {name:'Discovery',     p:0.25, color:'#60a5fa'},
+  {name:'Proposal',      p:0.50, color:'#818cf8'},
+  {name:'Negotiation',   p:0.75, color:'#2563eb'}
+];
+const REPS = ['Amelia Hart','Daniel Okafor','Priya Nair','Marcus Lindqvist','Sofia Reyes','Tom Whitfield','Hannah Cho'];
+const ACCOUNTS = ['Northwind Logistics','Contoso Health','Fabrikam Retail','Globex Energy','Initech Software','Umbrella Pharma','Stark Manufacturing','Wayne Capital','Acme Foods','Hooli Media','Vandelay Imports','Soylent Nutrition','Pied Piper Labs','Cyberdyne Systems','Wonka Confections','Oscorp Biotech','Tyrell Robotics','Massive Dynamic','Gringotts Bank','Dunder Supply','Aperture Science','Bluth Properties','Prestige Worldwide','Monarch Airlines'];
+const PRODUCTS = ['Enterprise Platform','Analytics Add-on','Annual Renewal','Integration Suite','Security Package','Expansion – 200 seats','Pilot Program','Data Migration'];
+let seed = 20261209;
+const rnd = () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296;
+const pick = a => a[Math.floor(rnd()*a.length)];
+const DEALS = [];
+for (let i=1;i<=170;i++){
+  const rep = REPS[Math.floor(Math.pow(rnd(),1.2)*REPS.length)];
+  const close = new Date(2026,0,1+Math.floor(rnd()*365));
+  const value = Math.round((8000 + Math.pow(rnd(),2.2)*190000)/500)*500;
+  let status, stage=null;
+  const past = close < TODAY;
+  const r = rnd();
+  if (past && r < 0.82) status = rnd() < 0.42 ? 'Won' : 'Lost';
+  else { status='Open'; stage = pick(STAGES).name; }
+  if (status==='Open' && past){ close.setTime(TODAY.getTime() + (3+Math.floor(rnd()*20))*864e5); }
+  DEALS.push({id:'D-'+(1000+i), name:pick(PRODUCTS), account:pick(ACCOUNTS), rep, value, status, stage, close});
+}
+const quarterOf = d => `Q${Math.floor(d.getMonth()/3)+1} ${d.getFullYear()}`;
+const QUARTERS = ['Q1 2026','Q2 2026','Q3 2026','Q4 2026'];
+
+// ---------- Helpers ----------
+const $ = id => document.getElementById(id);
+const money = n => '$' + Math.round(n).toLocaleString('en-US');
+const short = n => n>=1e6 ? '$'+(n/1e6).toFixed(2)+'M' : n>=1e3 ? '$'+(n/1e3).toFixed(0)+'k' : '$'+n;
+const pct = n => (n*100).toFixed(1)+'%';
+const prob = s => STAGES.find(x=>x.name===s).p;
+const fmtDate = d => d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+// ---------- State & filters ----------
+const state = {quarter:'Q4 2026', rep:'All', stage:'All', min:0, q:'', sort:'value', dir:-1, page:0};
+const PAGE = 12;
+function fillSelect(el, opts, val){ el.innerHTML = opts.map(o=>`<option ${o===val?'selected':''}>${o}</option>`).join(''); }
+fillSelect($('fQuarter'), QUARTERS, state.quarter);
+fillSelect($('fRep'), ['All',...REPS], 'All');
+fillSelect($('fStage'), ['All',...STAGES.map(s=>s.name)], 'All');
+$('fQuarter').onchange = e => {state.quarter=e.target.value; state.page=0; render();};
+$('fRep').onchange = e => {state.rep=e.target.value; state.page=0; render();};
+$('fStage').onchange = e => {state.stage=e.target.value; state.page=0; render();};
+$('fMin').onchange = e => {state.min=+e.target.value; state.page=0; render();};
+$('fSearch').oninput = e => {state.q=e.target.value.toLowerCase(); state.page=0; render();};
+$('reset').onclick = () => {
+  Object.assign(state,{quarter:'Q4 2026',rep:'All',stage:'All',min:0,q:'',page:0});
+  $('fQuarter').value='Q4 2026'; $('fRep').value='All'; $('fStage').value='All'; $('fMin').value='0'; $('fSearch').value=''; render();
+};
+$('prev').onclick = () => {state.page--; render();};
+$('next').onclick = () => {state.page++; render();};
+
+function filtered(){
+  return DEALS.filter(d =>
+    quarterOf(d.close)===state.quarter &&
+    (state.rep==='All'||d.rep===state.rep) &&
+    d.value>=state.min &&
+    (!state.q || (d.account+' '+d.name+' '+d.id).toLowerCase().includes(state.q))
+  );
+}
+
+// ---------- Render ----------
+let view = {};
+function render(){
+  const all = filtered();
+  const open = all.filter(d=>d.status==='Open' && (state.stage==='All'||d.stage===state.stage));
+  const won = all.filter(d=>d.status==='Won'), lost = all.filter(d=>d.status==='Lost');
+  const pipe = open.reduce((s,d)=>s+d.value,0);
+  const wtd = open.reduce((s,d)=>s+d.value*prob(d.stage),0);
+  const wonVal = won.reduce((s,d)=>s+d.value,0);
+  const closed = won.length+lost.length;
+  const winRate = closed ? won.length/closed : 0;
+  const avg = open.length ? pipe/open.length : 0;
+  view = {open, won, lost, pipe, wtd, winRate};
+
+  $('subtitle').textContent = `${state.quarter} · as of ${fmtDate(TODAY)} · ${open.length} open deals`;
+
+  const kpi = (label,val,sub,accent) => `<div class="bg-white border border-slate-200 rounded-lg p-4 border-t-4 ${accent}">
+    <div class="text-xs font-medium uppercase tracking-wide text-slate-500">${label}</div>
+    <div class="text-2xl font-semibold mt-1">${val}</div><div class="text-xs text-slate-500 mt-1">${sub}</div></div>`;
+  $('kpis').innerHTML =
+    kpi('Pipeline value', short(pipe), `${open.length} open deals`, 'border-t-blue-600') +
+    kpi('Weighted forecast', short(wtd), pipe?`${pct(wtd/pipe)} of pipeline`:'—', 'border-t-indigo-500') +
+    kpi('Win rate', pct(winRate), `${won.length} won / ${lost.length} lost`, 'border-t-emerald-500') +
+    kpi('Closed-won', short(wonVal), `${won.length} deals this quarter`, 'border-t-teal-500') +
+    kpi('Avg. open deal', short(avg), 'Mean deal size', 'border-t-slate-400');
+
+  // by stage
+  const stRows = STAGES.map(s=>{
+    const ds = open.filter(d=>d.stage===s.name);
+    const v = ds.reduce((a,d)=>a+d.value,0);
+    return {...s, n:ds.length, v, w:v*s.p};
+  });
+  const maxS = Math.max(1,...stRows.map(r=>r.v));
+  $('stageChart').innerHTML = stRows.map(r=>`<div>
+    <div class="flex justify-between text-sm"><span class="font-medium">${r.name} <span class="text-slate-400 font-normal">· ${r.n} deals · ${r.p*100}%</span></span><span>${short(r.v)} <span class="text-slate-400">/ ${short(r.w)}</span></span></div>
+    <div class="mt-1 h-3 rounded bg-slate-100 relative overflow-hidden"><div class="bar absolute inset-y-0 left-0 rounded" style="width:${r.v/maxS*100}%;background:${r.color};opacity:.35"></div><div class="bar absolute inset-y-0 left-0 rounded" style="width:${r.w/maxS*100}%;background:${r.color}"></div></div></div>`).join('');
+  $('stageTable').innerHTML = `<thead class="bg-slate-50 text-xs uppercase text-slate-500"><tr><th class="text-left px-5 py-2">Stage</th><th class="text-right px-3 py-2">Deals</th><th class="text-right px-3 py-2">Value</th><th class="text-right px-3 py-2">Prob.</th><th class="text-right px-5 py-2">Weighted</th></tr></thead><tbody class="divide-y divide-slate-100">`+
+    stRows.map(r=>`<tr><td class="px-5 py-2"><span class="inline-block w-2 h-2 rounded-full mr-2" style="background:${r.color}"></span>${r.name}</td><td class="text-right px-3">${r.n}</td><td class="text-right px-3">${money(r.v)}</td><td class="text-right px-3">${r.p*100}%</td><td class="text-right px-5">${money(r.w)}</td></tr>`).join('')+
+    `</tbody><tfoot class="bg-slate-50 font-semibold"><tr><td class="px-5 py-2">Total</td><td class="text-right px-3">${open.length}</td><td class="text-right px-3">${money(pipe)}</td><td class="text-right px-3">${pipe?pct(wtd/pipe):'—'}</td><td class="text-right px-5">${money(wtd)}</td></tr></tfoot>`;
+
+  // by rep
+  const repRows = REPS.map(rep=>{
+    const ds = open.filter(d=>d.rep===rep);
+    const v = ds.reduce((a,d)=>a+d.value,0), w = ds.reduce((a,d)=>a+d.value*prob(d.stage),0);
+    const cw = won.filter(d=>d.rep===rep).length, cl = lost.filter(d=>d.rep===rep).length;
+    const byStage = STAGES.map(s=>ds.filter(d=>d.stage===s.name).reduce((a,d)=>a+d.value,0));
+    return {rep, n:ds.length, v, w, cw, cl, wr:(cw+cl)?cw/(cw+cl):null, byStage};
+  }).filter(r=>state.rep==='All'||r.rep===state.rep).sort((a,b)=>b.v-a.v);
+  const maxR = Math.max(1,...repRows.map(r=>r.v));
+  $('legend').innerHTML = STAGES.map(s=>`<span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm inline-block" style="background:${s.color}"></i>${s.name}</span>`).join('');
+  $('repChart').innerHTML = repRows.map(r=>`<div class="flex items-center gap-3">
+    <div class="w-32 text-sm truncate">${r.rep}</div>
+    <div class="flex-1 h-5 bg-slate-100 rounded overflow-hidden flex" title="${money(r.v)}">${r.byStage.map((v,i)=>`<div class="bar h-full" style="width:${v/maxR*100}%;background:${STAGES[i].color}"></div>`).join('')}</div>
+    <div class="w-16 text-right text-sm tabular-nums">${short(r.v)}</div></div>`).join('') || '<p class="text-sm text-slate-400">No data</p>';
+  $('repTable').innerHTML = `<thead class="bg-slate-50 text-xs uppercase text-slate-500"><tr><th class="text-left px-5 py-2">Salesperson</th><th class="text-right px-3 py-2">Open</th><th class="text-right px-3 py-2">Pipeline</th><th class="text-right px-3 py-2">Weighted</th><th class="text-right px-5 py-2">Win rate</th></tr></thead><tbody class="divide-y divide-slate-100">`+
+    repRows.map(r=>`<tr><td class="px-5 py-2">${r.rep}</td><td class="text-right px-3">${r.n}</td><td class="text-right px-3">${money(r.v)}</td><td class="text-right px-3">${money(r.w)}</td><td class="text-right px-5">${r.wr===null?'—':pct(r.wr)} <span class="text-slate-400 text-xs">(${r.cw}/${r.cw+r.cl})</span></td></tr>`).join('')+
+    `</tbody><tfoot class="bg-slate-50 font-semibold"><tr><td class="px-5 py-2">Total</td><td class="text-right px-3">${open.length}</td><td class="text-right px-3">${money(pipe)}</td><td class="text-right px-3">${money(wtd)}</td><td class="text-right px-5">${pct(winRate)}</td></tr></tfoot>`;
+  view.stRows = stRows; view.repRows = repRows;
+
+  // deals
+  const cols = [['id','Deal ID'],['account','Account'],['name','Deal'],['rep','Owner'],['stage','Stage'],['value','Value'],['p','Prob.'],['wv','Weighted'],['close','Close date']];
+  const keyVal = (d,k)=> k==='p'?prob(d.stage):k==='wv'?d.value*prob(d.stage):d[k];
+  const sorted = [...open].sort((a,b)=>{const x=keyVal(a,state.sort),y=keyVal(b,state.sort);return (x>y?1:x<y?-1:0)*state.dir;});
+  view.sorted = sorted;
+  const pages = Math.max(1,Math.ceil(sorted.length/PAGE));
+  state.page = Math.min(Math.max(0,state.page),pages-1);
+  const slice = sorted.slice(state.page*PAGE,(state.page+1)*PAGE);
+  $('dealCount').textContent = `(${sorted.length})`;
+  $('pageInfo').textContent = `${state.page+1} / ${pages}`;
+  $('prev').disabled = state.page===0; $('next').disabled = state.page>=pages-1;
+  const num = new Set(['value','p','wv']);
+  $('dealTable').innerHTML = `<thead class="bg-slate-50 text-xs uppercase text-slate-500"><tr>`+
+    cols.map(([k,l])=>`<th class="sortable px-4 py-2 ${num.has(k)?'text-right':'text-left'}" data-k="${k}">${l}${state.sort===k?(state.dir>0?' ▲':' ▼'):''}</th>`).join('')+
+    `</tr></thead><tbody class="divide-y divide-slate-100">`+
+    (slice.map(d=>{const s=STAGES.find(x=>x.name===d.stage);return `<tr class="hover:bg-slate-50"><td class="px-4 py-2 text-slate-500">${d.id}</td><td class="px-4 font-medium">${esc(d.account)}</td><td class="px-4">${esc(d.name)}</td><td class="px-4">${d.rep}</td>
+      <td class="px-4"><span class="text-xs px-2 py-0.5 rounded-full text-white" style="background:${s.color}">${d.stage}</span></td>
+      <td class="px-4 text-right">${money(d.value)}</td><td class="px-4 text-right">${s.p*100}%</td><td class="px-4 text-right">${money(d.value*s.p)}</td><td class="px-4 whitespace-nowrap">${fmtDate(d.close)}</td></tr>`}).join('')
+     || `<tr><td colspan="9" class="px-4 py-8 text-center text-slate-400">No open deals match the current filters.</td></tr>`)+`</tbody>`;
+  document.querySelectorAll('#dealTable th.sortable').forEach(th=>th.onclick=()=>{
+    const k=th.dataset.k; if(state.sort===k) state.dir*=-1; else {state.sort=k; state.dir=(k==='value'||k==='wv'||k==='p')?-1:1;} render();
+  });
+}
+
+// ---------- Export ----------
+function csv(rows){ return rows.map(r=>r.map(c=>{c=String(c);return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(',')).join('\r\n'); }
+function download(name, text){
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['﻿'+text],{type:'text/csv;charset=utf-8'}));
+  a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+const slug = state => state.quarter.replace(' ','-');
+$('exportDeals').onclick = () => download(`open-deals-${slug(state)}.csv`, csv([
+  ['Deal ID','Account','Deal','Owner','Stage','Value','Probability','Weighted value','Expected close'],
+  ...view.sorted.map(d=>[d.id,d.account,d.name,d.rep,d.stage,d.value,prob(d.stage),d.value*prob(d.stage),d.close.toISOString().slice(0,10)])]));
+$('exportSummary').onclick = () => download(`pipeline-summary-${slug(state)}.csv`, csv([
+  ['Quarter',state.quarter],['Pipeline value',view.pipe],['Weighted forecast',Math.round(view.wtd)],['Win rate',pct(view.winRate)],[],
+  ['By stage'],['Stage','Deals','Value','Probability','Weighted'],
+  ...view.stRows.map(r=>[r.name,r.n,r.v,r.p,r.w]),[],
+  ['By salesperson'],['Salesperson','Open deals','Pipeline','Weighted','Won','Lost','Win rate'],
+  ...view.repRows.map(r=>[r.rep,r.n,r.v,Math.round(r.w),r.cw,r.cl,r.wr===null?'':pct(r.wr)])]));
+
+render();
+</script>
+</body>
+</html>

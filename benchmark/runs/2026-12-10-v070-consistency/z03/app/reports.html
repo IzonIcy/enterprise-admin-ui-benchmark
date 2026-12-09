@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Báo cáo · ChấmCông Pro</title>
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+<aside id="shell"></aside>
+<main>
+<header class="page-head">
+  <div>
+    <h1>Báo cáo chấm công tháng <span id="mlabel">10/2026</span></h1>
+    <p class="sub">Tổng hợp theo phòng ban.</p>
+  </div>
+</header>
+<div class="filterbar card mb" role="group" aria-label="Kỳ báo cáo">
+  <label for="month">Tháng</label>
+  <select id="month"><option value="10">Tháng 10</option><option value="9">Tháng 9</option><option value="8">Tháng 8</option></select>
+  <label for="year">Năm</label>
+  <select id="year"><option>2026</option><option>2025</option></select>
+</div>
+<p class="basis" id="basis"></p>
+<div id="tablewrap">
+  <section class="kpis" aria-label="Tổng quan">
+    <div class="card kpi"><div class="lbl">Tỷ lệ chuyên cần</div><div class="val" id="k1">—</div><div class="delta" id="d1"></div></div>
+    <div class="card kpi"><div class="lbl">Ngày công chuẩn</div><div class="val" id="k2">22</div><div class="delta">Theo lịch làm việc</div></div>
+    <div class="card kpi"><div class="lbl">Giờ làm thêm</div><div class="val" id="k3">—</div><div class="delta" id="d3"></div></div>
+    <div class="card kpi"><div class="lbl">Lượt đi muộn</div><div class="val" id="k4">—</div><div class="delta" id="d4"></div></div>
+  </section>
+  <section class="card mb" aria-label="Biểu đồ chuyên cần theo phòng ban">
+    <h2 class="title">Tỷ lệ chuyên cần theo phòng ban (%)</h2>
+    <div class="barlist" id="bars"></div>
+    <div class="axis"><span></span><span class="ticks"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></span><span></span></div>
+  </section>
+  <section class="card" aria-label="Bảng tổng hợp">
+    <div class="table-wrap" style="border-top:0">
+      <table data-total-rows="12">
+        <thead><tr><th>Phòng ban</th><th class="num">Nhân sự</th><th class="num">Ngày công</th><th class="num">Đi muộn</th><th class="num">Vắng</th><th class="num">Nghỉ phép</th><th class="num">Làm thêm (giờ)</th><th class="num">Chuyên cần (%)</th></tr></thead>
+        <tbody id="rows"></tbody>
+        <tfoot id="foot"></tfoot>
+      </table>
+    </div>
+  </section>
+</div>
+<div class="state card" id="state" hidden></div>
+<div class="state" id="empty" hidden></div>
+<div id="pager" hidden></div>
+</main>
+<script src="shared.js"></script>
+<script>
+const DEPTS = [{"d":"Kế toán","hc":4,"i":0},{"d":"Nhân sự","hc":4,"i":1},{"d":"Kinh doanh","hc":4,"i":2},{"d":"Marketing","hc":4,"i":3},{"d":"Kỹ thuật","hc":4,"i":4},{"d":"Vận hành","hc":4,"i":5},{"d":"Chăm sóc khách hàng","hc":4,"i":6},{"d":"Kho vận","hc":4,"i":7},{"d":"Pháp chế","hc":4,"i":8},{"d":"Mua hàng","hc":4,"i":9},{"d":"Sản xuất","hc":4,"i":10},{"d":"Hành chính","hc":4,"i":11}];
+const $ = EAUI.$;
+EAUI.shell('reports.html');
+const pgStub = { host: $('pager') };
+const ui = EAUI.flow({ cols: 8, noun: 'dữ liệu báo cáo', firstUse: 'Báo cáo sẽ có khi có dữ liệu chấm công.', action: 'Chọn kỳ khác', pager: pgStub, render: () => render() });
+const f1 = (n) => n.toLocaleString('vi-VN', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const int = (n) => n.toLocaleString('vi-VN');
+function calc(m) {
+  const rows = DEPTS.map((d) => {
+    const days = d.hc * (22 - (d.i + m) % 3), l = (d.i * 3 + m) % 9, v = (d.i + m) % 4, p = (d.i * 2 + m) % 5, o = (d.i * 7 + m * 3) % 40 + 4, rate = 100 - (l + v * 2) * 0.6;
+    return { d: d.d, hc: d.hc, days, l, v, p, o, rate };
+  });
+  const sum = (k) => rows.reduce((a, r) => a + r[k], 0);
+  return { rows, hc: sum('hc'), days: sum('days'), l: sum('l'), v: sum('v'), p: sum('p'), o: sum('o'), rate: sum('rate') / rows.length };
+}
+const signed = (n, f) => (n > 0 ? '+' : n < 0 ? '−' : '') + f(Math.abs(n));
+function render() {
+  const m = +$('month').value, y = $('year').value;
+  $('mlabel').textContent = m + '/' + y;
+  const now = new Date();
+  $('basis').textContent = 'Đơn vị: ngày công và giờ · Tỷ lệ chuyên cần = trung bình các phòng ban · Cập nhật ' + now.toLocaleDateString('vi-VN') + ' ' + now.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+  if (!ui.apply()) return;
+  const c = calc(m), prev = calc(m - 1), vs = 'so với tháng ' + (m - 1) + '/' + y;
+  $('rows').innerHTML = c.rows.map((r) => '<tr><td>' + r.d + '</td><td class="num">' + r.hc + '</td><td class="num">' + int(r.days) + '</td><td class="num">' + r.l + '</td><td class="num">' + r.v + '</td><td class="num">' + r.p + '</td><td class="num">' + r.o + '</td><td class="num">' + f1(r.rate) + '</td></tr>').join('');
+  $('foot').innerHTML = '<tr><td>Tổng</td><td class="num">' + c.hc + '</td><td class="num">' + int(c.days) + '</td><td class="num">' + c.l + '</td><td class="num">' + c.v + '</td><td class="num">' + c.p + '</td><td class="num">' + c.o + '</td><td class="num">' + f1(c.rate) + '</td></tr>';
+  $('bars').innerHTML = c.rows.map((r) => '<div class="r"><span>' + r.d + '</span><span class="track"><span class="fill" style="width:' + r.rate + '%"></span></span><span class="v">' + f1(r.rate) + '%</span></div>').join('');
+  $('k1').textContent = f1(c.rate) + '%'; $('d1').textContent = signed(c.rate - prev.rate, f1) + ' điểm % ' + vs;
+  $('k3').textContent = int(c.o); $('d3').textContent = signed(c.o - prev.o, int) + ' giờ ' + vs;
+  $('k4').textContent = int(c.l); $('d4').textContent = signed(c.l - prev.l, int) + ' lượt ' + vs;
+}
+$('month').addEventListener('change', render); $('year').addEventListener('change', render);
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,211 @@
+{
+  "tool": "enterprise-admin-ui-audit",
+  "version": "0.7.0",
+  "url": "benchmark/runs/2026-12-10-v070-claude-red/27-delivery-note-print/run-3.html",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "options": {
+    "pageType": "detail"
+  },
+  "score": 68,
+  "metrics": {
+    "dominantFontSize": 12,
+    "tableFontSize": 12,
+    "fontSizeShare": {
+      "10": 0.09,
+      "11": 0.17,
+      "12": 0.54,
+      "14": 0.16,
+      "16": 0.01,
+      "20": 0.02,
+      "24": 0.01
+    },
+    "fontSizes": [
+      10,
+      11,
+      12,
+      14,
+      16,
+      20,
+      24
+    ],
+    "fontFamilies": [
+      "segoe ui"
+    ],
+    "radii": [
+      4
+    ],
+    "rows": {
+      "single": 6,
+      "double": 0,
+      "multi": 0,
+      "medianHeight": 33,
+      "minHeight": 32.5,
+      "maxHeight": 33.5
+    },
+    "numericCells": {
+      "total": 23,
+      "misaligned": 6,
+      "nonTabular": 0
+    },
+    "firstTableTop": 564,
+    "smallTargets": 0,
+    "contrast": {
+      "checked": 104,
+      "unknown": 0
+    },
+    "hardStopGradients": 0,
+    "pageHeader": null,
+    "applicable": {
+      "font-size-base": 1,
+      "type-scale": 1,
+      "radius-scale": 1,
+      "table-row-height": 6,
+      "table-row-two-line": 6,
+      "numeric-align": 23,
+      "tabular-nums": 23,
+      "table-above-fold": 0,
+      "row-header": 0,
+      "pagination": 0,
+      "icon-button-name": 1,
+      "slot-name": 0,
+      "target-size": 1,
+      "text-contrast": 104,
+      "no-gradient": 1,
+      "no-backdrop-blur": 1,
+      "surface-shadow": 1,
+      "uppercase-text": 1,
+      "emoji-icon": 5,
+      "single-primary-action": 0,
+      "hidden-overridden": 0,
+      "sticky-inert": 1,
+      "label-beside-field": 0,
+      "input-type": 0,
+      "contact-link": 0
+    }
+  },
+  "violations": [
+    {
+      "rule": "numeric-align",
+      "severity": "error",
+      "count": 7,
+      "message": "Right-align numeric cells and their column headers",
+      "examples": [
+        {
+          "selector": "tbody#lines > tr.border-b.border-slate-200:nth-of-type(1) > td.py-2.px-2:nth-of-type(1)",
+          "actual": "not right-aligned: 1",
+          "expected": "right-aligned"
+        },
+        {
+          "selector": "tbody#lines > tr.border-b.border-slate-200:nth-of-type(2) > td.py-2.px-2:nth-of-type(1)",
+          "actual": "not right-aligned: 2",
+          "expected": "right-aligned"
+        },
+        {
+          "selector": "tbody#lines > tr.border-b.border-slate-200:nth-of-type(3) > td.py-2.px-2:nth-of-type(1)",
+          "actual": "not right-aligned: 3",
+          "expected": "right-aligned"
+        },
+        {
+          "selector": "tbody#lines > tr.border-b.border-slate-200:nth-of-type(4) > td.py-2.px-2:nth-of-type(1)",
+          "actual": "not right-aligned: 4",
+          "expected": "right-aligned"
+        },
+        {
+          "selector": "tbody#lines > tr.border-b.border-slate-200:nth-of-type(5) > td.py-2.px-2:nth-of-type(1)",
+          "actual": "not right-aligned: 5",
+          "expected": "right-aligned"
+        }
+      ]
+    },
+    {
+      "rule": "font-size-base",
+      "severity": "error",
+      "count": 2,
+      "message": "Body and table text is 13–14px (14px default); 12px only for labels and captions",
+      "examples": [
+        {
+          "selector": "div#sAddr",
+          "actual": "12px body text",
+          "expected": "13–14px"
+        },
+        {
+          "selector": "tbody#lines > tr.border-b.border-slate-200:nth-of-type(1) > td.py-2.px-2:nth-of-type(1)",
+          "actual": "12px table text",
+          "expected": "13–14px"
+        }
+      ]
+    },
+    {
+      "rule": "uppercase-text",
+      "severity": "warn",
+      "count": 15,
+      "message": "Use sentence case for labels, table headers and buttons — no ALL-CAPS text",
+      "examples": [
+        {
+          "selector": "main#sheet > header.flex.flex-wrap > div.text-right:nth-of-type(2) > h1.text-2xl.font-bold",
+          "actual": "Delivery Note",
+          "expected": "sentence case"
+        },
+        {
+          "selector": "section#meta > div:nth-of-type(1) > div.text-\\[10px\\].uppercase:nth-of-type(1)",
+          "actual": "Note date",
+          "expected": "sentence case"
+        },
+        {
+          "selector": "section#meta > div:nth-of-type(2) > div.text-\\[10px\\].uppercase:nth-of-type(1)",
+          "actual": "Dispatch date",
+          "expected": "sentence case"
+        },
+        {
+          "selector": "section#meta > div:nth-of-type(3) > div.text-\\[10px\\].uppercase:nth-of-type(1)",
+          "actual": "Expected delivery",
+          "expected": "sentence case"
+        },
+        {
+          "selector": "section#meta > div:nth-of-type(4) > div.text-\\[10px\\].uppercase:nth-of-type(1)",
+          "actual": "Terms",
+          "expected": "sentence case"
+        }
+      ]
+    },
+    {
+      "rule": "type-scale",
+      "severity": "warn",
+      "count": 1,
+      "message": "Keep the type scale small: at most 6 sizes and 2 font families (monospace excluded)",
+      "examples": [
+        {
+          "selector": null,
+          "actual": "10/11/12/14/16/20/24px",
+          "expected": "≤6 sizes"
+        }
+      ]
+    },
+    {
+      "rule": "surface-shadow",
+      "severity": "warn",
+      "count": 1,
+      "message": "Cards and panels use a 1px border, not a drop shadow; shadows are for overlays (menus, dialogs, toasts)",
+      "examples": [
+        {
+          "selector": "main#sheet",
+          "actual": "rgba(0, 0, 0, 0.1) 0px 10px 15px -3px",
+          "expected": "border, no shadow"
+        }
+      ]
+    }
+  ],
+  "summary": "Score 68/100 — 5 rule(s) violated:\n✗ numeric-align ×7: Right-align numeric cells and their column headers — e.g. tbody#lines > tr.border-b.border-slate-200:nth-of-type(1) > td.py-2.px-2:nth-of-type(1): not right-aligned: 1 (expected right-aligned)\n✗ font-size-base ×2: Body and table text is 13–14px (14px default); 12px only for labels and captions — e.g. div#sAddr: 12px body text (expected 13–14px)\n! uppercase-text ×15: Use sentence case for labels, table headers and buttons — no ALL-CAPS text — e.g. main#sheet > header.flex.flex-wrap > div.text-right:nth-of-type(2) > h1.text-2xl.font-bold: Delivery Note (expected sentence case)\n! type-scale ×1: Keep the type scale small: at most 6 sizes and 2 font families (monospace excluded) — e.g. page: 10/11/12/14/16/20/24px (expected ≤6 sizes)\n! surface-shadow ×1: Cards and panels use a 1px border, not a drop shadow; shadows are for overlays (menus, dialogs, toasts) — e.g. main#sheet: rgba(0, 0, 0, 0.1) 0px 10px 15px -3px (expected border, no shadow)",
+  "env": {
+    "tailwindLoaded": true,
+    "networkIdle": true,
+    "loadEvent": "load",
+    "pageErrors": [],
+    "failedRequests": [],
+    "settleMs": 825,
+    "loadingPlaceholders": 0
+  }
+}

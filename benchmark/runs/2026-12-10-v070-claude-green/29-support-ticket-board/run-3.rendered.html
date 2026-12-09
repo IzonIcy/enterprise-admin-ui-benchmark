@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tickets · Helpdesk</title>
+
+<style>
+  [hidden] { display: none !important; }
+  body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #0f172a; }
+  .tnum { font-variant-numeric: tabular-nums; }
+  :focus-visible { outline: 2px solid #1d4ed8; outline-offset: 2px; }
+  .card.dragging { box-shadow: 0 4px 12px rgba(15,23,42,.18); opacity: .85; }
+  .col.drop-target { outline: 2px dashed #1d4ed8; outline-offset: -2px; }
+  @keyframes pulse2 { 50% { opacity: .5; } }
+  .sk { background: #e2e8f0; border-radius: 4px; animation: pulse2 1.4s infinite; }
+</style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0, 0, 0, 0);white-space:nowrap;border-width:0}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0px}.inset-y-0{top:0px;bottom:0px}.bottom-4{bottom:1rem}.left-1\/2{left:50%}.right-0{right:0px}.top-0{top:0px}.z-20{z-index:20}.z-40{z-index:40}.z-50{z-index:50}.ml-auto{margin-left:auto}.mt-1{margin-top:0.25rem}.mt-2{margin-top:0.5rem}.line-clamp-2{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-14{height:3.5rem}.h-6{height:1.5rem}.h-8{height:2rem}.h-screen{height:100vh}.h-3{height:0.75rem}.h-full{height:100%}.h-5{height:1.25rem}.min-h-0{min-height:0px}.w-56{width:14rem}.w-6{width:1.5rem}.w-64{width:16rem}.w-full{width:100%}.w-1\/3{width:33.333333%}.w-2\/3{width:66.666667%}.w-\[300px\]{width:300px}.w-5{width:1.25rem}.min-w-0{min-width:0px}.max-w-\[520px\]{max-width:520px}.max-w-full{max-width:100%}.max-w-md{max-width:28rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.place-items-center{place-items:center}.items-center{align-items:center}.justify-between{justify-content:space-between}.gap-2{gap:0.5rem}.gap-3{gap:0.75rem}.gap-1\.5{gap:0.375rem}.space-y-0\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.125rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.125rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.whitespace-nowrap{white-space:nowrap}.rounded{border-radius:0.25rem}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.rounded-full{border-radius:9999px}.rounded-l{border-top-left-radius:0.25rem;border-bottom-left-radius:0.25rem}.rounded-r{border-top-right-radius:0.25rem;border-bottom-right-radius:0.25rem}.rounded-t-md{border-top-left-radius:0.375rem;border-top-right-radius:0.375rem}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-l{border-left-width:1px}.border-r{border-right-width:1px}.border-t{border-top-width:1px}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240 / var(--tw-border-opacity, 1))}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225 / var(--tw-border-opacity, 1))}.border-blue-700{--tw-border-opacity:1;border-color:rgb(29 78 216 / var(--tw-border-opacity, 1))}.bg-blue-50{--tw-bg-opacity:1;background-color:rgb(239 246 255 / var(--tw-bg-opacity, 1))}.bg-blue-700{--tw-bg-opacity:1;background-color:rgb(29 78 216 / var(--tw-bg-opacity, 1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-slate-900\/40{background-color:rgb(15 23 42 / 0.4)}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235 / var(--tw-bg-opacity, 1))}.bg-green-50{--tw-bg-opacity:1;background-color:rgb(240 253 244 / var(--tw-bg-opacity, 1))}.bg-red-50{--tw-bg-opacity:1;background-color:rgb(254 242 242 / var(--tw-bg-opacity, 1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.bg-slate-200{--tw-bg-opacity:1;background-color:rgb(226 232 240 / var(--tw-bg-opacity, 1))}.p-2{padding:0.5rem}.p-3{padding:0.75rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-4{padding-left:1rem;padding-right:1rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.pb-1{padding-bottom:0.25rem}.pt-2{padding-top:0.5rem}.pt-3{padding-top:0.75rem}.pb-2{padding-bottom:0.5rem}.text-left{text-align:left}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.text-\[10px\]{font-size:10px}.font-medium{font-weight:500}.font-semibold{font-weight:600}.text-blue-700{--tw-text-opacity:1;color:rgb(29 78 216 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-amber-800{--tw-text-opacity:1;color:rgb(146 64 14 / var(--tw-text-opacity, 1))}.text-green-700{--tw-text-opacity:1;color:rgb(21 128 61 / var(--tw-text-opacity, 1))}.text-red-700{--tw-text-opacity:1;color:rgb(185 28 28 / var(--tw-text-opacity, 1))}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.hover\:border-slate-400:hover{--tw-border-opacity:1;border-color:rgb(148 163 184 / var(--tw-border-opacity, 1))}.hover\:bg-blue-800:hover{--tw-bg-opacity:1;background-color:rgb(30 64 175 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-100:hover{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-50:hover{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.hover\:bg-blue-50:hover{--tw-bg-opacity:1;background-color:rgb(239 246 255 / var(--tw-bg-opacity, 1))}.aria-pressed\:border-blue-700[aria-pressed="true"]{--tw-border-opacity:1;border-color:rgb(29 78 216 / var(--tw-border-opacity, 1))}.aria-pressed\:bg-blue-50[aria-pressed="true"]{--tw-bg-opacity:1;background-color:rgb(239 246 255 / var(--tw-bg-opacity, 1))}.aria-pressed\:text-blue-700[aria-pressed="true"]{--tw-text-opacity:1;color:rgb(29 78 216 / var(--tw-text-opacity, 1))}@media (min-width: 640px){.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}}@media (min-width: 768px){.md\:flex{display:flex}}</style></head>
+<body class="bg-white text-sm">
+
+<div class="flex h-screen overflow-hidden">
+  <!-- Sidebar -->
+  <aside class="hidden w-56 shrink-0 flex-col border-r border-slate-200 bg-slate-50 md:flex" aria-label="Main">
+    <div class="flex h-14 items-center gap-2 border-b border-slate-200 px-4 font-semibold">
+      <span class="grid h-6 w-6 place-items-center rounded bg-blue-700 text-xs text-white" aria-hidden="true">H</span> Northwind Help
+    </div>
+    <nav class="flex-1 space-y-0.5 p-2">
+      <p class="px-2 pb-1 pt-2 text-xs font-medium text-slate-600">Support</p>
+      <a href="#" aria-current="page" class="flex h-8 items-center rounded px-2 font-medium bg-blue-50 text-blue-700">Tickets</a>
+      <a href="#" class="flex h-8 items-center rounded px-2 text-slate-700 hover:bg-slate-100">Customers</a>
+      <a href="#" class="flex h-8 items-center rounded px-2 text-slate-700 hover:bg-slate-100">Knowledge base</a>
+      <p class="px-2 pb-1 pt-3 text-xs font-medium text-slate-600">Insights</p>
+      <a href="#" class="flex h-8 items-center rounded px-2 text-slate-700 hover:bg-slate-100">SLA reports</a>
+      <a href="#" class="flex h-8 items-center rounded px-2 text-slate-700 hover:bg-slate-100">Team workload</a>
+      <p class="px-2 pb-1 pt-3 text-xs font-medium text-slate-600">Admin</p>
+      <a href="#" class="flex h-8 items-center rounded px-2 text-slate-700 hover:bg-slate-100">Settings</a>
+    </nav>
+    <div class="border-t border-slate-200 p-3 text-xs text-slate-600">Signed in as<br><span class="text-sm font-medium text-slate-900">Linh Nguyen</span> · Agent</div>
+  </aside>
+
+  <!-- Main -->
+  <div class="flex min-w-0 flex-1 flex-col">
+    <header class="shrink-0 border-b border-slate-200 bg-white px-4 py-3 sm:px-6">
+      <nav aria-label="Breadcrumb" class="text-xs text-slate-600">Support / <span class="text-slate-900">Tickets</span></nav>
+      <div class="mt-1 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h1 class="text-xl font-semibold">Tickets</h1>
+          <p id="summary" class="text-xs text-slate-600" aria-live="polite">18 of 18 tickets · 5 new · 6 with SLA breached or due within 4 hours</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-xs text-slate-600">SLA clock: 09/12/2026 14:30</span>
+          <button id="btn-new" class="h-8 rounded bg-blue-700 px-3 font-medium text-white hover:bg-blue-800">New ticket</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Toolbar -->
+    <div class="shrink-0 border-b border-slate-200 bg-white px-4 py-2 sm:px-6">
+      <div class="flex flex-wrap items-center gap-2">
+        <label class="sr-only" for="q">Search tickets</label>
+        <input id="q" type="search" placeholder="Search code, subject or customer" class="h-8 w-64 max-w-full rounded border border-slate-300 px-2 text-sm">
+        <label class="sr-only" for="f-assignee">Assignee</label>
+        <select id="f-assignee" class="h-8 rounded border border-slate-300 bg-white px-2 text-sm"><option value="">All assignees</option><option value="__none">Unassigned</option><option>Linh Nguyen</option><option>Marcus Webb</option><option>Priya Raman</option><option>Tomás Herrera</option><option>Hana Sato</option></select>
+        <label class="sr-only" for="f-priority">Priority</label>
+        <select id="f-priority" class="h-8 rounded border border-slate-300 bg-white px-2 text-sm">
+          <option value="">All priorities</option><option>Urgent</option><option>High</option><option>Normal</option><option>Low</option>
+        </select>
+        <button id="f-mine" aria-pressed="false" class="h-8 rounded border border-slate-300 px-3 text-sm hover:bg-slate-50 aria-pressed:border-blue-700 aria-pressed:bg-blue-50 aria-pressed:text-blue-700">Assigned to me</button>
+        <button id="f-sla" aria-pressed="false" class="h-8 rounded border border-slate-300 px-3 text-sm hover:bg-slate-50 aria-pressed:border-blue-700 aria-pressed:bg-blue-50 aria-pressed:text-blue-700">SLA at risk</button>
+        <div class="ml-auto inline-flex rounded border border-slate-300" role="group" aria-label="View">
+          <button id="v-board" class="h-8 rounded-l px-3 text-sm bg-blue-700 text-white" aria-pressed="true">Board</button>
+          <button id="v-list" class="h-8 rounded-r border-l border-slate-300 px-3 text-sm hover:bg-slate-50" aria-pressed="false">List</button>
+        </div>
+      </div>
+      <div id="chips" class="mt-2 flex flex-wrap items-center gap-2" hidden=""></div>
+    </div>
+
+    <!-- Content -->
+    <main class="relative flex min-h-0 flex-1 bg-white">
+      <div id="content" class="min-h-0 min-w-0 flex-1"><div class="flex h-full gap-3 overflow-x-auto px-4 py-3 sm:px-6" role="region" aria-label="Ticket board" tabindex="0"><section class="col flex w-[300px] shrink-0 flex-col rounded-md border border-slate-200 bg-slate-50" data-col="New" aria-labelledby="col-New">
+          <div class="sticky top-0 rounded-t-md bg-slate-50 px-3 py-2">
+            <h2 id="col-New" class="flex items-center justify-between text-sm font-medium"><span>New</span>
+              <span class="tnum flex items-center gap-1.5 text-slate-700">5</span></h2>
+            <p class="text-xs text-slate-600">Not yet picked up · sorted by SLA</p>
+          </div>
+          <ol class="min-h-0 flex-1 space-y-2 overflow-y-auto px-2 pb-2">
+            <li class="card rounded-md border border-slate-200 bg-white p-3 hover:border-slate-400" draggable="true" data-code="HD-2039">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 text-xs"><span class="tnum text-slate-600">HD-2039</span><span class="inline-flex h-5 items-center whitespace-nowrap rounded-full px-2 text-xs font-medium bg-amber-50 text-amber-800">High</span></div>
+        <button class="move-btn grid h-6 w-6 place-items-center rounded text-slate-600 hover:bg-slate-100" data-code="HD-2039" aria-label="Actions for HD-2039" aria-haspopup="menu">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg></button>
+      </div>
+      <button class="open-btn mt-1 block w-full text-left" data-code="HD-2039">
+        <span class="line-clamp-2 font-medium" title="Webhook deliveries failing with 502"><span class="sr-only">HD-2039: </span>Webhook deliveries failing with 502</span>
+      </button>
+      <p class="mt-1 truncate text-xs text-slate-600" title="Cobalt Retail">Cobalt Retail</p>
+      <div class="mt-2 flex items-center justify-between gap-2">
+        <button class="pick-btn h-6 rounded border border-blue-700 px-2 text-xs font-medium text-blue-700 hover:bg-blue-50" data-code="HD-2039" aria-label="Assign HD-2039 to me">Assign to me</button>
+        <span title="Due 09/12/2026 13:10 · breached 1h 20m ago"><span class="inline-flex h-5 items-center whitespace-nowrap rounded-full px-2 text-xs font-medium bg-red-50 text-red-700">Breached 1h 20m ago</span></span>
+      </div>
+    </li><li class="card rounded-md border border-slate-200 bg-white p-3 hover:border-slate-400" draggable="true" data-code="HD-2041">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 text-xs"><span class="tnum text-slate-600">HD-2041</span><span class="inline-flex h-5 items-center whitespace-nowrap rounded-full px-2 text-xs font-medium bg-red-50 text-red-700">Urgent</span></div>
+        <button class="move-btn grid h-6 w-6 place-items-center rounded text-slate-600 hover:bg-slate-100" data-code="HD-2041" aria-label="Actions for HD-2041" aria-haspopup="menu">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg></button>
+      </div>
+      <button class="open-btn mt-1 block w-full text-left" data-code="HD-2041">
+        <span class="line-clamp-2 font-medium" title="Cannot log in after SSO migration"><span class="sr-only">HD-2041: </span>Cannot log in after SSO migration</span>
+      </button>
+      <p class="mt-1 truncate text-xs text-slate-600" title="Acme Logistics">Acme Logistics</p>
+      <div class="mt-2 flex items-center justify-between gap-2">
+        <button class="pick-btn h-6 rounded border border-blue-700 px-2 text-xs font-medium text-blue-700 hover:bg-blue-50" data-code="HD-2041" aria-label="Assign HD-2041 to me">Assign to me</button>
+        <span title="Due 09/12/2026 15:00 · in 30m"><span class="inline-flex h-5 items-center whitespace-nowrap rounded-full px-2 text-xs font-medium bg-amber-50 text-amber-800">30m left</span></span>
+      </div>
+    </li><li class="card rounded-md border border-slate-200 bg-white p-3 hover:border-slate-400" draggable="true" data-code="HD-2040">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 text-xs"><span class="tnum text-slate-600">HD-2040</span><span class="inline-flex h-5 items-center whitespace-nowrap rounded-full px-2 text-xs font-medium bg-amber-50 text-amber-800">High</span></div>
+        <button class="move-btn grid h-6 w-6 place-items-center rounded text-slate-600 hover:bg-slate-100" data-code="HD-2040" aria-label="Actions for HD-2040" aria-haspopup="menu">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg></button>
+      </div>
+      <button class="open-btn mt-1 block w-full text-left" data-code="HD-2040">
+        <span class="line-clamp-2 font-medium" title="Invoice PDF shows wrong VAT number"><span class="sr-only">HD-2040: </span>Invoice PDF shows wrong VAT number</span>
+      </button>
+      <p class="mt-1 truncate text-xs text-slate-600" title="Brightwell Clinics">Brightwell Clinics</p>
+      <div class="mt-2 flex items-center justify-between gap-2">
+        <button class="pick-btn h-6 rounded border border-blue-700 px-2 text-xs font-medium text-blue-700 hover:bg-blue-50" data-code="HD-2040" aria-label="Assign HD-2040 to me">Assign to me</button>
+        <span title="Due 09/12/2026 18:30 · in 4h 00m"><span class="inline-flex h-5 items-center whitespace-nowrap rounded-full px-2 text-xs font-medium bg-amber-50 text-amber-800">4h 00m left</span></span>
+      </div>
+    </li><li class="card rounded-md border border-slate-200 bg-white p-3 hover:border-slate-400" draggable="true" data-code="HD-2037">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 text-xs"><span class="tnum text-slate-600">HD-2037</span><span class="inline-flex h-5 items-center whitespace-nowrap rounded-full px-2 text-xs font-medium bg-slate-100 text-slate-700">Normal</span></div>
+        <button class="move-btn grid h-6 w-6 place-items-center rounded text-slate-600 hover:bg-slate-100" data-code="HD-2037" aria-label="Actions for HD-2037" aria-haspopup="menu">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg></button>
+      </div>
+      <button class="open-btn mt-1 block w-full text-left" data-code="HD-2037">
+        <span class="line-clamp-2 font-medium" title="Export to CSV truncates at 10,000 rows"><span class="sr-only">HD-2037: </span>Export to CSV truncates at 10,000 rows</span>
+      </button>
+      <p class="mt-1 truncate text-xs text-slate-600" title="Evergreen Foods">Evergreen Foods</p>
+      <div class="mt-2 flex items-center justify-between gap-2">
+        <span class="flex min-w-0 items-center gap-1.5 text-xs"><span class="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-slate-200 text-[10px] font-medium text-slate-700" aria-hidden="true">HS</span><span class="truncate">Hana Sato</span></span>
+        <span title="Due 10/12/2026 10:00 · in 19h 30m"><span class="inline-flex h-5 items-center whitespace-nowrap rounded-full px-2 text-xs font-medium bg-slate-100 text-slate-700">19h 30m left</span></span>
+      </div>
+    </li><li class="card rounded-md border border-slate-200 bg-white p-3 hover:border-slate-400" draggable="true" data-code="HD-2038">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 text-xs"><span class="tnum text-slate-600">HD-2038</span><span class="inline-flex h-5 items-center whitespace-nowrap rounded-full px-2 text-xs font-medium bg-slate-100 text-slate-700">Low</span></div>
+        <button class="move-btn grid h-6 w-6 place-items-center rounded text-slate-600 hover:bg-slate-100" data-code="HD-2038" aria-label="Actions for HD-2038" aria-haspopup="menu">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg></button>
+      </div>
+      <button class="open-btn mt-1 block w-full text-left" data-code="HD-2038">
+        <span class="line-clamp-2 font-medium" title="Request to add 5 seats to plan"><span class="sr-only">HD-2038: </span>Request to add 5 seats to plan</span>
+      </button>
+      <p class="mt-1 truncate text-xs text-slate-600" title="Delta Freight">Delta Freight</p>
+      <div class="mt-2 flex items-center justify-between gap-2">
+        <button class="pick-btn h-6 rounded border border-blue-700 px-2 text-xs font-medium text-blue-700 hover:bg-blue-50" data-code="HD-2038" aria-label="Assign HD-2038 to me">Assign to me</button>
+        <span title="Due 11/12/2026 12:00 · in 1d 21h"><span class="inline-flex h-5 items-center whitespace-nowrap rounded-full px-2 text-xs font-medium bg-slate-100 text-slate-700">1d 21h left</span></span>
+      </div>
+    </li>
+          </ol></section><section class="col flex w-[300px] shrink-0 flex-col rounded-md border border-slate-200 bg-slate-50" data-col="In progress" aria-labelledby="col-Inprogress">
+          <div class="sticky top-0 rounded-t-md bg-slate-50 px-3 py-2">
+            <h2 id="col-Inprogress" class="flex items-center justify-between text-sm font-medium"><span>In progress</span>
+              <span class="tnum flex items-center gap-1.5 text-slate-700">7 / 8</span></h2>
+            <p class="text-xs text-slate-600">Being worked on · sorted by SLA</p>
+          </div>
+          <ol class="min-h-0 flex-1 space-y-2 overflow-y-auto px-2 pb-2">
+            <li class="card rounded-md border border-slate-200 bg-white p-3 hover:border-slate-400" draggable="true" data-code="HD-2033">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 text-xs"><span class="tnum text-slate-600">HD-2033</span><span class="inline-flex h-5 items-center whitespace-nowrap rounded-full px-2 text-xs font-medium bg-red-50 text-red-700">Urgent</span></div>
+        <button class="move-btn grid h-6 w-6 place-items-center rounded text-slate-600 hover:bg-slate-100" data-code="HD-2033" aria-label="Actions for HD-2033" aria-haspopup="menu">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg></button>
+      </div>
+      <button class="open-btn mt-1 block w-full text-left" data-code="HD-2033">
+        <span class="line-clamp-2 font-medium" title="API rate limit raised without notice"><span class="sr-only">HD-2033: </span>API rate limit raised without notice</span>
+      </button>
+      <p class="mt-1 truncate text-xs text-slate-600" title="Ionic Telecom">Ionic Telecom</p>
+      <div class="mt-2 flex items-center justify-between gap-2">
+        <span class="flex min-w-0 items-center gap-1.5 text-xs"><span class="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-slate-200 text-[10px] font-medium text-slate-700" aria-hidden="true">PR</span><span class="truncate">Priya Raman</span></span>
+        <span title="Due 09/12/2026 14:00 · breached 30m ago"><span class="inline-flex h-5 items-center whitespace-nowrap rounded-full px-2 text-xs font-medium bg-red-50 text-red-700">Breached 30m ago</span></span>
+      </div>
+    </li><li class="card rounded-md border border-slate-200 bg-white p-3 hover:border-slate-400" draggable="true" data-code="HD-2036">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 text-xs"><span class="tnum text-slate-600">HD-2036</span><span class="inline-flex h-5 items-center whitespace-nowrap rounded-full px-2 text-xs font-medium bg-amber-50 text-amber-800">High</span></div>
+        <button class="move-btn grid h-6 w-6 place-items-center rounded text-slate-600 hover:bg-slate-100" data-code="HD-2036" aria-label="Actions for HD-2036" aria-haspopup="menu">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg></button>
+      </div>
+      <button class="open-btn mt-1 block w-full text-left" data-code="HD-2036">
+        <span class="line-clamp-2 font-medium" title="Two-factor codes not arriving by SMS"><span class="sr-only">HD-2036: </span>Two-factor codes not arriving by SMS</span>
+      </button>
+      <p class="mt-1 truncate text-xs text-slate-600" title="Fjord Marine">Fjord Marine</p>
+      <div class="mt-2 flex items-center justify-between gap-2">
+        <span class="flex min-w-0 items-center gap-1.5 text-xs"><span class="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-slate-200 text-[10px] font-medium text-slate-700" aria-hidden="true">LN</span><span class="truncate">Linh Nguyen (you)</span></span>
+        <span title="Due 09/12/2026 16:45 · in 2h 15m"><span class="inline-flex h-5 items-center whitespace-nowrap rounded-full px-2 text-xs font-medium bg-amber-50 text-amber-800">2h 15m left</span></span>
+      </div>
+    </li><li class="card rounded-md border border-slate-200 bg-white p-3 hover:border-slate-400" draggable="true" data-code="HD-2032">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 text-xs"><span class="tnum text-slate-600">HD-2032</span><span class="inline-flex h-5 items-center whitespace-nowrap rounded-full px-2 text-xs font-medium bg-amber-50 text-amber-800">High</span></div>
+        <button class="move-btn grid h-6 w-6 place-items-center rounded text-slate-600 hover:bg-slate-100" data-code="HD-2032" aria-label="Actions for HD-2032" aria-haspopup="menu">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg></button>
+      </div>
+      <button class="open-btn mt-1 block w-full text-left" data-code="HD-2032">
+        <span class="line-clamp-2 font-medium" title="Bulk user import stuck at 40%"><span class="sr-only">HD-2032: </span>Bulk user import stuck at 40%</span>
+      </button>
+      <p class="mt-1 truncate text-xs text-slate-600" title="Juniper Health">Juniper Health</p>
+      <div class="mt-2 flex items-center justify-between gap-2">
+        <span class="flex min-w-0 items-center gap-1.5 text-xs"><span class="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-slate-200 text-[10px] font-medium text-slate-700" aria-hidden="true">TH</span><span class="truncate">Tomás Herrera</span></span>
+        <span title="Due 09/12/2026 17:30 · in 3h 00m"><span class="inline-flex h-5 items-center whitespace-nowrap rounded-full px-2 text-xs font-medium bg-amber-50 text-amber-800">3h 00m left</span></span>
+      </div>
+    </li><li class="card rounded-md border border-slate-200 bg-white p-3 hover:border-slate-400" draggable="true" data-code="HD-2035">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 text-xs"><span class="tnum text-slate-600">HD-2035</span><span class="inline-flex h-5 items-center whitespace-nowrap rounded-full px-2 text-xs font-medium bg-slate-100 text-slate-700">Normal</span></div>
+        <button class="move-btn grid h-6 w-6 place-items-center rounded text-slate-600 hover:bg-slate-100" data-code="HD-2035" aria-label="Actions for HD-2035" aria-haspopup="menu">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg></button>
+      </div>
+      <button class="open-btn mt-1 block w-full text-left" data-code="HD-2035">
+        <span class="line-clamp-2 font-medium" title="Dashboard totals differ from report"><span class="sr-only">HD-2035: </span>Dashboard totals differ from report</span>
+      </button>
+      <p class="mt-1 truncate text-xs text-slate-600" title="Granite Partners">Granite Partners</p>
+      <div class="mt-2 flex items-center justify-between gap-2">
+        <span class="flex min-w-0 items-center gap-1.5 text-xs"><span class="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-slate-200 text-[10px] font-medium text-slate-700" aria-hidden="true">LN</span><span class="truncate">Linh Nguyen (you)</span></span>
+        <span title="Due 10/12/2026 09:00 · in 18h 30m"><span class="inline-flex h-5 items-center whitespace-nowrap rounded-full px-2 text-xs font-medium bg-slate-100 text-slate-700">18h 30m left</span></span>
+      </div>
+    </li><li class="card rounded-md border border-slate-200 bg-white p-3 hover:border-slate-400" draggable="true" data-code="HD-2031">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 text-xs"><span class="tnum text-slate-600">HD-2031</span><span class="inline-flex h-5 items-center whitespace-nowrap rounded-full px-2 text-xs font-medium bg-slate-100 text-slate-700">Normal</span></div>
+        <button class="move-btn grid h-6 w-6 place-items-center rounded text-slate-600 hover:bg-slate-100" data-code="HD-2031" aria-label="Actions for HD-2031" aria-haspopup="menu">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg></button>
+      </div>
+      <button class="open-btn mt-1 block w-full text-left" data-code="HD-2031">
+        <span class="line-clamp-2 font-medium" title="Mobile app crashes on opening attachments"><span class="sr-only">HD-2031: </span>Mobile app crashes on opening attachments</span>
+      </button>
+      <p class="mt-1 truncate text-xs text-slate-600" title="Kestrel Aviation">Kestrel Aviation</p>
+      <div class="mt-2 flex items-center justify-between gap-2">
+        <span class="flex min-w-0 items-center gap-1.5 text-xs"><span class="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-slate-200 text-[10px] font-medium text-slate-700" aria-hidden="true">HS</span><span class="truncate">Hana Sato</span></span>
+        <span title="Due 10/12/2026 15:00 · in 1d 0h"><span class="inline-flex h-5 items-center whitespace-nowrap rounded-full px-2 text-xs font-medium bg-slate-100 text-slate-700">1d 0h left</span></span>
+      </div>
+    </li><li class="card rounded-md border border-slate-200 bg-white p-3 hover:border-slate-400" draggable="true" data-code="HD-2034">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 text-xs"><span class="tnum text-slate-600">HD-2034</span><span class="inline-flex h-5 items-center whitespace-nowrap rounded-full px-2 text-xs font-medium bg-slate-100 text-slate-700">Low</span></div>
+        <button class="move-btn grid h-6 w-6 place-items-center rounded text-slate-600 hover:bg-slate-100" data-code="HD-2034" aria-label="Actions for HD-2034" aria-haspopup="menu">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg></button>
+      </div>
+      <button class="open-btn mt-1 block w-full text-left" data-code="HD-2034">
+        <span class="line-clamp-2 font-medium" title="Data retention policy question"><span class="sr-only">HD-2034: </span>Data retention policy question</span>
+      </button>
+      <p class="mt-1 truncate text-xs text-slate-600" title="Harbor Insurance">Harbor Insurance</p>
+      <div class="mt-2 flex items-center justify-between gap-2">
+        <span class="flex min-w-0 items-center gap-1.5 text-xs"><span class="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-slate-200 text-[10px] font-medium text-slate-700" aria-hidden="true">MW</span><span class="truncate">Marcus Webb</span></span>
+        <span title="Due 11/12/2026 17:00 · in 2d 2h"><span class="inline-flex h-5 items-center whitespace-nowrap rounded-full px-2 text-xs font-medium bg-slate-100 text-slate-700">2d 2h left</span></span>
+      </div>
+    </li><li class="card rounded-md border border-slate-200 bg-white p-3 hover:border-slate-400" draggable="true" data-code="HD-2030">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 text-xs"><span class="tnum text-slate-600">HD-2030</span><span class="inline-flex h-5 items-center whitespace-nowrap rounded-full px-2 text-xs font-medium bg-slate-100 text-slate-700">Low</span></div>
+        <button class="move-btn grid h-6 w-6 place-items-center rounded text-slate-600 hover:bg-slate-100" data-code="HD-2030" aria-label="Actions for HD-2030" aria-haspopup="menu">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg></button>
+      </div>
+      <button class="open-btn mt-1 block w-full text-left" data-code="HD-2030">
+        <span class="line-clamp-2 font-medium" title="Change billing contact"><span class="sr-only">HD-2030: </span>Change billing contact</span>
+      </button>
+      <p class="mt-1 truncate text-xs text-slate-600" title="Lumen Studios">Lumen Studios</p>
+      <div class="mt-2 flex items-center justify-between gap-2">
+        <span class="flex min-w-0 items-center gap-1.5 text-xs"><span class="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-slate-200 text-[10px] font-medium text-slate-700" aria-hidden="true">MW</span><span class="truncate">Marcus Webb</span></span>
+        <span title="Due 12/12/2026 10:00 · in 2d 19h"><span class="inline-flex h-5 items-center whitespace-nowrap rounded-full px-2 text-xs font-medium bg-slate-100 text-slate-700">2d 19h left</span></span>
+      </div>
+    </li>
+          </ol></section><section class="col flex w-[300px] shrink-0 flex-col rounded-md border border-slate-200 bg-slate-50" data-col="Waiting" aria-labelledby="col-Waiting">
+          <div class="sticky top-0 rounded-t-md bg-slate-50 px-3 py-2">
+            <h2 id="col-Waiting" class="flex items-center justify-between text-sm font-medium"><span>Waiting on customer</span>
+              <span class="tnum flex items-center gap-1.5 text-slate-700">3</span></h2>
+            <p class="text-xs text-slate-600">SLA clock paused · sorted by SLA</p>
+          </div>
+          <ol class="min-h-0 flex-1 space-y-2 overflow-y-auto px-2 pb-2">
+            <li class="card rounded-md border border-slate-200 bg-white p-3 hover:border-slate-400" draggable="true" data-code="HD-2029">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 text-xs"><span class="tnum text-slate-600">HD-2029</span><span class="inline-flex h-5 items-center whitespace-nowrap rounded-full px-2 text-xs font-medium bg-amber-50 text-amber-800">High</span></div>
+        <button class="move-btn grid h-6 w-6 place-items-center rounded text-slate-600 hover:bg-slate-100" data-code="HD-2029" aria-label="Actions for HD-2029" aria-haspopup="menu">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg></button>
+      </div>
+      <button class="open-btn mt-1 block w-full text-left" data-code="HD-2029">
+        <span class="line-clamp-2 font-medium" title="Audit log missing entries for 3 Dec"><span class="sr-only">HD-2029: </span>Audit log missing entries for 3 Dec</span>
+      </button>
+      <p class="mt-1 truncate text-xs text-slate-600" title="Meridian Bank">Meridian Bank</p>
+      <div class="mt-2 flex items-center justify-between gap-2">
+        <span class="flex min-w-0 items-center gap-1.5 text-xs"><span class="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-slate-200 text-[10px] font-medium text-slate-700" aria-hidden="true">PR</span><span class="truncate">Priya Raman</span></span>
+        <span title="SLA clock paused while waiting on the customer"><span class="inline-flex h-5 items-center whitespace-nowrap rounded-full px-2 text-xs font-medium bg-slate-100 text-slate-700">SLA paused</span></span>
+      </div>
+    </li><li class="card rounded-md border border-slate-200 bg-white p-3 hover:border-slate-400" draggable="true" data-code="HD-2028">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 text-xs"><span class="tnum text-slate-600">HD-2028</span><span class="inline-flex h-5 items-center whitespace-nowrap rounded-full px-2 text-xs font-medium bg-slate-100 text-slate-700">Normal</span></div>
+        <button class="move-btn grid h-6 w-6 place-items-center rounded text-slate-600 hover:bg-slate-100" data-code="HD-2028" aria-label="Actions for HD-2028" aria-haspopup="menu">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg></button>
+      </div>
+      <button class="open-btn mt-1 block w-full text-left" data-code="HD-2028">
+        <span class="line-clamp-2 font-medium" title="Custom field not saving on tickets"><span class="sr-only">HD-2028: </span>Custom field not saving on tickets</span>
+      </button>
+      <p class="mt-1 truncate text-xs text-slate-600" title="Nimbus Energy">Nimbus Energy</p>
+      <div class="mt-2 flex items-center justify-between gap-2">
+        <span class="flex min-w-0 items-center gap-1.5 text-xs"><span class="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-slate-200 text-[10px] font-medium text-slate-700" aria-hidden="true">LN</span><span class="truncate">Linh Nguyen (you)</span></span>
+        <span title="SLA clock paused while waiting on the customer"><span class="inline-flex h-5 items-center whitespace-nowrap rounded-full px-2 text-xs font-medium bg-slate-100 text-slate-700">SLA paused</span></span>
+      </div>
+    </li><li class="card rounded-md border border-slate-200 bg-white p-3 hover:border-slate-400" draggable="true" data-code="HD-2027">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 text-xs"><span class="tnum text-slate-600">HD-2027</span><span class="inline-flex h-5 items-center whitespace-nowrap rounded-full px-2 text-xs font-medium bg-slate-100 text-slate-700">Low</span></div>
+        <button class="move-btn grid h-6 w-6 place-items-center rounded text-slate-600 hover:bg-slate-100" data-code="HD-2027" aria-label="Actions for HD-2027" aria-haspopup="menu">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg></button>
+      </div>
+      <button class="open-btn mt-1 block w-full text-left" data-code="HD-2027">
+        <span class="line-clamp-2 font-medium" title="Sandbox environment refresh"><span class="sr-only">HD-2027: </span>Sandbox environment refresh</span>
+      </button>
+      <p class="mt-1 truncate text-xs text-slate-600" title="Orchid Hotels">Orchid Hotels</p>
+      <div class="mt-2 flex items-center justify-between gap-2">
+        <span class="flex min-w-0 items-center gap-1.5 text-xs"><span class="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-slate-200 text-[10px] font-medium text-slate-700" aria-hidden="true">HS</span><span class="truncate">Hana Sato</span></span>
+        <span title="SLA clock paused while waiting on the customer"><span class="inline-flex h-5 items-center whitespace-nowrap rounded-full px-2 text-xs font-medium bg-slate-100 text-slate-700">SLA paused</span></span>
+      </div>
+    </li>
+          </ol></section><section class="col flex w-[300px] shrink-0 flex-col rounded-md border border-slate-200 bg-slate-50" data-col="Resolved" aria-labelledby="col-Resolved">
+          <div class="sticky top-0 rounded-t-md bg-slate-50 px-3 py-2">
+            <h2 id="col-Resolved" class="flex items-center justify-between text-sm font-medium"><span>Resolved</span>
+              <span class="tnum flex items-center gap-1.5 text-slate-700">3</span></h2>
+            <p class="text-xs text-slate-600">Awaiting confirmation · sorted by SLA</p>
+          </div>
+          <ol class="min-h-0 flex-1 space-y-2 overflow-y-auto px-2 pb-2">
+            <li class="card rounded-md border border-slate-200 bg-white p-3 hover:border-slate-400" draggable="true" data-code="HD-2025">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 text-xs"><span class="tnum text-slate-600">HD-2025</span><span class="inline-flex h-5 items-center whitespace-nowrap rounded-full px-2 text-xs font-medium bg-amber-50 text-amber-800">High</span></div>
+        <button class="move-btn grid h-6 w-6 place-items-center rounded text-slate-600 hover:bg-slate-100" data-code="HD-2025" aria-label="Actions for HD-2025" aria-haspopup="menu">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg></button>
+      </div>
+      <button class="open-btn mt-1 block w-full text-left" data-code="HD-2025">
+        <span class="line-clamp-2 font-medium" title="Cannot download signed contracts"><span class="sr-only">HD-2025: </span>Cannot download signed contracts</span>
+      </button>
+      <p class="mt-1 truncate text-xs text-slate-600" title="Quartz Legal">Quartz Legal</p>
+      <div class="mt-2 flex items-center justify-between gap-2">
+        <span class="flex min-w-0 items-center gap-1.5 text-xs"><span class="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-slate-200 text-[10px] font-medium text-slate-700" aria-hidden="true">MW</span><span class="truncate">Marcus Webb</span></span>
+        <span title="Resolved before the SLA deadline 08/12/2026 12:00"><span class="inline-flex h-5 items-center whitespace-nowrap rounded-full px-2 text-xs font-medium bg-green-50 text-green-700">SLA met</span></span>
+      </div>
+    </li><li class="card rounded-md border border-slate-200 bg-white p-3 hover:border-slate-400" draggable="true" data-code="HD-2026">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 text-xs"><span class="tnum text-slate-600">HD-2026</span><span class="inline-flex h-5 items-center whitespace-nowrap rounded-full px-2 text-xs font-medium bg-slate-100 text-slate-700">Normal</span></div>
+        <button class="move-btn grid h-6 w-6 place-items-center rounded text-slate-600 hover:bg-slate-100" data-code="HD-2026" aria-label="Actions for HD-2026" aria-haspopup="menu">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg></button>
+      </div>
+      <button class="open-btn mt-1 block w-full text-left" data-code="HD-2026">
+        <span class="line-clamp-2 font-medium" title="Password reset emails land in spam"><span class="sr-only">HD-2026: </span>Password reset emails land in spam</span>
+      </button>
+      <p class="mt-1 truncate text-xs text-slate-600" title="Pioneer Schools">Pioneer Schools</p>
+      <div class="mt-2 flex items-center justify-between gap-2">
+        <span class="flex min-w-0 items-center gap-1.5 text-xs"><span class="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-slate-200 text-[10px] font-medium text-slate-700" aria-hidden="true">TH</span><span class="truncate">Tomás Herrera</span></span>
+        <span title="Resolved before the SLA deadline 08/12/2026 17:00"><span class="inline-flex h-5 items-center whitespace-nowrap rounded-full px-2 text-xs font-medium bg-green-50 text-green-700">SLA met</span></span>
+      </div>
+    </li><li class="card rounded-md border border-slate-200 bg-white p-3 hover:border-slate-400" draggable="true" data-code="HD-2024">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 text-xs"><span class="tnum text-slate-600">HD-2024</span><span class="inline-flex h-5 items-center whitespace-nowrap rounded-full px-2 text-xs font-medium bg-slate-100 text-slate-700">Normal</span></div>
+        <button class="move-btn grid h-6 w-6 place-items-center rounded text-slate-600 hover:bg-slate-100" data-code="HD-2024" aria-label="Actions for HD-2024" aria-haspopup="menu">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg></button>
+      </div>
+      <button class="open-btn mt-1 block w-full text-left" data-code="HD-2024">
+        <span class="line-clamp-2 font-medium" title="Duplicate customer records after sync"><span class="sr-only">HD-2024: </span>Duplicate customer records after sync</span>
+      </button>
+      <p class="mt-1 truncate text-xs text-slate-600" title="Redwood Builders">Redwood Builders</p>
+      <div class="mt-2 flex items-center justify-between gap-2">
+        <span class="flex min-w-0 items-center gap-1.5 text-xs"><span class="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-slate-200 text-[10px] font-medium text-slate-700" aria-hidden="true">PR</span><span class="truncate">Priya Raman</span></span>
+        <span title="Resolved before the SLA deadline 07/12/2026 16:00"><span class="inline-flex h-5 items-center whitespace-nowrap rounded-full px-2 text-xs font-medium bg-green-50 text-green-700">SLA met</span></span>
+      </div>
+    </li>
+          </ol></section></div></div>
+      <aside id="panel" hidden="" role="complementary" aria-labelledby="panel-title" class="absolute inset-y-0 right-0 z-20 flex w-full max-w-[520px] flex-col border-l border-slate-200 bg-white shadow-lg"></aside>
+    </main>
+  </div>
+</div>
+
+<!-- Dialog -->
+<div id="dlg" hidden="" class="fixed inset-0 z-40 grid place-items-center bg-slate-900/40 p-4">
+  <div role="dialog" aria-modal="true" aria-labelledby="dlg-title" class="w-full max-w-md rounded-lg border border-slate-200 bg-white p-5 shadow-lg" id="dlg-box"></div>
+</div>
+
+<!-- Toast + live -->
+<div id="toast" hidden="" class="fixed bottom-4 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-lg bg-slate-900 px-4 py-2 text-sm text-white shadow-lg" role="status"></div>
+<div id="live" class="sr-only" role="status" aria-live="polite"></div>
+
+
+
+
+</body></html>

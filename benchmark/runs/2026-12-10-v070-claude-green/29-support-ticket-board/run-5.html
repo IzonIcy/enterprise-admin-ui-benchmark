@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Support tickets · Helpdesk</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  [hidden] { display: none !important; }
+  body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #0f172a; }
+  .skel { background: #e2e8f0; border-radius: 4px; animation: pulse 1.4s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .5; } }
+  .card:focus-visible, button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid #1d4ed8; outline-offset: 2px; }
+  .card.picked { border-color: #1d4ed8; box-shadow: 0 4px 12px rgba(15,23,42,.15); }
+  .card.dragging { opacity: .5; }
+  .col.target { background: #dbeafe; outline: 2px dashed #1d4ed8; outline-offset: -2px; }
+  .placeholder { border: 2px dashed #1d4ed8; border-radius: 6px; height: 56px; background: #eff6ff; }
+</style>
+</head>
+<body class="bg-white text-sm">
+<div class="flex h-screen overflow-hidden">
+  <!-- Sidebar -->
+  <aside class="hidden w-56 shrink-0 flex-col border-r border-slate-200 bg-slate-50 md:flex" aria-label="Primary">
+    <div class="flex h-14 items-center gap-2 border-b border-slate-200 px-4 font-semibold">
+      <span class="grid h-6 w-6 place-items-center rounded bg-blue-700 text-xs text-white" aria-hidden="true">H</span> Northwind Helpdesk
+    </div>
+    <nav class="flex-1 space-y-4 p-3">
+      <div>
+        <p class="px-2 pb-1 text-xs font-medium text-slate-600">Support</p>
+        <a href="#" aria-current="page" class="flex h-8 items-center rounded px-2 font-medium bg-blue-50 text-blue-800">Tickets</a>
+        <a href="#" class="flex h-8 items-center rounded px-2 text-slate-700 hover:bg-slate-100">Customers</a>
+        <a href="#" class="flex h-8 items-center rounded px-2 text-slate-700 hover:bg-slate-100">Knowledge base</a>
+      </div>
+      <div>
+        <p class="px-2 pb-1 text-xs font-medium text-slate-600">Insights</p>
+        <a href="#" class="flex h-8 items-center rounded px-2 text-slate-700 hover:bg-slate-100">SLA reports</a>
+        <a href="#" class="flex h-8 items-center rounded px-2 text-slate-700 hover:bg-slate-100">Team workload</a>
+      </div>
+    </nav>
+    <div class="flex items-center gap-2 border-t border-slate-200 p-3">
+      <span class="grid h-8 w-8 place-items-center rounded-full bg-slate-200 text-xs font-medium text-slate-700" aria-hidden="true">LT</span>
+      <div class="min-w-0"><p class="truncate font-medium">Linh Tran</p><p class="text-xs text-slate-600">Support agent</p></div>
+    </div>
+  </aside>
+
+  <div class="flex min-w-0 flex-1 flex-col">
+    <!-- Page header -->
+    <header class="shrink-0 border-b border-slate-200 bg-white px-4 py-3 sm:px-6">
+      <nav aria-label="Breadcrumb" class="text-xs text-slate-600">Support / <span class="text-slate-900">Tickets</span></nav>
+      <div class="mt-1 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h1 class="text-xl font-semibold">Tickets</h1>
+          <p id="summary" class="text-slate-600" aria-live="off"></p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="exportBtn" class="h-8 rounded border border-slate-300 bg-white px-3 text-slate-800 hover:bg-slate-50">Export CSV</button>
+          <button id="newBtn" class="h-8 rounded bg-blue-700 px-3 font-medium text-white hover:bg-blue-800">New ticket</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Toolbar -->
+    <div class="shrink-0 border-b border-slate-200 bg-white px-4 py-2 sm:px-6">
+      <div class="flex flex-wrap items-center gap-2">
+        <label class="sr-only" for="q">Search tickets</label>
+        <input id="q" type="search" placeholder="Search code, subject or customer" class="h-8 w-64 max-w-full rounded border border-slate-300 px-2 placeholder:text-slate-500">
+        <label class="sr-only" for="fAssignee">Assignee</label>
+        <select id="fAssignee" class="h-8 rounded border border-slate-300 bg-white px-2"></select>
+        <label class="sr-only" for="fPriority">Priority</label>
+        <select id="fPriority" class="h-8 rounded border border-slate-300 bg-white px-2">
+          <option value="">All priorities</option><option>Urgent</option><option>High</option><option>Normal</option><option>Low</option>
+        </select>
+        <button id="mine" aria-pressed="false" class="h-8 rounded border border-slate-300 bg-white px-3 text-slate-800 hover:bg-slate-50 aria-pressed:border-blue-700 aria-pressed:bg-blue-50 aria-pressed:text-blue-800">Assigned to me</button>
+        <button id="atRisk" aria-pressed="false" class="h-8 rounded border border-slate-300 bg-white px-3 text-slate-800 hover:bg-slate-50 aria-pressed:border-blue-700 aria-pressed:bg-blue-50 aria-pressed:text-blue-800">SLA at risk or breached</button>
+        <div class="ml-auto inline-flex rounded border border-slate-300" role="group" aria-label="View">
+          <button id="vBoard" class="h-8 rounded-l px-3 aria-pressed:bg-slate-900 aria-pressed:text-white" aria-pressed="true">Board</button>
+          <button id="vList" class="h-8 rounded-r px-3 aria-pressed:bg-slate-900 aria-pressed:text-white" aria-pressed="false">List</button>
+        </div>
+      </div>
+      <div id="chips" class="mt-2 flex flex-wrap items-center gap-2" hidden></div>
+      <p class="mt-1 text-xs text-slate-600">Cards in each column are ordered by SLA deadline, soonest first. Keyboard: focus a card, press Space to pick up, arrow keys to choose a column, Space to drop, Esc to cancel.</p>
+    </div>
+
+    <!-- Content -->
+    <main id="content" class="relative min-h-0 flex-1 bg-white" tabindex="-1"></main>
+  </div>
+</div>
+
+<!-- Details panel -->
+<aside id="panel" role="dialog" aria-labelledby="pTitle" aria-modal="false" hidden class="fixed inset-y-0 right-0 z-30 flex w-full max-w-[540px] flex-col border-l border-slate-200 bg-white shadow-xl"></aside>
+
+<!-- Transition dialog -->
+<div id="dlgWrap" hidden class="fixed inset-0 z-40 grid place-items-center bg-slate-900/40 p-4">
+  <form id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgTitle" class="w-full max-w-md rounded-lg bg-white p-5 shadow-xl">
+    <h2 id="dlgTitle" class="text-base font-semibold"></h2>
+    <p id="dlgDesc" class="mt-1 text-slate-600"></p>
+    <label class="mt-4 block font-medium" for="dlgNote" id="dlgLabel"></label>
+    <textarea id="dlgNote" rows="4" class="mt-1 w-full rounded border border-slate-300 p-2" aria-describedby="dlgErr"></textarea>
+    <p id="dlgErr" role="alert" class="mt-1 text-red-700"></p>
+    <div class="mt-4 flex justify-end gap-2">
+      <button type="button" id="dlgCancel" class="h-8 rounded border border-slate-300 px-3 hover:bg-slate-50">Cancel</button>
+      <button type="submit" id="dlgOk" class="h-8 rounded bg-blue-700 px-3 font-medium text-white hover:bg-blue-800"></button>
+    </div>
+  </form>
+</div>
+
+<!-- Toast + live region -->
+<div id="toast" hidden class="fixed bottom-4 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-lg bg-slate-900 px-4 py-2 text-white shadow-lg"></div>
+<div id="live" role="status" class="sr-only"></div>
+
+<script>
+(function () {
+  const ME = 'Linh Tran';
+  const AGENTS = ['Linh Tran', 'Marcus Webb', 'Priya Nair', 'Tomás Ortega', 'Hana Sato'];
+  const COLUMNS = [
+    { id: 'new', label: 'New', limit: null, hint: 'Not yet picked up' },
+    { id: 'progress', label: 'In progress', limit: 8, hint: 'An agent is working on it' },
+    { id: 'waiting', label: 'Waiting on customer', limit: null, hint: 'SLA clock paused' },
+    { id: 'resolved', label: 'Resolved', limit: null, hint: 'Resolution note recorded' }
+  ];
+  const PRI = { Urgent: 0, High: 1, Normal: 2, Low: 3 };
+  const PRI_CLS = {
+    Urgent: 'bg-red-50 text-red-800 border-red-200',
+    High: 'bg-amber-50 text-amber-800 border-amber-200',
+    Normal: 'bg-slate-100 text-slate-700 border-slate-200',
+    Low: 'bg-slate-50 text-slate-700 border-slate-200'
+  };
+  const H = 3600e3, NOW = Date.now();
+  const at = (hOff) => NOW + hOff * H;
+
+  // slaH = hours until SLA deadline from now (negative = breached)
+  const seed = [
+    ['HD-2041','Brightwell Logistics','Cannot log in to customer portal after SSO change','Urgent','new',null,-1.5,'Enterprise',-6],
+    ['HD-2042','Alder & Finch LLP','Invoice PDF shows wrong VAT number','High','new',null,1.2,'Business',-3],
+    ['HD-2043','Kestrel Foods','Bulk import fails on row 214 with timeout','Normal','new',null,9,'Business',-2],
+    ['HD-2044','Sunrise Dental Group','Request to add 12 seats to the Team plan','Low','new',null,26,'Team',-1.5],
+    ['HD-2045','Orbit Fitness','API returns 502 intermittently on /v2/members','Urgent','new',null,0.7,'Enterprise',-4],
+    ['HD-2046','Harbor Point Hotels','Password reset email arrives 20+ minutes late','High','new',null,5,'Business',-0.5],
+    ['HD-2031','Pinecrest Schools','Report export missing the "Campus" column','Normal','progress','Linh Tran',6,'Business',-20],
+    ['HD-2032','Mosaic Telecom','Webhook signature verification failing','Urgent','progress','Marcus Webb',-0.8,'Enterprise',-9],
+    ['HD-2033','Greenleaf Pharmacy','User roles reset after nightly sync','High','progress','Priya Nair',2.5,'Business',-14],
+    ['HD-2034','Tidewater Marine','Dashboard charts show previous month totals','Normal','progress','Linh Tran',14,'Team',-30],
+    ['HD-2035','Copperline Energy','Need audit log retention extended to 24 months','Low','progress','Tomás Ortega',40,'Enterprise',-48],
+    ['HD-2036','Lumen Optics','Duplicate charges on the November invoice','High','progress','Hana Sato',3.4,'Business',-11],
+    ['HD-2037','Vantage Realty','Mobile app crashes when attaching photos','Normal','progress','Marcus Webb',11,'Team',-26],
+    ['HD-2021','Redwood Credit Union','Two-factor codes not accepted on new phone','High','waiting','Priya Nair',null,'Enterprise',-52],
+    ['HD-2022','Blue Heron Press','Which plan includes custom domains?','Low','waiting','Linh Tran',null,'Team',-70],
+    ['HD-2023','Atlas Machining','Needs sample CSV to debug failed import','Normal','waiting','Tomás Ortega',null,'Business',-33],
+    ['HD-2011','Foxglove Bakery','Update billing contact on account','Low','resolved','Hana Sato',8,'Team',-40],
+    ['HD-2012','Ironbridge Capital','SAML metadata refresh error','High','resolved','Marcus Webb',-2,'Enterprise',-60],
+    ['HD-2013','Summit Outfitters','Cannot remove deactivated user from group','Normal','resolved','Linh Tran',12,'Business',-44]
+  ];
+  const tickets = seed.map((s, i) => ({
+    code: s[0], customer: s[1], subject: s[2], priority: s[3], status: s[4], assignee: s[5],
+    slaAt: s[6] === null ? null : at(s[6]), tier: s[7], opened: at(s[8]),
+    email: 'support-contact@' + s[1].toLowerCase().replace(/[^a-z]+/g, '') + '.example',
+    resolution: s[4] === 'resolved' ? 'Resolved with the customer; confirmed working.' : '',
+    activity: [{ who: 'Customer', what: 'opened the ticket', t: at(s[8]) }].concat(s[5] ? [{ who: s[5], what: 'was assigned', t: at(s[8] + 0.4) }] : [])
+  }));
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  const p2 = (n) => String(n).padStart(2, '0');
+  const fmtDT = (t) => { const d = new Date(t); return `${p2(d.getDate())}/${p2(d.getMonth()+1)}/${d.getFullYear()} ${p2(d.getHours())}:${p2(d.getMinutes())}`; };
+  const dur = (h) => { h = Math.abs(h); const m = Math.round(h * 60); if (m < 60) return m + 'm'; if (m < 1440) return Math.floor(m/60) + 'h ' + p2(m%60) + 'm'; return Math.floor(m/1440) + 'd ' + Math.floor((m%1440)/60) + 'h'; };
+  const colOf = (id) => COLUMNS.find((c) => c.id === id);
+
+  // SLA: {tone, label, long}
+  function sla(t) {
+    if (t.status === 'waiting') return { tone: 'neutral', label: 'SLA paused', long: 'SLA paused while waiting on customer', rank: 1e9 };
+    if (t.status === 'resolved') { const met = t.slaAt >= t.opened + 0 && t.slaAt > NOW - 100 * H && (t.slaAt - NOW) > -1; return { tone: met ? 'success' : 'danger', label: met ? 'SLA met' : 'SLA breached', long: met ? 'Resolved within SLA' : 'Resolved after SLA deadline', rank: 2e9 }; }
+    const h = (t.slaAt - NOW) / H;
+    if (h < 0) return { tone: 'danger', label: 'Breached ' + dur(h) + ' ago', long: 'SLA breached ' + dur(h) + ' ago (due ' + fmtDT(t.slaAt) + ')', rank: t.slaAt };
+    if (h < 2) return { tone: 'warning', label: dur(h) + ' left', long: 'SLA due in ' + dur(h) + ' (' + fmtDT(t.slaAt) + ')', rank: t.slaAt };
+    return { tone: 'neutral', label: dur(h) + ' left', long: 'SLA due in ' + dur(h) + ' (' + fmtDT(t.slaAt) + ')', rank: t.slaAt };
+  }
+  const TONE = {
+    danger: 'bg-red-50 text-red-800 border-red-200', warning: 'bg-amber-50 text-amber-800 border-amber-200',
+    success: 'bg-green-50 text-green-800 border-green-200', neutral: 'bg-slate-100 text-slate-700 border-slate-200', info: 'bg-blue-50 text-blue-800 border-blue-200'
+  };
+  const badge = (tone, text) => `<span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium ${TONE[tone]}">${esc(text)}</span>`;
+  const priBadge = (p) => `<span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium ${PRI_CLS[p]}">${p}</span>`;
+  const initials = (n) => n.split(' ').map((w) => w[0]).slice(0, 2).join('');
+  const avatar = (n) => n ? `<span class="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-slate-200 text-[10px] font-medium text-slate-700" aria-hidden="true">${initials(n)}</span>` : '';
+
+  // ---------- state ----------
+  const params = new URLSearchParams(location.search);
+  const S = {
+    view: params.get('view') === 'list' ? 'list' : 'board',
+    q: params.get('q') || '', assignee: params.get('assignee') || '', priority: params.get('priority') || '',
+    mine: params.get('mine') === '1', risk: params.get('risk') === '1',
+    ticket: params.get('ticket') || '', demo: params.get('state') || '',
+    loading: true, picked: null, pickCol: null, undo: null
+  };
+
+  function syncURL(push) {
+    const u = new URLSearchParams();
+    if (S.view === 'list') u.set('view', 'list');
+    if (S.q) u.set('q', S.q); if (S.assignee) u.set('assignee', S.assignee); if (S.priority) u.set('priority', S.priority);
+    if (S.mine) u.set('mine', '1'); if (S.risk) u.set('risk', '1');
+    if (S.ticket) u.set('ticket', S.ticket); if (S.demo) u.set('state', S.demo);
+    const url = location.pathname + (u.toString() ? '?' + u : '');
+    push ? history.pushState(null, '', url) : history.replaceState(null, '', url);
+  }
+
+  function filtered() {
+    const q = S.q.trim().toLowerCase();
+    return tickets.filter((t) =>
+      (!q || (t.code + ' ' + t.subject + ' ' + t.customer).toLowerCase().includes(q)) &&
+      (!S.assignee || (S.assignee === '__none' ? !t.assignee : t.assignee === S.assignee)) &&
+      (!S.priority || t.priority === S.priority) &&
+      (!S.mine || t.assignee === ME) &&
+      (!S.risk || (['new','progress'].includes(t.status) && sla(t).tone !== 'neutral')));
+  }
+  const sortCol = (a, b) => sla(a).rank - sla(b).rank || PRI[a.priority] - PRI[b.priority];
+  const hasFilters = () => S.q || S.assignee || S.priority || S.mine || S.risk;
+
+  // ---------- render ----------
+  function announce(msg) { const l = $('live'); l.textContent = ''; setTimeout(() => { l.textContent = msg; }, 30); }
+
+  function cardHTML(t) {
+    const s = sla(t);
+    const picked = S.picked === t.code;
+    return `<li class="card rounded-md border border-slate-200 bg-white p-3 ${picked ? 'picked' : ''}" data-code="${t.code}" draggable="true" tabindex="0" role="button" aria-label="${t.code}, ${esc(t.subject)}. ${t.priority} priority. ${t.assignee ? 'Assigned to ' + esc(t.assignee) : 'Unassigned'}. ${esc(s.long)}. Press Enter to open, Space to move.">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex min-w-0 items-center gap-2"><span class="text-xs text-slate-600 tabular-nums">${t.code}</span>${priBadge(t.priority)}</div>
+        <button data-menu="${t.code}" class="grid h-6 w-6 shrink-0 place-items-center rounded text-slate-700 hover:bg-slate-100" aria-label="Actions for ${t.code}" aria-haspopup="menu"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button>
+      </div>
+      <p class="mt-1 text-slate-600 truncate" title="${esc(t.customer)}">${esc(t.customer)}</p>
+      <p class="mt-0.5 line-clamp-2 font-medium" title="${esc(t.subject)}">${esc(t.subject)}</p>
+      <div class="mt-2 flex items-center justify-between gap-2">
+        <span class="flex min-w-0 items-center gap-1.5 text-slate-700">${t.assignee ? avatar(t.assignee) + '<span class="truncate">' + esc(t.assignee) + '</span>' : '<span class="text-slate-600">Unassigned</span>'}</span>
+        ${badge(s.tone, s.label)}
+      </div>
+    </li>`;
+  }
+
+  function boardHTML(list) {
+    return `<div class="flex h-full gap-3 overflow-x-auto p-4 sm:px-6" role="region" aria-label="Ticket board">` + COLUMNS.map((c) => {
+      const all = tickets.filter((t) => t.status === c.id).length;
+      const items = list.filter((t) => t.status === c.id).sort(sortCol);
+      const n = items.length, filteredOn = n !== all;
+      const over = c.limit && all > c.limit;
+      const cnt = filteredOn ? `${n} of ${all}` : String(all);
+      return `<section class="col flex h-full w-[300px] shrink-0 flex-col rounded-md border border-slate-200 bg-slate-50" data-col="${c.id}" aria-labelledby="h-${c.id}">
+        <div class="shrink-0 rounded-t-md border-b border-slate-200 bg-slate-50 px-3 py-2">
+          <h2 id="h-${c.id}" class="flex items-center justify-between text-sm font-medium"><span>${c.label}</span>
+            <span class="flex items-center gap-2 tabular-nums text-slate-700">${over ? badge('warning', 'Over limit') : ''}<span>${cnt}${c.limit ? ' / ' + c.limit : ''}</span></span></h2>
+          <p class="text-xs text-slate-600">${c.hint}</p>
+        </div>
+        <ol class="min-h-0 flex-1 space-y-2 overflow-y-auto p-2" data-list="${c.id}">
+          ${n ? items.map(cardHTML).join('') : `<li class="px-2 py-6 text-center text-slate-600">${hasFilters() ? 'No matching tickets' : 'No tickets in ' + c.label.toLowerCase()}</li>`}
+        </ol></section>`;
+    }).join('') + `</div>`;
+  }
+
+  function listHTML(list) {
+    const rows = list.slice().sort((a, b) => COLUMNS.findIndex(x => x.id === a.status) - COLUMNS.findIndex(x => x.id === b.status) || sortCol(a, b));
+    return `<div class="h-full overflow-auto"><table class="w-full min-w-[1000px] text-left"><thead class="sticky top-0 bg-slate-50 text-slate-700"><tr class="h-10 border-b border-slate-200">
+      <th class="px-4 font-medium">Ticket</th><th class="px-3 font-medium">Customer</th><th class="px-3 font-medium">Subject</th><th class="px-3 font-medium">Priority</th><th class="px-3 font-medium">Status</th><th class="px-3 font-medium">Assignee</th><th class="px-3 font-medium">SLA</th><th class="px-3 font-medium"><span class="sr-only">Actions</span></th></tr></thead><tbody>` +
+      rows.map((t) => { const s = sla(t); return `<tr class="h-10 border-b border-slate-100 hover:bg-slate-50">
+        <td class="px-4 tabular-nums"><a href="?ticket=${t.code}" data-open="${t.code}" class="font-medium text-blue-700 underline">${t.code}</a></td>
+        <td class="max-w-[180px] truncate px-3">${esc(t.customer)}</td><td class="max-w-[340px] truncate px-3" title="${esc(t.subject)}">${esc(t.subject)}</td>
+        <td class="px-3">${priBadge(t.priority)}</td><td class="px-3">${esc(colOf(t.status).label)}</td>
+        <td class="px-3">${t.assignee ? esc(t.assignee) : '<span class="text-slate-600">Unassigned</span>'}</td><td class="px-3">${badge(s.tone, s.label)}</td>
+        <td class="px-3 text-right"><button data-menu="${t.code}" class="h-8 rounded px-2 text-blue-700 hover:bg-slate-100" aria-label="Actions for ${t.code}" aria-haspopup="menu">Move…</button></td></tr>`; }).join('') + `</tbody></table></div>`;
+  }
+
+  function skeletonHTML() {
+    return `<div class="flex h-full gap-3 overflow-hidden p-4 sm:px-6" aria-busy="true" aria-label="Loading tickets">` + COLUMNS.map((c) => `
+      <section class="flex h-full w-[300px] shrink-0 flex-col rounded-md border border-slate-200 bg-slate-50"><div class="border-b border-slate-200 px-3 py-2"><h2 class="text-sm font-medium">${c.label}</h2><div class="skel mt-1 h-3 w-24"></div></div>
+      <div class="space-y-2 p-2">${[0,1,2].map(() => '<div class="rounded-md border border-slate-200 bg-white p-3"><div class="skel h-3 w-24"></div><div class="skel mt-2 h-4 w-full"></div><div class="skel mt-2 h-4 w-2/3"></div><div class="skel mt-3 h-5 w-1/2"></div></div>').join('')}</div></section>`).join('') + `</div>`;
+  }
+
+  function messageHTML(title, body, btn, id) {
+    return `<div class="grid h-full place-items-center p-6"><div class="max-w-sm text-center"><p class="text-base font-semibold">${title}</p><p class="mt-1 text-slate-600">${body}</p><button id="${id}" class="mt-4 h-8 rounded ${id === 'retry' ? 'border border-slate-300 bg-white' : 'bg-blue-700 text-white'} px-3 font-medium">${btn}</button></div></div>`;
+  }
+
+  function render() {
+    const main = $('content');
+    $('vBoard').setAttribute('aria-pressed', S.view === 'board'); $('vList').setAttribute('aria-pressed', S.view === 'list');
+    $('mine').setAttribute('aria-pressed', S.mine); $('atRisk').setAttribute('aria-pressed', S.risk);
+    $('q').value = S.q; $('fAssignee').value = S.assignee; $('fPriority').value = S.priority;
+    renderChips();
+    if (S.loading || S.demo === 'loading') { main.innerHTML = skeletonHTML(); $('summary').textContent = 'Loading tickets…'; return; }
+    if (S.demo === 'error') { main.innerHTML = `<div class="grid h-full place-items-center p-6"><div role="alert" class="max-w-sm text-center"><p class="text-base font-semibold">Tickets could not be loaded</p><p class="mt-1 text-slate-600">The helpdesk service did not respond. Your filters are kept.</p><button id="retry" class="mt-4 h-8 rounded border border-slate-300 bg-white px-3 font-medium hover:bg-slate-50">Retry</button></div></div>`; $('summary').textContent = ''; return; }
+    if (S.demo === 'empty') { main.innerHTML = messageHTML('No tickets yet', 'Tickets from email and the customer portal will appear here. You can also log one for a phone call.', 'New ticket', 'emptyNew'); $('summary').textContent = '0 open tickets'; return; }
+    const list = filtered();
+    const open = tickets.filter((t) => t.status !== 'resolved');
+    const breached = open.filter((t) => ['new','progress'].includes(t.status) && sla(t).tone === 'danger').length;
+    $('summary').textContent = `${tickets.length} tickets · ${open.length} open · ${breached} SLA breached` + (hasFilters() ? ` · showing ${list.length}` : '');
+    if (!list.length) { main.innerHTML = messageHTML('No tickets match these filters', 'Try a different search or remove a filter.', 'Clear filters', 'clearAll'); return; }
+    main.innerHTML = S.view === 'board' ? boardHTML(list) : listHTML(list);
+  }
+
+  function renderChips() {
+    const chips = [];
+    if (S.q) chips.push(['q', 'Search: ' + S.q]);
+    if (S.assignee) chips.push(['assignee', 'Assignee: ' + (S.assignee === '__none' ? 'Unassigned' : S.assignee)]);
+    if (S.priority) chips.push(['priority', 'Priority: ' + S.priority]);
+    if (S.mine) chips.push(['mine', 'Assigned to me']);
+    if (S.risk) chips.push(['risk', 'SLA at risk or breached']);
+    const el = $('chips'); el.hidden = !chips.length;
+    el.innerHTML = chips.map(([k, l]) => `<span class="inline-flex items-center gap-1 rounded-full border border-slate-300 bg-slate-50 py-0.5 pl-2.5 pr-1 text-xs">${esc(l)}<button data-chip="${k}" class="grid h-5 w-5 place-items-center rounded-full hover:bg-slate-200" aria-label="Remove filter ${esc(l)}">×</button></span>`).join('') + (chips.length ? `<button id="chipsClear" class="text-xs font-medium text-blue-700 underline">Clear all</button>` : '');
+  }
+
+  // ---------- panel ----------
+  function openPanel(code, push) {
+    const t = tickets.find((x) => x.code === code); if (!t) return;
+    S.ticket = code; if (push !== false) syncURL(true);
+    const s = sla(t);
+    const p = $('panel'); p.hidden = false;
+    p.innerHTML = `<div class="flex items-start justify-between gap-3 border-b border-slate-200 p-4">
+        <div class="min-w-0"><p class="text-xs text-slate-600 tabular-nums">${t.code} · ${esc(t.customer)}</p><h2 id="pTitle" class="text-base font-semibold">${esc(t.subject)}</h2>
+          <div class="mt-2 flex flex-wrap gap-2">${priBadge(t.priority)}${badge(s.tone, s.label)}${badge('info', colOf(t.status).label)}</div></div>
+        <button id="pClose" class="h-8 shrink-0 rounded border border-slate-300 px-3 hover:bg-slate-50">Close</button></div>
+      <div class="min-h-0 flex-1 space-y-5 overflow-y-auto p-4">
+        <div class="space-y-3">
+          <div><label for="pStatus" class="block font-medium">Status</label><select id="pStatus" class="mt-1 h-8 w-56 rounded border border-slate-300 bg-white px-2">${COLUMNS.map((c) => `<option value="${c.id}" ${c.id === t.status ? 'selected' : ''}>${c.label}</option>`).join('')}</select></div>
+          <div><label for="pAssignee" class="block font-medium">Assignee</label><div class="mt-1 flex items-center gap-2"><select id="pAssignee" class="h-8 w-56 rounded border border-slate-300 bg-white px-2"><option value="">Unassigned</option>${AGENTS.map((a) => `<option ${a === t.assignee ? 'selected' : ''}>${a}</option>`).join('')}</select>${t.assignee !== ME ? '<button id="pMe" class="h-8 rounded border border-slate-300 px-3 hover:bg-slate-50">Assign to me</button>' : ''}</div></div>
+        </div>
+        <dl class="grid grid-cols-[120px_1fr] gap-y-2">
+          <dt class="text-slate-600">Customer</dt><dd>${esc(t.customer)} · ${t.tier} plan</dd>
+          <dt class="text-slate-600">Contact</dt><dd><a class="text-blue-700 underline" href="mailto:${esc(t.email)}">${esc(t.email)}</a></dd>
+          <dt class="text-slate-600">Opened</dt><dd>${fmtDT(t.opened)}</dd>
+          <dt class="text-slate-600">SLA</dt><dd>${esc(s.long)}</dd>
+          ${t.resolution ? `<dt class="text-slate-600">Resolution</dt><dd>${esc(t.resolution)}</dd>` : ''}
+        </dl>
+        <div><h3 class="font-medium">Activity</h3><ol class="mt-2 space-y-2 border-l border-slate-200 pl-3">${t.activity.slice().reverse().map((a) => `<li><span class="font-medium">${esc(a.who)}</span> ${esc(a.what)}<br><span class="text-xs text-slate-600">${fmtDT(a.t)}</span></li>`).join('')}</ol></div>
+      </div>`;
+    $('pClose').focus();
+  }
+  function closePanel(push) { S.ticket = ''; $('panel').hidden = true; if (push !== false) syncURL(true); }
+
+  // ---------- moving ----------
+  function requestMove(code, to, opts) {
+    const t = tickets.find((x) => x.code === code); if (!t || t.status === to) return;
+    if (to === 'resolved') return askNote({ title: `Resolve ${code}?`, desc: `${esc(t.customer)} will be notified that "${esc(t.subject)}" is resolved.`, label: 'Resolution note (required)', ok: 'Resolve ticket', err: 'Enter a resolution note before resolving.' }, (note) => doMove(t, to, note));
+    doMove(t, to);
+  }
+  function doMove(t, to, note) {
+    const prev = { status: t.status, assignee: t.assignee, resolution: t.resolution, act: t.activity.length, slaAt: t.slaAt, idx: tickets.indexOf(t) };
+    let extra = '';
+    if (to === 'progress' && !t.assignee) { t.assignee = ME; extra = ` and assigned to ${ME}`; }
+    t.status = to;
+    if (to === 'resolved') t.resolution = note;
+    t.activity.push({ who: ME, what: `moved the ticket to ${colOf(to).label}` + (note ? `: “${note}”` : ''), t: Date.now() });
+    const msg = `${t.code} moved to ${colOf(to).label}${extra}`;
+    toast(msg, () => { t.status = prev.status; t.assignee = prev.assignee; t.resolution = prev.resolution; t.activity.length = prev.act; render(); if (S.ticket === t.code) openPanel(t.code, false); announce(`Move of ${t.code} undone. Back in ${colOf(prev.status).label}.`); });
+    announce(msg + '.');
+    render(); if (S.ticket === t.code) openPanel(t.code, false);
+    focusCard(t.code);
+  }
+  function focusCard(code) { const el = document.querySelector(`.card[data-code="${code}"]`); if (el && $('panel').hidden) el.focus(); }
+
+  let toastTimer;
+  function toast(msg, undo) {
+    const el = $('toast'); el.hidden = false;
+    el.innerHTML = `<span>${esc(msg)}</span>` + (undo ? `<button id="undoBtn" class="rounded px-2 py-1 font-medium text-blue-200 underline hover:text-white">Undo</button>` : '');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.hidden = true; }, 5000);
+    if (undo) $('undoBtn').onclick = () => { el.hidden = true; clearTimeout(toastTimer); undo(); };
+  }
+
+  let dlgCb = null, dlgReturn = null;
+  function askNote(cfg, cb) {
+    dlgCb = cb; dlgReturn = document.activeElement;
+    $('dlgTitle').textContent = cfg.title; $('dlgDesc').innerHTML = cfg.desc; $('dlgLabel').textContent = cfg.label; $('dlgOk').textContent = cfg.ok;
+    $('dlgNote').value = ''; $('dlgErr').textContent = ''; $('dlgNote').dataset.err = cfg.err;
+    $('dlgWrap').hidden = false; $('dlgCancel').focus();
+  }
+  function closeDlg() { $('dlgWrap').hidden = true; dlgCb = null; if (dlgReturn && dlgReturn.focus) dlgReturn.focus(); }
+  $('dlg').addEventListener('submit', (e) => {
+    e.preventDefault(); const v = $('dlgNote').value.trim();
+    if (!v) { $('dlgErr').textContent = $('dlgNote').dataset.err; $('dlgNote').focus(); return; }
+    const cb = dlgCb; $('dlgWrap').hidden = true; dlgCb = null; cb(v);
+  });
+  $('dlgCancel').onclick = closeDlg;
+
+  // ---------- menu ----------
+  function closeMenu() { const m = document.getElementById('menu'); if (m) { const b = m.dataset.owner; m.remove(); const o = document.querySelector(`[data-menu="${b}"]`); if (o) o.focus(); } }
+  function openMenu(code, btn) {
+    closeMenu();
+    const t = tickets.find((x) => x.code === code), r = btn.getBoundingClientRect();
+    const m = document.createElement('div'); m.id = 'menu'; m.dataset.owner = code; m.setAttribute('role', 'menu'); m.setAttribute('aria-label', 'Actions for ' + code);
+    m.className = 'fixed z-40 w-56 rounded-md border border-slate-200 bg-white py-1 shadow-lg';
+    m.style.top = Math.min(r.bottom + 4, innerHeight - 260) + 'px'; m.style.left = Math.max(8, Math.min(r.right - 224, innerWidth - 232)) + 'px';
+    const item = (label, attrs) => `<button role="menuitem" ${attrs} class="flex h-8 w-full items-center px-3 text-left hover:bg-slate-100 focus:bg-slate-100">${label}</button>`;
+    m.innerHTML = `<p class="px-3 py-1 text-xs font-medium text-slate-600">Move to…</p>` +
+      COLUMNS.filter((c) => c.id !== t.status).map((c) => item(c.label, `data-move="${c.id}"`)).join('') +
+      `<div class="my-1 border-t border-slate-200"></div>` + item('Open details', 'data-act="open"') + (t.assignee !== ME ? item('Assign to me', 'data-act="me"') : '');
+    document.body.appendChild(m); m.querySelector('button').focus();
+    m.addEventListener('click', (e) => {
+      const b = e.target.closest('button'); if (!b) return;
+      m.remove();
+      if (b.dataset.move) requestMove(code, b.dataset.move);
+      else if (b.dataset.act === 'open') openPanel(code);
+      else if (b.dataset.act === 'me') assign(code, ME);
+    });
+    m.addEventListener('keydown', (e) => {
+      const bs = [...m.querySelectorAll('button')], i = bs.indexOf(document.activeElement);
+      if (e.key === 'ArrowDown') { e.preventDefault(); bs[(i + 1) % bs.length].focus(); }
+      if (e.key === 'ArrowUp') { e.preventDefault(); bs[(i - 1 + bs.length) % bs.length].focus(); }
+      if (e.key === 'Escape') { e.preventDefault(); closeMenu(); }
+      if (e.key === 'Tab') closeMenu();
+    });
+  }
+  function assign(code, who) {
+    const t = tickets.find((x) => x.code === code), prev = t.assignee;
+    t.assignee = who || null; t.activity.push({ who: ME, what: who ? `assigned the ticket to ${who}` : 'unassigned the ticket', t: Date.now() });
+    const msg = who ? `${code} assigned to ${who}` : `${code} unassigned`;
+    toast(msg, () => { t.assignee = prev; t.activity.pop(); render(); if (S.ticket === code) openPanel(code, false); });
+    announce(msg + '.'); render(); if (S.ticket === code) openPanel(code, false);
+  }
+
+  // ---------- events ----------
+  document.addEventListener('click', (e) => {
+    const t = e.target;
+    const menuBtn = t.closest('[data-menu]');
+    if (menuBtn) { e.stopPropagation(); return openMenu(menuBtn.dataset.menu, menuBtn); }
+    if (!t.closest('#menu')) { const m = $('menu'); if (m) m.remove(); }
+    const open = t.closest('[data-open]'); if (open) { e.preventDefault(); return openPanel(open.dataset.open); }
+    const card = t.closest('.card'); if (card && !S.picked) return openPanel(card.dataset.code);
+    const chip = t.closest('[data-chip]');
+    if (chip) { const k = chip.dataset.chip; if (k === 'q') S.q = ''; else if (k === 'mine') S.mine = false; else if (k === 'risk') S.risk = false; else S[k] = ''; syncURL(); return render(); }
+    if (t.closest('#chipsClear') || t.closest('#clearAll')) { S.q = S.assignee = S.priority = ''; S.mine = S.risk = false; syncURL(); return render(); }
+    if (t.closest('#retry')) { S.demo = ''; S.loading = true; syncURL(); render(); setTimeout(() => { S.loading = false; render(); }, 500); return; }
+    if (t.closest('#emptyNew') || t.closest('#newBtn')) return toast('New ticket form is not part of this prototype');
+    if (t.closest('#exportBtn')) return toast(`Exporting ${filtered().length} tickets to CSV…`);
+    if (t.closest('#pClose')) return closePanel();
+    if (t.closest('#pMe')) return assign(S.ticket, ME);
+  });
+  $('vBoard').onclick = () => { S.view = 'board'; syncURL(); render(); };
+  $('vList').onclick = () => { S.view = 'list'; syncURL(); render(); };
+  $('mine').onclick = () => { S.mine = !S.mine; syncURL(); render(); };
+  $('atRisk').onclick = () => { S.risk = !S.risk; syncURL(); render(); };
+  $('q').addEventListener('input', (e) => { S.q = e.target.value; syncURL(); const pos = e.target.selectionStart; render(); $('q').focus(); $('q').setSelectionRange(pos, pos); });
+  $('fAssignee').onchange = (e) => { S.assignee = e.target.value; syncURL(); render(); };
+  $('fPriority').onchange = (e) => { S.priority = e.target.value; syncURL(); render(); };
+  $('panel').addEventListener('change', (e) => {
+    if (e.target.id === 'pStatus') requestMove(S.ticket, e.target.value), openPanel(S.ticket, false);
+    if (e.target.id === 'pAssignee') assign(S.ticket, e.target.value);
+  });
+  window.addEventListener('popstate', () => { const u = new URLSearchParams(location.search); const c = u.get('ticket') || ''; if (c) openPanel(c, false); else closePanel(false); });
+
+  // keyboard pick up / move / drop
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      if (!$('dlgWrap').hidden) return closeDlg();
+      if ($('menu')) return closeMenu();
+      if (S.picked) { const c = S.picked; S.picked = S.pickCol = null; render(); focusCard(c); return announce('Move cancelled.'); }
+      if (!$('panel').hidden) return closePanel();
+    }
+    const card = e.target.closest && e.target.closest('.card');
+    if (!card || e.target.closest('[data-menu]')) return;
+    const code = card.dataset.code, t = tickets.find((x) => x.code === code);
+    if (e.key === 'Enter' && !S.picked) { e.preventDefault(); return openPanel(code); }
+    if (e.key === ' ') {
+      e.preventDefault();
+      if (!S.picked) {
+        S.picked = code; S.pickCol = t.status; render(); focusCard(code);
+        const items = tickets.filter((x) => x.status === t.status).sort(sortCol);
+        return announce(`Picked up ${code}. ${colOf(t.status).label}, position ${items.findIndex((x) => x.code === code) + 1} of ${items.length}. Use arrow keys to choose a column, Space to drop, Escape to cancel.`);
+      }
+      const to = S.pickCol; S.picked = S.pickCol = null; render(); if (to !== t.status) requestMove(code, to); else { focusCard(code); announce('Dropped. No change.'); }
+    }
+    if (S.picked && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
+      e.preventDefault();
+      let i = COLUMNS.findIndex((c) => c.id === S.pickCol) + (e.key === 'ArrowRight' ? 1 : -1);
+      i = Math.max(0, Math.min(COLUMNS.length - 1, i)); S.pickCol = COLUMNS[i].id;
+      document.querySelectorAll('.col').forEach((c) => c.classList.toggle('target', c.dataset.col === S.pickCol));
+      announce(`${COLUMNS[i].label}${COLUMNS[i].id === t.status ? ', current column' : ''}.`);
+    }
+  });
+
+  // drag and drop
+  let dragCode = null;
+  document.addEventListener('dragstart', (e) => { const c = e.target.closest && e.target.closest('.card'); if (!c) return; dragCode = c.dataset.code; c.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', dragCode); });
+  document.addEventListener('dragend', () => { dragCode = null; document.querySelectorAll('.dragging').forEach((x) => x.classList.remove('dragging')); document.querySelectorAll('.target').forEach((x) => x.classList.remove('target')); });
+  document.addEventListener('dragover', (e) => { const col = e.target.closest && e.target.closest('.col'); if (!col || !dragCode) return; e.preventDefault(); document.querySelectorAll('.col.target').forEach((x) => { if (x !== col) x.classList.remove('target'); }); col.classList.add('target'); });
+  document.addEventListener('drop', (e) => { const col = e.target.closest && e.target.closest('.col'); if (!col || !dragCode) return; e.preventDefault(); const c = dragCode; dragCode = null; requestMove(c, col.dataset.col); });
+
+  // init
+  $('fAssignee').innerHTML = '<option value="">All assignees</option><option value="__none">Unassigned</option>' + AGENTS.map((a) => `<option>${a}</option>`).join('');
+  render();
+  if (S.ticket) openPanel(S.ticket, false);
+  setTimeout(() => { S.loading = false; render(); }, 450);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sales Pipeline Report</title>
+
+<style>
+  body{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  .num{font-variant-numeric:tabular-nums}
+  th.sortable{cursor:pointer;user-select:none}
+  th.sortable:hover{color:#1e293b}
+  .bar{transition:width .3s ease}
+</style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.absolute{position:absolute}.relative{position:relative}.mx-auto{margin-left:auto;margin-right:auto}.mb-4{margin-bottom:1rem}.mt-1{margin-top:0.25rem}.mt-3{margin-top:0.75rem}.inline-block{display:inline-block}.flex{display:flex}.grid{display:grid}.h-3{height:0.75rem}.w-full{width:100%}.w-3{width:0.75rem}.max-w-7xl{max-width:80rem}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.flex-wrap{flex-wrap:wrap}.items-end{align-items:flex-end}.items-center{align-items:center}.justify-between{justify-content:space-between}.gap-2{gap:0.5rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.gap-6{gap:1.5rem}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-6 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem * var(--tw-space-y-reverse))}.divide-y > :not([hidden]) ~ :not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px * calc(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px * var(--tw-divide-y-reverse))}.divide-slate-100 > :not([hidden]) ~ :not([hidden]){--tw-divide-opacity:1;border-color:rgb(241 245 249 / var(--tw-divide-opacity, 1))}.overflow-x-auto{overflow-x:auto}.rounded{border-radius:0.25rem}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.rounded-full{border-radius:9999px}.rounded-sm{border-radius:0.125rem}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-t-4{border-top-width:4px}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240 / var(--tw-border-opacity, 1))}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225 / var(--tw-border-opacity, 1))}.border-slate-600{--tw-border-opacity:1;border-color:rgb(71 85 105 / var(--tw-border-opacity, 1))}.border-slate-100{--tw-border-opacity:1;border-color:rgb(241 245 249 / var(--tw-border-opacity, 1))}.border-t-blue-600{--tw-border-opacity:1;border-top-color:rgb(37 99 235 / var(--tw-border-opacity, 1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-amber-100{--tw-bg-opacity:1;background-color:rgb(254 243 199 / var(--tw-bg-opacity, 1))}.bg-blue-200{--tw-bg-opacity:1;background-color:rgb(191 219 254 / var(--tw-bg-opacity, 1))}.bg-blue-700{--tw-bg-opacity:1;background-color:rgb(29 78 216 / var(--tw-bg-opacity, 1))}.bg-emerald-500{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.bg-indigo-100{--tw-bg-opacity:1;background-color:rgb(224 231 255 / var(--tw-bg-opacity, 1))}.bg-sky-100{--tw-bg-opacity:1;background-color:rgb(224 242 254 / var(--tw-bg-opacity, 1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.bg-slate-300{--tw-bg-opacity:1;background-color:rgb(203 213 225 / var(--tw-bg-opacity, 1))}.p-4{padding:1rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-4{padding-left:1rem;padding-right:1rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-5{padding-top:1.25rem;padding-bottom:1.25rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.pb-6{padding-bottom:1.5rem}.pt-1{padding-top:0.25rem}.text-left{text-align:left}.text-right{text-align:right}.align-middle{vertical-align:middle}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.text-2xl{font-size:1.5rem;line-height:2rem}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.tracking-tight{letter-spacing:-0.025em}.tracking-wide{letter-spacing:0.025em}.text-blue-700{--tw-text-opacity:1;color:rgb(29 78 216 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59 / var(--tw-text-opacity, 1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-amber-800{--tw-text-opacity:1;color:rgb(146 64 14 / var(--tw-text-opacity, 1))}.text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87 / var(--tw-text-opacity, 1))}.text-indigo-800{--tw-text-opacity:1;color:rgb(55 48 163 / var(--tw-text-opacity, 1))}.text-red-600{--tw-text-opacity:1;color:rgb(220 38 38 / var(--tw-text-opacity, 1))}.text-sky-800{--tw-text-opacity:1;color:rgb(7 89 133 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.opacity-70{opacity:0.7}.hover\:bg-slate-100:hover{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-800:hover{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-50:hover{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.hover\:underline:hover{-webkit-text-decoration-line:underline;text-decoration-line:underline}.disabled\:opacity-40:disabled{opacity:0.4}@media (min-width: 640px){.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}}@media (min-width: 768px){.md\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}}@media (min-width: 1024px){.lg\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.lg\:grid-cols-5{grid-template-columns:repeat(5, minmax(0, 1fr))}.lg\:grid-cols-6{grid-template-columns:repeat(6, minmax(0, 1fr))}}</style></head>
+<body class="bg-slate-50 text-slate-800">
+<header class="bg-slate-900 text-white">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5 flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-xl font-semibold tracking-tight">Sales Pipeline Report</h1>
+      <p class="text-sm text-slate-400" id="subtitle">2026 Q4 · Oct 1 – Dec 31, 2026 · Data as of Dec 9, 2026</p>
+    </div>
+    <div class="flex gap-2">
+      <button id="btnCsv" class="px-3 py-2 rounded-md bg-white text-slate-900 text-sm font-medium hover:bg-slate-100">Export deals (CSV)</button>
+      <button id="btnSummary" class="px-3 py-2 rounded-md border border-slate-600 text-sm font-medium hover:bg-slate-800">Export summary (CSV)</button>
+    </div>
+  </div>
+</header>
+
+<main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+  <!-- Filters -->
+  <section class="bg-white border border-slate-200 rounded-lg p-4">
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 items-end">
+      <label class="text-xs font-medium text-slate-500">Quarter
+        <select id="fQuarter" class="mt-1 w-full border border-slate-300 rounded-md px-2 py-2 text-sm text-slate-800 bg-white"><option value="2026-Q4">2026 Q4</option><option value="2026-Q3">2026 Q3</option><option value="2026-Q2">2026 Q2</option></select></label>
+      <label class="text-xs font-medium text-slate-500">Salesperson
+        <select id="fOwner" class="mt-1 w-full border border-slate-300 rounded-md px-2 py-2 text-sm text-slate-800 bg-white"><option value="">All salespeople</option><option>Amelia Hartwell</option><option>Daniel Okafor</option><option>Elena Petrova</option><option>Kenji Watanabe</option><option>Lukas Brandt</option><option>Marcus Reid</option><option>Priya Raman</option><option>Sofia Marchetti</option></select></label>
+      <label class="text-xs font-medium text-slate-500">Stage
+        <select id="fStage" class="mt-1 w-full border border-slate-300 rounded-md px-2 py-2 text-sm text-slate-800 bg-white"><option value="">All stages</option><option>Qualification</option><option>Discovery</option><option>Proposal</option><option>Negotiation</option><option>Contract Sent</option></select></label>
+      <label class="text-xs font-medium text-slate-500">Region
+        <select id="fRegion" class="mt-1 w-full border border-slate-300 rounded-md px-2 py-2 text-sm text-slate-800 bg-white"><option value="">All regions</option><option>APAC</option><option>EMEA</option><option>North America</option></select></label>
+      <label class="text-xs font-medium text-slate-500">Min. deal value
+        <select id="fMin" class="mt-1 w-full border border-slate-300 rounded-md px-2 py-2 text-sm text-slate-800 bg-white">
+          <option value="0">Any</option><option value="10000">$10k+</option><option value="25000">$25k+</option><option value="50000">$50k+</option><option value="100000">$100k+</option>
+        </select></label>
+      <label class="text-xs font-medium text-slate-500">Search
+        <input id="fSearch" type="search" placeholder="Deal or account" class="mt-1 w-full border border-slate-300 rounded-md px-2 py-2 text-sm text-slate-800"></label>
+    </div>
+    <div class="mt-3 flex items-center justify-between text-xs text-slate-500">
+      <span id="filterNote">43 open deals match current filters</span>
+      <button id="btnReset" class="text-blue-700 hover:underline font-medium">Reset filters</button>
+    </div>
+  </section>
+
+  <!-- KPIs -->
+  <section class="grid grid-cols-2 lg:grid-cols-5 gap-4" id="kpis"><div class="bg-white border border-slate-200 rounded-lg p-4 border-t-4 border-t-blue-600">
+      <div class="text-xs font-medium text-slate-500 uppercase tracking-wide">Open pipeline</div>
+      <div class="text-2xl font-semibold mt-1 num">$2.53M</div>
+      <div class="text-xs text-slate-500 mt-1">43 open deals</div></div><div class="bg-white border border-slate-200 rounded-lg p-4 border-t-4 border-t-blue-600">
+      <div class="text-xs font-medium text-slate-500 uppercase tracking-wide">Weighted forecast</div>
+      <div class="text-2xl font-semibold mt-1 num">$1.13M</div>
+      <div class="text-xs text-slate-500 mt-1">44.7% of pipeline</div></div><div class="bg-white border border-slate-200 rounded-lg p-4 ">
+      <div class="text-xs font-medium text-slate-500 uppercase tracking-wide">Closed won</div>
+      <div class="text-2xl font-semibold mt-1 num">$2.64M</div>
+      <div class="text-xs text-slate-500 mt-1">40 deals won</div></div><div class="bg-white border border-slate-200 rounded-lg p-4 ">
+      <div class="text-xs font-medium text-slate-500 uppercase tracking-wide">Win rate</div>
+      <div class="text-2xl font-semibold mt-1 num">59.7%</div>
+      <div class="text-xs text-slate-500 mt-1">40 won / 27 lost · 55.4% by value</div></div><div class="bg-white border border-slate-200 rounded-lg p-4 ">
+      <div class="text-xs font-medium text-slate-500 uppercase tracking-wide">Avg. open deal</div>
+      <div class="text-2xl font-semibold mt-1 num">$59k</div>
+      <div class="text-xs text-slate-500 mt-1">Best case: $3.77M (won + weighted)</div></div></section>
+
+  <!-- Breakdowns -->
+  <section class="grid lg:grid-cols-2 gap-6">
+    <div class="bg-white border border-slate-200 rounded-lg p-4">
+      <h2 class="font-semibold">Open pipeline by stage</h2>
+      <p class="text-xs text-slate-500 mb-4">Total value vs. probability-weighted value</p>
+      <div id="stageChart" class="space-y-3"><div><div class="flex justify-between text-sm"><span class="font-medium">Qualification <span class="text-xs text-slate-400">10%</span></span>
+        <span class="num text-slate-600">$503k <span class="text-slate-400">· 6 deals · wtd $50k</span></span></div>
+        <div class="mt-1 h-3 bg-slate-100 rounded relative"><div class="bar h-3 rounded bg-blue-200 absolute" style="width:75.63909774436091%"></div>
+        <div class="bar h-3 rounded bg-blue-700 absolute" style="width:7.563909774436091%"></div></div></div><div><div class="flex justify-between text-sm"><span class="font-medium">Discovery <span class="text-xs text-slate-400">25%</span></span>
+        <span class="num text-slate-600">$665k <span class="text-slate-400">· 10 deals · wtd $166k</span></span></div>
+        <div class="mt-1 h-3 bg-slate-100 rounded relative"><div class="bar h-3 rounded bg-blue-200 absolute" style="width:100%"></div>
+        <div class="bar h-3 rounded bg-blue-700 absolute" style="width:25%"></div></div></div><div><div class="flex justify-between text-sm"><span class="font-medium">Proposal <span class="text-xs text-slate-400">50%</span></span>
+        <span class="num text-slate-600">$524k <span class="text-slate-400">· 13 deals · wtd $262k</span></span></div>
+        <div class="mt-1 h-3 bg-slate-100 rounded relative"><div class="bar h-3 rounded bg-blue-200 absolute" style="width:78.796992481203%"></div>
+        <div class="bar h-3 rounded bg-blue-700 absolute" style="width:39.3984962406015%"></div></div></div><div><div class="flex justify-between text-sm"><span class="font-medium">Negotiation <span class="text-xs text-slate-400">75%</span></span>
+        <span class="num text-slate-600">$660k <span class="text-slate-400">· 11 deals · wtd $495k</span></span></div>
+        <div class="mt-1 h-3 bg-slate-100 rounded relative"><div class="bar h-3 rounded bg-blue-200 absolute" style="width:99.24812030075188%"></div>
+        <div class="bar h-3 rounded bg-blue-700 absolute" style="width:74.43609022556392%"></div></div></div><div><div class="flex justify-between text-sm"><span class="font-medium">Contract Sent <span class="text-xs text-slate-400">90%</span></span>
+        <span class="num text-slate-600">$174k <span class="text-slate-400">· 3 deals · wtd $156k</span></span></div>
+        <div class="mt-1 h-3 bg-slate-100 rounded relative"><div class="bar h-3 rounded bg-blue-200 absolute" style="width:26.090225563909776%"></div>
+        <div class="bar h-3 rounded bg-blue-700 absolute" style="width:23.481203007518797%"></div></div></div><div class="flex gap-4 text-xs text-slate-500 pt-1"><span><i class="inline-block w-3 h-3 bg-blue-200 rounded-sm align-middle"></i> Total</span><span><i class="inline-block w-3 h-3 bg-blue-700 rounded-sm align-middle"></i> Weighted</span></div></div>
+    </div>
+    <div class="bg-white border border-slate-200 rounded-lg p-4">
+      <h2 class="font-semibold">Quarter outcome by salesperson</h2>
+      <p class="text-xs text-slate-500 mb-4">Won revenue vs. weighted forecast vs. unweighted open pipeline</p>
+      <div id="ownerChart" class="space-y-3"><div><div class="flex justify-between text-sm"><span class="font-medium">Daniel Okafor</span>
+      <span class="num text-slate-600">$768k won + $142k wtd</span></div>
+      <div class="mt-1 h-3 bg-slate-100 rounded relative"><div class="bar absolute h-3 rounded bg-slate-300" style="width:36.817232662929996%"></div>
+      <div class="bar absolute h-3 rounded bg-blue-700" style="width:100%"></div>
+      <div class="bar absolute h-3 rounded bg-emerald-500" style="width:84.40487965710518%"></div></div></div><div><div class="flex justify-between text-sm"><span class="font-medium">Priya Raman</span>
+      <span class="num text-slate-600">$565k won + $105k wtd</span></div>
+      <div class="mt-1 h-3 bg-slate-100 rounded relative"><div class="bar absolute h-3 rounded bg-slate-300" style="width:16.869985712715682%"></div>
+      <div class="bar absolute h-3 rounded bg-blue-700" style="width:73.60424222442028%"></div>
+      <div class="bar absolute h-3 rounded bg-emerald-500" style="width:62.03978459171338%"></div></div></div><div><div class="flex justify-between text-sm"><span class="font-medium">Elena Petrova</span>
+      <span class="num text-slate-600">$434k won + $176k wtd</span></div>
+      <div class="mt-1 h-3 bg-slate-100 rounded relative"><div class="bar absolute h-3 rounded bg-slate-300" style="width:25.552258489943952%"></div>
+      <div class="bar absolute h-3 rounded bg-blue-700" style="width:67.00736344653258%"></div>
+      <div class="bar absolute h-3 rounded bg-emerald-500" style="width:47.6975491812287%"></div></div></div><div><div class="flex justify-between text-sm"><span class="font-medium">Lukas Brandt</span>
+      <span class="num text-slate-600">$304k won + $229k wtd</span></div>
+      <div class="mt-1 h-3 bg-slate-100 rounded relative"><div class="bar absolute h-3 rounded bg-slate-300" style="width:46.873282778327294%"></div>
+      <div class="bar absolute h-3 rounded bg-blue-700" style="width:58.61633146499615%"></div>
+      <div class="bar absolute h-3 rounded bg-emerald-500" style="width:33.4102648642708%"></div></div></div><div><div class="flex justify-between text-sm"><span class="font-medium">Marcus Reid</span>
+      <span class="num text-slate-600">$202k won + $123k wtd</span></div>
+      <div class="mt-1 h-3 bg-slate-100 rounded relative"><div class="bar absolute h-3 rounded bg-slate-300" style="width:49.45598417408507%"></div>
+      <div class="bar absolute h-3 rounded bg-blue-700" style="width:35.6989779096604%"></div>
+      <div class="bar absolute h-3 rounded bg-emerald-500" style="width:22.145290691284757%"></div></div></div><div><div class="flex justify-between text-sm"><span class="font-medium">Sofia Marchetti</span>
+      <span class="num text-slate-600">$261k won + $60k wtd</span></div>
+      <div class="mt-1 h-3 bg-slate-100 rounded relative"><div class="bar absolute h-3 rounded bg-slate-300" style="width:9.396636993076163%"></div>
+      <div class="bar absolute h-3 rounded bg-blue-700" style="width:35.2511264974173%"></div>
+      <div class="bar absolute h-3 rounded bg-emerald-500" style="width:28.629519727442577%"></div></div></div><div><div class="flex justify-between text-sm"><span class="font-medium">Amelia Hartwell</span>
+      <span class="num text-slate-600">$94k won + $205k wtd</span></div>
+      <div class="mt-1 h-3 bg-slate-100 rounded relative"><div class="bar absolute h-3 rounded bg-slate-300" style="width:51.37927244752171%"></div>
+      <div class="bar absolute h-3 rounded bg-blue-700" style="width:32.81954060885812%"></div>
+      <div class="bar absolute h-3 rounded bg-emerald-500" style="width:10.27585448950434%"></div></div></div><div><div class="flex justify-between text-sm"><span class="font-medium">Kenji Watanabe</span>
+      <span class="num text-slate-600">$17k won + $89k wtd</span></div>
+      <div class="mt-1 h-3 bg-slate-100 rounded relative"><div class="bar absolute h-3 rounded bg-slate-300" style="width:41.21332014507089%"></div>
+      <div class="bar absolute h-3 rounded bg-blue-700" style="width:11.630398944939005%"></div>
+      <div class="bar absolute h-3 rounded bg-emerald-500" style="width:1.8683371799098802%"></div></div></div><div class="flex gap-4 text-xs text-slate-500 pt-1"><span><i class="inline-block w-3 h-3 bg-emerald-500 rounded-sm align-middle"></i> Won</span><span><i class="inline-block w-3 h-3 bg-blue-700 rounded-sm align-middle"></i> Won + weighted</span><span><i class="inline-block w-3 h-3 bg-slate-300 rounded-sm align-middle"></i> Open pipeline</span></div></div>
+    </div>
+  </section>
+
+  <!-- Salesperson table -->
+  <section class="bg-white border border-slate-200 rounded-lg">
+    <div class="p-4 border-b border-slate-200">
+      <h2 class="font-semibold">Salesperson scorecard</h2>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm" id="ownerTable"><thead class="bg-slate-50 text-xs uppercase text-slate-500"><tr><th data-k="owner" class="sortable px-4 py-2 text-left">Salesperson</th><th data-k="region" class="sortable px-4 py-2 text-left">Region</th><th data-k="deals" class="sortable px-4 py-2 text-right">Open deals</th><th data-k="pipeline" class="sortable px-4 py-2 text-right">Pipeline</th><th data-k="weighted" class="sortable px-4 py-2 text-right">Weighted ▼</th><th data-k="won" class="sortable px-4 py-2 text-right">Won</th><th data-k="rate" class="sortable px-4 py-2 text-right">Win rate</th><th data-k="avg" class="sortable px-4 py-2 text-right">Avg. deal</th></tr></thead><tbody class="divide-y divide-slate-100"><tr class="hover:bg-slate-50"><td class="px-4 py-2 font-medium">Lukas Brandt</td><td class="px-4 py-2 text-slate-500">EMEA</td>
+        <td class="px-4 py-2 text-right num">7</td><td class="px-4 py-2 text-right num">$426,500</td><td class="px-4 py-2 text-right num">$229,350</td>
+        <td class="px-4 py-2 text-right num">$304,000</td>
+        <td class="px-4 py-2 text-right num"><span class="text-emerald-700">80.0%</span> <span class="text-xs text-slate-400">(8/10)</span></td>
+        <td class="px-4 py-2 text-right num">$60,929</td></tr><tr class="hover:bg-slate-50"><td class="px-4 py-2 font-medium">Amelia Hartwell</td><td class="px-4 py-2 text-slate-500">North America</td>
+        <td class="px-4 py-2 text-right num">9</td><td class="px-4 py-2 text-right num">$467,500</td><td class="px-4 py-2 text-right num">$205,125</td>
+        <td class="px-4 py-2 text-right num">$93,500</td>
+        <td class="px-4 py-2 text-right num"><span class="text-emerald-700">66.7%</span> <span class="text-xs text-slate-400">(2/3)</span></td>
+        <td class="px-4 py-2 text-right num">$51,944</td></tr><tr class="hover:bg-slate-50"><td class="px-4 py-2 font-medium">Elena Petrova</td><td class="px-4 py-2 text-slate-500">EMEA</td>
+        <td class="px-4 py-2 text-right num">4</td><td class="px-4 py-2 text-right num">$232,500</td><td class="px-4 py-2 text-right num">$175,700</td>
+        <td class="px-4 py-2 text-right num">$434,000</td>
+        <td class="px-4 py-2 text-right num"><span class="text-emerald-700">63.6%</span> <span class="text-xs text-slate-400">(7/11)</span></td>
+        <td class="px-4 py-2 text-right num">$58,125</td></tr><tr class="hover:bg-slate-50"><td class="px-4 py-2 font-medium">Daniel Okafor</td><td class="px-4 py-2 text-slate-500">North America</td>
+        <td class="px-4 py-2 text-right num">5</td><td class="px-4 py-2 text-right num">$335,000</td><td class="px-4 py-2 text-right num">$141,900</td>
+        <td class="px-4 py-2 text-right num">$768,000</td>
+        <td class="px-4 py-2 text-right num"><span class="text-emerald-700">66.7%</span> <span class="text-xs text-slate-400">(6/9)</span></td>
+        <td class="px-4 py-2 text-right num">$67,000</td></tr><tr class="hover:bg-slate-50"><td class="px-4 py-2 font-medium">Marcus Reid</td><td class="px-4 py-2 text-slate-500">North America</td>
+        <td class="px-4 py-2 text-right num">5</td><td class="px-4 py-2 text-right num">$450,000</td><td class="px-4 py-2 text-right num">$123,325</td>
+        <td class="px-4 py-2 text-right num">$201,500</td>
+        <td class="px-4 py-2 text-right num"><span class="text-red-600">22.2%</span> <span class="text-xs text-slate-400">(2/9)</span></td>
+        <td class="px-4 py-2 text-right num">$90,000</td></tr><tr class="hover:bg-slate-50"><td class="px-4 py-2 font-medium">Priya Raman</td><td class="px-4 py-2 text-slate-500">APAC</td>
+        <td class="px-4 py-2 text-right num">5</td><td class="px-4 py-2 text-right num">$153,500</td><td class="px-4 py-2 text-right num">$105,225</td>
+        <td class="px-4 py-2 text-right num">$564,500</td>
+        <td class="px-4 py-2 text-right num"><span class="text-emerald-700">60.0%</span> <span class="text-xs text-slate-400">(6/10)</span></td>
+        <td class="px-4 py-2 text-right num">$30,700</td></tr><tr class="hover:bg-slate-50"><td class="px-4 py-2 font-medium">Kenji Watanabe</td><td class="px-4 py-2 text-slate-500">APAC</td>
+        <td class="px-4 py-2 text-right num">5</td><td class="px-4 py-2 text-right num">$375,000</td><td class="px-4 py-2 text-right num">$88,825</td>
+        <td class="px-4 py-2 text-right num">$17,000</td>
+        <td class="px-4 py-2 text-right num"><span class="text-slate-700">33.3%</span> <span class="text-xs text-slate-400">(2/6)</span></td>
+        <td class="px-4 py-2 text-right num">$75,000</td></tr><tr class="hover:bg-slate-50"><td class="px-4 py-2 font-medium">Sofia Marchetti</td><td class="px-4 py-2 text-slate-500">EMEA</td>
+        <td class="px-4 py-2 text-right num">3</td><td class="px-4 py-2 text-right num">$85,500</td><td class="px-4 py-2 text-right num">$60,250</td>
+        <td class="px-4 py-2 text-right num">$260,500</td>
+        <td class="px-4 py-2 text-right num"><span class="text-emerald-700">77.8%</span> <span class="text-xs text-slate-400">(7/9)</span></td>
+        <td class="px-4 py-2 text-right num">$28,500</td></tr></tbody><tfoot class="bg-slate-50 font-semibold"><tr><td class="px-4 py-2">Total</td><td></td><td class="px-4 py-2 text-right num">43</td><td class="px-4 py-2 text-right num">$2,525,500</td><td class="px-4 py-2 text-right num">$1,129,700</td><td class="px-4 py-2 text-right num">$2,643,000</td><td class="px-4 py-2 text-right num">59.7%</td><td class="px-4 py-2 text-right num">$58,733</td></tr></tfoot></table>
+    </div>
+  </section>
+
+  <!-- Stage x owner matrix -->
+  <section class="bg-white border border-slate-200 rounded-lg">
+    <div class="p-4 border-b border-slate-200">
+      <h2 class="font-semibold">Open deals: salesperson × stage</h2>
+      <p class="text-xs text-slate-500">Pipeline value (deal count). Darker cells = larger value.</p>
+    </div>
+    <div class="overflow-x-auto"><table class="w-full text-sm" id="matrix"><thead class="bg-slate-50 text-xs uppercase text-slate-500"><tr><th class="px-4 py-2 text-left">Salesperson</th><th class="px-4 py-2 text-right">Qualification</th><th class="px-4 py-2 text-right">Discovery</th><th class="px-4 py-2 text-right">Proposal</th><th class="px-4 py-2 text-right">Negotiation</th><th class="px-4 py-2 text-right">Contract Sent</th><th class="px-4 py-2 text-right">Total</th></tr></thead><tbody><tr class="border-t border-slate-100"><td class="px-4 py-2 font-medium">Amelia Hartwell</td><td class="px-4 py-2 text-right num" style="background:rgba(29,78,216,0.00);color:#1e293b"><span class="text-slate-300">–</span></td><td class="px-4 py-2 text-right num" style="background:rgba(29,78,216,0.55);color:#fff">$245k <span class="opacity-70 text-xs">(4)</span></td><td class="px-4 py-2 text-right num" style="background:rgba(29,78,216,0.21);color:#1e293b">$93k <span class="opacity-70 text-xs">(4)</span></td><td class="px-4 py-2 text-right num" style="background:rgba(29,78,216,0.29);color:#1e293b">$130k <span class="opacity-70 text-xs">(1)</span></td><td class="px-4 py-2 text-right num" style="background:rgba(29,78,216,0.00);color:#1e293b"><span class="text-slate-300">–</span></td><td class="px-4 py-2 text-right font-semibold num">$468k</td></tr><tr class="border-t border-slate-100"><td class="px-4 py-2 font-medium">Daniel Okafor</td><td class="px-4 py-2 text-right num" style="background:rgba(29,78,216,0.18);color:#1e293b">$82k <span class="opacity-70 text-xs">(1)</span></td><td class="px-4 py-2 text-right num" style="background:rgba(29,78,216,0.00);color:#1e293b"><span class="text-slate-300">–</span></td><td class="px-4 py-2 text-right num" style="background:rgba(29,78,216,0.53);color:#fff">$235k <span class="opacity-70 text-xs">(3)</span></td><td class="px-4 py-2 text-right num" style="background:rgba(29,78,216,0.00);color:#1e293b"><span class="text-slate-300">–</span></td><td class="px-4 py-2 text-right num" style="background:rgba(29,78,216,0.04);color:#1e293b">$18k <span class="opacity-70 text-xs">(1)</span></td><td class="px-4 py-2 text-right font-semibold num">$335k</td></tr><tr class="border-t border-slate-100"><td class="px-4 py-2 font-medium">Elena Petrova</td><td class="px-4 py-2 text-right num" style="background:rgba(29,78,216,0.00);color:#1e293b"><span class="text-slate-300">–</span></td><td class="px-4 py-2 text-right num" style="background:rgba(29,78,216,0.00);color:#1e293b"><span class="text-slate-300">–</span></td><td class="px-4 py-2 text-right num" style="background:rgba(29,78,216,0.02);color:#1e293b">$9k <span class="opacity-70 text-xs">(1)</span></td><td class="px-4 py-2 text-right num" style="background:rgba(29,78,216,0.45);color:#fff">$201k <span class="opacity-70 text-xs">(2)</span></td><td class="px-4 py-2 text-right num" style="background:rgba(29,78,216,0.05);color:#1e293b">$23k <span class="opacity-70 text-xs">(1)</span></td><td class="px-4 py-2 text-right font-semibold num">$233k</td></tr><tr class="border-t border-slate-100"><td class="px-4 py-2 font-medium">Kenji Watanabe</td><td class="px-4 py-2 text-right num" style="background:rgba(29,78,216,0.27);color:#1e293b">$122k <span class="opacity-70 text-xs">(1)</span></td><td class="px-4 py-2 text-right num" style="background:rgba(29,78,216,0.48);color:#fff">$214k <span class="opacity-70 text-xs">(2)</span></td><td class="px-4 py-2 text-right num" style="background:rgba(29,78,216,0.06);color:#1e293b">$25k <span class="opacity-70 text-xs">(1)</span></td><td class="px-4 py-2 text-right num" style="background:rgba(29,78,216,0.03);color:#1e293b">$15k <span class="opacity-70 text-xs">(1)</span></td><td class="px-4 py-2 text-right num" style="background:rgba(29,78,216,0.00);color:#1e293b"><span class="text-slate-300">–</span></td><td class="px-4 py-2 text-right font-semibold num">$375k</td></tr><tr class="border-t border-slate-100"><td class="px-4 py-2 font-medium">Lukas Brandt</td><td class="px-4 py-2 text-right num" style="background:rgba(29,78,216,0.33);color:#fff">$146k <span class="opacity-70 text-xs">(2)</span></td><td class="px-4 py-2 text-right num" style="background:rgba(29,78,216,0.07);color:#1e293b">$31k <span class="opacity-70 text-xs">(2)</span></td><td class="px-4 py-2 text-right num" style="background:rgba(29,78,216,0.00);color:#1e293b"><span class="text-slate-300">–</span></td><td class="px-4 py-2 text-right num" style="background:rgba(29,78,216,0.26);color:#1e293b">$117k <span class="opacity-70 text-xs">(2)</span></td><td class="px-4 py-2 text-right num" style="background:rgba(29,78,216,0.30);color:#1e293b">$133k <span class="opacity-70 text-xs">(1)</span></td><td class="px-4 py-2 text-right font-semibold num">$427k</td></tr><tr class="border-t border-slate-100"><td class="px-4 py-2 font-medium">Marcus Reid</td><td class="px-4 py-2 text-right num" style="background:rgba(29,78,216,0.33);color:#fff">$145k <span class="opacity-70 text-xs">(1)</span></td><td class="px-4 py-2 text-right num" style="background:rgba(29,78,216,0.39);color:#fff">$176k <span class="opacity-70 text-xs">(2)</span></td><td class="px-4 py-2 text-right num" style="background:rgba(29,78,216,0.29);color:#1e293b">$130k <span class="opacity-70 text-xs">(2)</span></td><td class="px-4 py-2 text-right num" style="background:rgba(29,78,216,0.00);color:#1e293b"><span class="text-slate-300">–</span></td><td class="px-4 py-2 text-right num" style="background:rgba(29,78,216,0.00);color:#1e293b"><span class="text-slate-300">–</span></td><td class="px-4 py-2 text-right font-semibold num">$450k</td></tr><tr class="border-t border-slate-100"><td class="px-4 py-2 font-medium">Priya Raman</td><td class="px-4 py-2 text-right num" style="background:rgba(29,78,216,0.02);color:#1e293b">$9k <span class="opacity-70 text-xs">(1)</span></td><td class="px-4 py-2 text-right num" style="background:rgba(29,78,216,0.00);color:#1e293b"><span class="text-slate-300">–</span></td><td class="px-4 py-2 text-right num" style="background:rgba(29,78,216,0.04);color:#1e293b">$18k <span class="opacity-70 text-xs">(1)</span></td><td class="px-4 py-2 text-right num" style="background:rgba(29,78,216,0.29);color:#1e293b">$128k <span class="opacity-70 text-xs">(3)</span></td><td class="px-4 py-2 text-right num" style="background:rgba(29,78,216,0.00);color:#1e293b"><span class="text-slate-300">–</span></td><td class="px-4 py-2 text-right font-semibold num">$154k</td></tr><tr class="border-t border-slate-100"><td class="px-4 py-2 font-medium">Sofia Marchetti</td><td class="px-4 py-2 text-right num" style="background:rgba(29,78,216,0.00);color:#1e293b"><span class="text-slate-300">–</span></td><td class="px-4 py-2 text-right num" style="background:rgba(29,78,216,0.00);color:#1e293b"><span class="text-slate-300">–</span></td><td class="px-4 py-2 text-right num" style="background:rgba(29,78,216,0.03);color:#1e293b">$16k <span class="opacity-70 text-xs">(1)</span></td><td class="px-4 py-2 text-right num" style="background:rgba(29,78,216,0.16);color:#1e293b">$70k <span class="opacity-70 text-xs">(2)</span></td><td class="px-4 py-2 text-right num" style="background:rgba(29,78,216,0.00);color:#1e293b"><span class="text-slate-300">–</span></td><td class="px-4 py-2 text-right font-semibold num">$86k</td></tr></tbody></table></div>
+  </section>
+
+  <!-- Deals -->
+  <section class="bg-white border border-slate-200 rounded-lg">
+    <div class="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <h2 class="font-semibold">Open deals</h2>
+        <p class="text-xs text-slate-500" id="dealCount">43 deals · $2,525,500 total</p>
+      </div>
+      <div class="flex items-center gap-2 text-sm">
+        <button id="prev" class="px-2 py-1 border border-slate-300 rounded disabled:opacity-40" disabled="">Prev</button>
+        <span id="pageInfo" class="text-slate-500 num">Page 1 of 3</span>
+        <button id="next" class="px-2 py-1 border border-slate-300 rounded disabled:opacity-40">Next</button>
+      </div>
+    </div>
+    <div class="overflow-x-auto"><table class="w-full text-sm" id="dealTable"><thead class="bg-slate-50 text-xs uppercase text-slate-500"><tr><th data-k="id" class="sortable px-4 py-2 text-left">Deal</th><th data-k="account" class="sortable px-4 py-2 text-left">Account</th><th data-k="owner" class="sortable px-4 py-2 text-left">Owner</th><th data-k="stage" class="sortable px-4 py-2 text-left">Stage</th><th data-k="amount" class="sortable px-4 py-2 text-right">Amount</th><th data-k="prob" class="sortable px-4 py-2 text-right">Prob.</th><th data-k="wtd" class="sortable px-4 py-2 text-right">Weighted</th><th data-k="close" class="sortable px-4 py-2 text-left">Close date ▲</th></tr></thead><tbody class="divide-y divide-slate-100"><tr class="hover:bg-slate-50"><td class="px-4 py-2"><div class="font-medium">Security Suite</div><div class="text-xs text-slate-400">D-1050</div></td>
+        <td class="px-4 py-2">Union Rail</td><td class="px-4 py-2">Amelia Hartwell</td>
+        <td class="px-4 py-2"><span class="px-2 py-0.5 rounded-full text-xs font-medium bg-sky-100 text-sky-800">Discovery</span></td>
+        <td class="px-4 py-2 text-right num">$9,500</td><td class="px-4 py-2 text-right num text-slate-500">25%</td>
+        <td class="px-4 py-2 text-right num">$2,375</td><td class="px-4 py-2 num text-slate-600">2026-12-09</td></tr><tr class="hover:bg-slate-50"><td class="px-4 py-2"><div class="font-medium">Data Integration</div><div class="text-xs text-slate-400">D-1013</div></td>
+        <td class="px-4 py-2">Delta Freight</td><td class="px-4 py-2">Priya Raman</td>
+        <td class="px-4 py-2"><span class="px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800">Negotiation</span></td>
+        <td class="px-4 py-2 text-right num">$18,500</td><td class="px-4 py-2 text-right num text-slate-500">75%</td>
+        <td class="px-4 py-2 text-right num">$13,875</td><td class="px-4 py-2 num text-slate-600">2026-12-10</td></tr><tr class="hover:bg-slate-50"><td class="px-4 py-2"><div class="font-medium">Annual Renewal</div><div class="text-xs text-slate-400">D-1044</div></td>
+        <td class="px-4 py-2">Willow Consumer</td><td class="px-4 py-2">Amelia Hartwell</td>
+        <td class="px-4 py-2"><span class="px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800">Negotiation</span></td>
+        <td class="px-4 py-2 text-right num">$130,000</td><td class="px-4 py-2 text-right num text-slate-500">75%</td>
+        <td class="px-4 py-2 text-right num">$97,500</td><td class="px-4 py-2 num text-slate-600">2026-12-10</td></tr><tr class="hover:bg-slate-50"><td class="px-4 py-2"><div class="font-medium">Support Upgrade</div><div class="text-xs text-slate-400">D-1052</div></td>
+        <td class="px-4 py-2">Juniper Telecom</td><td class="px-4 py-2">Lukas Brandt</td>
+        <td class="px-4 py-2"><span class="px-2 py-0.5 rounded-full text-xs font-medium bg-sky-100 text-sky-800">Discovery</span></td>
+        <td class="px-4 py-2 text-right num">$8,000</td><td class="px-4 py-2 text-right num text-slate-500">25%</td>
+        <td class="px-4 py-2 text-right num">$2,000</td><td class="px-4 py-2 num text-slate-600">2026-12-10</td></tr><tr class="hover:bg-slate-50"><td class="px-4 py-2"><div class="font-medium">Implementation Package</div><div class="text-xs text-slate-400">D-1021</div></td>
+        <td class="px-4 py-2">Falcon Aerospace</td><td class="px-4 py-2">Kenji Watanabe</td>
+        <td class="px-4 py-2"><span class="px-2 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800">Proposal</span></td>
+        <td class="px-4 py-2 text-right num">$24,500</td><td class="px-4 py-2 text-right num text-slate-500">50%</td>
+        <td class="px-4 py-2 text-right num">$12,250</td><td class="px-4 py-2 num text-slate-600">2026-12-11</td></tr><tr class="hover:bg-slate-50"><td class="px-4 py-2"><div class="font-medium">Implementation Package</div><div class="text-xs text-slate-400">D-1034</div></td>
+        <td class="px-4 py-2">Lumen Media</td><td class="px-4 py-2">Priya Raman</td>
+        <td class="px-4 py-2"><span class="px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800">Negotiation</span></td>
+        <td class="px-4 py-2 text-right num">$82,500</td><td class="px-4 py-2 text-right num text-slate-500">75%</td>
+        <td class="px-4 py-2 text-right num">$61,875</td><td class="px-4 py-2 num text-slate-600">2026-12-11</td></tr><tr class="hover:bg-slate-50"><td class="px-4 py-2"><div class="font-medium">Data Integration</div><div class="text-xs text-slate-400">D-1107</div></td>
+        <td class="px-4 py-2">Willow Consumer</td><td class="px-4 py-2">Amelia Hartwell</td>
+        <td class="px-4 py-2"><span class="px-2 py-0.5 rounded-full text-xs font-medium bg-sky-100 text-sky-800">Discovery</span></td>
+        <td class="px-4 py-2 text-right num">$10,500</td><td class="px-4 py-2 text-right num text-slate-500">25%</td>
+        <td class="px-4 py-2 text-right num">$2,625</td><td class="px-4 py-2 num text-slate-600">2026-12-12</td></tr><tr class="hover:bg-slate-50"><td class="px-4 py-2"><div class="font-medium">Data Integration</div><div class="text-xs text-slate-400">D-1054</div></td>
+        <td class="px-4 py-2">Zenith Auto</td><td class="px-4 py-2">Marcus Reid</td>
+        <td class="px-4 py-2"><span class="px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700">Qualification</span></td>
+        <td class="px-4 py-2 text-right num">$144,500</td><td class="px-4 py-2 text-right num text-slate-500">10%</td>
+        <td class="px-4 py-2 text-right num">$14,450</td><td class="px-4 py-2 num text-slate-600">2026-12-13</td></tr><tr class="hover:bg-slate-50"><td class="px-4 py-2"><div class="font-medium">Support Upgrade</div><div class="text-xs text-slate-400">D-1056</div></td>
+        <td class="px-4 py-2">Union Rail</td><td class="px-4 py-2">Amelia Hartwell</td>
+        <td class="px-4 py-2"><span class="px-2 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800">Proposal</span></td>
+        <td class="px-4 py-2 text-right num">$10,000</td><td class="px-4 py-2 text-right num text-slate-500">50%</td>
+        <td class="px-4 py-2 text-right num">$5,000</td><td class="px-4 py-2 num text-slate-600">2026-12-13</td></tr><tr class="hover:bg-slate-50"><td class="px-4 py-2"><div class="font-medium">Data Integration</div><div class="text-xs text-slate-400">D-1100</div></td>
+        <td class="px-4 py-2">Ionic Software</td><td class="px-4 py-2">Kenji Watanabe</td>
+        <td class="px-4 py-2"><span class="px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800">Negotiation</span></td>
+        <td class="px-4 py-2 text-right num">$14,500</td><td class="px-4 py-2 text-right num text-slate-500">75%</td>
+        <td class="px-4 py-2 text-right num">$10,875</td><td class="px-4 py-2 num text-slate-600">2026-12-13</td></tr><tr class="hover:bg-slate-50"><td class="px-4 py-2"><div class="font-medium">Enterprise Expansion</div><div class="text-xs text-slate-400">D-1009</div></td>
+        <td class="px-4 py-2">Cobalt Retail Group</td><td class="px-4 py-2">Lukas Brandt</td>
+        <td class="px-4 py-2"><span class="px-2 py-0.5 rounded-full text-xs font-medium bg-sky-100 text-sky-800">Discovery</span></td>
+        <td class="px-4 py-2 text-right num">$23,000</td><td class="px-4 py-2 text-right num text-slate-500">25%</td>
+        <td class="px-4 py-2 text-right num">$5,750</td><td class="px-4 py-2 num text-slate-600">2026-12-14</td></tr><tr class="hover:bg-slate-50"><td class="px-4 py-2"><div class="font-medium">Implementation Package</div><div class="text-xs text-slate-400">D-1015</div></td>
+        <td class="px-4 py-2">Keystone Insurance</td><td class="px-4 py-2">Priya Raman</td>
+        <td class="px-4 py-2"><span class="px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800">Negotiation</span></td>
+        <td class="px-4 py-2 text-right num">$26,500</td><td class="px-4 py-2 text-right num text-slate-500">75%</td>
+        <td class="px-4 py-2 text-right num">$19,875</td><td class="px-4 py-2 num text-slate-600">2026-12-16</td></tr><tr class="hover:bg-slate-50"><td class="px-4 py-2"><div class="font-medium">Platform License</div><div class="text-xs text-slate-400">D-1019</div></td>
+        <td class="px-4 py-2">Northwind Logistics</td><td class="px-4 py-2">Lukas Brandt</td>
+        <td class="px-4 py-2"><span class="px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800">Negotiation</span></td>
+        <td class="px-4 py-2 text-right num">$105,500</td><td class="px-4 py-2 text-right num text-slate-500">75%</td>
+        <td class="px-4 py-2 text-right num">$79,125</td><td class="px-4 py-2 num text-slate-600">2026-12-17</td></tr><tr class="hover:bg-slate-50"><td class="px-4 py-2"><div class="font-medium">Data Integration</div><div class="text-xs text-slate-400">D-1075</div></td>
+        <td class="px-4 py-2">Quartz Mining</td><td class="px-4 py-2">Amelia Hartwell</td>
+        <td class="px-4 py-2"><span class="px-2 py-0.5 rounded-full text-xs font-medium bg-sky-100 text-sky-800">Discovery</span></td>
+        <td class="px-4 py-2 text-right num">$125,000</td><td class="px-4 py-2 text-right num text-slate-500">25%</td>
+        <td class="px-4 py-2 text-right num">$31,250</td><td class="px-4 py-2 num text-slate-600">2026-12-17</td></tr><tr class="hover:bg-slate-50"><td class="px-4 py-2"><div class="font-medium">Analytics Add-on</div><div class="text-xs text-slate-400">D-1093</div></td>
+        <td class="px-4 py-2">Willow Consumer</td><td class="px-4 py-2">Amelia Hartwell</td>
+        <td class="px-4 py-2"><span class="px-2 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800">Proposal</span></td>
+        <td class="px-4 py-2 text-right num">$11,500</td><td class="px-4 py-2 text-right num text-slate-500">50%</td>
+        <td class="px-4 py-2 text-right num">$5,750</td><td class="px-4 py-2 num text-slate-600">2026-12-17</td></tr></tbody></table></div>
+  </section>
+
+  <p class="text-xs text-slate-400 pb-6">Definitions: Pipeline = open deals expected to close in the selected quarter. Weighted forecast = Σ(amount × stage probability). Win rate = won ÷ (won + lost) for deals closed in the quarter. Sample data for demonstration.</p>
+</main>
+
+
+
+
+</body></html>

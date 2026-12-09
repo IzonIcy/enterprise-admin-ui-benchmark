@@ -1,0 +1,54 @@
+{
+  "brief": "22-room-booking-calendar",
+  "run": 3,
+  "items": [
+    {
+      "item": "The day view lists rooms as rows, each labelled with its capacity (and its floor or equipment), against a time axis that covers working hours and is labelled at least every hour",
+      "pass": true,
+      "evidence": "renderDay: row label '6 seats · Floor 1'; header spans OPEN 08:00 to CLOSE 19:00 with hourly labels 08:00–18:00 (screenshot confirms)."
+    },
+    {
+      "item": "A Day / Week switch marks the active view (aria-pressed, aria-selected or aria-current), Previous / Today / Next controls move the range, and a heading states the date or date range on screen (such as \"Mon 2 – Sun 8 Nov 2026\")",
+      "pass": true,
+      "evidence": "[data-view] buttons get aria-pressed in renderChrome; #prevBtn/#todayBtn/#nextBtn call step()/go(); h2#range shows 'Wednesday, 9 December 2026' or a week range via rangeText()."
+    },
+    {
+      "item": "Each booking shows its title or organiser and its start–end time as text, and its block covers exactly that stretch of the time axis (a 09:30–11:00 booking spans one and a half hours)",
+      "pass": false,
+      "evidence": "Geometry is exact (left/width = (start-OPEN)/(CLOSE-OPEN)%), but the visible block text is only title · organiser (often truncated to 'Pro...', 'Clie...'); start–end appears only in title attribute/aria-label, not as visible text. Week view shows start time only."
+    },
+    {
+      "item": "Filters for minimum capacity and for equipment (such as projector or video conferencing) narrow the rooms listed, and the number of matching rooms is shown",
+      "pass": true,
+      "evidence": "#fcap (4+/8+/12+) and #feq (Projector/Video conferencing/Whiteboard) feed filteredRooms(); #summary shows '15 bookings · 10 rooms' and '0 rooms'."
+    },
+    {
+      "item": "Choosing a free slot opens a booking form already filled in with that room, date and start time",
+      "pass": true,
+      "evidence": "click on .slot calls openBooking({roomId, date:S.date, start}) which sets #bRoom, #bDate, #bStart (and end = +60min)."
+    },
+    {
+      "item": "Saving is blocked with an inline message when the time overlaps another booking of the same room (the message names that booking's time and organiser) or when the end is not after the start",
+      "pass": false,
+      "evidence": "Save is blocked and end<=start gives 'End time must be after the start time.' But validate() overlap error is only '<room> is already booked at that time.' (#eTime); the live #availability message names time and title, not organiser. Organiser is never named."
+    },
+    {
+      "item": "Cancelling a booking asks for confirmation in a dialog that names the room, date and time and offers a way to keep the booking",
+      "pass": true,
+      "evidence": "#confirmDlg: confBody = room.name + ' on ' + dow + date + ', ' + hm(start)–hm(end) ...; buttons 'Keep booking' (autofocus) and 'Cancel booking'."
+    },
+    {
+      "item": "Free slots and bookings are focusable buttons or links whose accessible names give the room, date, time and status (such as \"Lotus room, Thu 5 Nov, 09:00–09:30, free\"), not click handlers on bare divs",
+      "pass": true,
+      "evidence": "Slots are <button class=slot aria-label='Free, Wed 09/12/2026, 08:30–09:00, Thames'> with roving tabindex and arrow-key navigation; bookings are <button aria-label='title, room, date, time, booked by …'>."
+    },
+    {
+      "item": "When no rooms match the filters, a message with a clear-filters action takes the place of the grid, and loading and error-with-retry states are built in",
+      "pass": true,
+      "evidence": "renderContent: stateBox('No rooms match these filters', …, 'Clear filters', 'clearBtn'); skeleton() with aria-busy for loading; stateBox 'Bookings could not be loaded' with Retry (?state=error)."
+    }
+  ],
+  "tells": [],
+  "notes": "Clean, restrained design: no greeting header, KPI tiles, gradients (only a functional repeating-linear-gradient hatch for closed/past cells, which the audit counts as hardStopGradients), glass, emoji or promo card. Audit score 90 (only 12px sidebar footer text flagged). Failures: visible booking blocks omit the start–end time text (shown only in tooltip/aria-label, and truncated titles in narrow blocks), and the overlap error does not name the conflicting booking's time and organiser.",
+  "blind": true
+}

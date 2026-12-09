@@ -5,6 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const SUITES = [
+  { id: 'v070', label: 'v0.7.0 (blind)', red: '2026-12-10-v070-claude-red', green: '2026-12-10-v070-claude-green', note: 'The 12 independent held-out briefs (20–31), three pages per brief and side (runs 1, 3, 5, English prompts), reviewed blind in one pool. v0.7.0, Claude Sonnet 5.5, single HTML file.' },
   { id: 'heldout4', label: 'Held-out 4 (blind)', red: '2026-11-06-heldout4-base-claude-red', green: '2026-11-06-heldout4-base-claude-green', note: 'Six more briefs written by an agent that never read the skill, reviewed blind. v0.5.8, Claude Sonnet 5.5, single HTML file. Run 2 is the Vietnamese prompt, built with the skill only.' },
   { id: 'heldout3', label: 'Held-out 3 (blind)', red: '2026-11-06-heldout3-claude-red', green: '2026-11-06-heldout3-claude-green', note: 'Six briefs written by a separate agent that never read the skill, committed before the run, and reviewed blind. v0.5.8, Claude Sonnet 5.5, single HTML file. The fairest estimate: checklists include domain rules the prompts do not state.' },
   { id: 'newtypes', label: 'New screen types', red: '2026-11-06-newtypes-claude-red', green: '2026-11-06-newtypes-after-claude-green', note: 'A report, a printable invoice, a leave calendar, a Kanban board and a chart of accounts. With the skill means v0.5.8, whose references for these screens were written from failures on these briefs. Claude Sonnet 5.5, single HTML file.' },

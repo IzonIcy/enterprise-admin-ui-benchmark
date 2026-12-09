@@ -1,0 +1,179 @@
+{
+  "tool": "enterprise-admin-ui-audit",
+  "version": "0.7.0",
+  "url": "benchmark/runs/2026-12-10-v070-claude-green/27-delivery-note-print/run-1.html",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "options": {
+    "pageType": "detail"
+  },
+  "score": 76,
+  "metrics": {
+    "dominantFontSize": 12,
+    "tableFontSize": 12,
+    "fontSizeShare": {
+      "12": 0.93,
+      "14": 0.04,
+      "16": 0.01,
+      "20": 0.02
+    },
+    "fontSizes": [
+      12,
+      14,
+      16,
+      20
+    ],
+    "fontFamilies": [
+      "ui-sans-serif"
+    ],
+    "radii": [
+      4
+    ],
+    "rows": {
+      "single": 14,
+      "double": 0,
+      "multi": 0,
+      "medianHeight": 36,
+      "minHeight": 36,
+      "maxHeight": 36
+    },
+    "numericCells": {
+      "total": 56,
+      "misaligned": 14,
+      "nonTabular": 0
+    },
+    "firstTableTop": 539,
+    "smallTargets": 0,
+    "contrast": {
+      "checked": 197,
+      "unknown": 0
+    },
+    "hardStopGradients": 0,
+    "pageHeader": null,
+    "applicable": {
+      "font-size-base": 1,
+      "type-scale": 1,
+      "radius-scale": 1,
+      "table-row-height": 14,
+      "table-row-two-line": 14,
+      "numeric-align": 56,
+      "tabular-nums": 56,
+      "table-above-fold": 0,
+      "row-header": 0,
+      "pagination": 0,
+      "icon-button-name": 8,
+      "slot-name": 0,
+      "target-size": 4,
+      "text-contrast": 197,
+      "no-gradient": 1,
+      "no-backdrop-blur": 1,
+      "surface-shadow": 1,
+      "uppercase-text": 1,
+      "emoji-icon": 17,
+      "single-primary-action": 0,
+      "hidden-overridden": 4,
+      "sticky-inert": 0,
+      "label-beside-field": 0,
+      "input-type": 0,
+      "contact-link": 6
+    }
+  },
+  "violations": [
+    {
+      "rule": "numeric-align",
+      "severity": "error",
+      "count": 14,
+      "message": "Right-align numeric cells and their column headers",
+      "examples": [
+        {
+          "selector": "tbody#tbody > tr.h-9.border-b:nth-of-type(1) > td.tnum.px-2:nth-of-type(1)",
+          "actual": "not right-aligned: 1",
+          "expected": "right-aligned"
+        },
+        {
+          "selector": "tbody#tbody > tr.h-9.border-b:nth-of-type(2) > td.tnum.px-2:nth-of-type(1)",
+          "actual": "not right-aligned: 2",
+          "expected": "right-aligned"
+        },
+        {
+          "selector": "tbody#tbody > tr.h-9.border-b:nth-of-type(3) > td.tnum.px-2:nth-of-type(1)",
+          "actual": "not right-aligned: 3",
+          "expected": "right-aligned"
+        },
+        {
+          "selector": "tbody#tbody > tr.h-9.border-b:nth-of-type(4) > td.tnum.px-2:nth-of-type(1)",
+          "actual": "not right-aligned: 4",
+          "expected": "right-aligned"
+        },
+        {
+          "selector": "tbody#tbody > tr.h-9.border-b:nth-of-type(5) > td.tnum.px-2:nth-of-type(1)",
+          "actual": "not right-aligned: 5",
+          "expected": "right-aligned"
+        }
+      ]
+    },
+    {
+      "rule": "font-size-base",
+      "severity": "error",
+      "count": 2,
+      "message": "Body and table text is 13–14px (14px default); 12px only for labels and captions",
+      "examples": [
+        {
+          "selector": "body.bg-slate-50.text-sm > header.app-header.border-b > div.mx-auto.flex > div.text-xs.text-slate-600:nth-of-type(2)",
+          "actual": "12px body text",
+          "expected": "13–14px"
+        },
+        {
+          "selector": "tbody#tbody > tr.h-9.border-b:nth-of-type(1) > td.tnum.px-2:nth-of-type(1)",
+          "actual": "12px table text",
+          "expected": "13–14px"
+        }
+      ]
+    },
+    {
+      "rule": "contact-link",
+      "severity": "warn",
+      "count": 5,
+      "message": "Email addresses and phone numbers are links: `mailto:` and `tel:` (the tel: href in international form)",
+      "examples": [
+        {
+          "selector": "div#sellerAddr > span.tnum",
+          "actual": "phone as plain text",
+          "expected": "a tel: link"
+        },
+        {
+          "selector": "div#sender > div:nth-of-type(4) > span.tnum",
+          "actual": "phone as plain text",
+          "expected": "a tel: link"
+        },
+        {
+          "selector": "div#customer > div:nth-of-type(2) > span.tnum",
+          "actual": "phone as plain text",
+          "expected": "a tel: link"
+        },
+        {
+          "selector": "div#customer > div:nth-of-type(5)",
+          "actual": "email as plain text",
+          "expected": "a mailto: link"
+        },
+        {
+          "selector": "div#ship > div:nth-of-type(4) > span.tnum",
+          "actual": "phone as plain text",
+          "expected": "a tel: link"
+        }
+      ]
+    }
+  ],
+  "summary": "Score 76/100 — 3 rule(s) violated:\n✗ numeric-align ×14: Right-align numeric cells and their column headers — e.g. tbody#tbody > tr.h-9.border-b:nth-of-type(1) > td.tnum.px-2:nth-of-type(1): not right-aligned: 1 (expected right-aligned)\n✗ font-size-base ×2: Body and table text is 13–14px (14px default); 12px only for labels and captions — e.g. body.bg-slate-50.text-sm > header.app-header.border-b > div.mx-auto.flex > div.text-xs.text-slate-600:nth-of-type(2): 12px body text (expected 13–14px)\n! contact-link ×5: Email addresses and phone numbers are links: `mailto:` and `tel:` (the tel: href in international form) — e.g. div#sellerAddr > span.tnum: phone as plain text (expected a tel: link)",
+  "env": {
+    "tailwindLoaded": true,
+    "networkIdle": true,
+    "loadEvent": "load",
+    "pageErrors": [],
+    "failedRequests": [],
+    "settleMs": 857,
+    "loadingPlaceholders": 0
+  }
+}

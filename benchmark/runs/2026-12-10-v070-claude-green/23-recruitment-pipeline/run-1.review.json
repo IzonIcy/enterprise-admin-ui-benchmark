@@ -1,0 +1,56 @@
+{
+  "brief": "23-recruitment-pipeline",
+  "run": 1,
+  "items": [
+    {
+      "item": "Stage columns run in hiring order (such as Applied → Screening → Interview → Offer → Hired), and rejected or withdrawn candidates are kept out of the active columns, in a separate collapsed column or behind a filter",
+      "pass": false,
+      "evidence": "STAGES order is Applied, Screening, Interview, Offer, Hired, Rejected (correct order), but Rejected is rendered as a normal always-open 290px column in renderBoard with all its cards; it is not collapsed and not behind a filter."
+    },
+    {
+      "item": "Each stage header shows a candidate count that matches the number of cards in that column under the current filters",
+      "pass": true,
+      "evidence": "renderBoard: cnt = hasFilters() ? `${items.length} of ${total}` : `${items.length}` where items is the filtered list rendered as cards; screenshot shows Applied 10, Screening 8 / 8, Interview 9 / 6 with an 'Over limit' label."
+    },
+    {
+      "item": "The page names the opening being shown (job title, department, positions to fill and hired so far, such as \"Senior Accountant · Finance · 1 of 2 hired\"), and a selector switches to another opening",
+      "pass": true,
+      "evidence": "Breadcrumb 'Senior Backend Engineer (J-204)', #jobmeta 'Engineering · Hanoi (hybrid) · 3 openings · ...', #summary '2 of 3 openings filled'; select#job switches openings via load(). Information is split across three lines and the h1 just says 'Recruitment pipeline'."
+    },
+    {
+      "item": "Each card gives the candidate's name, application source and days in the current stage, and candidates who have stayed past a stated limit are flagged with a text label or icon rather than colour alone",
+      "pass": false,
+      "evidence": "cardHTML shows id, fit, name, role·company, recruiter and 'In stage N days' but never c.source, so application source is missing from cards (only in the list view and panel). Flags are text ('No update 8 days', column 'Over limit') but the card flag is based on last update, not on a stated stage-day limit; limits only appear as column counts like '9 / 6'."
+    },
+    {
+      "item": "A card can change stage without dragging, through a \"Move to\" menu or buttons that work from the keyboard, and each move is announced through an aria-live region",
+      "pass": true,
+      "evidence": "button.mv '⋯' (aria-haspopup=menu) opens openMoveMenu with 'Move to…' role=menuitem buttons, arrow/Escape keys; doMove calls announce() into #live role=status aria-live=polite. Also a Space pick-up keyboard mode."
+    },
+    {
+      "item": "Moving a candidate to Rejected opens a confirmation that names the candidate and requires a rejection reason before it completes",
+      "pass": true,
+      "evidence": "requestMove: openDialog title `Reject ${c.name}?` with required 'Reason *' select; validate returns error unless fd.get('reason'), error text 'Select a reason to continue.'"
+    },
+    {
+      "item": "Search by candidate name or email and filters by source and by recruiter narrow the board, and the active filters are displayed with a way to clear them",
+      "pass": true,
+      "evidence": "filtered() matches name/id/email/title and S.source, S.rec; #chipRow shows chips with 'Remove filter' buttons and #clearAll 'Clear all'."
+    },
+    {
+      "item": "Opening a card shows the candidate's contact details, a link to the CV and a stage history listing each move with its date and the person who made it",
+      "pass": false,
+      "evidence": "renderPanel shows email (mailto), phone, and an Activity list with text, 'by' and date/time, but there is no CV link or resume anywhere in the panel or data model."
+    },
+    {
+      "item": "A stage with no candidates keeps its column and shows a placeholder such as \"No candidates\", and loading and error-with-retry states are built in",
+      "pass": true,
+      "evidence": "renderBoard emits 'No candidates in <stage>' / 'No matching candidates' in an empty column; skeleton() for loading; render() error branch shows 'Could not load candidates' with #retry button (?state=error)."
+    }
+  ],
+  "tells": [
+    "card-in-card (bordered candidate cards inside bordered, tinted stage columns; standard for a kanban, mild)"
+  ],
+  "notes": "Clean, restrained styling: no greeting header, KPI tiles, gradients (only skeleton shimmer), glass, emoji, sidebar promo or oversized radii; audit score 90 with one font-size-base error (12px sidebar footer). Fit pills use green/blue/slate and amber for warnings, which is modest. Main failures: Rejected not separated or collapsed, source missing from cards, stage-limit flag is based on last update rather than days in stage (only column-level over-limit), and no CV link in the detail panel.",
+  "blind": true
+}

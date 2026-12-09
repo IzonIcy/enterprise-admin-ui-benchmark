@@ -1,0 +1,9 @@
+run	project	prompt	tokens	tool_uses	seconds
+z01	fixture	P1	115237	19	347
+z02	fixture	P1	167044	28	531
+z03	fixture	P2	116026	18	329
+z04	fixture	P2	109943	18	291
+z05	theme	P1	117833	24	365
+z06	theme	P1	111615	19	348
+z07	theme	P2	117141	17	317
+z08	theme	P2	123046	19	348

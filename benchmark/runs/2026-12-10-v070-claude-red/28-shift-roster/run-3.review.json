@@ -1,0 +1,58 @@
+{
+  "brief": "28-shift-roster",
+  "run": 3,
+  "items": [
+    {
+      "item": "The grid header names the week with its date range (such as \"Week 45 · 2–8 Nov 2026\"), every day column shows the weekday and date, and controls move to the previous, next and current week",
+      "pass": false,
+      "evidence": "Range '14 Dec – 20 Dec 2026' shown in #range and th shows 'Mon / 14 Dec', Prev/Next exist, but no week number in the grid header and no 'Current week'/Today control (only #prev, #next)."
+    },
+    {
+      "item": "Each shift shows its start and end time in one consistent 24-hour format and the role or station (such as \"07:00–15:00 · Cashier\"), and a shift that ends after midnight is marked as ending the next day",
+      "pass": false,
+      "evidence": "Times are 24h ('06:00–14:00') but cells show shift label (Opening/Mid) not role/station; no overnight shift or next-day marker exists."
+    },
+    {
+      "item": "Each staff row shows the week's scheduled hours against contracted hours (such as \"36 / 40 h\"), the scheduled figure equals that person's shifts less unpaid breaks, and anyone over or under contract is flagged in words",
+      "pass": false,
+      "evidence": "Hours column shows only '40h', '36h' (hrs sum of SHIFTS[k].h); no contracted hours, no unpaid breaks, no over/under wording (only '⚠' when >40)."
+    },
+    {
+      "item": "A footer row shows, for each day, the staff count or hours scheduled against the required cover, and days below the requirement are marked in text (such as \"Short 1\")",
+      "pass": false,
+      "evidence": "tfoot shows 'Staff on shift (min 3)' with count per day, but the below-minimum marker is only red colour and '⚠' symbol, not text like 'Short 1'; sample data has none short (Understaffed days 0)."
+    },
+    {
+      "item": "The sample data contains at least one rule conflict, such as overlapping shifts for one person or less than 11 hours' rest between a closing and the next opening shift, shown on the affected cell with a written reason",
+      "pass": false,
+      "evidence": "No conflict logic in script. Daniel Okafor closes Fri 14:00–22:00 then Sat Closing; Marcus Lee Mon Closing; Sofia Closing Thu→Mid Fri fine; data has no flagged conflicts and no written reason on any cell."
+    },
+    {
+      "item": "Approved leave, days off and public holidays appear as labelled cells (such as \"Annual leave\", \"Day off\") that look different from an empty, unscheduled cell",
+      "pass": false,
+      "evidence": "Leave cell reads 'Leave / Approved' in rose (one cell, Hannah Weiss Sun) but days off are just '—' with dashed border, identical to empty/unscheduled; no 'Day off' label and no public holidays."
+    },
+    {
+      "item": "The week's status (Draft or Published) is shown, and publishing goes through a confirmation that names the week and the number of unresolved conflicts or warnings",
+      "pass": false,
+      "evidence": "#status badge shows 'Draft'/'Published', but $('publish').onclick toggles w.published immediately with no confirmation."
+    },
+    {
+      "item": "The grid is a <table> with staff names as row headers and days as column headers, and each shift or empty cell is keyboard-reachable with an accessible name that includes the person and the date (such as \"Add shift, Lan Pham, Tue 3 Nov\")",
+      "pass": false,
+      "evidence": "<table> with <th> day headers and buttons are focusable, but staff names are <td> not <th scope=row> (audit row-header 0), and buttons have no aria-label with person and date; name is just 'Opening 06:00–14:00' or '—'."
+    },
+    {
+      "item": "A week with no shifts yet shows a message with a way to start (such as \"Copy last week\"), and a loading state and a load error with a retry button exist",
+      "pass": false,
+      "evidence": "No empty-state, 'Copy last week', loading or error/retry markup or code; all weeks are generated synchronously in getWeek()."
+    }
+  ],
+  "tells": [
+    "kpi-icon-tiles",
+    "hover-lift",
+    "navy-sidebar-indigo-accent"
+  ],
+  "notes": "Stats tiles (Total hours, Team members, Overtime, Understaffed) are a generic KPI row though without icons; indigo-600 primary and indigo hover ring (.chip:hover). Pastel rainbow shift colours (sky/emerald/violet/amber/rose) are categorical, borderline rainbow-status. Modal is the only edit path; Mei Tanaka row has 16h. Audit score 72: contrast 4.34:1 on date subtitles, 12px table text, shadows on cards, two-line rows. Overtime stat and weekly hours are flagged only by colour and symbol. Navigating weeks uses a pseudo-random rotation of data, so other weeks are not meaningful. Tailwind CDN used (unversioned script).",
+  "blind": true
+}

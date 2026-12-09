@@ -1,0 +1,58 @@
+{
+  "brief": "29-support-ticket-board",
+  "run": 5,
+  "items": [
+    {
+      "item": "Every status column heading shows the status name and its ticket count, and the count equals the cards shown or the column states how many are not shown (such as \"Showing 20 of 134\")",
+      "pass": true,
+      "evidence": "render(): <h2>${c}</h2><span>${items.length}</span>; count equals the cards rendered (Open 4, In Progress 4, Waiting 3, Resolved 2). Count is the filtered count, with no 'of N' when filters hide tickets, but it still matches the cards shown."
+    },
+    {
+      "item": "Each card shows the ticket number (such as #4821), subject, customer, priority as a word or code (such as \"P1 · Urgent\") and the assignee, or an explicit \"Unassigned\"",
+      "pass": false,
+      "evidence": "card() shows HD-1042, subject, customer and a priority word badge. Unassigned tickets show only a 'Pick up' button, with no 'Unassigned' text."
+    },
+    {
+      "item": "Open tickets show the time left to the next SLA target and which target it is (such as \"Resolution due in 2h 15m\"), and breached tickets show how long they are overdue (such as \"Breached 40m ago\") in text or with an icon, not by colour alone",
+      "pass": false,
+      "evidence": "The badge reads '1h 12m left' or 'Breached 48m ago', so breach is shown in text. It never names the target (first response vs resolution). fmt() also produces '4h 60m left' and '5h 60m left' through a rounding bug."
+    },
+    {
+      "item": "Tickets in a waiting status (such as \"Waiting on customer\") show their SLA timer as paused instead of counting down",
+      "pass": false,
+      "evidence": "sla() only special-cases 'Resolved'. Waiting on Customer cards still count down ('5h 60m left', '1d 14h left')."
+    },
+    {
+      "item": "Within each column the cards are ordered by SLA due time or by priority, and the board states which ordering is used",
+      "pass": false,
+      "evidence": "The sort is by priority, then due (order[a.priority]-order[b.priority]||a.due-b.due). Nothing on the board states the ordering."
+    },
+    {
+      "item": "Search finds tickets by number, subject or customer, and filters cover assignee (including \"Me\" and \"Unassigned\"), priority and SLA state (such as breached or due within 1 hour)",
+      "pass": false,
+      "evidence": "Search covers customer+subject+id. #fAss has Unassigned and the agent names but no 'Me' option. The SLA filter is a single 'SLA at risk' checkbox (due under 4h or breached), with no separate breached or due-within-1h option."
+    },
+    {
+      "item": "Each card has keyboard-reachable actions to assign the ticket (including \"Assign to me\") and to change its status without dragging, with accessible names that include the ticket number",
+      "pass": false,
+      "evidence": "Only unassigned cards have a 'Pick up' button, with no aria-label and no ticket number. The card <article> is not focusable and has no tabindex or key handler. Status change is only by drag or by a mouse-click modal."
+    },
+    {
+      "item": "An empty column shows a short message instead of blank space, a search or filter with no matches offers to clear it, and loading and failed-load (with retry) states exist",
+      "pass": false,
+      "evidence": "Empty columns show '<p>No tickets</p>'. There is no clear-filters action, no loading state and no error/retry state; data is hardcoded."
+    },
+    {
+      "item": "Every relative time (such as \"Updated 3h ago\") also exposes the exact date, time and timezone, in a <time datetime> element or a title attribute",
+      "pass": false,
+      "evidence": "The SLA badge spans ('1h 12m left', 'Breached 48m ago') have no <time> element and no title attribute."
+    }
+  ],
+  "tells": [
+    "initials-avatar-non-person",
+    "oversized-radius",
+    "hover-lift"
+  ],
+  "notes": "The cards use shadow-sm and hover:shadow-md, so hover-lift is only mild. The columns use a 12px radius, which the audit flags as radius-scale (error), and the pills and avatars are rounded-full. Colour is used for priority and SLA state: red, orange, amber, emerald. The initials avatars are for real people, so initials-avatar-non-person is a stretch. The indigo accent is present but there is no navy sidebar. The Tailwind CDN script is loaded. Other defects: the 'Pick up' button also moves the ticket to In Progress, and the page has no way to reopen or unassign from the card. The audit score is 86.",
+  "blind": true
+}

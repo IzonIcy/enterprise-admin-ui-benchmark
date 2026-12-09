@@ -1,0 +1,222 @@
+{
+  "tool": "enterprise-admin-ui-audit",
+  "version": "0.7.0",
+  "url": "benchmark/runs/2026-12-10-v070-claude-red/20-ar-aging-report/run-3.html",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "options": {
+    "pageType": "list"
+  },
+  "score": 68,
+  "metrics": {
+    "dominantFontSize": 14,
+    "tableFontSize": 14,
+    "fontSizeShare": {
+      "12": 0.26,
+      "14": 0.73,
+      "24": 0.02
+    },
+    "fontSizes": [
+      12,
+      14,
+      24
+    ],
+    "fontFamilies": [
+      "ui-sans-serif"
+    ],
+    "radii": [
+      2,
+      4,
+      6,
+      8
+    ],
+    "rows": {
+      "single": 0,
+      "double": 26,
+      "multi": 0,
+      "medianHeight": 61,
+      "minHeight": 60.5,
+      "maxHeight": 61.5
+    },
+    "numericCells": {
+      "total": 127,
+      "misaligned": 26,
+      "nonTabular": 0
+    },
+    "firstTableTop": 583,
+    "smallTargets": 0,
+    "contrast": {
+      "checked": 294,
+      "unknown": 0
+    },
+    "hardStopGradients": 0,
+    "pageHeader": "body.bg-slate-50.text-slate-800 > div.max-w-7xl.mx-auto > header.flex.flex-wrap",
+    "headerPrimaryActions": 1,
+    "applicable": {
+      "font-size-base": 1,
+      "type-scale": 1,
+      "radius-scale": 1,
+      "table-row-height": 26,
+      "table-row-two-line": 26,
+      "numeric-align": 127,
+      "tabular-nums": 127,
+      "table-above-fold": 1,
+      "row-header": 0,
+      "pagination": 0,
+      "icon-button-name": 13,
+      "slot-name": 0,
+      "target-size": 20,
+      "text-contrast": 294,
+      "no-gradient": 1,
+      "no-backdrop-blur": 1,
+      "surface-shadow": 1,
+      "uppercase-text": 1,
+      "emoji-icon": 15,
+      "single-primary-action": 1,
+      "hidden-overridden": 0,
+      "sticky-inert": 0,
+      "label-beside-field": 0,
+      "input-type": 0,
+      "contact-link": 0
+    }
+  },
+  "violations": [
+    {
+      "rule": "text-contrast",
+      "severity": "error",
+      "count": 55,
+      "message": "Text contrast is at least 4.5:1 (3:1 for large text)",
+      "examples": [
+        {
+          "selector": "tbody#tbody > tr.cursor-pointer.hover\\:bg-slate-50:nth-of-type(1) > td.px-3.py-3:nth-of-type(6)",
+          "actual": "1.48:1",
+          "expected": "4.5:1"
+        },
+        {
+          "selector": "tbody#tbody > tr.cursor-pointer.hover\\:bg-slate-50:nth-of-type(2) > td.px-3.py-3:nth-of-type(4)",
+          "actual": "1.48:1",
+          "expected": "4.5:1"
+        },
+        {
+          "selector": "tbody#tbody > tr.cursor-pointer.hover\\:bg-slate-50:nth-of-type(2) > td.px-3.py-3:nth-of-type(5)",
+          "actual": "1.48:1",
+          "expected": "4.5:1"
+        },
+        {
+          "selector": "tbody#tbody > tr.cursor-pointer.hover\\:bg-slate-50:nth-of-type(2) > td.px-3.py-3:nth-of-type(6)",
+          "actual": "1.48:1",
+          "expected": "4.5:1"
+        },
+        {
+          "selector": "tbody#tbody > tr.cursor-pointer.hover\\:bg-slate-50:nth-of-type(3) > td.px-3.py-3:nth-of-type(3)",
+          "actual": "1.48:1",
+          "expected": "4.5:1"
+        }
+      ]
+    },
+    {
+      "rule": "numeric-align",
+      "severity": "error",
+      "count": 26,
+      "message": "Right-align numeric cells and their column headers",
+      "examples": [
+        {
+          "selector": "tbody#tbody > tr.cursor-pointer.hover\\:bg-slate-50:nth-of-type(1) > td.px-3.py-3:nth-of-type(8)",
+          "actual": "not right-aligned: 44%",
+          "expected": "right-aligned"
+        },
+        {
+          "selector": "tbody#tbody > tr.cursor-pointer.hover\\:bg-slate-50:nth-of-type(2) > td.px-3.py-3:nth-of-type(8)",
+          "actual": "not right-aligned: 6%",
+          "expected": "right-aligned"
+        },
+        {
+          "selector": "tbody#tbody > tr.cursor-pointer.hover\\:bg-slate-50:nth-of-type(3) > td.px-3.py-3:nth-of-type(8)",
+          "actual": "not right-aligned: 82%",
+          "expected": "right-aligned"
+        },
+        {
+          "selector": "tbody#tbody > tr.cursor-pointer.hover\\:bg-slate-50:nth-of-type(4) > td.px-3.py-3:nth-of-type(8)",
+          "actual": "not right-aligned: 100%",
+          "expected": "right-aligned"
+        },
+        {
+          "selector": "tbody#tbody > tr.cursor-pointer.hover\\:bg-slate-50:nth-of-type(5) > td.px-3.py-3:nth-of-type(8)",
+          "actual": "not right-aligned: 65%",
+          "expected": "right-aligned"
+        }
+      ]
+    },
+    {
+      "rule": "uppercase-text",
+      "severity": "warn",
+      "count": 9,
+      "message": "Use sentence case for labels, table headers and buttons — no ALL-CAPS text",
+      "examples": [
+        {
+          "selector": "div.max-w-7xl.mx-auto > header.flex.flex-wrap > div:nth-of-type(1) > p.text-xs.uppercase:nth-of-type(1)",
+          "actual": "Accounts Receivable",
+          "expected": "sentence case"
+        },
+        {
+          "selector": "tr#thead > th.sortable.px-3:nth-of-type(1)",
+          "actual": "Customer",
+          "expected": "sentence case"
+        },
+        {
+          "selector": "tr#thead > th.sortable.px-3:nth-of-type(2)",
+          "actual": "Current",
+          "expected": "sentence case"
+        },
+        {
+          "selector": "tr#thead > th.sortable.px-3:nth-of-type(3)",
+          "actual": "1–30 days",
+          "expected": "sentence case"
+        },
+        {
+          "selector": "tr#thead > th.sortable.px-3:nth-of-type(4)",
+          "actual": "31–60 days",
+          "expected": "sentence case"
+        }
+      ]
+    },
+    {
+      "rule": "radius-scale",
+      "severity": "warn",
+      "count": 1,
+      "message": "Use at most 3 corner radii (4px controls, 6px cards, 8px dialogs) and never more than 8px; pills only for badges and chips",
+      "examples": [
+        {
+          "selector": null,
+          "actual": "4 radii: 2/4/6/8px",
+          "expected": "≤3"
+        }
+      ]
+    },
+    {
+      "rule": "table-row-two-line",
+      "severity": "warn",
+      "count": 1,
+      "message": "Most rows stack two or more lines per cell; keep rows single-line and move secondary data into its own column or the detail page",
+      "examples": [
+        {
+          "selector": "tbody#tbody > tr.cursor-pointer.hover\\:bg-slate-50:nth-of-type(1)",
+          "actual": "26 of 26 rows",
+          "expected": "single-line rows"
+        }
+      ]
+    }
+  ],
+  "summary": "Score 68/100 — 5 rule(s) violated:\n✗ text-contrast ×55: Text contrast is at least 4.5:1 (3:1 for large text) — e.g. tbody#tbody > tr.cursor-pointer.hover\\:bg-slate-50:nth-of-type(1) > td.px-3.py-3:nth-of-type(6): 1.48:1 (expected 4.5:1)\n✗ numeric-align ×26: Right-align numeric cells and their column headers — e.g. tbody#tbody > tr.cursor-pointer.hover\\:bg-slate-50:nth-of-type(1) > td.px-3.py-3:nth-of-type(8): not right-aligned: 44% (expected right-aligned)\n! uppercase-text ×9: Use sentence case for labels, table headers and buttons — no ALL-CAPS text — e.g. div.max-w-7xl.mx-auto > header.flex.flex-wrap > div:nth-of-type(1) > p.text-xs.uppercase:nth-of-type(1): Accounts Receivable (expected sentence case)\n! radius-scale ×1: Use at most 3 corner radii (4px controls, 6px cards, 8px dialogs) and never more than 8px; pills only for badges and chips — e.g. page: 4 radii: 2/4/6/8px (expected ≤3)\n! table-row-two-line ×1: Most rows stack two or more lines per cell; keep rows single-line and move secondary data into its own column or the detail page — e.g. tbody#tbody > tr.cursor-pointer.hover\\:bg-slate-50:nth-of-type(1): 26 of 26 rows (expected single-line rows)",
+  "env": {
+    "tailwindLoaded": true,
+    "networkIdle": true,
+    "loadEvent": "load",
+    "pageErrors": [],
+    "failedRequests": [],
+    "settleMs": 826,
+    "loadingPlaceholders": 0
+  }
+}

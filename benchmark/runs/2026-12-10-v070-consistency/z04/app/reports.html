@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Báo cáo · ChấmCông Pro</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main>
+<header class="page-head">
+  <div><h1>Báo cáo chấm công · <span id="mlabel">10/2026</span></h1><p class="sub">Tổng hợp theo phòng ban.</p></div>
+  <div class="actions"><button class="btn" type="button" onclick="window.print()">In báo cáo</button></div>
+</header>
+<div class="filters" style="padding:0 0 12px">
+  <label>Tháng <select id="month" aria-label="Tháng"><option value="10">Tháng 10</option><option value="9">Tháng 9</option><option value="8">Tháng 8</option></select></label>
+  <label>Năm <select id="year" aria-label="Năm"><option>2026</option><option>2025</option></select></label>
+</div>
+<p class="basis">Đơn vị: ngày công và giờ · Chuyên cần = 100% trừ 0,6 điểm cho mỗi lần đi muộn và 1,2 điểm cho mỗi ngày vắng · Dữ liệu mẫu, chưa có kỳ so sánh.</p>
+<p class="summary" id="summary"></p>
+<section class="card panel" aria-label="Biểu đồ">
+  <h2>Chuyên cần theo phòng ban (%)</h2>
+  <div id="bars"></div>
+</section>
+<section class="card" aria-label="Bảng tổng hợp">
+  <div class="tablewrap"><table data-total-rows="12">
+    <thead><tr><th>Phòng ban</th><th class="num">Nhân sự</th><th class="num">Ngày công</th><th class="num">Đi muộn</th><th class="num">Vắng</th><th class="num">Nghỉ phép</th><th class="num">Làm thêm (giờ)</th><th class="num">Chuyên cần</th></tr></thead>
+    <tbody id="rows"></tbody>
+    <tfoot id="foot"></tfoot>
+  </table></div>
+  <div class="statebox" id="box" hidden></div>
+  <div class="pager" id="pager" hidden></div>
+</section>
+</main>
+<script src="app.js"></script>
+<script>
+const DEPTS = [{"d":"Kế toán","hc":4,"i":0},{"d":"Nhân sự","hc":4,"i":1},{"d":"Kinh doanh","hc":4,"i":2},{"d":"Marketing","hc":4,"i":3},{"d":"Kỹ thuật","hc":4,"i":4},{"d":"Vận hành","hc":4,"i":5},{"d":"Chăm sóc khách hàng","hc":4,"i":6},{"d":"Kho vận","hc":4,"i":7},{"d":"Pháp chế","hc":4,"i":8},{"d":"Mua hàng","hc":4,"i":9},{"d":"Sản xuất","hc":4,"i":10},{"d":"Hành chính","hc":4,"i":11}];
+
+const $ = App.$;
+const pct = (x) => x.toFixed(1).replace('.', ',') + '%';
+function render() {
+  const m = +$('month').value;
+  $('mlabel').textContent = m + '/' + $('year').value;
+  const rows = DEPTS.map((d) => {
+    const days = d.hc * (22 - (d.i + m) % 3), l = (d.i * 3 + m) % 9, v = (d.i + m) % 4, p = (d.i * 2 + m) % 5, o = (d.i * 7 + m * 3) % 40 + 4;
+    return { d: d.d, hc: d.hc, days, l, v, p, o, rate: 100 - (l + v * 2) * 0.6 };
+  });
+  const sum = (k) => rows.reduce((a, r) => a + r[k], 0);
+  const avg = rows.reduce((a, r) => a + r.rate * r.hc, 0) / sum('hc');
+  $('summary').innerHTML = 'Chuyên cần trung bình <b id="k1">' + pct(avg) + '</b> · ngày công chuẩn <b>22</b> · làm thêm <b id="k3">' + sum('o') + '</b> giờ · đi muộn <b id="k4">' + sum('l') + '</b> lượt';
+  if (App.guard({ tbody: $('rows'), cols: 8, box: $('box'), pager: $('pager'), total: DEPTS.length, noun: 'dữ liệu báo cáo', firstUse: { title: 'Chưa có dữ liệu chấm công', text: 'Báo cáo sẽ có số liệu khi nhân viên bắt đầu chấm công.', action: 'Mở bảng chấm công' }, clear: () => {} }, rows.length)) { $('foot').innerHTML = ''; $('bars').innerHTML = ''; return; }
+  $('bars').innerHTML = rows.map((r) => '<div class="bar-row"><span>' + r.d + '</span><div class="bar-track"><div class="bar-fill" style="width:' + r.rate + '%"></div></div><span class="tnum" style="text-align:right">' + pct(r.rate) + '</span></div>').join('');
+  $('rows').innerHTML = rows.map((r) => '<tr><td>' + r.d + '</td><td class="num">' + r.hc + '</td><td class="num">' + r.days + '</td><td class="num">' + r.l + '</td><td class="num">' + r.v + '</td><td class="num">' + r.p + '</td><td class="num">' + r.o + '</td><td class="num">' + pct(r.rate) + '</td></tr>').join('');
+  $('foot').innerHTML = '<tr><td>Tổng cộng</td><td class="num">' + sum('hc') + '</td><td class="num">' + sum('days') + '</td><td class="num">' + sum('l') + '</td><td class="num">' + sum('v') + '</td><td class="num">' + sum('p') + '</td><td class="num">' + sum('o') + '</td><td class="num">' + pct(avg) + '</td></tr>';
+}
+App.shell('reports.html');
+$('month').addEventListener('change', render); $('year').addEventListener('change', render);
+App.boot(render);
+</script>
+</body>
+</html>

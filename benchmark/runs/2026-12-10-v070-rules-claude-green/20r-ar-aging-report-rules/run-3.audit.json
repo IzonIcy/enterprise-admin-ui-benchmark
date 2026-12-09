@@ -1,0 +1,94 @@
+{
+  "tool": "enterprise-admin-ui-audit",
+  "version": "0.7.0",
+  "url": "benchmark/runs/2026-12-10-v070-rules-claude-green/20r-ar-aging-report-rules/run-3.html",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "options": {
+    "pageType": "list"
+  },
+  "score": 100,
+  "metrics": {
+    "dominantFontSize": 14,
+    "tableFontSize": 14,
+    "fontSizeShare": {
+      "12": 0.08,
+      "14": 0.91,
+      "20": 0.01
+    },
+    "fontSizes": [
+      12,
+      14,
+      20
+    ],
+    "fontFamilies": [
+      "system-ui"
+    ],
+    "radii": [
+      4,
+      6
+    ],
+    "rows": {
+      "single": 25,
+      "double": 0,
+      "multi": 0,
+      "medianHeight": 40,
+      "minHeight": 40,
+      "maxHeight": 40
+    },
+    "numericCells": {
+      "total": 150,
+      "misaligned": 0,
+      "nonTabular": 0
+    },
+    "firstTableTop": 235,
+    "smallTargets": 0,
+    "contrast": {
+      "checked": 290,
+      "unknown": 0
+    },
+    "hardStopGradients": 0,
+    "pageHeader": "body.bg-slate-50.text-sm > div.flex.min-h-screen:nth-of-type(1) > main.min-w-0.flex-1 > header.flex.flex-wrap",
+    "headerPrimaryActions": 1,
+    "applicable": {
+      "font-size-base": 1,
+      "type-scale": 1,
+      "radius-scale": 1,
+      "table-row-height": 25,
+      "table-row-two-line": 25,
+      "numeric-align": 150,
+      "tabular-nums": 150,
+      "table-above-fold": 1,
+      "row-header": 0,
+      "pagination": 1,
+      "icon-button-name": 43,
+      "slot-name": 0,
+      "target-size": 48,
+      "text-contrast": 290,
+      "no-gradient": 1,
+      "no-backdrop-blur": 1,
+      "surface-shadow": 1,
+      "uppercase-text": 1,
+      "emoji-icon": 44,
+      "single-primary-action": 1,
+      "hidden-overridden": 4,
+      "sticky-inert": 18,
+      "label-beside-field": 0,
+      "input-type": 0,
+      "contact-link": 0
+    }
+  },
+  "violations": [],
+  "summary": "Score 100/100 — no measurable violations. Still walk the manual checklist in SKILL.md.",
+  "env": {
+    "tailwindLoaded": true,
+    "networkIdle": true,
+    "loadEvent": "load",
+    "pageErrors": [],
+    "failedRequests": [],
+    "settleMs": 940,
+    "loadingPlaceholders": 0
+  }
+}

@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Organisation Structure</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  .row:focus-visible{outline:2px solid #4f46e5;outline-offset:-2px}
+</style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+<header class="bg-white border-b border-slate-200">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-xl font-semibold text-slate-900">Organisation Structure</h1>
+      <p class="text-sm text-slate-500">Northwind Group · Department hierarchy · Data as of 1 Dec 2026</p>
+    </div>
+    <div class="flex items-center gap-2">
+      <input id="search" type="search" placeholder="Search unit or manager…" aria-label="Search units" class="w-64 max-w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+      <button id="expandAll" class="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm hover:bg-slate-50">Expand all</button>
+      <button id="collapseAll" class="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm hover:bg-slate-50">Collapse</button>
+    </div>
+  </div>
+</header>
+
+<main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+  <section class="bg-white rounded-lg border border-slate-200 shadow-sm min-w-0" aria-label="Department hierarchy">
+    <div class="grid grid-cols-[1fr_auto_auto] gap-4 px-4 py-2 border-b border-slate-200 text-xs font-medium uppercase tracking-wide text-slate-500">
+      <span>Unit</span><span class="hidden sm:block w-40">Manager</span><span class="w-16 text-right">Headcount</span>
+    </div>
+    <div id="tree" role="tree" class="py-1"></div>
+    <p id="empty" class="hidden px-4 py-8 text-center text-sm text-slate-500">No units match your search.</p>
+  </section>
+
+  <aside class="min-w-0">
+    <div id="detail" class="bg-white rounded-lg border border-slate-200 shadow-sm p-5 lg:sticky lg:top-6" aria-live="polite"></div>
+  </aside>
+</main>
+
+<script>
+const DATA = {id:"ceo",name:"Northwind Group",type:"Company",manager:"Elena Marchetti",title:"Chief Executive Officer",email:"e.marchetti@northwind.example",loc:"London HQ",cost:"—",founded:2009,desc:"Parent company covering all business functions across 6 offices.",children:[
+ {id:"ops",name:"Operations",type:"Division",manager:"Daniel Okafor",title:"Chief Operating Officer",email:"d.okafor@northwind.example",loc:"London HQ",cost:"OP-100",founded:2009,desc:"Delivers day-to-day operations, logistics and customer service.",children:[
+  {id:"log",name:"Logistics",type:"Department",manager:"Priya Raman",title:"Head of Logistics",email:"p.raman@northwind.example",loc:"Rotterdam",cost:"OP-110",founded:2012,desc:"Warehousing, freight and supplier delivery.",own:48,children:[
+    {id:"wh",name:"Warehouse",type:"Team",manager:"Tomasz Nowak",title:"Warehouse Lead",email:"t.nowak@northwind.example",loc:"Rotterdam",cost:"OP-111",founded:2014,desc:"Inbound, storage and outbound handling.",own:36,children:[]},
+    {id:"frt",name:"Freight & Carriers",type:"Team",manager:"Aisha Bello",title:"Freight Manager",email:"a.bello@northwind.example",loc:"Rotterdam",cost:"OP-112",founded:2016,desc:"Carrier contracts and route planning.",own:14,children:[]}]},
+  {id:"cs",name:"Customer Service",type:"Department",manager:"Marcus Lindqvist",title:"Director of Customer Service",email:"m.lindqvist@northwind.example",loc:"Manchester",cost:"OP-120",founded:2011,desc:"Support desk, onboarding and account care.",own:12,children:[
+    {id:"t1",name:"Tier 1 Support",type:"Team",manager:"Chloe Dubois",title:"Support Team Lead",email:"c.dubois@northwind.example",loc:"Manchester",cost:"OP-121",founded:2013,desc:"First-line enquiries across chat and phone.",own:22,children:[]},
+    {id:"t2",name:"Technical Support",type:"Team",manager:"Ravi Menon",title:"Technical Support Lead",email:"r.menon@northwind.example",loc:"Manchester",cost:"OP-122",founded:2015,desc:"Escalated and technical product issues.",own:11,children:[]}]}]},
+ {id:"tech",name:"Technology",type:"Division",manager:"Sofia Andersson",title:"Chief Technology Officer",email:"s.andersson@northwind.example",loc:"London HQ",cost:"TE-200",founded:2010,desc:"Product engineering, infrastructure and data.",children:[
+  {id:"eng",name:"Engineering",type:"Department",manager:"Kenji Watanabe",title:"VP Engineering",email:"k.watanabe@northwind.example",loc:"London HQ",cost:"TE-210",founded:2010,desc:"Builds and maintains the core platform.",own:6,children:[
+    {id:"be",name:"Backend",type:"Team",manager:"Laura Fischer",title:"Engineering Manager",email:"l.fischer@northwind.example",loc:"Berlin",cost:"TE-211",founded:2015,desc:"APIs, services and integrations.",own:19,children:[]},
+    {id:"fe",name:"Frontend",type:"Team",manager:"Omar Haddad",title:"Engineering Manager",email:"o.haddad@northwind.example",loc:"London HQ",cost:"TE-212",founded:2016,desc:"Web and mobile client applications.",own:15,children:[]},
+    {id:"qa",name:"Quality Assurance",type:"Team",manager:"Grace Mwangi",title:"QA Lead",email:"g.mwangi@northwind.example",loc:"Berlin",cost:"TE-213",founded:2018,desc:"Test automation and release quality.",own:9,children:[]}]},
+  {id:"data",name:"Data & Analytics",type:"Department",manager:"Hannah Berg",title:"Head of Data",email:"h.berg@northwind.example",loc:"London HQ",cost:"TE-220",founded:2018,desc:"Data platform, BI and analytics.",own:4,children:[
+    {id:"bi",name:"Business Intelligence",type:"Team",manager:"Luis Ortega",title:"BI Manager",email:"l.ortega@northwind.example",loc:"London HQ",cost:"TE-221",founded:2019,desc:"Reporting and executive dashboards.",own:7,children:[]}]},
+  {id:"it",name:"IT & Security",type:"Department",manager:"Viktor Petrov",title:"Head of IT",email:"v.petrov@northwind.example",loc:"London HQ",cost:"TE-230",founded:2012,desc:"Corporate IT, infrastructure and information security.",own:13,children:[]}]},
+ {id:"fin",name:"Finance",type:"Division",manager:"Margaret Cole",title:"Chief Financial Officer",email:"m.cole@northwind.example",loc:"London HQ",cost:"FI-300",founded:2009,desc:"Financial control, planning and procurement.",own:3,children:[
+  {id:"acc",name:"Accounting",type:"Department",manager:"Yusuf Demir",title:"Financial Controller",email:"y.demir@northwind.example",loc:"London HQ",cost:"FI-310",founded:2009,desc:"Ledger, payables, receivables and audit.",own:12,children:[]},
+  {id:"fpa",name:"FP&A",type:"Department",manager:"Nina Kowalski",title:"FP&A Director",email:"n.kowalski@northwind.example",loc:"London HQ",cost:"FI-320",founded:2014,desc:"Budgeting, forecasting and business partnering.",own:6,children:[]},
+  {id:"proc",name:"Procurement",type:"Department",manager:"Samuel Achieng",title:"Procurement Manager",email:"s.achieng@northwind.example",loc:"Rotterdam",cost:"FI-330",founded:2016,desc:"Vendor sourcing and contract management.",own:5,children:[]}]},
+ {id:"hr",name:"People & Culture",type:"Division",manager:"Isabel Fernandes",title:"Chief People Officer",email:"i.fernandes@northwind.example",loc:"London HQ",cost:"HR-400",founded:2010,desc:"HR operations, talent and workplace.",own:2,children:[
+  {id:"ta",name:"Talent Acquisition",type:"Department",manager:"Declan Murphy",title:"Head of Talent",email:"d.murphy@northwind.example",loc:"London HQ",cost:"HR-410",founded:2013,desc:"Recruitment, employer brand and onboarding.",own:8,children:[]},
+  {id:"hrops",name:"HR Operations",type:"Department",manager:"Mei Lin Chan",title:"HR Operations Manager",email:"m.chan@northwind.example",loc:"London HQ",cost:"HR-420",founded:2011,desc:"Payroll liaison, policy and employee records.",own:7,children:[]},
+  {id:"ld",name:"Learning & Development",type:"Department",manager:"Fatima Zahra",title:"L&D Lead",email:"f.zahra@northwind.example",loc:"Manchester",cost:"HR-430",founded:2017,desc:"Training programmes and career development.",own:4,children:[]}]},
+ {id:"mkt",name:"Sales & Marketing",type:"Division",manager:"Jonathan Reyes",title:"Chief Commercial Officer",email:"j.reyes@northwind.example",loc:"London HQ",cost:"SM-500",founded:2010,desc:"Revenue generation, brand and demand.",own:2,children:[
+  {id:"sales",name:"Sales",type:"Department",manager:"Beatrice Santos",title:"VP Sales",email:"b.santos@northwind.example",loc:"London HQ",cost:"SM-510",founded:2010,desc:"Enterprise and mid-market sales.",own:5,children:[
+    {id:"ent",name:"Enterprise",type:"Team",manager:"Andrew Pike",title:"Sales Director",email:"a.pike@northwind.example",loc:"London HQ",cost:"SM-511",founded:2014,desc:"Strategic accounts over 1,000 seats.",own:16,children:[]},
+    {id:"smb",name:"Mid-Market",type:"Team",manager:"Zoe Papadakis",title:"Sales Manager",email:"z.papadakis@northwind.example",loc:"Manchester",cost:"SM-512",founded:2016,desc:"Growth accounts and inside sales.",own:21,children:[]}]},
+  {id:"brand",name:"Marketing",type:"Department",manager:"Camille Laurent",title:"Head of Marketing",email:"c.laurent@northwind.example",loc:"London HQ",cost:"SM-520",founded:2012,desc:"Brand, content, campaigns and events.",own:14,children:[]}]}
+]};
+
+const byId = {}, parent = {};
+(function index(n,p){byId[n.id]=n;parent[n.id]=p;n.children.forEach(c=>index(c,n.id));})(DATA,null);
+function total(n){return (n.own||0)+n.children.reduce((s,c)=>s+total(c),0)+(n.id==="ceo"?1:0);}
+function directReports(n){return n.children.length;}
+const expanded = new Set(["ceo","ops","tech","fin","hr","mkt"]);
+let selected = "tech", query = "";
+const esc = s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const initials = n=>n.split(" ").map(w=>w[0]).slice(0,2).join("");
+const badge = {Company:"bg-slate-800 text-white",Division:"bg-indigo-100 text-indigo-800",Department:"bg-sky-100 text-sky-800",Team:"bg-emerald-100 text-emerald-800"};
+
+function matches(n){
+  if(!query) return true;
+  const q=query.toLowerCase();
+  if(n.name.toLowerCase().includes(q)||n.manager.toLowerCase().includes(q)) return true;
+  return n.children.some(matches);
+}
+function renderTree(){
+  const el=document.getElementById("tree"); let html=""; let count=0;
+  (function walk(n,d){
+    if(!matches(n)) return; count++;
+    const has=n.children.length>0, open=query?true:expanded.has(n.id), sel=n.id===selected;
+    html+=`<div role="treeitem" aria-level="${d+1}" ${has?`aria-expanded="${open}"`:""} aria-selected="${sel}" tabindex="0" data-id="${n.id}"
+      class="row grid grid-cols-[1fr_auto_auto] items-center gap-4 pr-4 py-2 cursor-pointer border-l-4 ${sel?"bg-indigo-50 border-indigo-600":"border-transparent hover:bg-slate-50"}" style="padding-left:${d*22+8}px">
+      <div class="flex items-center gap-2 min-w-0">
+        ${has?`<button data-toggle="${n.id}" aria-label="${open?"Collapse":"Expand"} ${esc(n.name)}" class="w-6 h-6 shrink-0 rounded text-slate-500 hover:bg-slate-200 flex items-center justify-center"><svg class="w-4 h-4 transition-transform ${open?"rotate-90":""}" viewBox="0 0 20 20" fill="currentColor"><path d="M7 5l6 5-6 5z"/></svg></button>`:`<span class="w-6 shrink-0"></span>`}
+        <div class="min-w-0"><div class="text-sm font-medium text-slate-900 truncate">${esc(n.name)}</div>
+        <div class="text-xs text-slate-500 sm:hidden truncate">${esc(n.manager)}</div></div>
+        <span class="hidden md:inline text-[10px] px-1.5 py-0.5 rounded ${badge[n.type]}">${n.type}</span>
+      </div>
+      <div class="hidden sm:flex items-center gap-2 w-40 text-sm text-slate-600"><span class="w-6 h-6 rounded-full bg-slate-200 text-[10px] font-semibold flex items-center justify-center shrink-0">${initials(n.manager)}</span><span class="truncate">${esc(n.manager)}</span></div>
+      <div class="w-16 text-right text-sm font-semibold tabular-nums text-slate-800">${total(n)}</div></div>`;
+    if(has&&open) n.children.forEach(c=>walk(c,d+1));
+  })(DATA,0);
+  el.innerHTML=html;
+  document.getElementById("empty").classList.toggle("hidden",count>0);
+}
+function renderDetail(){
+  const n=byId[selected]; const path=[]; for(let p=selected;p;p=parent[p]) path.unshift(byId[p]);
+  const stat=(l,v)=>`<div class="rounded-md bg-slate-50 border border-slate-200 p-3"><div class="text-xs text-slate-500">${l}</div><div class="text-lg font-semibold text-slate-900 tabular-nums">${v}</div></div>`;
+  const row=(l,v)=>`<div class="flex justify-between gap-4 py-2 border-b border-slate-100 text-sm"><dt class="text-slate-500">${l}</dt><dd class="text-slate-900 text-right break-words min-w-0">${v}</dd></div>`;
+  const t=total(n), pt=parent[selected]?total(byId[parent[selected]]):t;
+  document.getElementById("detail").innerHTML=`
+    <nav class="text-xs text-slate-500 flex flex-wrap gap-1 mb-3" aria-label="Breadcrumb">${path.map((p,i)=>`${i?'<span>/</span>':''}<button data-goto="${p.id}" class="hover:text-indigo-700 hover:underline">${esc(p.name)}</button>`).join("")}</nav>
+    <div class="flex items-start justify-between gap-3"><h2 class="text-lg font-semibold text-slate-900">${esc(n.name)}</h2><span class="text-xs px-2 py-0.5 rounded ${badge[n.type]}">${n.type}</span></div>
+    <p class="text-sm text-slate-600 mt-1">${esc(n.desc)}</p>
+    <div class="grid grid-cols-3 gap-3 mt-4">${stat("Headcount",t)}${stat("Sub-units",directReports(n))}${stat("Share of org",Math.round(t/total(DATA)*100)+"%")}</div>
+    <h3 class="mt-5 text-xs font-medium uppercase tracking-wide text-slate-500">Unit manager</h3>
+    <div class="mt-2 flex items-center gap-3 rounded-md border border-slate-200 p-3">
+      <div class="w-10 h-10 rounded-full bg-indigo-600 text-white text-sm font-semibold flex items-center justify-center">${initials(n.manager)}</div>
+      <div class="min-w-0"><div class="text-sm font-medium text-slate-900">${esc(n.manager)}</div><div class="text-xs text-slate-500">${esc(n.title)}</div><div class="text-xs text-indigo-700 truncate">${esc(n.email)}</div></div></div>
+    <dl class="mt-4">${row("Location",esc(n.loc))}${row("Cost centre",esc(n.cost))}${row("Established",n.founded)}${row("Reports to",parent[selected]?`<button data-goto="${parent[selected]}" class="text-indigo-700 hover:underline">${esc(byId[parent[selected]].name)}</button>`:"Board of Directors")}${n.own!=null?row("Direct staff (excl. sub-units)",n.own):""}</dl>
+    ${n.children.length?`<h3 class="mt-5 text-xs font-medium uppercase tracking-wide text-slate-500">Sub-units</h3><ul class="mt-2 divide-y divide-slate-100 border border-slate-200 rounded-md">${n.children.map(c=>`<li><button data-goto="${c.id}" class="w-full flex justify-between items-center px-3 py-2 text-sm hover:bg-slate-50 text-left"><span><span class="font-medium text-slate-900">${esc(c.name)}</span><span class="block text-xs text-slate-500">${esc(c.manager)}</span></span><span class="tabular-nums font-semibold">${total(c)}</span></button></li>`).join("")}</ul>`:""}`;
+}
+function select(id){
+  selected=id; for(let p=parent[id];p;p=parent[p]) expanded.add(p);
+  renderTree(); renderDetail();
+}
+document.getElementById("tree").addEventListener("click",e=>{
+  const tg=e.target.closest("[data-toggle]");
+  if(tg){const id=tg.dataset.toggle; expanded.has(id)?expanded.delete(id):expanded.add(id); renderTree(); return;}
+  const r=e.target.closest("[data-id]"); if(r) select(r.dataset.id);
+});
+document.getElementById("tree").addEventListener("keydown",e=>{
+  const r=e.target.closest("[data-id]"); if(!r) return;
+  const id=r.dataset.id, n=byId[id], items=[...document.querySelectorAll("#tree [data-id]")], i=items.indexOf(r);
+  if(e.key==="Enter"||e.key===" "){e.preventDefault();select(id);}
+  else if(e.key==="ArrowDown"){e.preventDefault();items[i+1]?.focus();}
+  else if(e.key==="ArrowUp"){e.preventDefault();items[i-1]?.focus();}
+  else if(e.key==="ArrowRight"&&n.children.length&&!expanded.has(id)){expanded.add(id);renderTree();focusRow(id);}
+  else if(e.key==="ArrowLeft"&&expanded.has(id)){expanded.delete(id);renderTree();focusRow(id);}
+});
+function focusRow(id){document.querySelector(`#tree [data-id="${id}"]`)?.focus();}
+document.getElementById("detail").addEventListener("click",e=>{const g=e.target.closest("[data-goto]"); if(g) select(g.dataset.goto);});
+document.getElementById("search").addEventListener("input",e=>{query=e.target.value.trim();renderTree();});
+document.getElementById("expandAll").onclick=()=>{Object.keys(byId).forEach(k=>expanded.add(k));renderTree();};
+document.getElementById("collapseAll").onclick=()=>{expanded.clear();expanded.add("ceo");renderTree();};
+select(selected);
+</script>
+</body>
+</html>

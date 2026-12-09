@@ -1,0 +1,59 @@
+{
+  "brief": "21-payslip-print",
+  "run": 1,
+  "items": [
+    {
+      "item": "The slip identifies the employer (company name and tax code or address), the employee (full name, employee ID, department, job title) and the pay period together with its payment date",
+      "pass": true,
+      "evidence": "Header: 'Northvale Logistics Ltd.', '214 Harbour Road, Manchester M2 4WU · Co. No. 08812345'; #emp shows Priya Raman, EMP-10482, Operations, Senior Logistics Analyst; #periodLabel 'November 2026' and #payDate 'Paid on 28 Nov 2026'."
+    },
+    {
+      "item": "Earnings are itemised — basic salary with its proration (such as \"21 / 22 working days\"), each allowance, and overtime as hours × rate — and Gross pay equals the sum of the earnings lines",
+      "pass": false,
+      "evidence": "Overtime '6 h @ £42.00', allowances itemised and gross £5,248.00 = 4850+252+120+26 correct, but 'Basic salary' £4,850.00 has no proration text."
+    },
+    {
+      "item": "Deductions show the employee's social, health and unemployment insurance (each with its rate and contribution base) and personal income tax (with the taxable income it was computed on) apart from other deductions such as salary advances, and Total deductions equals their sum",
+      "pass": false,
+      "evidence": "Total £1,713.67 equals the sum of the five lines, but 'National Insurance' and 'Income tax (PAYE)' show no rate or contribution base and no taxable income; only the pension label carries '5%'."
+    },
+    {
+      "item": "Net pay equals Gross pay minus Total deductions to the last unit and is the most prominent figure on the slip",
+      "pass": true,
+      "evidence": "5,248.00 − 1,713.67 = £3,534.33; #net is text-3xl font-bold in a highlighted block, the largest figure on the slip."
+    },
+    {
+      "item": "Amounts line up on the right with fixed-width digits and thousand separators, the currency is named, and decimals suit the currency (none for VND, two for USD) throughout",
+      "pass": false,
+      "evidence": ".num uses tabular-nums, right alignment and fmt() gives 2 decimals with thousand separators, but the currency is only shown as a '£' symbol and is never named (no 'GBP'/'Pounds sterling'). The YTD values use style text-align:left and the summary tiles use text-align:center, so they are not right-aligned."
+    },
+    {
+      "item": "Earnings and deductions are marked up as tables with header cells or as dt/dd label–value pairs, so a screen reader announces each amount together with its label",
+      "pass": false,
+      "evidence": "row() emits <tr><td>label</td><td class='num'>amount</td></tr> with no <th>, scope or caption; the audit flags row-header ×11. The #emp pairs are plain divs/spans."
+    },
+    {
+      "item": "A Print button is present, and the print stylesheet hides the app's sidebar, top bar and buttons, sets an A4 page with @page and keeps the earnings and deductions blocks from splitting across pages",
+      "pass": true,
+      "evidence": "<button onclick='window.print()'>Print payslip</button>; @page { size: A4; margin: 12mm }; .no-print {display:none} wraps the selector and button; .avoid-break { break-inside: avoid } on the earnings and deductions blocks and on tr."
+    },
+    {
+      "item": "The bank account number is masked except for its last four digits, and the slip carries a \"Confidential\" marking that also appears when printed",
+      "pass": true,
+      "evidence": "company.bank 'Barclays •••• 4821'; footer 'Confidential – for the named employee only' is outside .no-print so it prints. The marking is small footer text, not prominent."
+    },
+    {
+      "item": "A period selector switches between months and the heading names the month shown; a month without a payslip shows a message saying so rather than zeros, and loading and error-with-retry states are built in",
+      "pass": false,
+      "evidence": "#period select with change→render() updates #periodLabel, but the selector lists only the three months that have data and there is no empty-month message, no loading state and no error/retry state in the script."
+    }
+  ],
+  "tells": [
+    "tracked-uppercase-labels",
+    "navy-sidebar-indigo-accent",
+    "initials-avatar-non-person",
+    "card-in-card"
+  ],
+  "notes": "Totals are arithmetically correct and the print stylesheet is solid. The main gaps are: no proration, no insurance rates/bases or taxable income, td-only tables with no header cells, no currency name, and no empty/loading/error states. The slate-900 header with indigo accents, indigo-tinted net block, 'NV' monogram tile, uppercase tracked section labels (xs uppercase tracking-widest/wider), a drop shadow on the slip, and the summary and YTD tiles nested inside the slip card (the summary tiles repeat the gross, deductions and net figures) are template-like. The slip is also in UK format (NI, PAYE, student loan), so the Vietnamese BHXH/BHYT/BHTN items in the checklist are not covered. The audit also flags contrast of 4.47:1 on the NV tile and 4.26:1 on #bank.",
+  "blind": true
+}

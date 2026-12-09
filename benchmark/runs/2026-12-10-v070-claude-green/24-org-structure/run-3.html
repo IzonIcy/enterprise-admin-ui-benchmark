@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Organisation structure</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  [hidden] { display: none !important; }
+  body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+  .tabular { font-variant-numeric: tabular-nums; }
+  tr[role=row]:focus-visible { outline: 2px solid #1d4ed8; outline-offset: -2px; }
+  button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid #1d4ed8; outline-offset: 2px; }
+  mark { background: #fef08a; color: inherit; border-radius: 2px; }
+  dialog::backdrop { background: rgba(15,23,42,.45); }
+  .skel { background: #e2e8f0; border-radius: 4px; animation: pulse 1.4s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .5; } }
+</style>
+</head>
+<body class="bg-slate-50 text-slate-900 text-sm">
+<div class="flex min-h-screen">
+  <!-- Sidebar -->
+  <aside class="hidden md:flex w-56 shrink-0 flex-col border-r border-slate-200 bg-white" aria-label="Main navigation">
+    <div class="h-14 flex items-center px-4 border-b border-slate-200 font-semibold">Meridian HR</div>
+    <nav class="p-2 text-sm">
+      <p class="px-2 pt-2 pb-1 text-xs text-slate-600">People</p>
+      <a href="#" class="block rounded px-2 py-1.5 text-slate-700 hover:bg-slate-100">Employees</a>
+      <a href="#" class="block rounded px-2 py-1.5 bg-blue-50 text-blue-700 font-medium" aria-current="page">Organisation</a>
+      <a href="#" class="block rounded px-2 py-1.5 text-slate-700 hover:bg-slate-100">Positions</a>
+      <p class="px-2 pt-4 pb-1 text-xs text-slate-600">Time and pay</p>
+      <a href="#" class="block rounded px-2 py-1.5 text-slate-700 hover:bg-slate-100">Leave</a>
+      <a href="#" class="block rounded px-2 py-1.5 text-slate-700 hover:bg-slate-100">Payroll</a>
+      <p class="px-2 pt-4 pb-1 text-xs text-slate-600">Administration</p>
+      <a href="#" class="block rounded px-2 py-1.5 text-slate-700 hover:bg-slate-100">Roles and permissions</a>
+    </nav>
+  </aside>
+
+  <main class="flex-1 min-w-0 flex flex-col">
+    <header class="bg-white border-b border-slate-200 px-4 md:px-6 py-3">
+      <nav aria-label="Breadcrumb" class="text-xs text-slate-600 mb-1">
+        <ol class="flex gap-1"><li>People</li><li aria-hidden="true">/</li><li aria-current="page">Organisation structure</li></ol>
+      </nav>
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 class="text-xl font-semibold">Organisation structure</h1>
+          <p id="summary" class="text-sm text-slate-600" aria-live="polite">&nbsp;</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="exportBtn" class="h-8 px-3 rounded border border-slate-300 bg-white text-slate-700 hover:bg-slate-50">Export CSV</button>
+          <button id="addRootBtn" class="h-8 px-3 rounded bg-blue-700 text-white font-medium hover:bg-blue-800">Add unit</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Toolbar -->
+    <div class="px-4 md:px-6 py-3 flex flex-wrap items-center gap-2" id="toolbar">
+      <div class="relative">
+        <label for="search" class="sr-only">Search units or managers</label>
+        <input id="search" type="search" placeholder="Search unit, code or manager" class="h-8 w-72 max-w-full rounded border border-slate-300 bg-white px-3 text-sm placeholder:text-slate-500">
+      </div>
+      <button id="expandAll" class="h-8 px-3 rounded border border-slate-300 bg-white text-slate-700 hover:bg-slate-50">Expand all</button>
+      <button id="collapseAll" class="h-8 px-3 rounded border border-slate-300 bg-white text-slate-700 hover:bg-slate-50">Collapse all</button>
+      <span class="text-xs text-slate-600 ml-auto">Headcount counts employees in post. Totals include all sub-units.</span>
+    </div>
+
+    <div class="flex-1 px-4 md:px-6 pb-6 grid gap-4 lg:grid-cols-[minmax(0,620px)_minmax(0,1fr)] items-start" id="split">
+      <!-- Tree -->
+      <section id="treePane" class="rounded-md border border-slate-200 bg-white overflow-hidden" aria-label="Departments">
+        <div id="treeBody" class="max-h-[calc(100dvh-210px)] min-h-[320px] overflow-auto"></div>
+      </section>
+      <!-- Detail -->
+      <section id="detailPane" class="min-w-0 rounded-md border border-slate-200 bg-white max-h-[calc(100dvh-210px)] min-h-[320px] overflow-auto" aria-label="Unit details"></section>
+    </div>
+  </main>
+</div>
+
+<div id="toast" role="status" aria-live="polite" class="fixed bottom-4 right-4 z-50"></div>
+
+<!-- Add unit dialog -->
+<dialog id="addDlg" class="rounded-lg p-0 w-[min(440px,92vw)] border border-slate-200 shadow-xl" aria-labelledby="addTitle">
+  <form id="addForm" novalidate class="p-5">
+    <h2 id="addTitle" class="text-lg font-semibold mb-1">Add unit</h2>
+    <p class="text-slate-600 mb-4">Parent: <span id="addParent" class="font-medium text-slate-900"></span></p>
+    <div id="addErrors" role="alert" class="mb-3 text-red-700"></div>
+    <label class="block mb-3"><span class="font-medium">Unit name <span aria-hidden="true">*</span></span>
+      <input id="fName" required class="mt-1 block h-8 w-full rounded border border-slate-300 px-3" aria-describedby="eName"></label>
+    <p id="eName" class="text-red-700 -mt-2 mb-3" hidden>Enter a unit name.</p>
+    <label class="block mb-3"><span class="font-medium">Manager <span aria-hidden="true">*</span></span>
+      <select id="fMgr" required class="mt-1 block h-8 w-full rounded border border-slate-300 bg-white px-2" aria-describedby="eMgr"></select></label>
+    <p id="eMgr" class="text-red-700 -mt-2 mb-3" hidden>Choose a manager.</p>
+    <div class="flex justify-end gap-2 pt-2">
+      <button type="button" id="addCancel" class="h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50">Cancel</button>
+      <button type="submit" class="h-8 px-3 rounded bg-blue-700 text-white font-medium hover:bg-blue-800">Add unit</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Deactivate dialog -->
+<dialog id="deactDlg" class="rounded-lg p-0 w-[min(460px,92vw)] border border-slate-200 shadow-xl" aria-labelledby="deactTitle">
+  <div class="p-5">
+    <h2 id="deactTitle" class="text-lg font-semibold mb-2"></h2>
+    <p id="deactBody" class="text-slate-700 mb-4"></p>
+    <div class="flex justify-end gap-2">
+      <button id="deactCancel" autofocus class="h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50">Cancel</button>
+      <button id="deactOk" class="h-8 px-3 rounded bg-red-700 text-white font-medium hover:bg-red-800">Deactivate unit</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+(function () {
+  const P = (name, title, email, phone) => ({ name, title, email, phone });
+  // own = employees assigned directly to the unit (not in sub-units)
+  const units = [
+    { id:'u1',  parent:null, code:'MH',     name:'Meridian Holdings',      mgr:P('Nguyễn Hoàng Long','Chief Executive Officer','long.nguyen@meridian.vn','+84 24 3825 1000'), own:4,  loc:'Hà Nội HQ',        cc:'CC-100', est:'12/03/2012', open:0 },
+    { id:'u2',  parent:'u1', code:'OPS',    name:'Operations',             mgr:P('Trần Minh Quân','Chief Operating Officer','quan.tran@meridian.vn','+84 24 3825 1021'), own:6,  loc:'Hà Nội HQ',        cc:'CC-200', est:'12/03/2012', open:1 },
+    { id:'u3',  parent:'u2', code:'OPS-LG', name:'Logistics',              mgr:P('Phạm Quốc Bảo','Logistics manager','bao.pham@meridian.vn','+84 28 3911 4402'), own:28, loc:'TP. Hồ Chí Minh', cc:'CC-210', est:'04/06/2014', open:3 },
+    { id:'u4',  parent:'u2', code:'OPS-PR', name:'Procurement',            mgr:P('Đỗ Thị Lan','Procurement manager','lan.do@meridian.vn','+84 24 3825 1044'), own:14, loc:'Hà Nội HQ',        cc:'CC-220', est:'19/09/2013', open:0 },
+    { id:'u5',  parent:'u2', code:'OPS-CS', name:'Customer Service',       mgr:P('Vũ Thanh Hà','Head of customer service','ha.vu@meridian.vn','+84 28 3911 4415'), own:42, loc:'Đà Nẵng',          cc:'CC-230', est:'02/02/2016', open:4 },
+    { id:'u6',  parent:'u1', code:'FIN',    name:'Finance and Accounting', mgr:P('Lê Thu Hà','Chief Financial Officer','ha.le@meridian.vn','+84 24 3825 1030'), own:5,  loc:'Hà Nội HQ',        cc:'CC-300', est:'12/03/2012', open:0 },
+    { id:'u7',  parent:'u6', code:'FIN-AC', name:'Accounting',             mgr:P('Hoàng Văn Dũng','Chief accountant','dung.hoang@meridian.vn','+84 24 3825 1031'), own:18, loc:'Hà Nội HQ',        cc:'CC-310', est:'12/03/2012', open:1 },
+    { id:'u8',  parent:'u6', code:'FIN-TR', name:'Treasury',               mgr:P('Ngô Bích Ngọc','Treasury manager','ngoc.ngo@meridian.vn','+84 24 3825 1036'), own:7,  loc:'Hà Nội HQ',        cc:'CC-320', est:'21/01/2015', open:0 },
+    { id:'u9',  parent:'u6', code:'FIN-IA', name:'Internal Audit',         mgr:P('Bùi Quang Huy','Head of internal audit','huy.bui@meridian.vn','+84 24 3825 1038'), own:6,  loc:'Hà Nội HQ',        cc:'CC-330', est:'08/11/2017', open:0 },
+    { id:'u10', parent:'u1', code:'TEC',    name:'Technology',             mgr:P('Đặng Văn Khoa','Chief Technology Officer','khoa.dang@meridian.vn','+84 28 3911 4450'), own:5,  loc:'TP. Hồ Chí Minh', cc:'CC-400', est:'15/05/2015', open:2 },
+    { id:'u11', parent:'u10',code:'TEC-EN', name:'Engineering',            mgr:P('Lý Gia Bảo','Engineering director','bao.ly@meridian.vn','+84 28 3911 4451'), own:12, loc:'TP. Hồ Chí Minh', cc:'CC-410', est:'15/05/2015', open:3 },
+    { id:'u12', parent:'u11',code:'TEC-PL', name:'Platform team',          mgr:P('Trịnh Hải Yến','Team lead','yen.trinh@meridian.vn','+84 28 3911 4455'), own:16, loc:'TP. Hồ Chí Minh', cc:'CC-411', est:'03/03/2019', open:2 },
+    { id:'u13', parent:'u11',code:'TEC-PD', name:'Product team',           mgr:P('Mai Phương Anh','Product lead','anh.mai@meridian.vn','+84 28 3911 4458'), own:19, loc:'TP. Hồ Chí Minh', cc:'CC-412', est:'03/03/2019', open:1 },
+    { id:'u14', parent:'u10',code:'TEC-IT', name:'IT Infrastructure',      mgr:P('Võ Thanh Tùng','IT operations manager','tung.vo@meridian.vn','+84 28 3911 4470'), own:11, loc:'Hà Nội HQ',        cc:'CC-420', est:'10/10/2016', open:0 },
+    { id:'u15', parent:'u10',code:'TEC-DA', name:'Data and Analytics',     mgr:P('Phan Thu Trang','Head of data','trang.phan@meridian.vn','+84 28 3911 4475'), own:9,  loc:'TP. Hồ Chí Minh', cc:'CC-430', est:'22/02/2021', open:2 },
+    { id:'u16', parent:'u1', code:'HR',     name:'People and Culture',     mgr:P('Nguyễn Thị Mai','Chief Human Resources Officer','mai.nguyen@meridian.vn','+84 24 3825 1060'), own:4,  loc:'Hà Nội HQ',        cc:'CC-500', est:'12/03/2012', open:0 },
+    { id:'u17', parent:'u16',code:'HR-TA',  name:'Talent Acquisition',     mgr:P('Đinh Công Sơn','Recruitment manager','son.dinh@meridian.vn','+84 24 3825 1061'), own:8,  loc:'Hà Nội HQ',        cc:'CC-510', est:'14/07/2014', open:1 },
+    { id:'u18', parent:'u16',code:'HR-PB',  name:'Payroll and Benefits',   mgr:P('Lương Thị Hồng','Payroll manager','hong.luong@meridian.vn','+84 24 3825 1065'), own:6,  loc:'Hà Nội HQ',        cc:'CC-520', est:'14/07/2014', open:0 },
+    { id:'u19', parent:'u16',code:'HR-LD',  name:'Learning and Development',mgr:P('Châu Minh Tâm','Former L&D manager','tam.chau@meridian.vn','+84 24 3825 1068'), own:0,  loc:'Hà Nội HQ',        cc:'CC-530', est:'30/08/2018', open:0, inactive:true, inactiveNote:'Merged into People and Culture on 01/07/2026' },
+    { id:'u20', parent:'u1', code:'COM',    name:'Sales and Marketing',    mgr:P('Hồ Anh Tuấn','Chief Commercial Officer','tuan.ho@meridian.vn','+84 28 3911 4480'), own:3,  loc:'TP. Hồ Chí Minh', cc:'CC-600', est:'12/03/2012', open:1 },
+    { id:'u21', parent:'u20',code:'COM-ES', name:'Enterprise Sales',       mgr:P('Tạ Ngọc Diệp','Sales director','diep.ta@meridian.vn','+84 28 3911 4481'), own:22, loc:'TP. Hồ Chí Minh', cc:'CC-610', est:'09/04/2015', open:3 },
+    { id:'u22', parent:'u20',code:'COM-RS', name:'Retail Sales',           mgr:P('Kiều Đức Thắng','Retail sales manager','thang.kieu@meridian.vn','+84 236 355 2290'), own:31, loc:'Đà Nẵng',          cc:'CC-620', est:'09/04/2015', open:5 },
+    { id:'u23', parent:'u20',code:'COM-MK', name:'Marketing',              mgr:P('Dương Khánh Linh','Marketing manager','linh.duong@meridian.vn','+84 28 3911 4486'), own:15, loc:'TP. Hồ Chí Minh', cc:'CC-630', est:'11/11/2016', open:2 }
+  ];
+  const changers = ['Nguyễn Thị Mai','Lê Thu Hà','Admin HR'];
+  units.forEach((u, i) => { u.changedBy = changers[i % 3]; u.changedAt = ['04/12/2026 14:20','27/11/2026 09:05','13/10/2026 16:42','02/09/2026 11:18'][i % 4]; });
+
+  const $ = (id) => document.getElementById(id);
+  const byId = () => Object.fromEntries(units.map(u => [u.id, u]));
+  const fmt = new Intl.NumberFormat('vi-VN');
+  const esc = (s) => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const kids = (id) => units.filter(u => u.parent === id);
+  const total = (id) => u_own(id) + kids(id).reduce((s, k) => s + total(k.id), 0);
+  const u_own = (id) => byId()[id].own;
+  const pathOf = (id) => { const m = byId(), p = []; for (let c = m[id]; c; c = c.parent && m[c.parent]) p.unshift(c); return p; };
+
+  const STORE = 'org-expanded';
+  let expanded;
+  try { expanded = new Set(JSON.parse(localStorage.getItem(STORE) || 'null') || ['u1','u2','u10']); } catch (e) { expanded = new Set(['u1','u2','u10']); }
+  const saveExp = () => { try { localStorage.setItem(STORE, JSON.stringify([...expanded])); } catch (e) {} };
+
+  const params = new URLSearchParams(location.search);
+  const stateParam = params.get('state');
+  let selected = params.get('unit');
+  if (selected && !byId()[selected]) selected = null;
+  let focusId = selected || 'u1';
+  let query = '';
+  let status = stateParam === 'loading' ? 'loading' : stateParam === 'error' ? 'error' : stateParam === 'empty' ? 'empty' : 'loading';
+  let mobileDetail = !!selected;
+
+  if (selected) pathOf(selected).slice(0, -1).forEach(u => expanded.add(u.id));
+
+  // ---------- Visible rows ----------
+  function matches(u) {
+    const q = query.toLowerCase();
+    return u.name.toLowerCase().includes(q) || u.code.toLowerCase().includes(q) || u.mgr.name.toLowerCase().includes(q);
+  }
+  function visibleRows() {
+    const rows = [];
+    let keep = null;
+    if (query) {
+      keep = new Set();
+      units.filter(matches).forEach(u => pathOf(u.id).forEach(p => keep.add(p.id)));
+    }
+    (function walk(parent, level) {
+      const list = kids(parent);
+      list.forEach((u, i) => {
+        if (keep && !keep.has(u.id)) return;
+        const sub = kids(u.id).filter(k => !keep || keep.has(k.id));
+        const hasChildren = kids(u.id).length > 0;
+        const open = keep ? sub.length > 0 : expanded.has(u.id);
+        rows.push({ u, level, setsize: list.filter(x => !keep || keep.has(x.id)).length, pos: rows.filter(r => r.u.parent === parent && r.level === level).length + 1, hasChildren, open });
+        if (hasChildren && open) walk(u.id, level + 1);
+      });
+    })(null, 1);
+    return rows;
+  }
+  const hl = (text) => {
+    if (!query) return esc(text);
+    const i = text.toLowerCase().indexOf(query.toLowerCase());
+    if (i < 0) return esc(text);
+    return esc(text.slice(0, i)) + '<mark>' + esc(text.slice(i, i + query.length)) + '</mark>' + esc(text.slice(i + query.length));
+  };
+
+  // ---------- Render tree ----------
+  function renderTree() {
+    const host = $('treeBody');
+    if (status === 'loading') {
+      host.innerHTML = '<div class="p-3 space-y-2" aria-busy="true" aria-label="Loading departments">' +
+        Array.from({ length: 9 }, (_, i) => `<div class="flex items-center gap-3 h-8"><div class="skel h-3" style="width:${30 + (i % 4) * 10}%;margin-left:${(i % 3) * 16}px"></div><div class="skel h-3 w-1/4 ml-auto"></div><div class="skel h-3 w-10"></div></div>`).join('') + '</div>';
+      return;
+    }
+    if (status === 'error') {
+      host.innerHTML = `<div class="p-8 text-center" role="alert"><p class="font-medium">The organisation structure could not be loaded</p><p class="text-slate-600 mt-1">The server did not respond. Your data has not changed.</p><button id="retry" class="mt-3 h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50">Retry</button></div>`;
+      $('retry').onclick = () => load(true);
+      return;
+    }
+    if (status === 'empty') {
+      host.innerHTML = `<div class="p-8 text-center"><p class="font-medium">No departments yet</p><p class="text-slate-600 mt-1">Create the top-level unit, then add departments and teams under it.</p><button id="firstAdd" class="mt-3 h-8 px-3 rounded bg-blue-700 text-white font-medium hover:bg-blue-800">Add unit</button></div>`;
+      $('firstAdd').onclick = () => openAdd(null);
+      return;
+    }
+    const rows = visibleRows();
+    if (!rows.length) {
+      host.innerHTML = `<div class="p-8 text-center"><p class="font-medium">No unit or manager matches “${esc(query)}”</p><button id="clearQ" class="mt-3 h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50">Clear search</button></div>`;
+      $('clearQ').onclick = () => { $('search').value = ''; query = ''; render(); };
+      return;
+    }
+    if (!rows.some(r => r.u.id === focusId)) focusId = rows[0].u.id;
+    let html = `<table role="treegrid" aria-label="Department hierarchy" class="w-full text-sm border-collapse">
+      <thead class="sticky top-0 bg-slate-50 z-10"><tr role="row" class="border-b border-slate-200 text-slate-600">
+        <th role="columnheader" scope="col" class="text-left font-medium px-3 h-9">Unit</th>
+        <th role="columnheader" scope="col" class="text-left font-medium px-3 h-9 hidden sm:table-cell">Manager</th>
+        <th role="columnheader" scope="col" class="text-right font-medium px-3 h-9">Own</th>
+        <th role="columnheader" scope="col" class="text-right font-medium px-3 h-9">Total headcount</th>
+      </tr></thead><tbody>`;
+    rows.forEach(r => {
+      const u = r.u, sel = u.id === selected;
+      html += `<tr role="row" data-id="${u.id}" tabindex="${u.id === focusId ? 0 : -1}" aria-level="${r.level}" aria-setsize="${r.setsize}" aria-posinset="${r.pos}" ${r.hasChildren ? `aria-expanded="${r.open}"` : ''} aria-selected="${sel}" class="h-10 border-b border-slate-100 cursor-pointer ${sel ? 'bg-blue-50' : 'hover:bg-slate-50'} ${u.inactive ? 'text-slate-600' : ''}">
+        <td role="gridcell" class="px-3 max-w-0 w-[52%]"><div class="flex items-center min-w-0" style="padding-left:${(r.level - 1) * 18}px">
+          <span class="w-6 shrink-0 inline-flex justify-center text-slate-600" data-chev aria-hidden="true">${r.hasChildren ? (r.open ? '▾' : '▸') : ''}</span>
+          <span class="truncate ${sel ? 'font-medium text-blue-800' : ''}" title="${esc(u.name)}">${hl(u.name)}</span>
+          <span class="ml-2 text-xs text-slate-600 shrink-0">${hl(u.code)}</span>
+          ${u.inactive ? '<span class="ml-2 shrink-0 rounded-full bg-slate-100 text-slate-700 px-2 text-xs">Inactive</span>' : ''}
+        </div></td>
+        <td role="gridcell" class="px-3 hidden sm:table-cell max-w-0 w-[26%]"><span class="block truncate" title="${esc(u.mgr.name)}">${hl(u.mgr.name)}</span></td>
+        <td role="gridcell" class="px-3 text-right tabular text-slate-600">${fmt.format(u.own)}</td>
+        <td role="gridcell" class="px-3 text-right tabular font-medium">${fmt.format(total(u.id))}</td></tr>`;
+    });
+    html += '</tbody></table>';
+    host.innerHTML = html;
+    host._rows = rows;
+  }
+
+  // ---------- Render detail ----------
+  function badge(u) {
+    return u.inactive ? '<span class="rounded-full bg-slate-100 text-slate-700 px-2 py-0.5 text-xs">Inactive</span>'
+                      : '<span class="rounded-full bg-green-50 text-green-800 px-2 py-0.5 text-xs">Active</span>';
+  }
+  function renderDetail() {
+    const host = $('detailPane');
+    if (status !== 'ready') {
+      host.innerHTML = status === 'loading'
+        ? '<div class="p-5 space-y-3" aria-busy="true"><div class="skel h-3 w-1/2"></div><div class="skel h-6 w-2/3"></div><div class="skel h-3 w-full"></div><div class="skel h-3 w-5/6"></div><div class="skel h-24 w-full"></div></div>'
+        : '<div class="p-8 text-center text-slate-600">Unit details appear here once the structure is available.</div>';
+      return;
+    }
+    if (!selected) {
+      host.innerHTML = `<div class="p-10 text-center"><p class="font-medium">Select a unit to see its details</p><p class="text-slate-600 mt-1">Manager, headcount, sub-units and change history appear here.</p><button id="selAdd" class="mt-3 h-8 px-3 rounded bg-blue-700 text-white font-medium hover:bg-blue-800">Add unit</button></div>`;
+      $('selAdd').onclick = () => openAdd(null);
+      return;
+    }
+    const u = byId()[selected], path = pathOf(u.id), ch = kids(u.id), tot = total(u.id);
+    const m = u.mgr;
+    host.innerHTML = `
+      <div class="p-5">
+        <button id="backTree" class="lg:hidden mb-3 text-blue-700 hover:underline">← Back to structure</button>
+        <nav aria-label="Unit path" class="text-xs text-slate-600 mb-2"><ol class="flex flex-wrap gap-1">
+          ${path.map((p, i) => `<li class="flex gap-1">${i === path.length - 1 ? `<span aria-current="page" class="text-slate-900">${esc(p.name)}</span>` : `<a href="?unit=${p.id}" data-go="${p.id}" class="text-blue-700 hover:underline">${esc(p.name)}</a><span aria-hidden="true">/</span>`}</li>`).join('')}
+        </ol></nav>
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div class="min-w-0">
+            <h2 class="text-xl font-semibold break-words">${esc(u.name)}</h2>
+            <p class="mt-1 flex items-center gap-2 text-slate-600"><span>${esc(u.code)}</span>${badge(u)}</p>
+            ${u.inactive ? `<p class="mt-1 text-slate-600">${esc(u.inactiveNote)}</p>` : ''}
+          </div>
+          <div class="flex items-center gap-2 relative">
+            <button id="addChild" class="h-8 px-3 rounded bg-blue-700 text-white font-medium hover:bg-blue-800 disabled:bg-slate-300 disabled:text-slate-600" ${u.inactive ? 'disabled title="Inactive units cannot have new sub-units"' : ''}>Add sub-unit</button>
+            <button id="moreBtn" aria-haspopup="menu" aria-expanded="false" aria-label="Actions for unit ${esc(u.name)}" class="h-8 w-8 rounded border border-slate-300 bg-white hover:bg-slate-50">⋯</button>
+            <div id="moreMenu" role="menu" hidden class="absolute right-0 top-9 z-20 w-48 rounded-md border border-slate-200 bg-white p-1 shadow-lg">
+              <button role="menuitem" id="deactBtn" class="block w-full text-left rounded px-2 py-1.5 text-red-700 hover:bg-red-50 disabled:text-slate-600" ${u.inactive ? 'disabled' : ''}>Deactivate unit</button>
+            </div>
+          </div>
+        </div>
+
+        <dl class="mt-5 grid grid-cols-3 gap-0 border border-slate-200 rounded-md divide-x divide-slate-200">
+          <div class="p-3"><dt class="text-xs text-slate-600">Total headcount</dt><dd class="text-xl font-semibold tabular">${fmt.format(tot)}</dd></div>
+          <div class="p-3"><dt class="text-xs text-slate-600">In this unit only</dt><dd class="text-xl font-semibold tabular">${fmt.format(u.own)}</dd></div>
+          <div class="p-3"><dt class="text-xs text-slate-600">Open positions</dt><dd class="text-xl font-semibold tabular">${fmt.format(u.open)}</dd></div>
+        </dl>
+
+        <h3 class="mt-6 mb-2 font-semibold">Unit manager</h3>
+        <div class="rounded-md border border-slate-200 p-3 flex items-center gap-3">
+          <span class="h-8 w-8 rounded-full bg-slate-100 text-slate-700 inline-flex items-center justify-center text-xs font-medium shrink-0" aria-hidden="true">${esc(m.name.split(' ').slice(-2).map(w => w[0]).join(''))}</span>
+          <div class="min-w-0">
+            <p class="font-medium">${esc(m.name)}</p>
+            <p class="text-slate-600">${esc(m.title)}</p>
+            <p class="mt-1 flex flex-wrap gap-x-4"><a class="text-blue-700 hover:underline break-all" href="mailto:${esc(m.email)}">${esc(m.email)}</a><a class="text-blue-700 hover:underline" href="tel:${esc(m.phone.replace(/\s/g, ''))}">${esc(m.phone)}</a></p>
+          </div>
+        </div>
+
+        <h3 class="mt-6 mb-2 font-semibold">Details</h3>
+        <dl class="grid grid-cols-[9rem_1fr] gap-y-2">
+          <dt class="text-slate-600">Parent unit</dt><dd>${u.parent ? esc(byId()[u.parent].name) : 'None (top level)'}</dd>
+          <dt class="text-slate-600">Location</dt><dd>${esc(u.loc)}</dd>
+          <dt class="text-slate-600">Cost centre</dt><dd>${esc(u.cc)}</dd>
+          <dt class="text-slate-600">Established</dt><dd>${esc(u.est)}</dd>
+        </dl>
+
+        <h3 class="mt-6 mb-2 font-semibold">Sub-units <span class="text-slate-600 font-normal">(${ch.length})</span></h3>
+        ${ch.length ? `<div class="overflow-x-auto border border-slate-200 rounded-md"><table class="w-full text-sm">
+          <thead class="bg-slate-50 text-slate-600"><tr><th class="text-left font-medium px-3 h-9">Unit</th><th class="text-left font-medium px-3 h-9">Manager</th><th class="text-right font-medium px-3 h-9">Headcount</th></tr></thead>
+          <tbody>${ch.map(k => `<tr class="h-10 border-t border-slate-100"><td class="px-3"><a href="?unit=${k.id}" data-go="${k.id}" class="text-blue-700 hover:underline whitespace-nowrap">${esc(k.name)}</a></td><td class="px-3 whitespace-nowrap">${esc(k.mgr.name)}</td><td class="px-3 text-right tabular">${fmt.format(total(k.id))}</td></tr>`).join('')}
+          <tr class="h-10 border-t border-slate-200 bg-slate-50 font-medium"><td class="px-3" colspan="2">Sub-units total</td><td class="px-3 text-right tabular">${fmt.format(ch.reduce((s, k) => s + total(k.id), 0))}</td></tr></tbody></table></div>`
+        : `<div class="rounded-md border border-dashed border-slate-300 p-4 text-slate-600">No sub-units. <button id="addChild2" class="text-blue-700 hover:underline disabled:text-slate-600" ${u.inactive ? 'disabled' : ''}>Add sub-unit</button></div>`}
+
+        <p class="mt-6 text-xs text-slate-600">Last changed by ${esc(u.changedBy)} on ${esc(u.changedAt)} · <a href="#" class="text-blue-700 hover:underline">View history</a></p>
+      </div>`;
+
+    $('backTree').onclick = () => { mobileDetail = false; layout(); const r = document.querySelector(`tr[data-id="${focusId}"]`); r && r.focus(); };
+    $('addChild') && ($('addChild').onclick = () => openAdd(u.id));
+    $('addChild2') && ($('addChild2').onclick = () => openAdd(u.id));
+    const mb = $('moreBtn'), mm = $('moreMenu');
+    mb.onclick = (e) => { e.stopPropagation(); mm.hidden = !mm.hidden; mb.setAttribute('aria-expanded', String(!mm.hidden)); if (!mm.hidden) $('deactBtn').focus(); };
+    $('deactBtn').onclick = () => { mm.hidden = true; openDeact(u); };
+    host.querySelectorAll('[data-go]').forEach(a => a.onclick = (e) => { e.preventDefault(); select(a.dataset.go, true); });
+  }
+  document.addEventListener('click', () => { const mm = $('moreMenu'); if (mm) { mm.hidden = true; const b = $('moreBtn'); b && b.setAttribute('aria-expanded', 'false'); } });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { const mm = $('moreMenu'); if (mm && !mm.hidden) { mm.hidden = true; $('moreBtn').focus(); } } });
+
+  // ---------- Summary / layout ----------
+  function renderSummary() {
+    if (status !== 'ready') { $('summary').textContent = status === 'loading' ? 'Loading…' : ' '; return; }
+    const act = units.filter(u => !u.inactive).length;
+    $('summary').textContent = `${act} active units · ${fmt.format(total('u1'))} employees · Updated 09/12/2026 08:30`;
+  }
+  function layout() {
+    const narrow = window.matchMedia('(max-width: 1023px)').matches;
+    $('treePane').hidden = narrow && mobileDetail && !!selected;
+    $('detailPane').hidden = narrow && !(mobileDetail && !!selected);
+  }
+  window.addEventListener('resize', layout);
+
+  function render(keepFocus) {
+    renderSummary(); renderTree(); renderDetail(); layout();
+    $('toolbar').querySelectorAll('button,input').forEach(el => { if (el.id !== 'search') el.disabled = status !== 'ready'; });
+    $('exportBtn').disabled = status !== 'ready';
+    $('addRootBtn').disabled = status === 'loading' || status === 'error';
+    if (keepFocus) { const r = document.querySelector(`tr[data-id="${focusId}"]`); r && r.focus(); }
+  }
+
+  // ---------- Selection & URL ----------
+  function select(id, push, fromKeyboardOrTree) {
+    selected = id; focusId = id; mobileDetail = true;
+    pathOf(id).slice(0, -1).forEach(u => expanded.add(u.id)); saveExp();
+    const url = new URL(location.href); url.searchParams.set('unit', id);
+    if (push) history.pushState({ unit: id }, '', url);
+    render(true);
+    if (!fromKeyboardOrTree && !push) return;
+  }
+  window.addEventListener('popstate', () => {
+    const p = new URLSearchParams(location.search).get('unit');
+    selected = p && byId()[p] ? p : null; if (selected) focusId = selected; mobileDetail = !!selected; render(true);
+  });
+
+  // ---------- Tree interaction ----------
+  const tb = $('treeBody');
+  tb.addEventListener('click', (e) => {
+    const tr = e.target.closest('tr[data-id]'); if (!tr) return;
+    const id = tr.dataset.id;
+    if (e.target.closest('[data-chev]') && kids(id).length) { toggle(id); return; }
+    select(id, true);
+  });
+  function toggle(id, force) {
+    const open = force === undefined ? !expanded.has(id) : force;
+    open ? expanded.add(id) : expanded.delete(id); saveExp(); focusId = id; render(true);
+  }
+  tb.addEventListener('keydown', (e) => {
+    const tr = e.target.closest('tr[data-id]'); if (!tr || e.ctrlKey || e.metaKey || e.altKey) return;
+    const rows = tb._rows || [], i = rows.findIndex(r => r.u.id === tr.dataset.id), r = rows[i];
+    const go = (x) => { if (x) { e.preventDefault(); focusId = x.u.id; tb.querySelectorAll('tr[data-id]').forEach(t => t.tabIndex = -1); const t = tb.querySelector(`tr[data-id="${x.u.id}"]`); t.tabIndex = 0; t.focus(); } };
+    switch (e.key) {
+      case 'ArrowDown': return go(rows[i + 1]);
+      case 'ArrowUp': return go(rows[i - 1]);
+      case 'Home': return go(rows[0]);
+      case 'End': return go(rows[rows.length - 1]);
+      case 'ArrowRight': e.preventDefault();
+        if (r.hasChildren && !r.open && !query) return toggle(r.u.id, true);
+        return go(rows[i + 1] && rows[i + 1].u.parent === r.u.id ? rows[i + 1] : null);
+      case 'ArrowLeft': e.preventDefault();
+        if (r.hasChildren && r.open && !query) return toggle(r.u.id, false);
+        return go(rows.find(x => x.u.id === r.u.parent));
+      case 'Enter': case ' ': e.preventDefault(); return select(r.u.id, true);
+      case '*': e.preventDefault(); kids(r.u.parent).forEach(s => kids(s.id).length && expanded.add(s.id)); saveExp(); return render(true);
+      default:
+        if (e.key.length === 1 && /\S/.test(e.key)) {
+          const next = [...rows.slice(i + 1), ...rows.slice(0, i)].find(x => x.u.name.toLowerCase().startsWith(e.key.toLowerCase()));
+          go(next);
+        }
+    }
+  });
+
+  $('search').addEventListener('input', (e) => { query = e.target.value.trim(); render(); });
+  $('expandAll').onclick = () => { units.forEach(u => kids(u.id).length && expanded.add(u.id)); saveExp(); render(); };
+  $('collapseAll').onclick = () => { expanded.clear(); expanded.add('u1'); saveExp(); render(); };
+  $('exportBtn').onclick = () => {
+    const rows = [['Code','Unit','Parent','Manager','Own headcount','Total headcount','Status']];
+    units.forEach(u => rows.push([u.code, u.name, u.parent ? byId()[u.parent].name : '', u.mgr.name, u.own, total(u.id), u.inactive ? 'Inactive' : 'Active']));
+    toast(`Exported ${units.length} units to org-structure.csv`);
+  };
+
+  // ---------- Dialogs ----------
+  let addParent = null, lastOpener = null;
+  function openAdd(parentId) {
+    addParent = parentId; lastOpener = document.activeElement;
+    $('addParent').textContent = parentId ? byId()[parentId].name : 'None (top-level unit)';
+    const names = [...new Set(units.map(u => u.mgr.name))].sort((a, b) => a.localeCompare(b, 'vi'));
+    $('fMgr').innerHTML = '<option value="">Choose a manager</option>' + names.map(n => `<option>${esc(n)}</option>`).join('');
+    $('fName').value = ''; $('eName').hidden = true; $('eMgr').hidden = true; $('addErrors').textContent = '';
+    $('addDlg').showModal(); $('fName').focus();
+  }
+  $('addRootBtn').onclick = () => openAdd(selected);
+  $('addCancel').onclick = () => $('addDlg').close();
+  $('addDlg').addEventListener('close', () => { lastOpener && lastOpener.isConnected && lastOpener.focus(); });
+  $('fName').addEventListener('blur', () => { $('eName').hidden = !!$('fName').value.trim(); });
+  $('fMgr').addEventListener('blur', () => { $('eMgr').hidden = !!$('fMgr').value; });
+  $('addForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = $('fName').value.trim(), mg = $('fMgr').value;
+    $('eName').hidden = !!name; $('eMgr').hidden = !!mg;
+    if (!name || !mg) { $('addErrors').textContent = 'Fix the highlighted fields to continue.'; (!name ? $('fName') : $('fMgr')).focus(); return; }
+    const src = units.find(u => u.mgr.name === mg).mgr;
+    const id = 'u' + (units.length + 1);
+    units.push({ id, parent: addParent, code: 'NEW-' + (units.length + 1), name, mgr: src, own: 0, loc: addParent ? byId()[addParent].loc : 'Hà Nội HQ', cc: 'Pending', est: '09/12/2026', open: 0, changedBy: 'Admin HR', changedAt: '09/12/2026 08:30' });
+    if (addParent) expanded.add(addParent); saveExp();
+    $('addDlg').close(); lastOpener = null; select(id, true);
+    toast(`Unit “${name}” added under ${addParent ? byId()[addParent].name : 'the top level'}`);
+  });
+
+  let deactUnit = null;
+  function openDeact(u) {
+    deactUnit = u; lastOpener = $('moreBtn');
+    const t = total(u.id), activeKids = kids(u.id).filter(k => !k.inactive).length;
+    if (t > 0 || activeKids > 0) {
+      $('deactTitle').textContent = `Cannot deactivate ${u.name}`;
+      const why = [];
+      if (activeKids) why.push(`${activeKids} active sub-unit${activeKids > 1 ? 's' : ''}`);
+      if (t) why.push(`${fmt.format(t)} employee${t > 1 ? 's' : ''}`);
+      $('deactBody').textContent = `${u.name} still has ${why.join(' and ')}. Move them to another unit first, then deactivate.`;
+      $('deactOk').hidden = true; $('deactCancel').textContent = 'Close';
+    } else {
+      $('deactTitle').textContent = `Deactivate ${u.name} (${u.code})?`;
+      $('deactBody').textContent = 'The unit will stay in reports as Inactive and cannot receive employees or sub-units.';
+      $('deactOk').hidden = false; $('deactCancel').textContent = 'Cancel';
+    }
+    $('deactDlg').showModal(); $('deactCancel').focus();
+  }
+  $('deactCancel').onclick = () => $('deactDlg').close();
+  $('deactDlg').addEventListener('close', () => { lastOpener && lastOpener.isConnected && lastOpener.focus(); });
+  $('deactOk').onclick = () => {
+    deactUnit.inactive = true; deactUnit.inactiveNote = 'Deactivated on 09/12/2026'; deactUnit.changedBy = 'Admin HR'; deactUnit.changedAt = '09/12/2026 08:30';
+    $('deactDlg').close(); render(true); toast(`Unit “${deactUnit.name}” deactivated`);
+  };
+
+  // ---------- Toast ----------
+  let tt;
+  function toast(msg) {
+    const t = $('toast'); t.innerHTML = `<div class="rounded-md bg-slate-900 text-white px-4 py-2 shadow-lg">${esc(msg)}</div>`;
+    clearTimeout(tt); tt = setTimeout(() => { t.innerHTML = ''; }, 4000);
+  }
+
+  // ---------- Load ----------
+  function load(retry) {
+    if (stateParam === 'loading') { status = 'loading'; render(); return; }
+    if (stateParam === 'error' && !retry) { status = 'loading'; render(); setTimeout(() => { status = 'error'; render(); }, 300); return; }
+    if (stateParam === 'error') { status = 'loading'; render(); setTimeout(() => { status = 'error'; render(); }, 400); return; }
+    if (stateParam === 'empty') { status = 'loading'; render(); setTimeout(() => { status = 'empty'; render(); }, 300); return; }
+    status = 'loading'; render();
+    setTimeout(() => { status = 'ready'; render(); }, 500);
+  }
+  load();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+{
+  "tool": "enterprise-admin-ui-audit",
+  "version": "0.7.0",
+  "url": "benchmark/runs/2026-12-10-v070-claude-green/26-sales-pipeline-report/run-1.html",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "options": {
+    "pageType": "list"
+  },
+  "score": 100,
+  "metrics": {
+    "dominantFontSize": 14,
+    "tableFontSize": 14,
+    "fontSizeShare": {
+      "12": 0.11,
+      "14": 0.85,
+      "16": 0.02,
+      "20": 0.01,
+      "24": 0.01
+    },
+    "fontSizes": [
+      12,
+      14,
+      16,
+      20,
+      24
+    ],
+    "fontFamilies": [
+      "ui-sans-serif"
+    ],
+    "radii": [
+      4,
+      6
+    ],
+    "rows": {
+      "single": 20,
+      "double": 0,
+      "multi": 0,
+      "medianHeight": 40,
+      "minHeight": 40,
+      "maxHeight": 40
+    },
+    "numericCells": {
+      "total": 92,
+      "misaligned": 0,
+      "nonTabular": 0
+    },
+    "firstTableTop": 456,
+    "smallTargets": 0,
+    "contrast": {
+      "checked": 249,
+      "unknown": 0
+    },
+    "hardStopGradients": 0,
+    "pageHeader": "div.flex.min-h-screen:nth-of-type(1) > main.flex-1.min-w-0 > header > div.flex.flex-wrap",
+    "headerPrimaryActions": 1,
+    "applicable": {
+      "font-size-base": 1,
+      "type-scale": 1,
+      "radius-scale": 1,
+      "table-row-height": 20,
+      "table-row-two-line": 20,
+      "numeric-align": 92,
+      "tabular-nums": 92,
+      "table-above-fold": 1,
+      "row-header": 0,
+      "pagination": 1,
+      "icon-button-name": 45,
+      "slot-name": 0,
+      "target-size": 49,
+      "text-contrast": 249,
+      "no-gradient": 1,
+      "no-backdrop-blur": 1,
+      "surface-shadow": 1,
+      "uppercase-text": 1,
+      "emoji-icon": 49,
+      "single-primary-action": 1,
+      "hidden-overridden": 5,
+      "sticky-inert": 0,
+      "label-beside-field": 0,
+      "input-type": 0,
+      "contact-link": 0
+    }
+  },
+  "violations": [],
+  "summary": "Score 100/100 — no measurable violations. Still walk the manual checklist in SKILL.md.",
+  "env": {
+    "tailwindLoaded": true,
+    "networkIdle": true,
+    "loadEvent": "load",
+    "pageErrors": [],
+    "failedRequests": [],
+    "settleMs": 924,
+    "loadingPlaceholders": 0
+  }
+}

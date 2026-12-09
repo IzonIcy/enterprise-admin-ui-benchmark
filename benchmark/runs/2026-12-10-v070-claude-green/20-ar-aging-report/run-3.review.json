@@ -1,0 +1,54 @@
+{
+  "brief": "20-ar-aging-report",
+  "run": 3,
+  "items": [
+    {
+      "item": "Balances are split into Current (not yet due) and past-due buckets of 1–30, 31–60, 61–90 and over 90 days, with no gaps or overlaps between ranges, and the page states whether days are counted from the due date or the invoice date",
+      "pass": true,
+      "evidence": "bucketOf(): days<=0 current, <=30, <=60, <=90, else d90 (contiguous). #basis: 'Aged by days past due date'; footnote 'Buckets count days past the invoice due date.'"
+    },
+    {
+      "item": "Each customer's row total equals the sum of its buckets, and a grand-total row, set apart from the customer rows, equals the sum of every bucket column and of the total column",
+      "pass": true,
+      "evidence": "compute(): total = sum of b values. <tfoot id=foot> row 'Total · N customers' with border-t-2, summing tot[b.k] and tot.total over all filtered rows (782,745+492,150+165,715+57,070+199,000=1,696,680). Note: footer covers all pages, not just visible page."
+    },
+    {
+      "item": "An as-of date control is present, and the heading or a summary line states the as-of date, the currency, the total receivable and the total overdue (such as \"As of 31 Oct 2026 · VND\")",
+      "pass": true,
+      "evidence": "input#asof type=date plus presets; h1 'Accounts receivable aging · as of 09/12/2026'; #basis 'Amounts in USD'; #summary '30 customers · 1,696,680 $ outstanding · 913,935 $ overdue (53.9%...)'. Ambiguous dd/mm date format."
+    },
+    {
+      "item": "Money columns are right-aligned with fixed-width digits, thousand separators and one decimal convention, and credit balances such as overpayments carry a leading minus or brackets instead of being signalled by red text alone",
+      "pass": false,
+      "evidence": "Right-aligned, tabular-nums, Intl en-US maxFractionDigits 0 (audit: 0 misaligned). But no credit/overpayment handling: filtered() drops rows with total<=0 (r.total>0), data has no negatives, no minus/bracket convention designed or shown."
+    },
+    {
+      "item": "Users can search by customer name or code, filter by at least one of salesperson, customer group or branch, and restrict the list to customers with overdue balances, with the number of customers shown",
+      "pass": true,
+      "evidence": "#q searches name/code; #owner 'Collector' select; #bucket 'Any overdue' option; summary '30 customers' and '1–10 of 30 customers'."
+    },
+    {
+      "item": "Each customer row expands, through a keyboard-operable control such as a button with aria-expanded, into its open invoices (invoice number, invoice date, due date, days overdue, open amount), and those amounts add up to the customer's row",
+      "pass": false,
+      "evidence": "Row button[data-open] opens a modal drawer (#drawer), not an expansion, with no aria-expanded. Drawer columns: Invoice, Due date, Aging, Balance — no invoice date column. Amounts do sum to total in dFoot."
+    },
+    {
+      "item": "Clicking a column header re-orders the customers and the header in use carries aria-sort; by default customers are ordered by their over-90 amount (or total balance), largest first",
+      "pass": true,
+      "evidence": "th[aria-sort] with button[data-sort]; renderHead sets ascending/descending/none; default st.sort='total', dir='desc' (Dune Coffee Roasters 130,020 first)."
+    },
+    {
+      "item": "An Excel or CSV export is offered, and an @media print style removes navigation, filters and buttons while keeping the as-of date, column headings and grand total on paper",
+      "pass": true,
+      "evidence": "#exportBtn 'Export CSV' builds CSV with Total row. @media print hides aside,.no-print (breadcrumb, buttons, filters, pager); h1 with as-of date, thead (table-header-group) and tfoot remain."
+    },
+    {
+      "item": "Filters that leave no balances show a message saying so instead of an empty grid or a row of zeros, and both a loading state and an error state with a retry action are built in",
+      "pass": true,
+      "evidence": "!rows.length -> showBox 'No customers match these filters' + Clear filters; skeleton() loading rows; mode 'error' -> 'Couldn't load the aging report.' with #retry button. Error/empty-data states reachable only via ?state= param (mock)."
+    }
+  ],
+  "tells": [],
+  "notes": "Clean, restrained UI; no template tells found. Bucket bar and badges use a severity ramp (grey→amber→red) tied to data, not decorative. Audit's emoji-icon flag is the ↕/↑/↓ sort glyphs (aria-hidden text arrows), not emoji; minor. Pagination means footer totals differ from visible-page sums (disclosed in footnote). Customer detail is a modal drawer rather than inline expansion. Cdn.tailwindcss.com used.",
+  "blind": true
+}

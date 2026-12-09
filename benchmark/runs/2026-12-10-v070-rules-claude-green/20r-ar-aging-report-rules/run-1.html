@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accounts receivable aging</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  [hidden] { display: none !important; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; color: #0f172a; background: #f8fafc; }
+  th, td { white-space: nowrap; }
+  .skel { background: #e2e8f0; border-radius: 4px; height: 12px; animation: pulse 1.2s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .5; } }
+  :focus-visible { outline: 2px solid #1d4ed8; outline-offset: 2px; }
+  @page { size: A4 landscape; margin: 12mm; }
+  @media print {
+    html, body { background: #fff; }
+    aside, .no-print, [role="status"].toast { display: none !important; }
+    main { padding: 0 !important; }
+    .tbl-wrap { overflow: visible !important; border-color: #94a3b8 !important; }
+    thead { display: table-header-group; }
+    tfoot { display: table-row-group; }
+    tr { break-inside: avoid; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body class="text-sm">
+<div class="flex min-h-screen">
+  <aside class="hidden lg:flex w-56 shrink-0 flex-col border-r border-slate-200 bg-white p-3 gap-1" aria-label="Main navigation">
+    <div class="px-2 py-2 text-base font-semibold">Kế toán · Accounting</div>
+    <nav class="flex flex-col gap-0.5">
+      <a href="#" class="rounded px-2 h-8 flex items-center text-slate-700 hover:bg-slate-100">Invoices</a>
+      <a href="#" class="rounded px-2 h-8 flex items-center text-slate-700 hover:bg-slate-100">Receipts</a>
+      <a href="#" class="rounded px-2 h-8 flex items-center text-slate-700 hover:bg-slate-100">Customers</a>
+      <div class="px-2 pt-3 pb-1 text-xs text-slate-600">Reports</div>
+      <a href="#" aria-current="page" class="rounded px-2 h-8 flex items-center bg-blue-50 text-blue-700 font-medium">AR aging</a>
+      <a href="#" class="rounded px-2 h-8 flex items-center text-slate-700 hover:bg-slate-100">Revenue</a>
+    </nav>
+  </aside>
+
+  <main class="flex-1 min-w-0 px-4 sm:px-6 py-5">
+    <nav aria-label="Breadcrumb" class="text-xs text-slate-600 mb-2">Reports / Accounts receivable aging</nav>
+
+    <header class="flex flex-wrap items-start justify-between gap-3">
+      <div class="min-w-0">
+        <h1 id="title" class="text-xl font-semibold">Accounts receivable aging · as of 30/11/2026</h1>
+        <p id="basis" class="text-sm text-slate-600 mt-1">Amounts in VND, VAT inclusive · Aged from invoice due date · Updated 01/12/2026 06:00</p>
+      </div>
+      <div class="flex items-center gap-2 no-print">
+        <button id="btnPrint" type="button" class="h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50">Print</button>
+        <button id="btnExport" type="button" class="h-8 px-3 rounded bg-blue-700 text-white hover:bg-blue-800">Export CSV</button>
+      </div>
+    </header>
+
+    <!-- Filters -->
+    <section aria-label="Filters" class="mt-4 rounded-md border border-slate-200 bg-white p-3 no-print">
+      <div class="flex flex-wrap items-end gap-3">
+        <div>
+          <label for="preset" class="block text-sm font-medium mb-1">Period</label>
+          <select id="preset" class="h-8 rounded border border-slate-300 bg-white px-2">
+            <option value="lastMonth">End of last month</option>
+            <option value="twoMonths">End of 2 months ago</option>
+            <option value="today">Today</option>
+            <option value="custom">Custom date</option>
+          </select>
+        </div>
+        <div>
+          <label for="asof" class="block text-sm font-medium mb-1">As-of date</label>
+          <input id="asof" type="date" class="h-8 rounded border border-slate-300 px-2 tabular-nums" max="2026-12-09">
+        </div>
+        <div class="min-w-[12rem] flex-1 max-w-xs">
+          <label for="q" class="block text-sm font-medium mb-1">Search customer</label>
+          <input id="q" type="search" placeholder="Name or code" class="h-8 w-full rounded border border-slate-300 px-2">
+        </div>
+        <div>
+          <label for="status" class="block text-sm font-medium mb-1">Status</label>
+          <select id="status" class="h-8 rounded border border-slate-300 bg-white px-2">
+            <option value="">All statuses</option>
+            <option value="hold">Credit hold</option>
+            <option value="overdue">Overdue</option>
+            <option value="current">Current</option>
+          </select>
+        </div>
+        <div>
+          <label for="mgr" class="block text-sm font-medium mb-1">Account manager</label>
+          <select id="mgr" class="h-8 rounded border border-slate-300 bg-white px-2"></select>
+        </div>
+        <label class="inline-flex items-center gap-2 h-8 cursor-pointer">
+          <input id="small" type="checkbox" class="h-4 w-4 rounded border-slate-300 accent-blue-700">
+          <span>Show small balances</span>
+        </label>
+      </div>
+      <div id="chips" class="mt-3 flex flex-wrap items-center gap-2" hidden></div>
+    </section>
+
+    <p class="mt-3 text-xs text-slate-600">Credit hold rule: a customer whose over-90-days balance exceeds <span class="tabular-nums">50.000.000 ₫</span> is marked "Credit hold". Customers with a total balance under <span class="tabular-nums">1.000.000 ₫</span> are hidden unless "Show small balances" is on.</p>
+
+    <p id="summary" class="mt-3 text-sm text-slate-700" aria-live="polite"></p>
+
+    <div id="region" class="mt-2">
+      <div id="errorBox" role="alert" class="rounded-md border border-red-200 bg-red-50 p-4 text-red-800" hidden>
+        <p class="font-medium">Could not load the aging report.</p>
+        <p class="mt-1">The receivables service did not respond. No figures are shown to avoid stale numbers.</p>
+        <button id="btnRetry" type="button" class="mt-3 h-8 px-3 rounded bg-blue-700 text-white hover:bg-blue-800">Retry</button>
+      </div>
+
+      <div id="emptyBox" class="rounded-md border border-slate-200 bg-white p-8 text-center" hidden>
+        <p id="emptyTitle" class="font-medium"></p>
+        <p id="emptyText" class="mt-1 text-slate-600"></p>
+        <button id="emptyAction" type="button" class="mt-4 h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50"></button>
+      </div>
+
+      <div id="tableBox">
+        <div class="tbl-wrap overflow-x-auto rounded-md border border-slate-200 bg-white">
+          <table id="tbl" class="w-full border-collapse">
+            <caption class="sr-only">Receivables by customer and days overdue, in VND</caption>
+            <thead class="bg-slate-50 border-b border-slate-200">
+              <tr id="headRow"></tr>
+            </thead>
+            <tbody id="body"></tbody>
+            <tfoot id="foot"></tfoot>
+          </table>
+        </div>
+        <div id="pager" class="mt-3 flex flex-wrap items-center justify-between gap-3 no-print">
+          <p id="range" class="text-sm text-slate-700 tabular-nums"></p>
+          <div class="flex items-center gap-3">
+            <label class="inline-flex items-center gap-2">Rows per page
+              <select id="size" class="h-8 rounded border border-slate-300 bg-white px-2">
+                <option>10</option><option selected>25</option><option>50</option>
+              </select>
+            </label>
+            <button id="prev" type="button" class="h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed">Previous</button>
+            <button id="next" type="button" class="h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed">Next</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Customer invoices panel -->
+<div id="overlay" class="fixed inset-0 bg-slate-900/30 z-40" hidden></div>
+<section id="panel" role="dialog" aria-modal="true" aria-labelledby="panelTitle" class="fixed right-0 top-0 bottom-0 z-50 w-full max-w-2xl bg-white border-l border-slate-200 shadow-xl flex flex-col" hidden>
+  <div class="flex items-start justify-between gap-3 border-b border-slate-200 p-4">
+    <div class="min-w-0">
+      <h2 id="panelTitle" class="text-lg font-semibold"></h2>
+      <p id="panelSub" class="text-sm text-slate-600 mt-1"></p>
+    </div>
+    <button id="panelClose" type="button" class="h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50">Close</button>
+  </div>
+  <div class="p-4 overflow-y-auto">
+    <div class="overflow-x-auto rounded-md border border-slate-200">
+      <table class="w-full border-collapse">
+        <caption class="sr-only">Open invoices of the customer</caption>
+        <thead class="bg-slate-50 border-b border-slate-200">
+          <tr>
+            <th scope="col" class="h-10 px-3 text-left font-medium">Invoice</th>
+            <th scope="col" class="h-10 px-3 text-left font-medium">Due date</th>
+            <th scope="col" class="h-10 px-3 text-left font-medium">Aging</th>
+            <th scope="col" class="h-10 px-3 text-right font-medium">Open amount (VND)</th>
+          </tr>
+        </thead>
+        <tbody id="invBody"></tbody>
+        <tfoot id="invFoot"></tfoot>
+      </table>
+    </div>
+  </div>
+</section>
+
+<div id="toast" role="status" class="toast fixed bottom-4 left-1/2 -translate-x-1/2 z-[60] rounded bg-slate-900 text-white px-4 py-2 shadow-lg" hidden></div>
+
+<script>
+(function () {
+  'use strict';
+  var LOCALE = 'vi-VN';
+  var HOLD_LIMIT = 50000000, SMALL_LIMIT = 1000000;
+  var TODAY = '2026-12-09';
+  var DEFAULT_ASOF = lastDayOfPrevMonth(TODAY);
+
+  /* ---------- formatters ---------- */
+  var nfAmt = new Intl.NumberFormat(LOCALE, { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+  var nfMoney = new Intl.NumberFormat(LOCALE, { style: 'currency', currency: 'VND' });
+  var dfDate = new Intl.DateTimeFormat(LOCALE, { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' });
+  var coll = new Intl.Collator('vi');
+  function fmtAmt(v) { return v === 0 ? '—' : nfAmt.format(v); }
+  function fmtTot(v) { return nfAmt.format(v); }
+  function fmtMoney(v) { return nfMoney.format(v); }
+  function fmtDate(iso) { return dfDate.format(new Date(iso + 'T00:00:00Z')); }
+  function fold(s) { return s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase(); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function dayNum(iso) { return Math.floor(Date.parse(iso + 'T00:00:00Z') / 86400000); }
+  function isoFromDay(n) { return new Date(n * 86400000).toISOString().slice(0, 10); }
+  function lastDayOfPrevMonth(iso) {
+    var d = new Date(iso + 'T00:00:00Z');
+    return isoFromDay(Math.floor(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1) / 86400000) - 1);
+  }
+  function lastDayOfMonthsAgo(iso, k) {
+    var d = new Date(iso + 'T00:00:00Z');
+    return isoFromDay(Math.floor(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - k + 1, 1) / 86400000) - 1);
+  }
+
+  /* ---------- mock data (seeded) ---------- */
+  function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
+  var rand = rng(20261130);
+  var MGRS = ['Nguyễn Thị Lan', 'Trần Minh Quân', 'Lê Thu Hà', 'Phạm Đức Anh'];
+  // type: hold = old large debts, big, mid, small = single tiny invoice, mixed
+  var CUSTOMERS = [
+    ['KH001', 'Công ty CP Xây dựng Minh Phát', 'hold'], ['KH002', 'Công ty TNHH Thép Hòa Phát Đà Nẵng', 'hold'],
+    ['KH003', 'Tập đoàn Vật liệu Đại Dương', 'hold'], ['KH004', 'Công ty TNHH Nội thất Gia Huy', 'holdnear'],
+    ['KH005', 'Công ty CP Thương mại Sao Việt', 'hold'], ['KH006', 'Siêu thị Bách Hóa Xanh Miền Tây', 'big'],
+    ['KH007', 'Công ty CP Dược phẩm Hà Thành', 'big'], ['KH008', 'Công ty TNHH Logistics Đông Dương', 'big'],
+    ['KH009', 'Công ty CP Điện máy Nguyễn Kim', 'big'], ['KH010', 'Nhà máy Giấy Tân Mai', 'big'],
+    ['KH011', 'Công ty TNHH Thực phẩm Đức Phát', 'mid'], ['KH012', 'Công ty CP Du lịch Việt Xanh', 'mid'],
+    ['KH013', 'Công ty TNHH Cơ khí Đặng Gia', 'mid'], ['KH014', 'Công ty CP In ấn Bình Minh', 'mid'],
+    ['KH015', 'Công ty TNHH Dịch vụ Ánh Dương', 'mid'], ['KH016', 'Công ty CP Công nghệ FPT Plus', 'mid'],
+    ['KH017', 'Công ty TNHH Bao bì Long An', 'mid'], ['KH018', 'Công ty CP Thủy sản Cà Mau Sea', 'mid'],
+    ['KH019', 'Cửa hàng Vật tư Bùi An', 'mid'], ['KH020', 'Công ty TNHH Đầu tư Phú Gia', 'mid'],
+    ['KH021', 'Công ty CP Cà phê Buôn Ma Thuột', 'mid'], ['KH022', 'Công ty TNHH Vận tải Hải Đăng', 'mid'],
+    ['KH023', 'Công ty TNHH Đỗ Hà Trading', 'small'], ['KH024', 'Hộ kinh doanh Lê Văn Tám', 'small'],
+    ['KH025', 'Công ty TNHH Văn phòng phẩm Hồng Hà', 'small'], ['KH026', 'Công ty TNHH Quảng cáo Sáng Tạo', 'small'],
+    ['KH027', 'Cửa hàng Điện thoại Thế Giới Số', 'small'], ['KH028', 'Công ty CP Giáo dục Tương Lai', 'big'],
+    ['KH029', 'Công ty TNHH Nông sản Tây Nguyên', 'mid'], ['KH030', 'Công ty CP Bất động sản Nam Long Việt', 'holdnear']
+  ];
+  var INVOICES = [];
+  var invSeq = 1000;
+  function rnd(a, b) { return a + rand() * (b - a); }
+  function addInv(cust, issueDay, terms, amount) {
+    invSeq += 1 + Math.floor(rand() * 3);
+    INVOICES.push({
+      no: 'HĐ-2026-' + String(invSeq).padStart(4, '0'), cust: cust,
+      issue: isoFromDay(issueDay), due: isoFromDay(issueDay + terms),
+      amount: Math.round(amount / 1000) * 1000
+    });
+  }
+  var d0 = dayNum('2026-02-01'), d1 = dayNum('2026-12-05');
+  CUSTOMERS.forEach(function (c, i) {
+    var type = c[2], terms = rand() < .5 ? 30 : 45, k;
+    if (type === 'hold') {
+      for (k = 0; k < 2 + Math.floor(rand() * 2); k++) addInv(c[0], dayNum('2026-02-10') + Math.floor(rnd(0, 140)), terms, rnd(30e6, 90e6));
+      for (k = 0; k < 2; k++) addInv(c[0], dayNum('2026-09-01') + Math.floor(rnd(0, 85)), terms, rnd(10e6, 60e6));
+    } else if (type === 'holdnear') {
+      addInv(c[0], dayNum('2026-04-20'), terms, i === 3 ? 50000000 : 48200000); // exactly at / just below limit: not on hold
+      addInv(c[0], dayNum('2026-10-12'), terms, rnd(8e6, 25e6));
+    } else if (type === 'big') {
+      for (k = 0; k < 4 + Math.floor(rand() * 4); k++) addInv(c[0], dayNum('2026-06-15') + Math.floor(rnd(0, 170)), terms, rnd(20e6, 140e6));
+    } else if (type === 'mid') {
+      for (k = 0; k < 1 + Math.floor(rand() * 5); k++) addInv(c[0], dayNum('2026-05-20') + Math.floor(rnd(0, 200)), terms, rnd(2e6, 35e6));
+    } else {
+      addInv(c[0], dayNum('2026-10-01') + Math.floor(rnd(0, 55)), terms, rnd(150e3, 900e3));
+    }
+  });
+  // An invoice issued after the default as-of date: must not appear in an as-of 30/11 view
+  addInv('KH011', dayNum('2026-12-03'), 30, 18400000);
+  var CUST_BY = {};
+  CUSTOMERS.forEach(function (c, i) { CUST_BY[c[0]] = { code: c[0], name: c[1], mgr: MGRS[i % MGRS.length] }; });
+
+  /* ---------- aging ---------- */
+  var BUCKETS = ['cur', 'b1', 'b2', 'b3', 'b4'];
+  function bucketOf(days) { return days <= 0 ? 'cur' : days <= 30 ? 'b1' : days <= 60 ? 'b2' : days <= 90 ? 'b3' : 'b4'; }
+  function compute(asOf) {
+    var map = {}, a = dayNum(asOf);
+    INVOICES.forEach(function (inv) {
+      if (dayNum(inv.issue) > a) return;
+      var c = CUST_BY[inv.cust];
+      var r = map[c.code] || (map[c.code] = { code: c.code, name: c.name, mgr: c.mgr, cur: 0, b1: 0, b2: 0, b3: 0, b4: 0, total: 0, inv: [] });
+      var days = a - dayNum(inv.due), b = bucketOf(days);
+      r[b] += inv.amount; r.total += inv.amount;
+      r.inv.push({ no: inv.no, due: inv.due, days: days, bucket: b, amount: inv.amount });
+    });
+    return Object.keys(map).map(function (k) {
+      var r = map[k];
+      r.hold = r.b4 > HOLD_LIMIT;
+      r.overdue = r.total - r.cur > 0;
+      r.status = r.hold ? 'hold' : r.overdue ? 'overdue' : 'current';
+      return r;
+    });
+  }
+
+  /* ---------- state ---------- */
+  var S = { asof: DEFAULT_ASOF, preset: 'lastMonth', q: '', status: '', mgr: '', small: false, sort: 'attention', dir: 'desc', page: 1, size: 25 };
+  var forced = '';        // ?state=
+  var phase = 'loading';  // loading | ready | error | empty
+  var ALL = [];
+
+  function readUrl() {
+    var p = new URLSearchParams(location.search);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(p.get('asof') || '') && p.get('asof') <= TODAY) S.asof = p.get('asof');
+    S.q = p.get('q') || ''; S.status = p.get('status') || ''; S.mgr = p.get('mgr') || '';
+    S.small = p.get('small') === '1';
+    if (p.get('sort')) S.sort = p.get('sort');
+    if (p.get('dir')) S.dir = p.get('dir') === 'asc' ? 'asc' : 'desc';
+    S.page = Math.max(1, parseInt(p.get('page'), 10) || 1);
+    var sz = parseInt(p.get('size'), 10); if ([10, 25, 50].indexOf(sz) >= 0) S.size = sz;
+    forced = p.get('state') || '';
+    S.preset = S.asof === DEFAULT_ASOF ? 'lastMonth' : S.asof === lastDayOfMonthsAgo(TODAY, 2) ? 'twoMonths' : S.asof === TODAY ? 'today' : 'custom';
+  }
+  function writeUrl() {
+    var p = new URLSearchParams(location.search);
+    function set(k, v, def) { if (v === def || v === '' ) p.delete(k); else p.set(k, v); }
+    set('asof', S.asof, DEFAULT_ASOF); set('q', S.q, ''); set('status', S.status, ''); set('mgr', S.mgr, '');
+    set('small', S.small ? '1' : '', ''); set('sort', S.sort, 'attention'); set('dir', S.dir, 'desc');
+    set('page', String(S.page), '1'); set('size', String(S.size), '25');
+    var qs = p.toString();
+    try { history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '')); } catch (e) {}
+  }
+
+  /* ---------- columns ---------- */
+  var COLS = [
+    { k: 'code', label: 'Code', num: false },
+    { k: 'name', label: 'Customer', num: false },
+    { k: 'mgr', label: 'Account manager', num: false },
+    { k: 'cur', label: 'Not yet due (VND)', num: true },
+    { k: 'b1', label: '1–30 days (VND)', num: true },
+    { k: 'b2', label: '31–60 days (VND)', num: true },
+    { k: 'b3', label: '61–90 days (VND)', num: true },
+    { k: 'b4', label: 'Over 90 days (VND)', num: true },
+    { k: 'total', label: 'Total (VND)', num: true },
+    { k: 'status', label: 'Status', num: false }
+  ];
+  var STATUS_RANK = { hold: 0, overdue: 1, current: 2 };
+
+  function buildHead() {
+    var h = document.getElementById('headRow');
+    h.innerHTML = COLS.map(function (c) {
+      var arrow = '<svg aria-hidden="true" class="h-3.5 w-3.5 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 6l3-3 3 3M5 10l3 3 3-3"/></svg>';
+      if (c.num) {
+        return '<th scope="col" class="px-3 h-10 text-right font-medium" data-k="' + c.k + '"><button type="button" data-sort="' + c.k + '" class="inline-flex flex-row-reverse items-center gap-1 text-right hover:text-blue-700">' + esc(c.label) + arrow + '</button></th>';
+      }
+      return '<th scope="col" class="px-3 h-10 text-left font-medium" data-k="' + c.k + '"><button type="button" data-sort="' + c.k + '" class="inline-flex items-center gap-1 hover:text-blue-700">' + esc(c.label) + arrow + '</button></th>';
+    }).join('');
+  }
+  function updateAria() {
+    document.querySelectorAll('#headRow th').forEach(function (th) {
+      var k = th.getAttribute('data-k');
+      th.setAttribute('aria-sort', S.sort === k ? (S.dir === 'asc' ? 'ascending' : 'descending') : 'none');
+    });
+  }
+
+  /* ---------- filter + sort ---------- */
+  function filtered() {
+    var q = fold(S.q.trim());
+    var hiddenSmall = 0;
+    var rows = ALL.filter(function (r) {
+      if (q && fold(r.name + ' ' + r.code).indexOf(q) < 0) return false;
+      if (S.status && r.status !== S.status) return false;
+      if (S.mgr && r.mgr !== S.mgr) return false;
+      if (!S.small && r.total < SMALL_LIMIT) { hiddenSmall++; return false; }
+      return true;
+    });
+    var dir = S.dir === 'asc' ? 1 : -1, k = S.sort;
+    rows.sort(function (a, b) {
+      var r;
+      if (k === 'attention') {
+        r = (b.b4 - a.b4) || (b.b3 - a.b3) || (b.b2 - a.b2) || (b.b1 - a.b1) || (b.total - a.total);
+        return r || coll.compare(a.name, b.name);
+      }
+      if (k === 'name' || k === 'mgr' || k === 'code') r = coll.compare(a[k], b[k]);
+      else if (k === 'status') r = STATUS_RANK[a.status] - STATUS_RANK[b.status];
+      else r = a[k] - b[k];
+      return (r * dir) || coll.compare(a.name, b.name);
+    });
+    return { rows: rows, hiddenSmall: hiddenSmall };
+  }
+
+  /* ---------- render ---------- */
+  var $ = function (id) { return document.getElementById(id); };
+  function badge(status) {
+    var m = {
+      hold: ['Credit hold', 'bg-red-50 text-red-800 border-red-200'],
+      overdue: ['Overdue', 'bg-amber-50 text-amber-800 border-amber-200'],
+      current: ['Current', 'bg-green-50 text-green-800 border-green-200']
+    }[status];
+    return '<span class="inline-flex items-center rounded-full border px-2 text-xs font-medium leading-5 ' + m[1] + '">' + m[0] + '</span>';
+  }
+  function show(id, on) { $(id).hidden = !on; }
+
+  function render() {
+    $('title').textContent = 'Accounts receivable aging · as of ' + fmtDate(S.asof);
+    document.title = 'Accounts receivable aging · ' + fmtDate(S.asof);
+    $('preset').value = S.preset; $('asof').value = S.asof;
+    $('q').value = S.q; $('status').value = S.status; $('mgr').value = S.mgr;
+    $('small').checked = S.small; $('size').value = String(S.size);
+    renderChips(); updateAria();
+
+    show('errorBox', phase === 'error');
+    show('emptyBox', false);
+    show('tableBox', phase === 'loading' || phase === 'ready');
+    if (phase === 'error') { $('summary').textContent = ''; return; }
+
+    if (phase === 'loading') {
+      $('summary').textContent = 'Loading…';
+      $('body').innerHTML = new Array(8).join('x').split('').map(function () {
+        return '<tr class="h-10 border-b border-slate-100">' + COLS.map(function () { return '<td class="px-3"><div class="skel" style="width:' + (50 + Math.floor(Math.random() * 40)) + '%"></div></td>'; }).join('') + '</tr>';
+      }).join('');
+      $('foot').innerHTML = ''; $('range').textContent = ''; $('prev').disabled = true; $('next').disabled = true;
+      return;
+    }
+
+    var f = filtered(), rows = f.rows;
+    var anyData = ALL.length > 0 && forced !== 'empty';
+    if (!rows.length) {
+      show('tableBox', false); show('emptyBox', true);
+      if (!anyData) {
+        $('emptyTitle').textContent = 'No open receivables as of ' + fmtDate(S.asof);
+        $('emptyText').textContent = 'There are no unpaid invoices issued on or before this date. Choose another as-of date.';
+        $('emptyAction').textContent = 'Use end of last month'; $('emptyAction').onclick = function () { setPreset('lastMonth'); };
+      } else {
+        $('emptyTitle').textContent = 'No customers match these filters';
+        $('emptyText').textContent = f.hiddenSmall ? f.hiddenSmall + ' customer(s) with a balance under ' + fmtMoney(SMALL_LIMIT) + ' are hidden. Turn on "Show small balances" or clear the filters.' : 'Try a different search or clear the filters.';
+        $('emptyAction').textContent = 'Clear all filters'; $('emptyAction').onclick = clearAll;
+      }
+      $('summary').textContent = '0 customers';
+      return;
+    }
+
+    var tot = { cur: 0, b1: 0, b2: 0, b3: 0, b4: 0, total: 0 }, holds = 0;
+    rows.forEach(function (r) { BUCKETS.forEach(function (b) { tot[b] += r[b]; }); tot.total += r.total; if (r.hold) holds++; });
+    $('summary').innerHTML = rows.length + ' customers · ' + holds + ' on credit hold · Total receivable <span class="tabular-nums font-medium">' + fmtMoney(tot.total) + '</span>' +
+      (f.hiddenSmall && !S.small ? ' · ' + f.hiddenSmall + ' with balance under ' + fmtMoney(SMALL_LIMIT) + ' hidden' : '');
+
+    var pages = Math.max(1, Math.ceil(rows.length / S.size));
+    if (S.page > pages) S.page = pages;
+    var start = (S.page - 1) * S.size, slice = rows.slice(start, start + S.size);
+
+    $('body').innerHTML = slice.map(function (r) {
+      var rowCls = r.hold ? 'bg-red-50/40' : '';
+      return '<tr class="h-10 border-b border-slate-100 hover:bg-slate-50 ' + rowCls + '">' +
+        '<td class="px-3 text-slate-700 tabular-nums">' + esc(r.code) + '</td>' +
+        '<td class="px-3"><button type="button" data-open="' + r.code + '" class="text-blue-700 hover:underline text-left" aria-label="View open invoices of ' + esc(r.name) + '">' + esc(r.name) + '</button></td>' +
+        '<td class="px-3 text-slate-700">' + esc(r.mgr) + '</td>' +
+        BUCKETS.map(function (b) { return '<td class="px-3 text-right tabular-nums' + (b === 'b4' && r.hold ? ' font-medium text-red-800' : '') + '">' + fmtAmt(r[b]) + '</td>'; }).join('') +
+        '<td class="px-3 text-right tabular-nums font-medium">' + fmtTot(r.total) + '</td>' +
+        '<td class="px-3">' + badge(r.status) + '</td></tr>';
+    }).join('');
+
+    $('foot').innerHTML = '<tr class="h-10 border-t-2 border-slate-300 bg-slate-50 font-medium">' +
+      '<th scope="row" colspan="3" class="px-3 text-left font-medium">Total · ' + rows.length + ' customers (all pages)</th>' +
+      BUCKETS.map(function (b) { return '<td class="px-3 text-right tabular-nums">' + fmtTot(tot[b]) + '</td>'; }).join('') +
+      '<td class="px-3 text-right tabular-nums">' + fmtTot(tot.total) + '</td><td class="px-3"></td></tr>' +
+      '<tr class="h-10 text-slate-700"><th scope="row" colspan="3" class="px-3 text-left font-normal">Share of total</th>' +
+      BUCKETS.map(function (b) { return '<td class="px-3 text-right tabular-nums">' + (tot.total ? (tot[b] / tot.total * 100).toFixed(1).replace('.', ',') + '%' : '—') + '</td>'; }).join('') +
+      '<td class="px-3 text-right tabular-nums">100,0%</td><td class="px-3"></td></tr>';
+
+    $('range').textContent = (start + 1) + '–' + (start + slice.length) + ' of ' + rows.length + ' customers';
+    $('prev').disabled = S.page <= 1; $('next').disabled = S.page >= pages;
+  }
+
+  function renderChips() {
+    var chips = [];
+    if (S.q) chips.push(['q', 'Search: ' + S.q]);
+    if (S.status) chips.push(['status', 'Status: ' + { hold: 'Credit hold', overdue: 'Overdue', current: 'Current' }[S.status]]);
+    if (S.mgr) chips.push(['mgr', 'Manager: ' + S.mgr]);
+    if (S.asof !== DEFAULT_ASOF) chips.push(['asof', 'As of ' + fmtDate(S.asof)]);
+    if (S.small) chips.push(['small', 'Small balances shown']);
+    var box = $('chips');
+    box.hidden = !chips.length;
+    box.innerHTML = chips.map(function (c) {
+      return '<span class="inline-flex items-center gap-1 rounded-full border border-slate-300 bg-slate-50 pl-3 pr-1 h-7 text-xs">' + esc(c[1]) +
+        '<button type="button" data-chip="' + c[0] + '" class="h-5 w-5 rounded-full hover:bg-slate-200" aria-label="Remove filter ' + esc(c[1]) + '">×</button></span>';
+    }).join('') + (chips.length ? '<button type="button" id="clearAll" class="text-xs text-blue-700 hover:underline px-1">Clear all</button>' : '');
+  }
+
+  /* ---------- actions ---------- */
+  function clearAll() { S.q = ''; S.status = ''; S.mgr = ''; S.small = false; S.asof = DEFAULT_ASOF; S.preset = 'lastMonth'; S.page = 1; reload(); }
+  function setPreset(p) {
+    S.preset = p;
+    if (p === 'lastMonth') S.asof = DEFAULT_ASOF;
+    else if (p === 'twoMonths') S.asof = lastDayOfMonthsAgo(TODAY, 2);
+    else if (p === 'today') S.asof = TODAY;
+    S.page = 1; reload();
+  }
+  function reload() {
+    writeUrl();
+    ALL = compute(S.asof);
+    phase = forced === 'error' ? 'error' : 'ready';
+    render();
+  }
+  function update() { S.page = 1; writeUrl(); render(); }
+
+  function toast(msg) {
+    var t = $('toast'); t.textContent = msg; t.hidden = false;
+    clearTimeout(toast.t); toast.t = setTimeout(function () { t.hidden = true; }, 3500);
+  }
+
+  function exportCsv() {
+    var rows = filtered().rows;
+    if (!rows.length) { toast('Nothing to export: no customers match the current filters'); return; }
+    function cell(v) { v = String(v); return /[",\n;]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+    var head = ['Code', 'Customer', 'Account manager', 'Not yet due (VND)', '1-30 days (VND)', '31-60 days (VND)', '61-90 days (VND)', 'Over 90 days (VND)', 'Total (VND)', 'Status'];
+    var lines = [head.join(',')];
+    var t = [0, 0, 0, 0, 0, 0];
+    rows.forEach(function (r) {
+      var vals = [r.cur, r.b1, r.b2, r.b3, r.b4, r.total];
+      vals.forEach(function (v, i) { t[i] += v; });
+      lines.push([r.code, r.name, r.mgr].concat(vals, [{ hold: 'Credit hold', overdue: 'Overdue', current: 'Current' }[r.status]]).map(cell).join(','));
+    });
+    lines.push(['', 'Total', ''].concat(t, ['']).map(cell).join(','));
+    var blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    var a = document.createElement('a');
+    var name = 'ar-aging-' + S.asof + '.csv';
+    a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    toast('Exported ' + rows.length + ' customers to ' + name);
+  }
+
+  /* ---------- detail panel ---------- */
+  var lastFocus = null;
+  function openPanel(code) {
+    var r = ALL.filter(function (x) { return x.code === code; })[0]; if (!r) return;
+    lastFocus = document.activeElement;
+    $('panelTitle').textContent = r.name;
+    $('panelSub').innerHTML = esc(r.code) + ' · ' + esc(r.mgr) + ' · as of ' + fmtDate(S.asof) + ' · ' + badge(r.status) +
+      (r.hold ? '<br><span class="text-red-800">Over-90-days balance ' + fmtMoney(r.b4) + ' exceeds the ' + fmtMoney(HOLD_LIMIT) + ' limit.</span>' : '');
+    var inv = r.inv.slice().sort(function (a, b) { return b.days - a.days; });
+    var names = { cur: 'Not yet due', b1: '1–30 days', b2: '31–60 days', b3: '61–90 days', b4: 'Over 90 days' };
+    $('invBody').innerHTML = inv.map(function (i) {
+      var txt = i.days > 0 ? 'Overdue ' + i.days + ' days · ' + names[i.bucket] : 'Not yet due · in ' + (-i.days) + ' days';
+      return '<tr class="h-10 border-b border-slate-100"><td class="px-3 tabular-nums">' + esc(i.no) + '</td><td class="px-3 tabular-nums">' + fmtDate(i.due) + '</td><td class="px-3 ' + (i.days > 90 ? 'text-red-800 font-medium' : '') + '">' + txt + '</td><td class="px-3 text-right tabular-nums">' + fmtTot(i.amount) + '</td></tr>';
+    }).join('');
+    $('invFoot').innerHTML = '<tr class="h-10 border-t-2 border-slate-300 bg-slate-50 font-medium"><th scope="row" colspan="3" class="px-3 text-left font-medium">Total · ' + inv.length + ' invoices</th><td class="px-3 text-right tabular-nums">' + fmtTot(r.total) + '</td></tr>';
+    show('overlay', true); show('panel', true); $('panelClose').focus();
+  }
+  function closePanel() { show('overlay', false); show('panel', false); if (lastFocus && lastFocus.focus) lastFocus.focus(); }
+
+  /* ---------- wiring ---------- */
+  function init() {
+    readUrl();
+    buildHead();
+    $('mgr').innerHTML = '<option value="">All managers</option>' + MGRS.map(function (m) { return '<option>' + esc(m) + '</option>'; }).join('');
+
+    $('preset').addEventListener('change', function (e) { if (e.target.value === 'custom') { S.preset = 'custom'; $('asof').focus(); } else setPreset(e.target.value); });
+    $('asof').addEventListener('change', function (e) {
+      var v = e.target.value;
+      if (!v || v > TODAY) { toast('Choose an as-of date that is not in the future'); e.target.value = S.asof; return; }
+      S.asof = v; S.preset = v === DEFAULT_ASOF ? 'lastMonth' : v === lastDayOfMonthsAgo(TODAY, 2) ? 'twoMonths' : v === TODAY ? 'today' : 'custom';
+      S.page = 1; reload();
+    });
+    var qt; $('q').addEventListener('input', function (e) { clearTimeout(qt); qt = setTimeout(function () { S.q = e.target.value; update(); }, 150); });
+    $('status').addEventListener('change', function (e) { S.status = e.target.value; update(); });
+    $('mgr').addEventListener('change', function (e) { S.mgr = e.target.value; update(); });
+    $('small').addEventListener('change', function (e) { S.small = e.target.checked; update(); });
+    $('size').addEventListener('change', function (e) { S.size = parseInt(e.target.value, 10); update(); });
+    $('prev').addEventListener('click', function () { S.page--; writeUrl(); render(); });
+    $('next').addEventListener('click', function () { S.page++; writeUrl(); render(); });
+    $('btnExport').addEventListener('click', exportCsv);
+    $('btnPrint').addEventListener('click', function () { window.print(); });
+    $('btnRetry').addEventListener('click', function () {
+      forced = ''; var p = new URLSearchParams(location.search); p.delete('state');
+      try { history.replaceState(null, '', location.pathname + (p.toString() ? '?' + p : '')); } catch (e) {}
+      phase = 'loading'; render(); setTimeout(reload, 500);
+    });
+    $('headRow').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-sort]'); if (!b) return;
+      var k = b.getAttribute('data-sort');
+      if (S.sort === k) S.dir = S.dir === 'asc' ? 'desc' : 'asc';
+      else { S.sort = k; S.dir = (k === 'name' || k === 'code' || k === 'mgr' || k === 'status') ? 'asc' : 'desc'; }
+      S.page = 1; writeUrl(); render();
+    });
+    $('chips').addEventListener('click', function (e) {
+      if (e.target.id === 'clearAll') { clearAll(); return; }
+      var c = e.target.getAttribute('data-chip'); if (!c) return;
+      if (c === 'q') S.q = ''; else if (c === 'status') S.status = ''; else if (c === 'mgr') S.mgr = '';
+      else if (c === 'small') S.small = false; else if (c === 'asof') { S.asof = DEFAULT_ASOF; S.preset = 'lastMonth'; S.page = 1; reload(); return; }
+      update();
+    });
+    $('body').addEventListener('click', function (e) { var b = e.target.closest('[data-open]'); if (b) openPanel(b.getAttribute('data-open')); });
+    $('panelClose').addEventListener('click', closePanel);
+    $('overlay').addEventListener('click', closePanel);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('panel').hidden) closePanel(); });
+
+    if (forced === 'loading') { phase = 'loading'; render(); return; }
+    phase = 'loading'; render();
+    setTimeout(function () {
+      ALL = forced === 'empty' ? [] : compute(S.asof);
+      phase = forced === 'error' ? 'error' : 'ready';
+      render();
+    }, forced ? 150 : 500);
+  }
+  init();
+})();
+</script>
+</body>
+</html>

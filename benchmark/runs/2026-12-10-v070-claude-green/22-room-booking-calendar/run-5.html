@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Room bookings</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  [hidden]{display:none !important}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#0f172a;background:#fff}
+  .tnum{font-variant-numeric:tabular-nums}
+  dialog{padding:0;border:0;color:#0f172a}
+  dialog::backdrop{background:rgba(15,23,42,.4)}
+  dialog.panel{margin:0 0 0 auto;height:100vh;max-height:100vh;width:min(28rem,100vw)}
+  .slot:focus-visible,button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,h2:focus-visible{outline:2px solid #1d4ed8;outline-offset:1px}
+  .slot:hover{background:#eff6ff}
+  @keyframes pulse2{50%{opacity:.5}} .sk{animation:pulse2 1.4s infinite;background:#e2e8f0;border-radius:4px}
+  .stripe{background-image:repeating-linear-gradient(135deg,#f8fafc 0 6px,#f1f5f9 6px 12px)}
+</style>
+</head>
+<body class="text-sm">
+<div class="flex min-h-screen">
+  <aside class="hidden md:flex w-56 shrink-0 flex-col border-r border-slate-200 bg-slate-50" aria-label="Primary">
+    <div class="h-14 flex items-center px-4 border-b border-slate-200 font-semibold">Harbour &amp; Co. Workplace</div>
+    <nav class="p-2 space-y-0.5">
+      <a href="#" aria-current="page" class="flex items-center h-8 px-3 rounded bg-blue-50 text-blue-800 font-medium">Room bookings</a>
+      <a href="#" class="flex items-center h-8 px-3 rounded text-slate-700 hover:bg-slate-100">My bookings</a>
+      <a href="#" class="flex items-center h-8 px-3 rounded text-slate-700 hover:bg-slate-100">Rooms</a>
+      <a href="#" class="flex items-center h-8 px-3 rounded text-slate-700 hover:bg-slate-100">Desks</a>
+      <a href="#" class="flex items-center h-8 px-3 rounded text-slate-700 hover:bg-slate-100">Visitors</a>
+      <a href="#" class="flex items-center h-8 px-3 rounded text-slate-700 hover:bg-slate-100">Settings</a>
+    </nav>
+    <div class="mt-auto p-4 border-t border-slate-200 text-xs text-slate-600">Signed in as<br><span class="font-medium text-slate-900">Mai Anh Tran</span> · Staff</div>
+  </aside>
+
+  <main class="flex-1 min-w-0">
+    <div class="px-4 md:px-6 pt-4 pb-6 max-w-full">
+      <nav aria-label="Breadcrumb" class="text-xs text-slate-600 mb-1"><a href="#" class="hover:underline">Workplace</a> / <span>Room bookings</span></nav>
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div>
+          <h1 class="text-xl font-semibold">Room bookings</h1>
+          <p class="text-slate-600">London office · bookable 08:00–20:00, Monday to Friday</p>
+        </div>
+        <button id="bookBtn" class="h-8 px-3 rounded bg-blue-700 text-white font-medium hover:bg-blue-800 inline-flex items-center gap-1.5" data-act="book">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Book a room
+        </button>
+      </div>
+
+      <!-- toolbar -->
+      <div class="flex flex-wrap items-center gap-2 mb-2">
+        <button class="h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50 font-medium" data-act="today">Today</button>
+        <div class="inline-flex gap-1">
+          <button class="h-8 w-8 rounded border border-slate-300 bg-white hover:bg-slate-50 inline-flex items-center justify-center" data-act="prev" id="prevBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+          <button class="h-8 w-8 rounded border border-slate-300 bg-white hover:bg-slate-50 inline-flex items-center justify-center" data-act="next" id="nextBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6 6"/><path d="m9 6 6 6-6 6"/></svg></button>
+        </div>
+        <h2 id="range" tabindex="-1" class="text-base font-semibold mr-2"></h2>
+        <div class="inline-flex rounded border border-slate-300 bg-white overflow-hidden ml-auto" role="group" aria-label="View">
+          <button class="h-8 px-3 border-r border-slate-300" data-view="day" aria-pressed="false">Day</button>
+          <button class="h-8 px-3 border-r border-slate-300" data-view="week" aria-pressed="false">Week</button>
+          <button class="h-8 px-3" data-view="list" aria-pressed="false">List</button>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 mb-2">
+        <label class="sr-only" for="q">Search rooms</label>
+        <input id="q" type="search" placeholder="Search rooms" class="h-8 w-48 rounded border border-slate-300 px-2 bg-white">
+        <label class="sr-only" for="floor">Floor</label>
+        <select id="floor" class="h-8 rounded border border-slate-300 px-2 bg-white"><option value="">All floors</option><option value="1">Floor 1</option><option value="2">Floor 2</option><option value="3">Floor 3</option></select>
+        <label class="sr-only" for="cap">Minimum seats</label>
+        <select id="cap" class="h-8 rounded border border-slate-300 px-2 bg-white"><option value="">Any size</option><option value="6">6+ seats</option><option value="10">10+ seats</option><option value="16">16+ seats</option></select>
+        <div id="chips" class="flex flex-wrap items-center gap-1.5"></div>
+      </div>
+      <p id="summary" class="text-slate-600 mb-2 tnum" aria-live="polite"></p>
+
+      <div id="body"></div>
+
+      <div id="legend" class="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-xs text-slate-700" aria-label="Legend">
+        <span class="inline-flex items-center gap-1.5"><span class="inline-block w-4 h-3 border border-blue-700 bg-blue-100"></span>Confirmed</span>
+        <span class="inline-flex items-center gap-1.5"><span class="inline-block w-4 h-3 border border-dashed border-slate-600 bg-white"></span>Pending approval (labelled “Pending”)</span>
+        <span class="inline-flex items-center gap-1.5"><span class="inline-block w-4 h-3 border border-slate-200 stripe"></span>Closed or past</span>
+        <span class="inline-flex items-center gap-1.5"><span class="inline-block w-0.5 h-3 bg-red-700"></span>Current time</span>
+        <span class="inline-flex items-center gap-1.5"><span class="inline-block w-4 h-3 border border-slate-200 bg-white"></span>Free (select to book)</span>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div id="live" role="status" class="sr-only"></div>
+<div id="toasts" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2" role="status" aria-live="polite"></div>
+
+<!-- booking dialog -->
+<dialog id="bookDlg" class="rounded-lg w-[min(32rem,calc(100vw-1rem))] max-h-[92vh] overflow-hidden" aria-labelledby="bookTitle">
+  <form id="bookForm" novalidate class="flex flex-col max-h-[92vh]">
+    <div class="px-5 py-4 border-b border-slate-200"><h2 id="bookTitle" class="text-lg font-semibold">Book a room</h2><p class="text-slate-600">Booking as Mai Anh Tran. Fields marked * are required.</p></div>
+    <div class="px-5 py-4 overflow-y-auto space-y-4">
+      <div id="errSummary" role="alert" hidden class="rounded border border-red-300 bg-red-50 p-3 text-red-800"></div>
+      <div><label class="block font-medium mb-1" for="f-title">Meeting title *</label><input id="f-title" name="title" maxlength="80" class="h-8 w-full rounded border border-slate-300 px-2" aria-describedby="e-title"><p id="e-title" class="text-red-700 mt-1" hidden></p></div>
+      <div><label class="block font-medium mb-1" for="f-room">Room *</label><select id="f-room" name="room" class="h-8 w-full rounded border border-slate-300 px-2 bg-white" aria-describedby="e-room h-room"></select><p id="h-room" class="text-slate-600 mt-1"></p><p id="e-room" class="text-red-700 mt-1" hidden></p></div>
+      <div><label class="block font-medium mb-1" for="f-date">Date *</label><input id="f-date" name="date" type="date" class="h-8 rounded border border-slate-300 px-2" aria-describedby="e-date"><p id="e-date" class="text-red-700 mt-1" hidden></p></div>
+      <div class="flex gap-3">
+        <div><label class="block font-medium mb-1" for="f-start">Start *</label><select id="f-start" name="start" class="h-8 rounded border border-slate-300 px-2 bg-white"></select></div>
+        <div><label class="block font-medium mb-1" for="f-end">End *</label><select id="f-end" name="end" class="h-8 rounded border border-slate-300 px-2 bg-white" aria-describedby="e-time"></select></div>
+      </div>
+      <p id="e-time" class="text-red-700 -mt-2" hidden></p>
+      <div><label class="block font-medium mb-1" for="f-att">Attendees *</label><input id="f-att" name="att" type="number" min="1" max="40" value="4" class="h-8 w-24 rounded border border-slate-300 px-2 tnum text-right" aria-describedby="e-att"><p id="e-att" class="text-red-700 mt-1" hidden></p></div>
+      <div><label class="block font-medium mb-1" for="f-notes">Notes <span class="font-normal text-slate-600">(optional)</span></label><textarea id="f-notes" rows="2" maxlength="200" class="w-full rounded border border-slate-300 px-2 py-1"></textarea></div>
+    </div>
+    <div class="sticky bottom-0 border-t border-slate-200 bg-white px-5 py-3 flex items-center gap-3">
+      <span id="dirtyMsg" class="text-slate-700 mr-auto" hidden>Unsaved changes</span>
+      <button type="button" id="bookCancel" class="h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50 ml-auto">Cancel</button>
+      <button type="submit" id="bookSave" class="h-8 px-3 rounded bg-blue-700 text-white font-medium hover:bg-blue-800 inline-flex items-center gap-2"><svg id="bookSpin" hidden class="animate-spin" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9"/></svg><span id="bookSaveTxt">Book room</span></button>
+    </div>
+  </form>
+</dialog>
+
+<!-- detail panel -->
+<dialog id="detailDlg" class="panel bg-white border-l border-slate-200" aria-labelledby="dTitle">
+  <div class="flex flex-col h-full">
+    <div class="px-5 py-4 border-b border-slate-200 flex items-start justify-between gap-3">
+      <div class="min-w-0"><h2 id="dTitle" class="text-lg font-semibold break-words"></h2><div id="dBadge" class="mt-1"></div></div>
+      <button class="h-8 w-8 rounded border border-slate-300 inline-flex items-center justify-center shrink-0" data-act="closeDetail" aria-label="Close details"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <dl id="dBody" class="px-5 py-4 grid grid-cols-[7rem_1fr] gap-y-3 gap-x-3 overflow-y-auto"></dl>
+    <div class="mt-auto border-t border-slate-200 px-5 py-3 flex flex-wrap items-center gap-3">
+      <p id="dWhy" class="text-slate-700 basis-full" hidden></p>
+      <button class="h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50 ml-auto" data-act="closeDetail">Close</button>
+      <button id="dCancel" class="h-8 px-3 rounded border border-red-700 text-red-700 bg-white hover:bg-red-50 disabled:border-slate-300 disabled:text-slate-500 disabled:hover:bg-white" data-act="cancelBooking">Cancel booking</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- confirm -->
+<dialog id="confirmDlg" class="rounded-lg w-[min(28rem,calc(100vw-1rem))]" aria-labelledby="cTitle" aria-describedby="cBody">
+  <div class="p-5"><h2 id="cTitle" class="text-lg font-semibold"></h2><p id="cBody" class="text-slate-700 mt-2"></p></div>
+  <div class="px-5 py-3 border-t border-slate-200 flex justify-end gap-3">
+    <button id="cNo" class="h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50" autofocus></button>
+    <button id="cYes" class="h-8 px-3 rounded bg-red-700 text-white font-medium hover:bg-red-800"></button>
+  </div>
+</dialog>
+
+<script>
+(() => {
+'use strict';
+const ME = 'Mai Anh Tran';
+const NOW = new Date(2026, 11, 9, 11, 20);          // mock "now": Wed 09/12/2026 11:20
+const pad = n => String(n).padStart(2, '0');
+const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const addDays = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return iso(d); };
+const TODAY = iso(NOW), NOWMIN = NOW.getHours() * 60 + NOW.getMinutes();
+const WD = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'], WDL = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const MON = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const wdIdx = s => (parse(s).getDay() + 6) % 7;                 // weeks start on Monday (en-GB)
+const weekStart = s => addDays(s, -wdIdx(s));
+const fmtDate = s => { const d = parse(s); return `${WD[wdIdx(s)]} ${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`; };
+const shortDay = s => { const d = parse(s); return `${WD[wdIdx(s)]} ${d.getDate()} ${MON[d.getMonth()].slice(0, 3)}`; };
+const mins = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+const hm = m => `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const D0 = 8 * 60, D1 = 20 * 60, NS = 24;
+const HOLIDAYS = { '2026-12-25': 'Christmas Day', '2026-12-28': 'Boxing Day (substitute)' };
+const closedReason = s => wdIdx(s) >= 5 ? 'Weekend' : (HOLIDAYS[s] || '');
+const shortName = n => n === ME ? 'You' : n.split(' ')[0] + ' ' + n.split(' ').slice(-1)[0][0] + '.';
+
+const ROOMS = [
+  { id: 'boardroom', name: 'Boardroom', floor: 3, seats: 16, eq: 'Video, whiteboard', approval: true },
+  { id: 'atlas', name: 'Atlas', floor: 3, seats: 10, eq: 'Video, whiteboard' },
+  { id: 'birch', name: 'Birch', floor: 2, seats: 8, eq: 'Video' },
+  { id: 'cedar', name: 'Cedar', floor: 2, seats: 6, eq: 'Whiteboard' },
+  { id: 'delta', name: 'Delta focus', floor: 2, seats: 4, eq: 'Screen' },
+  { id: 'everest', name: 'Everest training', floor: 1, seats: 24, eq: 'Projector, video', approval: true },
+  { id: 'fjord', name: 'Fjord', floor: 1, seats: 6, eq: 'Video' },
+  { id: 'huddle', name: 'Huddle', floor: 1, seats: 4, eq: 'Screen' },
+];
+const roomBy = id => ROOMS.find(r => r.id === id);
+// [day offset from today, room, start, end, title, organiser, attendees, status]
+const SEED = [
+  [-8,'atlas','09:00','10:00','Quarterly planning','Daniel Okafor',9,'Confirmed'],[-7,'cedar','14:00','15:00','Design crit','Priya Nair',5,'Confirmed'],
+  [-6,'boardroom','10:00','12:00','Board pre-read','Sofia Marini',12,'Confirmed'],[-5,'birch','13:00','14:00','Support retro','Tom Becker',7,'Confirmed'],
+  [-2,'atlas','09:30','10:30','Sprint review','Priya Nair',8,'Confirmed'],[-2,'fjord','15:00','16:00','Vendor call','Carlos Vega',3,'Confirmed'],
+  [-1,'cedar','11:00','12:00','Hiring debrief','Hannah Weiss',5,'Confirmed'],[-1,'everest','09:00','17:00','New starter induction','Hannah Weiss',18,'Confirmed'],
+  [0,'boardroom','09:00','10:30','Leadership sync','Daniel Okafor',11,'Confirmed'],[0,'boardroom','14:00','16:00','Investor update rehearsal','Sofia Marini',8,'Pending'],
+  [0,'atlas','10:00','11:00','Sprint planning','Priya Nair',9,'Confirmed'],[0,'atlas','13:00','14:00','Roadmap workshop','Liam Chen',10,'Confirmed'],
+  [0,'birch','09:00','09:30','Stand-up','Tom Becker',7,'Confirmed'],[0,'birch','11:00','12:30','Customer interview prep','Mai Anh Tran',4,'Confirmed'],
+  [0,'cedar','10:30','11:30','1:1 – Liam / Sofia','Liam Chen',2,'Confirmed'],[0,'cedar','15:00','16:00','Brand review','Hannah Weiss',5,'Confirmed'],
+  [0,'delta','08:30','09:30','Candidate call','Carlos Vega',2,'Confirmed'],[0,'delta','12:00','13:00','Focus: budget model','Tom Becker',1,'Confirmed'],
+  [0,'everest','13:00','17:00','Security awareness training','Hannah Weiss',20,'Confirmed'],[0,'fjord','11:00','12:00','Partner check-in','Daniel Okafor',4,'Confirmed'],
+  [0,'fjord','16:00','17:00','Q4 invoicing sync','Mai Anh Tran',3,'Confirmed'],[0,'huddle','09:30','10:00','Ops huddle','Tom Becker',4,'Confirmed'],
+  [0,'huddle','14:30','15:30','Onboarding buddy chat','Priya Nair',2,'Confirmed'],
+  [1,'atlas','09:00','10:00','Product demo','Liam Chen',10,'Confirmed'],[1,'boardroom','11:00','12:30','Budget review','Sofia Marini',9,'Pending'],
+  [1,'birch','14:00','15:00','Team retrospective','Tom Becker',8,'Confirmed'],[1,'cedar','09:00','10:00','Weekly 1:1','Mai Anh Tran',2,'Confirmed'],
+  [1,'delta','15:00','16:00','Interview – designer','Carlos Vega',3,'Confirmed'],[1,'fjord','10:00','11:30','Contract negotiation','Daniel Okafor',5,'Confirmed'],
+  [2,'atlas','14:00','16:00','All-hands rehearsal','Hannah Weiss',10,'Confirmed'],[2,'birch','10:00','11:00','Release go/no-go','Priya Nair',8,'Confirmed'],
+  [2,'cedar','13:00','14:00','Lunch & learn','Liam Chen',6,'Confirmed'],[2,'everest','10:00','12:00','Holiday party planning','Hannah Weiss',14,'Pending'],
+  [5,'boardroom','10:00','12:00','Strategy offsite prep','Daniel Okafor',14,'Confirmed'],[5,'atlas','09:00','09:30','Monday kick-off','Priya Nair',9,'Confirmed'],
+  [5,'birch','13:00','15:00','Quarterly OKR review','Sofia Marini',8,'Confirmed'],[5,'delta','09:00','10:00','Focus: roadmap','Tom Becker',1,'Confirmed'],
+  [6,'cedar','10:00','11:00','Candidate debrief','Carlos Vega',4,'Confirmed'],[6,'fjord','14:00','15:00','Design handoff','Mai Anh Tran',5,'Confirmed'],
+  [7,'atlas','10:00','12:00','Customer advisory board','Liam Chen',10,'Confirmed'],[7,'boardroom','13:00','15:00','Audit walkthrough','Sofia Marini',10,'Pending'],
+  [8,'everest','09:00','13:00','Manager training','Hannah Weiss',22,'Confirmed'],[8,'huddle','11:00','11:30','Quick sync','Tom Becker',3,'Confirmed'],
+  [9,'birch','15:00','16:00','Year-end wrap-up','Priya Nair',8,'Confirmed'],[9,'cedar','10:00','11:00','Team coffee chat','Mai Anh Tran',6,'Confirmed'],
+];
+let seq = 1000;
+let BOOKINGS = SEED.map(r => ({ id: 'BK-' + (seq++), date: addDays(TODAY, r[0]), room: r[1], start: mins(r[2]), end: mins(r[3]), title: r[4], org: r[5], att: r[6], status: r[7], notes: '', changed: `${r[5]} · ${fmtDate(addDays(TODAY, r[0] - 3))} 14:05` }));
+
+// ---------- state ----------
+const qs = new URLSearchParams(location.search);
+const S = { view: ['day','week','list'].includes(qs.get('view')) ? qs.get('view') : 'day', date: /^\d{4}-\d{2}-\d{2}$/.test(qs.get('date') || '') ? qs.get('date') : TODAY,
+  q: qs.get('q') || '', floor: qs.get('floor') || '', cap: qs.get('cap') || '', page: 1, per: 10, mock: qs.get('state') || '', loading: true, dirty: false };
+const $ = id => document.getElementById(id);
+const live = m => { $('live').textContent = ''; setTimeout(() => $('live').textContent = m, 30); };
+const toast = m => { const t = document.createElement('div'); t.className = 'bg-slate-900 text-white rounded-md px-4 py-2.5 shadow-lg max-w-xs'; t.textContent = m; $('toasts').appendChild(t); setTimeout(() => t.remove(), 5000); };
+function syncUrl() {
+  const p = new URLSearchParams(); p.set('view', S.view); p.set('date', S.date);
+  if (S.q) p.set('q', S.q); if (S.floor) p.set('floor', S.floor); if (S.cap) p.set('cap', S.cap); if (S.mock) p.set('state', S.mock);
+  try { history.replaceState(null, '', '?' + p); } catch (e) {}
+}
+const rooms = () => ROOMS.filter(r => (!S.q || r.name.toLowerCase().includes(S.q.toLowerCase())) && (!S.floor || r.floor == S.floor) && (!S.cap || r.seats >= +S.cap));
+const bookingsOn = (room, date) => BOOKINGS.filter(b => b.room === room && b.date === date).sort((a, b) => a.start - b.start);
+const bookingLabel = b => `${b.title}, ${roomBy(b.room).name}, ${fmtDate(b.date)}, ${hm(b.start)} to ${hm(b.end)}, organised by ${b.org}, ${b.status.toLowerCase()}`;
+const badge = st => st === 'Pending'
+  ? '<span class="inline-flex items-center rounded-full border border-blue-200 bg-blue-50 px-2 text-xs font-medium text-blue-800 h-5">Pending approval</span>'
+  : '<span class="inline-flex items-center rounded-full border border-green-200 bg-green-50 px-2 text-xs font-medium text-green-800 h-5">Confirmed</span>';
+
+// ---------- toolbar ----------
+function rangeText() {
+  const d = parse(S.date);
+  if (S.view === 'day') return `${WDL[wdIdx(S.date)]} ${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}`;
+  const a = parse(weekStart(S.date)), b = parse(addDays(weekStart(S.date), 6));
+  return a.getMonth() === b.getMonth() ? `${a.getDate()}–${b.getDate()} ${MON[b.getMonth()]} ${b.getFullYear()}` : `${a.getDate()} ${MON[a.getMonth()]} – ${b.getDate()} ${MON[b.getMonth()]} ${b.getFullYear()}`;
+}
+function chrome() {
+  const unit = S.view === 'day' ? 'day' : 'week';
+  $('prevBtn').setAttribute('aria-label', 'Previous ' + unit); $('nextBtn').setAttribute('aria-label', 'Next ' + unit);
+  const inRange = S.view === 'day' ? S.date === TODAY : weekStart(S.date) === weekStart(TODAY);
+  $('range').innerHTML = esc(rangeText()) + (S.view === 'day' && S.date === TODAY ? ' <span class="ml-1 align-middle inline-flex items-center rounded-full bg-blue-700 text-white text-xs font-medium px-2 h-5">Today</span>' : '');
+  document.querySelectorAll('[data-view]').forEach(b => { const on = b.dataset.view === S.view; b.setAttribute('aria-pressed', on); b.className = 'h-8 px-3 ' + (b.dataset.view !== 'list' ? 'border-r border-slate-300 ' : '') + (on ? 'bg-blue-50 text-blue-800 font-medium' : 'bg-white hover:bg-slate-50'); });
+  if ($('q').value !== S.q) $('q').value = S.q; $('floor').value = S.floor; $('cap').value = S.cap;
+  const chips = [];
+  if (S.q) chips.push(['q', `Name: “${S.q}”`]); if (S.floor) chips.push(['floor', `Floor ${S.floor}`]); if (S.cap) chips.push(['cap', `${S.cap}+ seats`]);
+  $('chips').innerHTML = chips.map(c => `<span class="inline-flex items-center gap-1 h-6 rounded-full border border-slate-300 bg-slate-50 pl-2 pr-1 text-xs text-slate-800">${esc(c[1])}<button class="h-5 w-5 rounded-full hover:bg-slate-200 inline-flex items-center justify-center" data-chip="${c[0]}" aria-label="Remove filter ${esc(c[1])}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></span>`).join('') +
+    (chips.length ? '<button class="h-6 px-1 text-xs text-blue-700 underline" data-act="clearFilters">Clear all</button>' : '');
+  $('legend').hidden = S.view === 'list';
+}
+
+// ---------- body ----------
+function skeleton() {
+  return `<div class="border border-slate-200 rounded-md p-3 space-y-3" aria-busy="true" aria-label="Loading bookings"><span class="sr-only">Loading bookings…</span>${Array.from({ length: 7 }, () => '<div class="flex gap-3"><div class="sk h-10 w-40"></div><div class="sk h-10 flex-1"></div></div>').join('')}</div>`;
+}
+function emptyState(kind) {
+  if (kind === 'error') return `<div role="alert" class="border border-red-200 bg-red-50 rounded-md p-6 text-center"><p class="font-medium text-red-800">Bookings could not be loaded</p><p class="text-slate-700 mt-1">The booking service did not respond. Nothing has been changed.</p><button class="mt-3 h-8 px-3 rounded bg-blue-700 text-white font-medium hover:bg-blue-800" data-act="retry">Retry</button></div>`;
+  if (kind === 'empty') return `<div class="border border-slate-200 rounded-md p-10 text-center"><p class="font-medium">No bookings yet</p><p class="text-slate-600 mt-1">Rooms booked by staff will appear here, by day and by week.</p><button class="mt-3 h-8 px-3 rounded bg-blue-700 text-white font-medium hover:bg-blue-800" data-act="book">Book a room</button></div>`;
+  return `<div class="border border-slate-200 rounded-md p-10 text-center"><p class="font-medium">No rooms match these filters</p><p class="text-slate-600 mt-1">Try a different name, floor or size.</p><button class="mt-3 h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50" data-act="clearFilters">Clear filters</button></div>`;
+}
+const iconPlus = '';
+function dayView(rs) {
+  const date = S.date, closed = closedReason(date), past = date < TODAY;
+  const ticks = Array.from({ length: 12 }, (_, i) => `<div class="border-l border-slate-200 px-1 py-1 text-xs text-slate-700 tnum" style="grid-column:span 2">${hm(D0 + i * 60)}</div>`).join('');
+  let h = `<div class="border border-slate-200 rounded-md overflow-x-auto"><div role="grid" aria-label="Rooms by time, ${fmtDate(date)}" id="grid" style="min-width:1560px">`;
+  if (closed) h += `<div class="px-3 py-2 bg-slate-50 border-b border-slate-200 text-slate-800 font-medium">Office closed · ${esc(closed)}. Rooms cannot be booked on this day.</div>`;
+  h += `<div role="row" class="flex border-b border-slate-200 bg-slate-50"><div role="columnheader" class="w-44 shrink-0 sticky left-0 z-20 bg-slate-50 border-r border-slate-200 px-3 py-1 text-xs font-medium text-slate-700 flex items-end">Room</div><div class="flex-1 grid" style="grid-template-columns:repeat(12,minmax(0,1fr))">${ticks}</div></div>`;
+  rs.forEach((r, ri) => {
+    const bs = bookingsOn(r.id, date), occ = new Set();
+    bs.forEach(b => { for (let c = Math.max(0, (b.start - D0) / 30); c < Math.min(NS, (b.end - D0) / 30); c++) occ.add(c); });
+    let cells = '';
+    for (let c = 0; c < NS; c++) {
+      const s = D0 + c * 30, border = c % 2 === 0 ? 'border-l border-slate-200' : 'border-l border-slate-100';
+      if (occ.has(c)) { cells += `<div class="${border}"></div>`; continue; }
+      const isPast = closed || past || (date === TODAY && s + 30 <= NOWMIN);
+      if (isPast) { cells += `<div class="${border} stripe"></div>`; continue; }
+      cells += `<button type="button" class="slot ${border} h-14 text-xs text-slate-600 bg-white" data-slot data-r="${ri}" data-c="${c}" data-room="${r.id}" data-start="${s}" aria-label="Free, ${fmtDate(date)}, ${hm(s)}–${hm(s + 30)}, ${esc(r.name)}"><span aria-hidden="true">Free</span></button>`;
+    }
+    const bars = bs.map(b => {
+      const l = (Math.max(b.start, D0) - D0) / (D1 - D0) * 100, w = (Math.min(b.end, D1) - Math.max(b.start, D0)) / (D1 - D0) * 100, pend = b.status === 'Pending';
+      return `<button type="button" class="absolute top-1 bottom-1 z-10 overflow-hidden rounded border px-1.5 text-left text-xs leading-tight ${pend ? 'border-dashed border-slate-600 bg-white text-slate-900' : 'border-blue-700 bg-blue-100 text-blue-900'}" style="left:calc(${l}% + 1px);width:calc(${w}% - 2px)" data-booking="${b.id}" aria-label="${esc(bookingLabel(b))}" title="${esc(b.title)} · ${hm(b.start)}–${hm(b.end)}"><span class="block truncate font-medium">${pend ? 'Pending · ' : ''}${esc(b.title)}</span><span class="block truncate tnum">${hm(b.start)}–${hm(b.end)} · ${esc(shortName(b.org))}</span></button>`;
+    }).join('');
+    const nowLine = date === TODAY && NOWMIN > D0 && NOWMIN < D1 ? `<div class="absolute top-0 bottom-0 w-0.5 bg-red-700 z-10 pointer-events-none" style="left:${(NOWMIN - D0) / (D1 - D0) * 100}%"></div>` : '';
+    h += `<div role="row" class="flex border-b border-slate-200 last:border-b-0"><div role="rowheader" class="w-44 shrink-0 sticky left-0 z-20 bg-white border-r border-slate-200 px-3 flex flex-col justify-center h-14"><span class="font-medium truncate">${esc(r.name)}</span><span class="text-xs text-slate-600">Floor ${r.floor} · ${r.seats} seats${r.approval ? ' · Approval' : ''}</span></div><div class="flex-1 relative"><div class="grid" style="grid-template-columns:repeat(${NS},minmax(0,1fr))">${cells}</div>${bars}${nowLine}</div></div>`;
+  });
+  return h + '</div></div>';
+}
+function freeHours(room, date) { const b = bookingsOn(room, date).reduce((a, x) => a + Math.max(0, Math.min(x.end, D1) - Math.max(x.start, D0)), 0); return (D1 - D0 - b) / 60; }
+function weekView(rs) {
+  const ws = weekStart(S.date), days = Array.from({ length: 7 }, (_, i) => addDays(ws, i));
+  let h = `<div class="border border-slate-200 rounded-md overflow-x-auto"><div role="table" aria-label="Rooms by day, week of ${fmtDate(ws)}" class="grid" style="grid-template-columns:11rem repeat(7,minmax(8.5rem,1fr));min-width:1100px"><div role="row" class="contents"><div role="columnheader" class="sticky left-0 z-20 bg-slate-50 border-b border-r border-slate-200 px-3 py-2 text-xs font-medium text-slate-700">Room</div>`;
+  days.forEach(d => {
+    const n = BOOKINGS.filter(b => b.date === d && rs.some(r => r.id === b.room)).length, cl = closedReason(d);
+    h += `<div role="columnheader" class="border-b border-r border-slate-200 last:border-r-0 px-2 py-1.5 ${cl ? 'bg-slate-100' : 'bg-slate-50'}"><button class="text-left w-full rounded hover:bg-white px-1" data-day="${d}" ${d === TODAY ? 'aria-current="date"' : ''} aria-label="Open day view for ${fmtDate(d)}"><span class="flex items-center gap-1.5 font-medium">${shortDay(d)}${d === TODAY ? '<span class="inline-flex items-center rounded-full bg-blue-700 text-white text-xs px-2 h-5">Today</span>' : ''}</span><span class="block text-xs text-slate-700 tnum">${cl ? esc(cl) : `${n} booking${n === 1 ? '' : 's'}`}</span></button></div>`;
+  });
+  h += '</div>';
+  rs.forEach(r => {
+    h += `<div role="row" class="contents"><div role="rowheader" class="sticky left-0 z-20 bg-white border-b border-r border-slate-200 px-3 py-2 flex flex-col justify-center"><span class="font-medium">${esc(r.name)}</span><span class="text-xs text-slate-600">Floor ${r.floor} · ${r.seats} seats</span></div>`;
+    days.forEach(d => {
+      const cl = closedReason(d), bs = bookingsOn(r.id, d), shown = bs.slice(0, 2), more = bs.length - shown.length, fh = freeHours(r.id, d);
+      h += `<div role="cell" class="border-b border-r border-slate-200 p-1.5 min-h-[7rem] flex flex-col gap-1 ${cl ? 'stripe' : 'bg-white'}">`;
+      if (cl) h += `<span class="text-xs text-slate-700">Closed</span>`;
+      else {
+        h += shown.map(b => `<button type="button" class="h-6 w-full truncate rounded border px-1.5 text-left text-xs tnum ${b.status === 'Pending' ? 'border-dashed border-slate-600 bg-white text-slate-900' : 'border-blue-700 bg-blue-100 text-blue-900'}" data-booking="${b.id}" aria-label="${esc(bookingLabel(b))}" title="${esc(b.title)}">${b.status === 'Pending' ? 'Pending · ' : ''}${hm(b.start)} ${esc(b.title)}</button>`).join('');
+        if (more > 0) h += `<button type="button" class="h-6 px-1.5 text-left text-xs text-blue-700 underline" data-day="${d}" aria-label="${more} more bookings for ${esc(r.name)}, ${fmtDate(d)}">+${more} more</button>`;
+        const free = d < TODAY ? '' : `<button type="button" class="mt-auto h-6 px-1.5 text-left text-xs ${fh === 0 ? 'text-slate-700' : 'text-slate-700 hover:underline'}" data-day="${d}" aria-label="${esc(r.name)}, ${fmtDate(d)}: ${fh === 0 ? 'fully booked' : fh + ' hours free'}. Open day view">${fh === 0 ? 'Fully booked' : `${fh % 1 ? fh.toFixed(1) : fh} h free`}</button>`;
+        h += free;
+      }
+      h += '</div>';
+    });
+    h += '</div>';
+  });
+  return h + '</div></div>';
+}
+function listView(rs) {
+  const from = S.view === 'list' ? weekStart(S.date) : S.date, to = addDays(from, 6), ids = new Set(rs.map(r => r.id));
+  const rows = BOOKINGS.filter(b => b.date >= from && b.date <= to && ids.has(b.room)).sort((a, b) => a.date.localeCompare(b.date) || a.start - b.start);
+  const pages = Math.max(1, Math.ceil(rows.length / S.per)); if (S.page > pages) S.page = pages;
+  const slice = rows.slice((S.page - 1) * S.per, S.page * S.per), a = rows.length ? (S.page - 1) * S.per + 1 : 0, b = (S.page - 1) * S.per + slice.length;
+  if (!rows.length) return `<div class="border border-slate-200 rounded-md p-10 text-center"><p class="font-medium">No bookings this week</p><p class="text-slate-600 mt-1">Every room is free from ${fmtDate(from)} to ${fmtDate(to)}.</p><button class="mt-3 h-8 px-3 rounded bg-blue-700 text-white font-medium hover:bg-blue-800" data-act="book">Book a room</button></div>`;
+  const td = 'px-3 h-10 whitespace-nowrap';
+  return `<div class="border border-slate-200 rounded-md overflow-x-auto"><table class="w-full text-left"><caption class="sr-only">Bookings, ${esc(rangeText())}</caption><thead class="bg-slate-50 border-b border-slate-200 text-slate-700"><tr><th class="${td} font-medium">Date</th><th class="${td} font-medium">Time</th><th class="${td} font-medium">Room</th><th class="${td} font-medium">Meeting</th><th class="${td} font-medium">Organiser</th><th class="${td} font-medium text-right">Attendees</th><th class="${td} font-medium">Status</th><th class="${td}"><span class="sr-only">Actions</span></th></tr></thead><tbody>` +
+    slice.map(x => `<tr class="border-b border-slate-100 last:border-0 hover:bg-slate-50"><td class="${td} tnum">${fmtDate(x.date)}${x.date === TODAY ? ' <span class="text-xs font-medium text-blue-800">Today</span>' : ''}</td><td class="${td} tnum">${hm(x.start)}–${hm(x.end)}</td><td class="${td}">${esc(roomBy(x.room).name)}</td><td class="${td} max-w-[16rem] truncate">${esc(x.title)}</td><td class="${td}">${esc(x.org)}</td><td class="${td} text-right tnum">${x.att}</td><td class="${td}">${badge(x.status)}</td><td class="${td} text-right"><button class="h-8 px-2 rounded border border-slate-300 bg-white hover:bg-slate-50" data-booking="${x.id}" aria-label="View booking ${esc(x.title)}, ${esc(roomBy(x.room).name)}, ${fmtDate(x.date)}">View</button></td></tr>`).join('') +
+    `</tbody></table></div><div class="flex flex-wrap items-center justify-between gap-3 mt-2 text-slate-700"><span class="tnum">${a}–${b} of ${rows.length}</span><div class="flex items-center gap-2"><label for="per">Rows per page</label><select id="per" class="h-8 rounded border border-slate-300 px-2 bg-white">${[10, 25].map(n => `<option ${n === S.per ? 'selected' : ''}>${n}</option>`).join('')}</select><button class="h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50 disabled:text-slate-500 disabled:hover:bg-white" data-act="pgPrev" ${S.page <= 1 ? 'disabled' : ''}>Previous</button><button class="h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50 disabled:text-slate-500 disabled:hover:bg-white" data-act="pgNext" ${S.page >= pages ? 'disabled' : ''}>Next</button></div></div>`;
+}
+function summary(rs) {
+  if (S.loading || S.mock === 'error' || S.mock === 'empty') return '';
+  if (S.view === 'day') {
+    const n = BOOKINGS.filter(b => b.date === S.date && rs.some(r => r.id === b.room)).length;
+    if (S.date === TODAY) { const free = rs.filter(r => !bookingsOn(r.id, TODAY).some(b => b.start <= NOWMIN && b.end > NOWMIN)).length; return `${rs.length} rooms · ${free} free now (${hm(NOWMIN)}) · ${n} bookings today`; }
+    return `${rs.length} rooms · ${n} booking${n === 1 ? '' : 's'} on ${fmtDate(S.date)}`;
+  }
+  const ws = weekStart(S.date), n = BOOKINGS.filter(b => b.date >= ws && b.date <= addDays(ws, 6) && rs.some(r => r.id === b.room)).length;
+  return `${rs.length} rooms · ${n} bookings this week`;
+}
+function render(focusRange) {
+  chrome(); syncUrl(); const rs = rooms();
+  $('summary').textContent = summary(rs);
+  let html;
+  if (S.loading || S.mock === 'loading') html = skeleton();
+  else if (S.mock === 'error') html = emptyState('error');
+  else if (S.mock === 'empty') html = emptyState('empty');
+  else if (!rs.length) html = emptyState('none');
+  else html = S.view === 'day' ? dayView(rs) : S.view === 'week' ? weekView(rs) : listView(rs);
+  $('body').innerHTML = html;
+  if (focusRange) { $('range').focus(); live(rangeText()); }
+}
+
+// ---------- booking dialog ----------
+const timeOpts = (a, b) => { let o = ''; for (let m = a; m <= b; m += 30) o += `<option value="${m}">${hm(m)}</option>`; return o; };
+let editErrors = {};
+function openBook(pre = {}) {
+  const f = $('bookForm'); f.reset(); editErrors = {};
+  $('f-room').innerHTML = ROOMS.map(r => `<option value="${r.id}">${esc(r.name)} · Floor ${r.floor} · ${r.seats} seats</option>`).join('');
+  $('f-start').innerHTML = timeOpts(D0, D1 - 30); $('f-end').innerHTML = timeOpts(D0 + 30, D1);
+  const date = pre.date || (S.date < TODAY || closedReason(S.date) ? TODAY : S.date);
+  let start = pre.start ?? 9 * 60, room = pre.room || (rooms()[0] || ROOMS[0]).id;
+  const nxt = BOOKINGS.filter(b => b.room === room && b.date === date && b.start >= start).map(b => b.start).sort((a, b) => a - b)[0];
+  $('f-room').value = room; $('f-date').value = date; $('f-date').min = TODAY; $('f-start').value = start;
+  $('f-end').value = Math.min(start + 60, nxt ?? D1, D1); $('f-att').value = 4; $('f-title').value = '';
+  S.dirty = false; showErrors(); roomHint(); dirtyUi();
+  $('bookDlg').showModal(); (pre.start != null ? $('f-title') : $('f-title')).focus();
+}
+function roomHint() { const r = roomBy($('f-room').value); $('h-room').textContent = `${r.name} seats ${r.seats}; ${r.eq}.` + (r.approval ? ' Bookings need Facilities approval and show as Pending until confirmed.' : ''); }
+function dirtyUi() { $('dirtyMsg').hidden = !S.dirty; }
+function validate() {
+  const e = {}, v = id => $(id).value.trim();
+  if (!v('f-title')) e.title = 'Enter a meeting title.';
+  const date = v('f-date'), st = +$('f-start').value, en = +$('f-end').value, room = roomBy($('f-room').value), att = +v('f-att');
+  if (!date) e.date = 'Choose a date.'; else if (date < TODAY) e.date = 'Choose today or a later date.'; else if (closedReason(date)) e.date = `The office is closed on ${fmtDate(date)} (${closedReason(date)}).`;
+  if (en <= st) e.time = 'End time must be after the start time.';
+  else if (date === TODAY && st < NOWMIN) e.time = `That start time has passed. It is ${hm(NOWMIN)} now.`;
+  else { const c = BOOKINGS.find(b => b.room === room.id && b.date === date && b.start < en && b.end > st); if (c) e.room = `${room.name} is already booked ${hm(c.start)}–${hm(c.end)} by ${c.org} (${c.title}). Choose another time or room.`; }
+  if (!(att >= 1)) e.att = 'Enter the number of attendees (at least 1).'; else if (att > room.seats) e.att = `${room.name} seats ${room.seats}. Reduce attendees or choose a larger room.`;
+  return e;
+}
+const fieldOf = { title: 'f-title', room: 'f-room', date: 'f-date', time: 'f-end', att: 'f-att' };
+function showErrors(focus) {
+  const e = editErrors, keys = Object.keys(e);
+  ['title', 'room', 'date', 'time', 'att'].forEach(k => { const p = $('e-' + k), inp = $(fieldOf[k]); p.hidden = !e[k]; p.textContent = e[k] || ''; if (e[k]) inp.setAttribute('aria-invalid', 'true'); else inp.removeAttribute('aria-invalid'); inp.classList.toggle('border-red-600', !!e[k]); });
+  const sum = $('errSummary');
+  if (keys.length >= 3) { sum.hidden = false; sum.innerHTML = `<p class="font-medium mb-1">${keys.length} problems to fix</p><ul class="list-disc pl-5">${keys.map(k => `<li><a class="underline" href="#${fieldOf[k]}" data-jump="${fieldOf[k]}">${esc(e[k])}</a></li>`).join('')}</ul>`; } else { sum.hidden = true; sum.innerHTML = ''; }
+  if (focus && keys.length) $(fieldOf[keys[0]]).focus();
+}
+async function closeBook() {
+  if (S.dirty && !(await ask('Discard this booking?', `The details you entered${$('f-title').value.trim() ? ' for “' + $('f-title').value.trim() + '”' : ''} will be lost.`, 'Keep editing', 'Discard'))) return;
+  S.dirty = false; $('bookDlg').close();
+}
+function ask(title, body, no, yes) {
+  return new Promise(res => {
+    $('cTitle').textContent = title; $('cBody').textContent = body; $('cNo').textContent = no; $('cYes').textContent = yes;
+    const dlg = $('confirmDlg'), done = v => { dlg.close(); $('cNo').onclick = $('cYes').onclick = null; res(v); };
+    $('cNo').onclick = () => done(false); $('cYes').onclick = () => done(true); dlg.oncancel = () => { $('cNo').onclick = $('cYes').onclick = null; res(false); };
+    dlg.showModal(); $('cNo').focus();
+  });
+}
+$('bookForm').addEventListener('input', () => { S.dirty = true; dirtyUi(); roomHint(); });
+$('bookForm').addEventListener('focusout', ev => { if (ev.target.id && ev.target.id.startsWith('f-') && S.dirty) { editErrors = validate(); showErrors(); } });
+$('bookForm').addEventListener('click', ev => { const a = ev.target.closest('[data-jump]'); if (a) { ev.preventDefault(); $(a.dataset.jump).focus(); } });
+$('bookCancel').onclick = closeBook;
+$('bookDlg').addEventListener('cancel', ev => { ev.preventDefault(); closeBook(); });
+$('bookForm').addEventListener('submit', ev => {
+  ev.preventDefault(); editErrors = validate(); showErrors(true);
+  if (Object.keys(editErrors).length) return;
+  const btn = $('bookSave'); btn.disabled = true; btn.classList.add('opacity-80'); $('bookSpin').hidden = false; $('bookSaveTxt').textContent = 'Booking…';
+  setTimeout(() => {
+    const room = roomBy($('f-room').value), b = { id: 'BK-' + (seq++), date: $('f-date').value, room: room.id, start: +$('f-start').value, end: +$('f-end').value, title: $('f-title').value.trim(), org: ME, att: +$('f-att').value, status: room.approval ? 'Pending' : 'Confirmed', notes: $('f-notes').value.trim(), changed: `${ME} · ${fmtDate(TODAY)} ${hm(NOWMIN)}` };
+    BOOKINGS.push(b); S.dirty = false; btn.disabled = false; btn.classList.remove('opacity-80'); $('bookSpin').hidden = true; $('bookSaveTxt').textContent = 'Book room';
+    $('bookDlg').close(); S.date = b.date; S.view = 'day'; S.mock = S.mock === 'empty' ? '' : S.mock; render(true);
+    toast(`Booking “${b.title}” saved · ${room.name}, ${fmtDate(b.date)} ${hm(b.start)}–${hm(b.end)}` + (b.status === 'Pending' ? ' · pending approval' : ''));
+  }, 700);
+});
+window.addEventListener('beforeunload', ev => { if (S.dirty) { ev.preventDefault(); ev.returnValue = ''; } });
+
+// ---------- detail ----------
+let current = null;
+function openDetail(id) {
+  const b = BOOKINGS.find(x => x.id === id); if (!b) return; current = b; const r = roomBy(b.room), mine = b.org === ME;
+  $('dTitle').textContent = b.title; $('dBadge').innerHTML = badge(b.status);
+  const row = (k, v) => `<dt class="text-slate-600">${k}</dt><dd class="min-w-0 break-words">${v}</dd>`;
+  $('dBody').innerHTML = row('Room', `${esc(r.name)} · Floor ${r.floor}`) + row('Date', `<span class="tnum">${fmtDate(b.date)}</span>`) + row('Time', `<span class="tnum">${hm(b.start)}–${hm(b.end)}</span> · ${(b.end - b.start) / 60} h`) +
+    row('Organiser', esc(b.org)) + row('Attendees', `<span class="tnum">${b.att}</span> of ${r.seats} seats`) + row('Equipment', esc(r.eq)) + (b.notes ? row('Notes', esc(b.notes)) : '') +
+    row('Booking ref', `<span class="tnum">${b.id}</span>`) + row('Last changed by', esc(b.changed)) + (b.status === 'Pending' ? row('Approval', 'Waiting for Facilities team') : '');
+  const past = b.date < TODAY || (b.date === TODAY && b.end <= NOWMIN);
+  $('dCancel').disabled = !mine || past;
+  const why = !mine ? `Only ${b.org} can cancel this booking.` : past ? 'Past bookings cannot be cancelled.' : '';
+  $('dWhy').hidden = !why; $('dWhy').textContent = why;
+  $('detailDlg').showModal();
+}
+async function cancelBooking() {
+  const b = current, r = roomBy(b.room);
+  if (!(await ask(`Cancel “${b.title}”?`, `${r.name}, ${fmtDate(b.date)} ${hm(b.start)}–${hm(b.end)} will be released and ${b.att} attendee${b.att === 1 ? '' : 's'} will no longer have this room.`, 'Keep booking', 'Cancel booking'))) return;
+  BOOKINGS = BOOKINGS.filter(x => x.id !== b.id); $('detailDlg').close(); render();
+  toast(`Booking “${b.title}” cancelled`); live(`Booking ${b.title} cancelled. ${r.name} is free ${hm(b.start)} to ${hm(b.end)}.`);
+}
+
+// ---------- events ----------
+function shift(n) { S.date = addDays(S.date, S.view === 'day' ? n : n * 7); S.page = 1; render(true); }
+document.addEventListener('click', ev => {
+  const t = ev.target;
+  let el;
+  if ((el = t.closest('[data-slot]'))) return openBook({ room: el.dataset.room, start: +el.dataset.start, date: S.date });
+  if ((el = t.closest('[data-booking]'))) return openDetail(el.dataset.booking);
+  if ((el = t.closest('[data-day]'))) { S.date = el.dataset.day; S.view = 'day'; return render(true); }
+  if ((el = t.closest('[data-view]'))) { S.view = el.dataset.view; S.page = 1; return render(true); }
+  if ((el = t.closest('[data-chip]'))) { S[el.dataset.chip] = ''; return render(); }
+  if ((el = t.closest('[data-act]'))) {
+    switch (el.dataset.act) {
+      case 'book': return openBook(); case 'today': S.date = TODAY; return render(true);
+      case 'prev': return shift(-1); case 'next': return shift(1);
+      case 'clearFilters': S.q = S.floor = S.cap = ''; return render();
+      case 'retry': S.mock = ''; S.loading = true; render(); return setTimeout(() => { S.loading = false; render(); }, 500);
+      case 'closeDetail': return $('detailDlg').close(); case 'cancelBooking': return cancelBooking();
+      case 'pgPrev': S.page--; return render(); case 'pgNext': S.page++; return render();
+    }
+  }
+});
+$('q').addEventListener('input', e => { S.q = e.target.value; S.page = 1; render(); });
+$('floor').addEventListener('change', e => { S.floor = e.target.value; render(); });
+$('cap').addEventListener('change', e => { S.cap = e.target.value; render(); });
+document.addEventListener('change', e => { if (e.target.id === 'per') { S.per = +e.target.value; S.page = 1; render(); } });
+$('body').addEventListener('keydown', e => {   // arrow keys move between free slots
+  const s = e.target.closest && e.target.closest('[data-slot]'); if (!s) return;
+  const d = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] }[e.key]; if (!d) return;
+  e.preventDefault(); let r = +s.dataset.r, c = +s.dataset.c;
+  for (let i = 0; i < 40; i++) { r += d[0]; c += d[1]; if (r < 0 || c < 0 || c >= NS) break; const n = document.querySelector(`[data-slot][data-r="${r}"][data-c="${c}"]`); if (n) { n.focus(); break; } }
+});
+document.addEventListener('keydown', e => { if (e.key === 'PageDown' && !document.querySelector('dialog[open]') && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) { e.preventDefault(); shift(1); } if (e.key === 'PageUp' && !document.querySelector('dialog[open]') && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) { e.preventDefault(); shift(-1); } });
+
+// ---------- boot ----------
+render();
+if (S.mock) { S.loading = false; render(); }
+else setTimeout(() => { S.loading = false; render(); }, 500);
+})();
+</script>
+</body>
+</html>

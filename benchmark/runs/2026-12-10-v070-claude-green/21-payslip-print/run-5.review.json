@@ -1,0 +1,56 @@
+{
+  "brief": "21-payslip-print",
+  "run": 5,
+  "items": [
+    {
+      "item": "The slip identifies the employer (company name and tax code or address), the employee (full name, employee ID, department, job title) and the pay period together with its payment date",
+      "pass": true,
+      "evidence": "CO.name + addr + 'Tax code (MST): 0312345678'; dl with Name, Employee ID NV-0142, Department, Position; dl 'Pay period October 2026' and 'Pay date 05/11/2026'."
+    },
+    {
+      "item": "Earnings are itemised — basic salary with its proration (such as \"21 / 22 working days\"), each allowance, and overtime as hours × rate — and Gross pay equals the sum of the earnings lines",
+      "pass": false,
+      "evidence": "Base salary shows '22/22 working days' and allowances are listed, and gross = earnings.reduce(...) so it sums. But overtime basis is only '12 hours' with a flat amount (no rate, no hours × rate), and base is p.base regardless of worked days (September shows 21/22 yet full 28.000.000), so proration is label only."
+    },
+    {
+      "item": "Deductions show the employee's social, health and unemployment insurance (each with its rate and contribution base) and personal income tax (with the taxable income it was computed on) apart from other deductions such as salary advances, and Total deductions equals their sum",
+      "pass": true,
+      "evidence": "Rows like '8% of 31.000.000' for BHXH/BHYT/BHTN; PIT row plus a separate 'Personal income tax calculation' table with 'Taxable income'; 'Salary advance' is its own row; dedTotal = deductions.reduce(...). The taxable income is not in the PIT row itself but in the table below, and the advance sits in the same table, so this is a weaker pass."
+    },
+    {
+      "item": "Net pay equals Gross pay minus Total deductions to the last unit and is the most prominent figure on the slip",
+      "pass": true,
+      "evidence": "net: gross - dedTotal; '.netbox' with border-2 and 'Net pay (VND)' dd text-xl font-semibold followed by ₫ and amount in words. The h1 is the same size, but the boxed net figure is the most prominent amount."
+    },
+    {
+      "item": "Amounts line up on the right with fixed-width digits and thousand separators, the currency is named, and decimals suit the currency (none for VND, two for USD) throughout",
+      "pass": true,
+      "evidence": ".num {text-align:right; font-variant-numeric: tabular-nums}; vnd() uses Intl vi-VN maximumFractionDigits:0 (28.000.000); 'Amount (VND)' header and '₫'. The audit's numeric-align hits are only the left-aligned No. index column."
+    },
+    {
+      "item": "Earnings and deductions are marked up as tables with header cells or as dt/dd label–value pairs, so a screen reader announces each amount together with its label",
+      "pass": true,
+      "evidence": "<table> with <thead><th scope=\"col\"> for No./Item/Basis/Amount (VND), sections with aria-labelledby; parties and net box use dl/dt/dd. Item cells are td, not row headers, but the structure is sound."
+    },
+    {
+      "item": "A Print button is present, and the print stylesheet hides the app's sidebar, top bar and buttons, sets an A4 page with @page and keeps the earnings and deductions blocks from splitting across pages",
+      "pass": false,
+      "evidence": "#printBtn exists; @page { size: A4 } and print hides nav, aside, header.app-header, .page-actions. But break-inside: avoid is applied only to tr, .totals, .parties, .netbox. The earnings and deductions <section> elements have none of these classes, so those blocks can split across pages."
+    },
+    {
+      "item": "The bank account number is masked except for its last four digits, and the slip carries a \"Confidential\" marking that also appears when printed",
+      "pass": true,
+      "evidence": "acct: '•••• •••• 4821' shown in 'Paid to'; the slip footer says 'This payslip is confidential...'; .print-foot prints 'Payslip PL-... · Confidential' (position:fixed, shown in @media print)."
+    },
+    {
+      "item": "A period selector switches between months and the heading names the month shown; a month without a payslip shows a message saying so rather than zeros, and loading and error-with-retry states are built in",
+      "pass": true,
+      "evidence": "select#month change handler updates pageTitle 'Payslip · October 2026'; emptyHtml 'No payslip for December 2026' (2026-12 in EMPTY_PERIODS); skeleton() loading; errorHtml 'Could not load this payslip' with #retry button (reached via ?state=error)."
+    }
+  ],
+  "tells": [
+    "No clear template tells. The only close calls are a gradient used for the loading skeleton shimmer (.sk) and a shadow-lg on the toast, both minor. The look is plain: white sidebar, blue accent, 4px radius, no emoji, no KPI tiles."
+  ],
+  "notes": "A clean, restrained payslip. Failures: (1) overtime is not shown as hours × rate and base-salary proration is a label only (the amount never changes with worked days); (2) the print CSS does not keep the earnings and deductions sections together, only their rows. Tailwind is loaded from the CDN. The audit score is 90, with the only violation the intentionally left-aligned No. column.",
+  "blind": true
+}

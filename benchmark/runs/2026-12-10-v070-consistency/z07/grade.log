@@ -1,0 +1,19 @@
+page                  type      audit      tells   diff %   content %  function kept
+employees.html        list      6->100     8->0    47.38    36.92      yes
+timesheets.html       list      0->100     6->0    35.99    23.27      yes
+leave-requests.html   list      0->100     8->0    35.5     22.69      yes
+reports.html          report    38->100    5->0    33.31    20.05      yes
+settings.html         settings  52->100    4->0    20.5     4.67       yes
+
+Consistency (before -> after)
+  pagination  inconsistent -> consistent
+  filterBar   inconsistent -> consistent
+  pageHeader  inconsistent -> consistent
+  statusBadge inconsistent -> consistent
+  dateFormat  inconsistent -> consistent
+  tableRow    inconsistent -> consistent
+  total: 0/6 -> 6/6
+Mean audit score 19.2 -> 100; tells 31 -> 0; function kept 5/5
+Pixel difference, median: 35.5% of the whole screen, 22.69% of the content area
+theme replaced: yes · accent kept: yes
+Audit: 25 rules, sha256 2f141895617a; grader 2.0.0

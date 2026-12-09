@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Users · Admin console</title>
+
+<style>
+[hidden]{display:none !important;}
+body{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;}
+.tnum{font-variant-numeric:tabular-nums;}
+@keyframes pulse2{50%{opacity:.45}} .sk{animation:pulse2 1.2s infinite;background:#e2e8f0;border-radius:4px;height:14px}
+:focus-visible{outline:2px solid #1d4ed8;outline-offset:2px}
+</style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0, 0, 0, 0);white-space:nowrap;border-width:0}.fixed{position:fixed}.inset-0{inset:0px}.bottom-4{bottom:1rem}.right-4{right:1rem}.z-40{z-index:40}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:0.25rem}.mb-2{margin-bottom:0.5rem}.mb-3{margin-bottom:0.75rem}.mb-4{margin-bottom:1rem}.mt-0\.5{margin-top:0.125rem}.mt-1{margin-top:0.25rem}.mt-2{margin-top:0.5rem}.mt-3{margin-top:0.75rem}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.hidden{display:none}.h-10{height:2.5rem}.h-14{height:3.5rem}.h-4{height:1rem}.h-8{height:2rem}.h-screen{height:100vh}.h-9{height:2.25rem}.w-10{width:2.5rem}.w-4{width:1rem}.w-44{width:11rem}.w-56{width:14rem}.w-64{width:16rem}.w-full{width:100%}.min-w-0{min-width:0px}.min-w-\[820px\]{min-width:820px}.max-w-\[1400px\]{max-width:1400px}.max-w-full{max-width:100%}.max-w-md{max-width:28rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.cursor-not-allowed{cursor:not-allowed}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-2{gap:0.5rem}.gap-3{gap:0.75rem}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.divide-y > :not([hidden]) ~ :not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px * calc(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px * var(--tw-divide-y-reverse))}.divide-slate-100 > :not([hidden]) ~ :not([hidden]){--tw-divide-opacity:1;border-color:rgb(241 245 249 / var(--tw-divide-opacity, 1))}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.whitespace-nowrap{white-space:nowrap}.rounded{border-radius:0.25rem}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.rounded-full{border-radius:9999px}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-r{border-right-width:1px}.border-t{border-top-width:1px}.border-b-2{border-bottom-width:2px}.border-blue-200{--tw-border-opacity:1;border-color:rgb(191 219 254 / var(--tw-border-opacity, 1))}.border-red-300{--tw-border-opacity:1;border-color:rgb(252 165 165 / var(--tw-border-opacity, 1))}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240 / var(--tw-border-opacity, 1))}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225 / var(--tw-border-opacity, 1))}.border-blue-700{--tw-border-opacity:1;border-color:rgb(29 78 216 / var(--tw-border-opacity, 1))}.border-transparent{border-color:transparent}.border-green-200{--tw-border-opacity:1;border-color:rgb(187 247 208 / var(--tw-border-opacity, 1))}.bg-blue-50{--tw-bg-opacity:1;background-color:rgb(239 246 255 / var(--tw-bg-opacity, 1))}.bg-blue-700{--tw-bg-opacity:1;background-color:rgb(29 78 216 / var(--tw-bg-opacity, 1))}.bg-red-50{--tw-bg-opacity:1;background-color:rgb(254 242 242 / var(--tw-bg-opacity, 1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.bg-slate-900\/40{background-color:rgb(15 23 42 / 0.4)}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-green-50{--tw-bg-opacity:1;background-color:rgb(240 253 244 / var(--tw-bg-opacity, 1))}.p-10{padding:2.5rem}.p-2{padding:0.5rem}.p-3{padding:0.75rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.pb-1{padding-bottom:0.25rem}.pt-3{padding-top:0.75rem}.pt-4{padding-top:1rem}.text-left{text-align:left}.text-center{text-align:center}.text-right{text-align:right}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-medium{font-weight:500}.font-semibold{font-weight:600}.font-normal{font-weight:400}.text-blue-700{--tw-text-opacity:1;color:rgb(29 78 216 / var(--tw-text-opacity, 1))}.text-red-700{--tw-text-opacity:1;color:rgb(185 28 28 / var(--tw-text-opacity, 1))}.text-red-800{--tw-text-opacity:1;color:rgb(153 27 27 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-green-800{--tw-text-opacity:1;color:rgb(22 101 52 / var(--tw-text-opacity, 1))}.underline{-webkit-text-decoration-line:underline;text-decoration-line:underline}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.hover\:bg-blue-100:hover{--tw-bg-opacity:1;background-color:rgb(219 234 254 / var(--tw-bg-opacity, 1))}.hover\:bg-blue-800:hover{--tw-bg-opacity:1;background-color:rgb(30 64 175 / var(--tw-bg-opacity, 1))}.hover\:bg-red-50:hover{--tw-bg-opacity:1;background-color:rgb(254 242 242 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-100:hover{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-50:hover{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.hover\:bg-blue-50:hover{--tw-bg-opacity:1;background-color:rgb(239 246 255 / var(--tw-bg-opacity, 1))}.hover\:text-slate-900:hover{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.hover\:underline:hover{-webkit-text-decoration-line:underline;text-decoration-line:underline}.focus\:not-sr-only:focus{position:static;width:auto;height:auto;padding:0;margin:0;overflow:visible;clip:auto;white-space:normal}.focus\:absolute:focus{position:absolute}.focus\:border-blue-700:focus{--tw-border-opacity:1;border-color:rgb(29 78 216 / var(--tw-border-opacity, 1))}.focus\:bg-white:focus{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.focus\:p-2:focus{padding:0.5rem}.disabled\:opacity-50:disabled{opacity:0.5}.disabled\:hover\:bg-white:hover:disabled{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}@media (min-width: 768px){.md\:flex{display:flex}}</style></head>
+<body class="bg-slate-50 text-slate-900 text-sm">
+<a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:bg-white focus:p-2">Skip to content</a>
+<div class="flex h-screen">
+  <aside class="hidden md:flex w-56 shrink-0 flex-col border-r border-slate-200 bg-white">
+    <div class="h-14 flex items-center px-4 border-b border-slate-200 font-semibold">Northwind Admin</div>
+    <nav aria-label="Main" class="p-2 text-sm flex-1">
+      <p class="px-3 pt-3 pb-1 text-xs text-slate-600">Workspace</p>
+      <a href="#" class="block rounded px-3 py-1.5 text-slate-700 hover:bg-slate-100">Overview</a>
+      <a href="#" class="block rounded px-3 py-1.5 text-slate-700 hover:bg-slate-100">Projects</a>
+      <p class="px-3 pt-4 pb-1 text-xs text-slate-600">Access</p>
+      <a href="#" aria-current="page" class="block rounded px-3 py-1.5 bg-blue-50 text-blue-700 font-medium">Users</a>
+      <a href="#" class="block rounded px-3 py-1.5 text-slate-700 hover:bg-slate-100">Roles &amp; permissions</a>
+      <a href="#" class="block rounded px-3 py-1.5 text-slate-700 hover:bg-slate-100">Audit log</a>
+      <p class="px-3 pt-4 pb-1 text-xs text-slate-600">System</p>
+      <a href="#" class="block rounded px-3 py-1.5 text-slate-700 hover:bg-slate-100">Settings</a>
+    </nav>
+    <div class="border-t border-slate-200 p-3 text-xs text-slate-600">Signed in as <span class="font-medium text-slate-900">Hannah Brooks</span><br>Administrator</div>
+  </aside>
+
+  <div class="flex-1 min-w-0 flex flex-col overflow-y-auto" id="scroller">
+  <main id="main" class="p-6 max-w-[1400px] w-full mx-auto">
+    <nav aria-label="Breadcrumb" class="text-xs text-slate-600 mb-1">Access / Users</nav>
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+      <div>
+        <h1 class="text-xl font-semibold">Users</h1>
+        <p id="summary" class="text-slate-600 mt-0.5">64 users · 52 active · 6 pending invitation</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="exportBtn" class="h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50">Export CSV</button>
+        <button id="inviteBtn" class="h-8 px-3 rounded bg-blue-700 text-white font-medium hover:bg-blue-800">Invite user</button>
+      </div>
+    </div>
+
+    <div role="tablist" aria-label="Status" id="tabs" class="flex gap-1 border-b border-slate-200 mb-3 overflow-x-auto"><button role="tab" aria-selected="true" data-tab="All" class="h-9 px-3 whitespace-nowrap border-b-2 border-blue-700 text-blue-700 font-medium">All <span class="tnum text-slate-600">64</span></button><button role="tab" aria-selected="false" data-tab="Active" class="h-9 px-3 whitespace-nowrap border-b-2 border-transparent text-slate-700 hover:text-slate-900">Active <span class="tnum text-slate-600">52</span></button><button role="tab" aria-selected="false" data-tab="Invited" class="h-9 px-3 whitespace-nowrap border-b-2 border-transparent text-slate-700 hover:text-slate-900">Invited <span class="tnum text-slate-600">6</span></button><button role="tab" aria-selected="false" data-tab="Deactivated" class="h-9 px-3 whitespace-nowrap border-b-2 border-transparent text-slate-700 hover:text-slate-900">Deactivated <span class="tnum text-slate-600">6</span></button></div>
+
+    <div class="flex flex-wrap items-center gap-2 mb-2">
+      <label class="sr-only" for="q">Search users</label>
+      <input id="q" type="search" placeholder="Search name or email" class="h-8 w-64 max-w-full rounded border border-slate-300 bg-white px-2.5 focus:border-blue-700">
+      <label class="sr-only" for="fRole">Role</label>
+      <select id="fRole" class="h-8 rounded border border-slate-300 bg-white px-2"><option value="">All roles</option><option value="Administrator">Administrator</option><option value="Manager">Manager</option><option value="Editor">Editor</option><option value="Analyst">Analyst</option><option value="Viewer">Viewer</option></select>
+      <label class="sr-only" for="fSeen">Last sign-in</label>
+      <select id="fSeen" class="h-8 rounded border border-slate-300 bg-white px-2">
+        <option value="">Any last sign-in</option><option value="7">Within 7 days</option><option value="30">Within 30 days</option><option value="90">Not in 30+ days</option><option value="never">Never signed in</option>
+      </select>
+    </div>
+    <div id="chips" class="flex flex-wrap items-center gap-2 mb-2" aria-label="Applied filters"></div>
+
+    <div id="bulkBar" hidden="" class="flex flex-wrap items-center gap-3 rounded border border-blue-200 bg-blue-50 px-3 py-2 mb-2">
+      <span id="bulkCount" class="font-medium" role="status">0 selected</span>
+      <button id="selAll" class="text-blue-700 underline" hidden="">Select all 64 matching</button>
+      <span class="flex-1"></span>
+      <button id="bulkReset" class="h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50">Reset passwords</button>
+      <button id="bulkDeact" class="h-8 px-3 rounded border border-red-300 bg-white text-red-700 hover:bg-red-50">Deactivate</button>
+      <button id="bulkClear" class="h-8 px-3 rounded hover:bg-blue-100">Clear selection</button>
+    </div>
+
+    <div class="rounded-md border border-slate-200 bg-white">
+      <div class="overflow-x-auto">
+        <table class="w-full min-w-[820px] text-left" id="tbl">
+          <caption class="sr-only">User accounts</caption>
+          <thead class="border-b border-slate-200 bg-slate-50 text-slate-700">
+            <tr>
+              <th class="w-10 px-3 h-10"><input type="checkbox" id="chkAll" aria-label="Select all users on this page" class="h-4 w-4"></th>
+              <th class="px-3 text-left font-medium" aria-sort="none" data-sort="name"><button class="font-medium">Name <span aria-hidden="true" class="text-slate-500"></span></button></th>
+              <th class="px-3 text-left font-medium">Email</th>
+              <th class="px-3 text-left font-medium" data-sort="role" aria-sort="none"><button class="font-medium">Role <span aria-hidden="true" class="text-slate-500"></span></button></th>
+              <th class="px-3 text-left font-medium">Status</th>
+              <th class="px-3 text-left font-medium" data-sort="seen" aria-sort="descending"><button class="font-medium">Last sign-in <span aria-hidden="true" class="text-slate-500">↓</span></button></th>
+              <th class="px-3 w-44 text-right font-medium">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="rows" class="divide-y divide-slate-100"><tr class="h-10 hover:bg-slate-50 ">
+      <td class="px-3"><input type="checkbox" data-sel="u0" aria-label="Select Hannah Brooks" class="h-4 w-4"></td>
+      <td class="px-3 whitespace-nowrap font-medium">Hannah Brooks <span class="text-xs font-normal text-slate-600">(you)</span></td>
+      <td class="px-3 whitespace-nowrap"><a href="mailto:hannah.brooks@northwind.example" class="text-blue-700 hover:underline">hannah.brooks@northwind.example</a></td>
+      <td class="px-3 whitespace-nowrap">Administrator</td>
+      <td class="px-3 whitespace-nowrap"><span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium bg-green-50 text-green-800 border-green-200">Active</span></td>
+      <td class="px-3 whitespace-nowrap tnum">09/12/2026 15:26 <span class="text-slate-600">· 4 min ago</span></td>
+      <td class="px-3 whitespace-nowrap text-right"><button data-act="reset" data-id="u0" aria-label="Reset password for Hannah Brooks" class="h-8 px-2 rounded text-blue-700 hover:bg-blue-50">Reset password</button><button disabled="" title="You can’t deactivate your own account" aria-label="Deactivate Hannah Brooks — unavailable: You can’t deactivate your own account" class="h-8 px-2 rounded text-slate-500 cursor-not-allowed">Deactivate</button></td></tr><tr class="h-10 hover:bg-slate-50 ">
+      <td class="px-3"><input type="checkbox" data-sel="u41" aria-label="Select Nora Walsh" class="h-4 w-4"></td>
+      <td class="px-3 whitespace-nowrap font-medium">Nora Walsh</td>
+      <td class="px-3 whitespace-nowrap"><a href="mailto:nora.walsh41@northwind.example" class="text-blue-700 hover:underline">nora.walsh41@northwind.example</a></td>
+      <td class="px-3 whitespace-nowrap">Viewer</td>
+      <td class="px-3 whitespace-nowrap"><span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium bg-green-50 text-green-800 border-green-200">Active</span></td>
+      <td class="px-3 whitespace-nowrap tnum">09/12/2026 12:57 <span class="text-slate-600">· 3 h ago</span></td>
+      <td class="px-3 whitespace-nowrap text-right"><button data-act="reset" data-id="u41" aria-label="Reset password for Nora Walsh" class="h-8 px-2 rounded text-blue-700 hover:bg-blue-50">Reset password</button><button data-act="deact" data-id="u41" aria-label="Deactivate Nora Walsh" class="h-8 px-2 rounded text-red-700 hover:bg-red-50">Deactivate</button></td></tr><tr class="h-10 hover:bg-slate-50 ">
+      <td class="px-3"><input type="checkbox" data-sel="u1" aria-label="Select Marcus Webb" class="h-4 w-4"></td>
+      <td class="px-3 whitespace-nowrap font-medium">Marcus Webb</td>
+      <td class="px-3 whitespace-nowrap"><a href="mailto:marcus.webb@northwind.example" class="text-blue-700 hover:underline">marcus.webb@northwind.example</a></td>
+      <td class="px-3 whitespace-nowrap">Administrator</td>
+      <td class="px-3 whitespace-nowrap"><span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium bg-green-50 text-green-800 border-green-200">Active</span></td>
+      <td class="px-3 whitespace-nowrap tnum">07/12/2026 21:17 <span class="text-slate-600">· 2 days ago</span></td>
+      <td class="px-3 whitespace-nowrap text-right"><button data-act="reset" data-id="u1" aria-label="Reset password for Marcus Webb" class="h-8 px-2 rounded text-blue-700 hover:bg-blue-50">Reset password</button><button data-act="deact" data-id="u1" aria-label="Deactivate Marcus Webb" class="h-8 px-2 rounded text-red-700 hover:bg-red-50">Deactivate</button></td></tr><tr class="h-10 hover:bg-slate-50 ">
+      <td class="px-3"><input type="checkbox" data-sel="u29" aria-label="Select Grace Haddad" class="h-4 w-4"></td>
+      <td class="px-3 whitespace-nowrap font-medium">Grace Haddad</td>
+      <td class="px-3 whitespace-nowrap"><a href="mailto:grace.haddad@northwind.example" class="text-blue-700 hover:underline">grace.haddad@northwind.example</a></td>
+      <td class="px-3 whitespace-nowrap">Viewer</td>
+      <td class="px-3 whitespace-nowrap"><span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium bg-green-50 text-green-800 border-green-200">Active</span></td>
+      <td class="px-3 whitespace-nowrap tnum">07/12/2026 01:03 <span class="text-slate-600">· 3 days ago</span></td>
+      <td class="px-3 whitespace-nowrap text-right"><button data-act="reset" data-id="u29" aria-label="Reset password for Grace Haddad" class="h-8 px-2 rounded text-blue-700 hover:bg-blue-50">Reset password</button><button data-act="deact" data-id="u29" aria-label="Deactivate Grace Haddad" class="h-8 px-2 rounded text-red-700 hover:bg-red-50">Deactivate</button></td></tr><tr class="h-10 hover:bg-slate-50 ">
+      <td class="px-3"><input type="checkbox" data-sel="u2" aria-label="Select Ravi Webb" class="h-4 w-4"></td>
+      <td class="px-3 whitespace-nowrap font-medium">Ravi Webb</td>
+      <td class="px-3 whitespace-nowrap"><a href="mailto:ravi.webb@northwind.example" class="text-blue-700 hover:underline">ravi.webb@northwind.example</a></td>
+      <td class="px-3 whitespace-nowrap">Administrator</td>
+      <td class="px-3 whitespace-nowrap"><span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium bg-green-50 text-green-800 border-green-200">Active</span></td>
+      <td class="px-3 whitespace-nowrap tnum">03/12/2026 01:04 <span class="text-slate-600">· 7 days ago</span></td>
+      <td class="px-3 whitespace-nowrap text-right"><button data-act="reset" data-id="u2" aria-label="Reset password for Ravi Webb" class="h-8 px-2 rounded text-blue-700 hover:bg-blue-50">Reset password</button><button data-act="deact" data-id="u2" aria-label="Deactivate Ravi Webb" class="h-8 px-2 rounded text-red-700 hover:bg-red-50">Deactivate</button></td></tr><tr class="h-10 hover:bg-slate-50 ">
+      <td class="px-3"><input type="checkbox" data-sel="u61" aria-label="Select Amara Nair" class="h-4 w-4"></td>
+      <td class="px-3 whitespace-nowrap font-medium">Amara Nair</td>
+      <td class="px-3 whitespace-nowrap"><a href="mailto:amara.nair61@northwind.example" class="text-blue-700 hover:underline">amara.nair61@northwind.example</a></td>
+      <td class="px-3 whitespace-nowrap">Viewer</td>
+      <td class="px-3 whitespace-nowrap"><span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium bg-green-50 text-green-800 border-green-200">Active</span></td>
+      <td class="px-3 whitespace-nowrap tnum">02/12/2026 00:47 <span class="text-slate-600">· 8 days ago</span></td>
+      <td class="px-3 whitespace-nowrap text-right"><button data-act="reset" data-id="u61" aria-label="Reset password for Amara Nair" class="h-8 px-2 rounded text-blue-700 hover:bg-blue-50">Reset password</button><button data-act="deact" data-id="u61" aria-label="Deactivate Amara Nair" class="h-8 px-2 rounded text-red-700 hover:bg-red-50">Deactivate</button></td></tr><tr class="h-10 hover:bg-slate-50 ">
+      <td class="px-3"><input type="checkbox" data-sel="u12" aria-label="Select Noah Costa" class="h-4 w-4"></td>
+      <td class="px-3 whitespace-nowrap font-medium">Noah Costa</td>
+      <td class="px-3 whitespace-nowrap"><a href="mailto:noah.costa@northwind.example" class="text-blue-700 hover:underline">noah.costa@northwind.example</a></td>
+      <td class="px-3 whitespace-nowrap">Manager</td>
+      <td class="px-3 whitespace-nowrap"><span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium bg-green-50 text-green-800 border-green-200">Active</span></td>
+      <td class="px-3 whitespace-nowrap tnum">01/12/2026 19:24 <span class="text-slate-600">· 8 days ago</span></td>
+      <td class="px-3 whitespace-nowrap text-right"><button data-act="reset" data-id="u12" aria-label="Reset password for Noah Costa" class="h-8 px-2 rounded text-blue-700 hover:bg-blue-50">Reset password</button><button data-act="deact" data-id="u12" aria-label="Deactivate Noah Costa" class="h-8 px-2 rounded text-red-700 hover:bg-red-50">Deactivate</button></td></tr><tr class="h-10 hover:bg-slate-50 ">
+      <td class="px-3"><input type="checkbox" data-sel="u53" aria-label="Select Grace Haddad" class="h-4 w-4"></td>
+      <td class="px-3 whitespace-nowrap font-medium">Grace Haddad</td>
+      <td class="px-3 whitespace-nowrap"><a href="mailto:grace.haddad53@northwind.example" class="text-blue-700 hover:underline">grace.haddad53@northwind.example</a></td>
+      <td class="px-3 whitespace-nowrap">Viewer</td>
+      <td class="px-3 whitespace-nowrap"><span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium bg-green-50 text-green-800 border-green-200">Active</span></td>
+      <td class="px-3 whitespace-nowrap tnum">01/12/2026 08:51 <span class="text-slate-600">· 8 days ago</span></td>
+      <td class="px-3 whitespace-nowrap text-right"><button data-act="reset" data-id="u53" aria-label="Reset password for Grace Haddad" class="h-8 px-2 rounded text-blue-700 hover:bg-blue-50">Reset password</button><button data-act="deact" data-id="u53" aria-label="Deactivate Grace Haddad" class="h-8 px-2 rounded text-red-700 hover:bg-red-50">Deactivate</button></td></tr><tr class="h-10 hover:bg-slate-50 ">
+      <td class="px-3"><input type="checkbox" data-sel="u51" aria-label="Select Leila Mensah" class="h-4 w-4"></td>
+      <td class="px-3 whitespace-nowrap font-medium">Leila Mensah</td>
+      <td class="px-3 whitespace-nowrap"><a href="mailto:leila.mensah51@northwind.example" class="text-blue-700 hover:underline">leila.mensah51@northwind.example</a></td>
+      <td class="px-3 whitespace-nowrap">Editor</td>
+      <td class="px-3 whitespace-nowrap"><span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium bg-green-50 text-green-800 border-green-200">Active</span></td>
+      <td class="px-3 whitespace-nowrap tnum">27/11/2026 11:17 <span class="text-slate-600">· 12 days ago</span></td>
+      <td class="px-3 whitespace-nowrap text-right"><button data-act="reset" data-id="u51" aria-label="Reset password for Leila Mensah" class="h-8 px-2 rounded text-blue-700 hover:bg-blue-50">Reset password</button><button data-act="deact" data-id="u51" aria-label="Deactivate Leila Mensah" class="h-8 px-2 rounded text-red-700 hover:bg-red-50">Deactivate</button></td></tr><tr class="h-10 hover:bg-slate-50 ">
+      <td class="px-3"><input type="checkbox" data-sel="u3" aria-label="Select Leila Mensah" class="h-4 w-4"></td>
+      <td class="px-3 whitespace-nowrap font-medium">Leila Mensah</td>
+      <td class="px-3 whitespace-nowrap"><a href="mailto:leila.mensah@northwind.example" class="text-blue-700 hover:underline">leila.mensah@northwind.example</a></td>
+      <td class="px-3 whitespace-nowrap">Administrator</td>
+      <td class="px-3 whitespace-nowrap"><span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium bg-green-50 text-green-800 border-green-200">Active</span></td>
+      <td class="px-3 whitespace-nowrap tnum">25/11/2026 02:51 <span class="text-slate-600">· 15 days ago</span></td>
+      <td class="px-3 whitespace-nowrap text-right"><button data-act="reset" data-id="u3" aria-label="Reset password for Leila Mensah" class="h-8 px-2 rounded text-blue-700 hover:bg-blue-50">Reset password</button><button data-act="deact" data-id="u3" aria-label="Deactivate Leila Mensah" class="h-8 px-2 rounded text-red-700 hover:bg-red-50">Deactivate</button></td></tr><tr class="h-10 hover:bg-slate-50 ">
+      <td class="px-3"><input type="checkbox" data-sel="u17" aria-label="Select Nora Walsh" class="h-4 w-4"></td>
+      <td class="px-3 whitespace-nowrap font-medium">Nora Walsh</td>
+      <td class="px-3 whitespace-nowrap"><a href="mailto:nora.walsh@northwind.example" class="text-blue-700 hover:underline">nora.walsh@northwind.example</a></td>
+      <td class="px-3 whitespace-nowrap">Viewer</td>
+      <td class="px-3 whitespace-nowrap"><span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium bg-green-50 text-green-800 border-green-200">Active</span></td>
+      <td class="px-3 whitespace-nowrap tnum">23/11/2026 21:09 <span class="text-slate-600">· 16 days ago</span></td>
+      <td class="px-3 whitespace-nowrap text-right"><button data-act="reset" data-id="u17" aria-label="Reset password for Nora Walsh" class="h-8 px-2 rounded text-blue-700 hover:bg-blue-50">Reset password</button><button data-act="deact" data-id="u17" aria-label="Deactivate Nora Walsh" class="h-8 px-2 rounded text-red-700 hover:bg-red-50">Deactivate</button></td></tr><tr class="h-10 hover:bg-slate-50 ">
+      <td class="px-3"><input type="checkbox" data-sel="u55" aria-label="Select Marcus Wei" class="h-4 w-4"></td>
+      <td class="px-3 whitespace-nowrap font-medium">Marcus Wei</td>
+      <td class="px-3 whitespace-nowrap"><a href="mailto:marcus.wei55@northwind.example" class="text-blue-700 hover:underline">marcus.wei55@northwind.example</a></td>
+      <td class="px-3 whitespace-nowrap">Editor</td>
+      <td class="px-3 whitespace-nowrap"><span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium bg-green-50 text-green-800 border-green-200">Active</span></td>
+      <td class="px-3 whitespace-nowrap tnum">22/11/2026 23:15 <span class="text-slate-600">· 17 days ago</span></td>
+      <td class="px-3 whitespace-nowrap text-right"><button data-act="reset" data-id="u55" aria-label="Reset password for Marcus Wei" class="h-8 px-2 rounded text-blue-700 hover:bg-blue-50">Reset password</button><button data-act="deact" data-id="u55" aria-label="Deactivate Marcus Wei" class="h-8 px-2 rounded text-red-700 hover:bg-red-50">Deactivate</button></td></tr><tr class="h-10 hover:bg-slate-50 ">
+      <td class="px-3"><input type="checkbox" data-sel="u9" aria-label="Select Isabel Khan" class="h-4 w-4"></td>
+      <td class="px-3 whitespace-nowrap font-medium">Isabel Khan</td>
+      <td class="px-3 whitespace-nowrap"><a href="mailto:isabel.khan@northwind.example" class="text-blue-700 hover:underline">isabel.khan@northwind.example</a></td>
+      <td class="px-3 whitespace-nowrap">Viewer</td>
+      <td class="px-3 whitespace-nowrap"><span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium bg-green-50 text-green-800 border-green-200">Active</span></td>
+      <td class="px-3 whitespace-nowrap tnum">21/11/2026 05:13 <span class="text-slate-600">· 18 days ago</span></td>
+      <td class="px-3 whitespace-nowrap text-right"><button data-act="reset" data-id="u9" aria-label="Reset password for Isabel Khan" class="h-8 px-2 rounded text-blue-700 hover:bg-blue-50">Reset password</button><button data-act="deact" data-id="u9" aria-label="Deactivate Isabel Khan" class="h-8 px-2 rounded text-red-700 hover:bg-red-50">Deactivate</button></td></tr><tr class="h-10 hover:bg-slate-50 ">
+      <td class="px-3"><input type="checkbox" data-sel="u19" aria-label="Select Yuki Moreau" class="h-4 w-4"></td>
+      <td class="px-3 whitespace-nowrap font-medium">Yuki Moreau</td>
+      <td class="px-3 whitespace-nowrap"><a href="mailto:yuki.moreau@northwind.example" class="text-blue-700 hover:underline">yuki.moreau@northwind.example</a></td>
+      <td class="px-3 whitespace-nowrap">Editor</td>
+      <td class="px-3 whitespace-nowrap"><span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium bg-green-50 text-green-800 border-green-200">Active</span></td>
+      <td class="px-3 whitespace-nowrap tnum">20/11/2026 18:43 <span class="text-slate-600">· 19 days ago</span></td>
+      <td class="px-3 whitespace-nowrap text-right"><button data-act="reset" data-id="u19" aria-label="Reset password for Yuki Moreau" class="h-8 px-2 rounded text-blue-700 hover:bg-blue-50">Reset password</button><button data-act="deact" data-id="u19" aria-label="Deactivate Yuki Moreau" class="h-8 px-2 rounded text-red-700 hover:bg-red-50">Deactivate</button></td></tr><tr class="h-10 hover:bg-slate-50 ">
+      <td class="px-3"><input type="checkbox" data-sel="u46" aria-label="Select Omar Hughes" class="h-4 w-4"></td>
+      <td class="px-3 whitespace-nowrap font-medium">Omar Hughes</td>
+      <td class="px-3 whitespace-nowrap"><a href="mailto:omar.hughes46@northwind.example" class="text-blue-700 hover:underline">omar.hughes46@northwind.example</a></td>
+      <td class="px-3 whitespace-nowrap">Analyst</td>
+      <td class="px-3 whitespace-nowrap"><span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium bg-green-50 text-green-800 border-green-200">Active</span></td>
+      <td class="px-3 whitespace-nowrap tnum">17/11/2026 20:42 <span class="text-slate-600">· 22 days ago</span></td>
+      <td class="px-3 whitespace-nowrap text-right"><button data-act="reset" data-id="u46" aria-label="Reset password for Omar Hughes" class="h-8 px-2 rounded text-blue-700 hover:bg-blue-50">Reset password</button><button data-act="deact" data-id="u46" aria-label="Deactivate Omar Hughes" class="h-8 px-2 rounded text-red-700 hover:bg-red-50">Deactivate</button></td></tr><tr class="h-10 hover:bg-slate-50 ">
+      <td class="px-3"><input type="checkbox" data-sel="u15" aria-label="Select Elena Brooks" class="h-4 w-4"></td>
+      <td class="px-3 whitespace-nowrap font-medium">Elena Brooks</td>
+      <td class="px-3 whitespace-nowrap"><a href="mailto:elena.brooks15@northwind.example" class="text-blue-700 hover:underline">elena.brooks15@northwind.example</a></td>
+      <td class="px-3 whitespace-nowrap">Editor</td>
+      <td class="px-3 whitespace-nowrap"><span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium bg-green-50 text-green-800 border-green-200">Active</span></td>
+      <td class="px-3 whitespace-nowrap tnum">14/11/2026 14:45 <span class="text-slate-600">· 25 days ago</span></td>
+      <td class="px-3 whitespace-nowrap text-right"><button data-act="reset" data-id="u15" aria-label="Reset password for Elena Brooks" class="h-8 px-2 rounded text-blue-700 hover:bg-blue-50">Reset password</button><button data-act="deact" data-id="u15" aria-label="Deactivate Elena Brooks" class="h-8 px-2 rounded text-red-700 hover:bg-red-50">Deactivate</button></td></tr><tr class="h-10 hover:bg-slate-50 ">
+      <td class="px-3"><input type="checkbox" data-sel="u24" aria-label="Select Hannah Okafor" class="h-4 w-4"></td>
+      <td class="px-3 whitespace-nowrap font-medium">Hannah Okafor</td>
+      <td class="px-3 whitespace-nowrap"><a href="mailto:hannah.okafor@northwind.example" class="text-blue-700 hover:underline">hannah.okafor@northwind.example</a></td>
+      <td class="px-3 whitespace-nowrap">Manager</td>
+      <td class="px-3 whitespace-nowrap"><span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium bg-green-50 text-green-800 border-green-200">Active</span></td>
+      <td class="px-3 whitespace-nowrap tnum">13/11/2026 07:18 <span class="text-slate-600">· 26 days ago</span></td>
+      <td class="px-3 whitespace-nowrap text-right"><button data-act="reset" data-id="u24" aria-label="Reset password for Hannah Okafor" class="h-8 px-2 rounded text-blue-700 hover:bg-blue-50">Reset password</button><button data-act="deact" data-id="u24" aria-label="Deactivate Hannah Okafor" class="h-8 px-2 rounded text-red-700 hover:bg-red-50">Deactivate</button></td></tr><tr class="h-10 hover:bg-slate-50 ">
+      <td class="px-3"><input type="checkbox" data-sel="u57" aria-label="Select Isabel Khan" class="h-4 w-4"></td>
+      <td class="px-3 whitespace-nowrap font-medium">Isabel Khan</td>
+      <td class="px-3 whitespace-nowrap"><a href="mailto:isabel.khan57@northwind.example" class="text-blue-700 hover:underline">isabel.khan57@northwind.example</a></td>
+      <td class="px-3 whitespace-nowrap">Viewer</td>
+      <td class="px-3 whitespace-nowrap"><span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium bg-green-50 text-green-800 border-green-200">Active</span></td>
+      <td class="px-3 whitespace-nowrap tnum">02/11/2026 04:49 <span class="text-slate-600">· 37 days ago</span></td>
+      <td class="px-3 whitespace-nowrap text-right"><button data-act="reset" data-id="u57" aria-label="Reset password for Isabel Khan" class="h-8 px-2 rounded text-blue-700 hover:bg-blue-50">Reset password</button><button data-act="deact" data-id="u57" aria-label="Deactivate Isabel Khan" class="h-8 px-2 rounded text-red-700 hover:bg-red-50">Deactivate</button></td></tr><tr class="h-10 hover:bg-slate-50 ">
+      <td class="px-3"><input type="checkbox" data-sel="u43" aria-label="Select Yuki Moreau" class="h-4 w-4"></td>
+      <td class="px-3 whitespace-nowrap font-medium">Yuki Moreau</td>
+      <td class="px-3 whitespace-nowrap"><a href="mailto:yuki.moreau43@northwind.example" class="text-blue-700 hover:underline">yuki.moreau43@northwind.example</a></td>
+      <td class="px-3 whitespace-nowrap">Editor</td>
+      <td class="px-3 whitespace-nowrap"><span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium bg-green-50 text-green-800 border-green-200">Active</span></td>
+      <td class="px-3 whitespace-nowrap tnum">27/10/2026 19:21 <span class="text-slate-600">· 43 days ago</span></td>
+      <td class="px-3 whitespace-nowrap text-right"><button data-act="reset" data-id="u43" aria-label="Reset password for Yuki Moreau" class="h-8 px-2 rounded text-blue-700 hover:bg-blue-50">Reset password</button><button data-act="deact" data-id="u43" aria-label="Deactivate Yuki Moreau" class="h-8 px-2 rounded text-red-700 hover:bg-red-50">Deactivate</button></td></tr><tr class="h-10 hover:bg-slate-50 ">
+      <td class="px-3"><input type="checkbox" data-sel="u10" aria-label="Select Ethan Cohen" class="h-4 w-4"></td>
+      <td class="px-3 whitespace-nowrap font-medium">Ethan Cohen</td>
+      <td class="px-3 whitespace-nowrap"><a href="mailto:ethan.cohen10@northwind.example" class="text-blue-700 hover:underline">ethan.cohen10@northwind.example</a></td>
+      <td class="px-3 whitespace-nowrap">Analyst</td>
+      <td class="px-3 whitespace-nowrap"><span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium bg-green-50 text-green-800 border-green-200">Active</span></td>
+      <td class="px-3 whitespace-nowrap tnum">22/10/2026 17:00 <span class="text-slate-600">· 48 days ago</span></td>
+      <td class="px-3 whitespace-nowrap text-right"><button data-act="reset" data-id="u10" aria-label="Reset password for Ethan Cohen" class="h-8 px-2 rounded text-blue-700 hover:bg-blue-50">Reset password</button><button data-act="deact" data-id="u10" aria-label="Deactivate Ethan Cohen" class="h-8 px-2 rounded text-red-700 hover:bg-red-50">Deactivate</button></td></tr></tbody>
+        </table>
+      </div>
+      <div id="stateBox" hidden="" class="p-10 text-center"></div>
+      <div id="pager" class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 px-3 py-2 text-slate-700">
+        <span id="range" class="tnum">1–20 of 64</span>
+        <div class="flex items-center gap-3">
+          <label class="flex items-center gap-2">Rows per page
+            <select id="pageSize" class="h-8 rounded border border-slate-300 bg-white px-2"><option>10</option><option selected="">20</option><option>50</option></select></label>
+          <div class="flex gap-1">
+            <button id="prev" class="h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-50 disabled:hover:bg-white" disabled="">Previous</button>
+            <button id="next" class="h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-50 disabled:hover:bg-white">Next</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="mt-3 text-xs text-slate-600">Last change: <span id="lastChange">Role updated for Marcus Webb by Hannah Brooks · 08/12/2026 17:42</span> · <a href="#" class="text-blue-700 underline">View audit log</a></p>
+  </main>
+  </div>
+</div>
+
+<!-- Invite dialog -->
+<div id="inviteDlg" hidden="" class="fixed inset-0 z-40 flex items-center justify-center bg-slate-900/40 p-4">
+  <form id="inviteForm" role="dialog" aria-modal="true" aria-labelledby="invTitle" novalidate="" class="w-full max-w-md rounded-lg bg-white shadow-xl">
+    <div class="p-5 space-y-4">
+      <h2 id="invTitle" class="text-lg font-semibold">Invite user</h2>
+      <div id="invSummary" role="alert" hidden="" class="rounded border border-red-300 bg-red-50 p-3 text-red-800"></div>
+      <label class="block"><span class="font-medium">Full name <span class="text-red-700">*</span></span>
+        <input id="invName" required="" class="mt-1 h-8 w-full rounded border border-slate-300 px-2.5" autocomplete="off"><span id="invNameErr" class="block text-red-700 mt-1" hidden=""></span></label>
+      <label class="block"><span class="font-medium">Work email <span class="text-red-700">*</span></span>
+        <input id="invEmail" type="email" required="" class="mt-1 h-8 w-full rounded border border-slate-300 px-2.5" autocomplete="off"><span id="invEmailErr" class="block text-red-700 mt-1" hidden=""></span></label>
+      <label class="block"><span class="font-medium">Role <span class="text-red-700">*</span></span>
+        <select id="invRole" class="mt-1 h-8 w-full rounded border border-slate-300 bg-white px-2"><option value="Administrator">Administrator</option><option value="Manager">Manager</option><option value="Editor">Editor</option><option value="Analyst">Analyst</option><option value="Viewer">Viewer</option></select>
+        <span id="roleHelp" class="block text-slate-600 mt-1">Read-only access.</span></label>
+      <p class="text-slate-600">An invitation email with a sign-in link is sent and expires in 7 days.</p>
+    </div>
+    <div class="flex justify-end gap-2 border-t border-slate-200 px-5 py-3">
+      <button type="button" id="invCancel" class="h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50">Cancel</button>
+      <button type="submit" id="invSubmit" class="h-8 px-3 rounded bg-blue-700 text-white font-medium hover:bg-blue-800">Send invitation</button>
+    </div>
+  </form>
+</div>
+
+<!-- Confirm dialog -->
+<div id="cfDlg" hidden="" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
+  <div role="alertdialog" aria-modal="true" aria-labelledby="cfTitle" aria-describedby="cfBody" class="w-full max-w-md rounded-lg bg-white shadow-xl">
+    <div class="p-5">
+      <h2 id="cfTitle" class="text-lg font-semibold"></h2>
+      <p id="cfBody" class="mt-2 text-slate-700"></p>
+    </div>
+    <div class="flex justify-end gap-2 border-t border-slate-200 px-5 py-3">
+      <button id="cfCancel" class="h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50">Cancel</button>
+      <button id="cfOk" class="h-8 px-3 rounded text-white font-medium"></button>
+    </div>
+  </div>
+</div>
+
+<div id="toasts" class="fixed bottom-4 right-4 z-50 space-y-2" role="status" aria-live="polite"></div>
+
+
+
+
+</body></html>

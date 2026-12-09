@@ -1,0 +1,56 @@
+{
+  "brief": "26-sales-pipeline-report",
+  "run": 3,
+  "items": [
+    {
+      "item": "The stage breakdown lists stages in pipeline order (not alphabetical), each with its win probability, and each stage's weighted value equals its open value × that probability, with the weighted total equal to the sum of the stages",
+      "pass": false,
+      "evidence": "By-stage view shows a Probability column and weighted = sum(value×probOf(stage)), total = sum of rows. But default sort is S.sortG = {key:'pipeline',dir:'desc'}, so stages appear ordered by value, not Qualification→Negotiation (STAGES order is only used for the unsorted keys)."
+    },
+    {
+      "item": "Win rate is computed over closed deals only, won ÷ (won + lost), with the counts shown beside it (such as \"38% · 19 of 50 closed\"), and a salesperson with no closed deals shows \"—\" instead of 0% or NaN",
+      "pass": false,
+      "evidence": "winRate = won.length/closed.length, null→'—' via pct(). KPI tile shows '11 won of 32 closed', but the by-salesperson Win rate column shows only '42.9%', '0.0%' etc. with no counts beside it."
+    },
+    {
+      "item": "The by-salesperson table ends in a totals row whose deal count, pipeline value and weighted value equal the sum of its rows and match the overall totals of the stage breakdown",
+      "pass": true,
+      "evidence": "<tfoot> 'Total' row; T computed by reducing rows (deals, pipeline, weighted); screenshot 52 / 4,153,000 / 1,547,050 equal KPI tiles; stage view uses same cur.open set."
+    },
+    {
+      "item": "The period can be set to this quarter, next quarter or a custom range, the page says which date it applies to (expected close date), and the results can also be narrowed to one salesperson or team",
+      "pass": false,
+      "evidence": "#periodGroup offers only 'This quarter', 'Last quarter', 'This year' — no next quarter and no custom range. Basis line says 'Open deals by expected close date in Q4 2026'; Salesperson and Region selects exist."
+    },
+    {
+      "item": "Every money value shows its currency (one currency for the whole report) with thousands separators and lines up by digit within its column, and any abbreviated headline figure (such as \"1.2M\") has the full amount available in the table or a title attribute",
+      "pass": true,
+      "evidence": "Headers '(USD)', basis 'Amounts in USD'; KPIs use usd.format ($4,153,000); cells text-right tabular-nums with Intl thousands separators; no abbreviated figures; audit numericCells misaligned 0."
+    },
+    {
+      "item": "Open deals whose expected close date has already passed are flagged with words (such as \"Close date passed\"), not colour alone, and the number of such deals is shown per salesperson",
+      "pass": false,
+      "evidence": "timing() renders 'Overdue N days' pill in the deals table (words present), but the by-salesperson table has no overdue count column."
+    },
+    {
+      "item": "Each stage and salesperson figure drills down to the deals behind it (deal, account, owner, value, stage, close date) through a link or button that is keyboard-focusable and has a descriptive accessible name",
+      "pass": false,
+      "evidence": "Only the name cell is a button (button[data-drill], title 'Show these open deals below', text just 'Lucas Meyer'); it filters the Open deals table below. Numeric figures (deals, pipeline, weighted) and matrix cells are not drillable; accessible name is not descriptive of the action."
+    },
+    {
+      "item": "When the filters match no deals, the page says so, names the active filters and offers to clear them; a loading indicator and a failed-load message with a retry action are also present",
+      "pass": false,
+      "evidence": "noResults(): 'No open deals match these filters' + 'Clear filters' button, skeleton() loading with aria-busy, error state 'Pipeline figures could not be loaded' with Retry. But the empty text is generic ('current salesperson, region and stage filters') and does not name the active values."
+    },
+    {
+      "item": "Export (CSV or Excel) produces the deal-level rows for the current filters, and its label or confirmation states the scope (such as \"Export 42 deals · Q4 2026\")",
+      "pass": false,
+      "evidence": "Menu item 'Open deals, filtered (CSV)' exports dealsFiltered() rows with deal-level columns, but the label gives no count or period; toast says 'Exported open-deals-q4-2026.csv (N rows)' without naming the filters/scope beyond the filename."
+    }
+  ],
+  "tells": [
+    "gradient (only in the skeleton shimmer .sk linear-gradient; not a decorative gradient)"
+  ],
+  "notes": "Clean, restrained enterprise layout; audit score 100. No template tells beyond loading shimmer. Main gaps are functional: stage order default, win-rate counts in table, missing next-quarter/custom period, no per-salesperson overdue count, drill-down only via names, generic empty message, export label lacks scope. Default load state initially shows skeleton for ~450ms.",
+  "blind": true
+}

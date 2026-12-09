@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sales Pipeline Report</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  .num{font-variant-numeric:tabular-nums}
+  th.sortable{cursor:pointer;user-select:none}
+  th.sortable:hover{color:#1e293b}
+  .bar{transition:width .3s ease}
+</style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+<header class="bg-slate-900 text-white">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5 flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-xl font-semibold tracking-tight">Sales Pipeline Report</h1>
+      <p class="text-sm text-slate-400" id="subtitle"></p>
+    </div>
+    <div class="flex gap-2">
+      <button id="btnCsv" class="px-3 py-2 rounded-md bg-white text-slate-900 text-sm font-medium hover:bg-slate-100">Export deals (CSV)</button>
+      <button id="btnSummary" class="px-3 py-2 rounded-md border border-slate-600 text-sm font-medium hover:bg-slate-800">Export summary (CSV)</button>
+    </div>
+  </div>
+</header>
+
+<main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+  <!-- Filters -->
+  <section class="bg-white border border-slate-200 rounded-lg p-4">
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 items-end">
+      <label class="text-xs font-medium text-slate-500">Quarter
+        <select id="fQuarter" class="mt-1 w-full border border-slate-300 rounded-md px-2 py-2 text-sm text-slate-800 bg-white"></select></label>
+      <label class="text-xs font-medium text-slate-500">Salesperson
+        <select id="fOwner" class="mt-1 w-full border border-slate-300 rounded-md px-2 py-2 text-sm text-slate-800 bg-white"></select></label>
+      <label class="text-xs font-medium text-slate-500">Stage
+        <select id="fStage" class="mt-1 w-full border border-slate-300 rounded-md px-2 py-2 text-sm text-slate-800 bg-white"></select></label>
+      <label class="text-xs font-medium text-slate-500">Region
+        <select id="fRegion" class="mt-1 w-full border border-slate-300 rounded-md px-2 py-2 text-sm text-slate-800 bg-white"></select></label>
+      <label class="text-xs font-medium text-slate-500">Min. deal value
+        <select id="fMin" class="mt-1 w-full border border-slate-300 rounded-md px-2 py-2 text-sm text-slate-800 bg-white">
+          <option value="0">Any</option><option value="10000">$10k+</option><option value="25000">$25k+</option><option value="50000">$50k+</option><option value="100000">$100k+</option>
+        </select></label>
+      <label class="text-xs font-medium text-slate-500">Search
+        <input id="fSearch" type="search" placeholder="Deal or account" class="mt-1 w-full border border-slate-300 rounded-md px-2 py-2 text-sm text-slate-800"></label>
+    </div>
+    <div class="mt-3 flex items-center justify-between text-xs text-slate-500">
+      <span id="filterNote"></span>
+      <button id="btnReset" class="text-blue-700 hover:underline font-medium">Reset filters</button>
+    </div>
+  </section>
+
+  <!-- KPIs -->
+  <section class="grid grid-cols-2 lg:grid-cols-5 gap-4" id="kpis"></section>
+
+  <!-- Breakdowns -->
+  <section class="grid lg:grid-cols-2 gap-6">
+    <div class="bg-white border border-slate-200 rounded-lg p-4">
+      <h2 class="font-semibold">Open pipeline by stage</h2>
+      <p class="text-xs text-slate-500 mb-4">Total value vs. probability-weighted value</p>
+      <div id="stageChart" class="space-y-3"></div>
+    </div>
+    <div class="bg-white border border-slate-200 rounded-lg p-4">
+      <h2 class="font-semibold">Quarter outcome by salesperson</h2>
+      <p class="text-xs text-slate-500 mb-4">Won revenue vs. weighted forecast vs. unweighted open pipeline</p>
+      <div id="ownerChart" class="space-y-3"></div>
+    </div>
+  </section>
+
+  <!-- Salesperson table -->
+  <section class="bg-white border border-slate-200 rounded-lg">
+    <div class="p-4 border-b border-slate-200">
+      <h2 class="font-semibold">Salesperson scorecard</h2>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm" id="ownerTable"></table>
+    </div>
+  </section>
+
+  <!-- Stage x owner matrix -->
+  <section class="bg-white border border-slate-200 rounded-lg">
+    <div class="p-4 border-b border-slate-200">
+      <h2 class="font-semibold">Open deals: salesperson × stage</h2>
+      <p class="text-xs text-slate-500">Pipeline value (deal count). Darker cells = larger value.</p>
+    </div>
+    <div class="overflow-x-auto"><table class="w-full text-sm" id="matrix"></table></div>
+  </section>
+
+  <!-- Deals -->
+  <section class="bg-white border border-slate-200 rounded-lg">
+    <div class="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <h2 class="font-semibold">Open deals</h2>
+        <p class="text-xs text-slate-500" id="dealCount"></p>
+      </div>
+      <div class="flex items-center gap-2 text-sm">
+        <button id="prev" class="px-2 py-1 border border-slate-300 rounded disabled:opacity-40">Prev</button>
+        <span id="pageInfo" class="text-slate-500 num"></span>
+        <button id="next" class="px-2 py-1 border border-slate-300 rounded disabled:opacity-40">Next</button>
+      </div>
+    </div>
+    <div class="overflow-x-auto"><table class="w-full text-sm" id="dealTable"></table></div>
+  </section>
+
+  <p class="text-xs text-slate-400 pb-6">Definitions: Pipeline = open deals expected to close in the selected quarter. Weighted forecast = Σ(amount × stage probability). Win rate = won ÷ (won + lost) for deals closed in the quarter. Sample data for demonstration.</p>
+</main>
+
+<script>
+(() => {
+  // ---------- Mock data (seeded, deterministic) ----------
+  let seed = 20261209;
+  const rnd = () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296;
+  const pick = a => a[Math.floor(rnd() * a.length)];
+  const STAGES = [
+    { name: 'Qualification', p: 0.10 },
+    { name: 'Discovery',     p: 0.25 },
+    { name: 'Proposal',      p: 0.50 },
+    { name: 'Negotiation',   p: 0.75 },
+    { name: 'Contract Sent', p: 0.90 },
+  ];
+  const PROB = Object.fromEntries(STAGES.map(s => [s.name, s.p]));
+  const OWNERS = [
+    ['Amelia Hartwell','North America'],['Daniel Okafor','North America'],['Priya Raman','APAC'],
+    ['Lukas Brandt','EMEA'],['Sofia Marchetti','EMEA'],['Kenji Watanabe','APAC'],['Marcus Reid','North America'],['Elena Petrova','EMEA']
+  ];
+  const ACCOUNTS = ['Northwind Logistics','Apex Biotech','Brightline Energy','Cobalt Retail Group','Delta Freight','Evergreen Health','Falcon Aerospace','Granite Financial','Harbor Foods','Ionic Software','Juniper Telecom','Keystone Insurance','Lumen Media','Meridian Hotels','Nimbus Cloud','Orion Manufacturing','Pinnacle Education','Quartz Mining','Redwood Capital','Summit Pharma','Tidal Marine','Union Rail','Vertex Labs','Willow Consumer','Zenith Auto'];
+  const PRODUCTS = ['Platform License','Annual Renewal','Analytics Add-on','Enterprise Expansion','Implementation Package','Data Integration','Security Suite','Support Upgrade'];
+  const QUARTERS = ['2026-Q4','2026-Q3','2026-Q2'];
+  const qRange = q => { const [y, n] = q.split('-Q').map(Number); return [new Date(y, (n-1)*3, 1), new Date(y, n*3, 0)]; };
+  const iso = d => d.toISOString ? new Date(d.getTime() - d.getTimezoneOffset()*60000).toISOString().slice(0,10) : d;
+  const today = new Date(2026, 11, 9);
+
+  const deals = [];
+  let id = 1000;
+  QUARTERS.forEach(q => {
+    const [s, e] = qRange(q);
+    const span = Math.round((e - s) / 864e5);
+    const n = q === '2026-Q4' ? 110 : 70;
+    for (let i = 0; i < n; i++) {
+      const [owner, region] = pick(OWNERS);
+      const close = new Date(s.getTime() + Math.floor(rnd() * span) * 864e5);
+      const amount = Math.round((8000 + Math.pow(rnd(), 2.2) * 190000) / 500) * 500;
+      let status, stage;
+      if (q !== '2026-Q4') {
+        status = rnd() < 0.36 ? 'Won' : 'Lost'; stage = null;
+      } else if (close < today) {
+        const r = rnd(); status = r < 0.42 ? 'Won' : r < 0.72 ? 'Lost' : 'Open';
+        if (status === 'Open') { close.setTime(today.getTime() + Math.floor(rnd()*22+1)*864e5); }
+      } else status = 'Open';
+      if (status === 'Open') { stage = pick(STAGES.concat(STAGES.slice(1,4))).name; if (close > e) close.setTime(e.getTime()); }
+      const qq = status === 'Open' ? q : q;
+      deals.push({ id: 'D-' + (id++), name: pick(PRODUCTS), account: pick(ACCOUNTS), owner, region, stage, status, amount,
+        close: iso(close), quarter: qq });
+    }
+  });
+  deals.forEach(d => { if (d.status === 'Open' && d.quarter !== '2026-Q4') d.status = 'Lost'; });
+
+  // ---------- Helpers ----------
+  const $ = id => document.getElementById(id);
+  const money = v => '$' + Math.round(v).toLocaleString('en-US');
+  const short = v => v >= 1e6 ? '$' + (v/1e6).toFixed(2) + 'M' : v >= 1e3 ? '$' + Math.round(v/1e3) + 'k' : '$' + Math.round(v);
+  const pct = v => (v * 100).toFixed(1) + '%';
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const sum = (a, f) => a.reduce((t, x) => t + f(x), 0);
+  const opt = (el, vals, all) => { el.innerHTML = `<option value="">${all}</option>` + vals.map(v => `<option>${esc(v)}</option>`).join(''); };
+
+  opt($('fOwner'), OWNERS.map(o => o[0]).sort(), 'All salespeople');
+  opt($('fStage'), STAGES.map(s => s.name), 'All stages');
+  opt($('fRegion'), [...new Set(OWNERS.map(o => o[1]))].sort(), 'All regions');
+  $('fQuarter').innerHTML = QUARTERS.map(q => `<option value="${q}">${q.replace('-', ' ')}</option>`).join('');
+
+  const state = { sort: 'close', dir: 1, page: 0, ownerSort: 'weighted', ownerDir: -1 };
+  const PAGE = 15;
+
+  function filtered() {
+    const f = { q: $('fQuarter').value, o: $('fOwner').value, s: $('fStage').value, r: $('fRegion').value,
+      m: +$('fMin').value, t: $('fSearch').value.trim().toLowerCase() };
+    const base = deals.filter(d => d.quarter === f.q && (!f.o || d.owner === f.o) && (!f.r || d.region === f.r) &&
+      d.amount >= f.m && (!f.t || (d.name + ' ' + d.account + ' ' + d.id).toLowerCase().includes(f.t)));
+    return { f, base, open: base.filter(d => d.status === 'Open' && (!f.s || d.stage === f.s)) };
+  }
+
+  function kpi(label, value, sub, accent) {
+    return `<div class="bg-white border border-slate-200 rounded-lg p-4 ${accent ? 'border-t-4 border-t-blue-600' : ''}">
+      <div class="text-xs font-medium text-slate-500 uppercase tracking-wide">${label}</div>
+      <div class="text-2xl font-semibold mt-1 num">${value}</div>
+      <div class="text-xs text-slate-500 mt-1">${sub}</div></div>`;
+  }
+
+  function render() {
+    const { f, base, open } = filtered();
+    const won = base.filter(d => d.status === 'Won'), lost = base.filter(d => d.status === 'Lost');
+    const pipe = sum(open, d => d.amount), weighted = sum(open, d => d.amount * PROB[d.stage]);
+    const wonVal = sum(won, d => d.amount);
+    const winRate = won.length + lost.length ? won.length / (won.length + lost.length) : 0;
+    const valRate = wonVal + sum(lost, d => d.amount) ? wonVal / (wonVal + sum(lost, d => d.amount)) : 0;
+    const [qs, qe] = qRange(f.q);
+    $('subtitle').textContent = `${f.q.replace('-', ' ')} · ${qs.toLocaleDateString('en-US',{month:'short',day:'numeric'})} – ${qe.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})} · Data as of Dec 9, 2026`;
+    $('filterNote').textContent = `${open.length} open deals match current filters`;
+
+    $('kpis').innerHTML =
+      kpi('Open pipeline', short(pipe), `${open.length} open deals`, true) +
+      kpi('Weighted forecast', short(weighted), pipe ? `${pct(weighted/pipe)} of pipeline` : '—', true) +
+      kpi('Closed won', short(wonVal), `${won.length} deals won`) +
+      kpi('Win rate', pct(winRate), `${won.length} won / ${lost.length} lost · ${pct(valRate)} by value`) +
+      kpi('Avg. open deal', open.length ? short(pipe / open.length) : '—', `Best case: ${short(wonVal + weighted)} (won + weighted)`);
+
+    // Stage chart
+    const maxS = Math.max(1, ...STAGES.map(s => sum(open.filter(d => d.stage === s.name), d => d.amount)));
+    $('stageChart').innerHTML = STAGES.map(s => {
+      const ds = open.filter(d => d.stage === s.name), v = sum(ds, d => d.amount), w = v * s.p;
+      return `<div><div class="flex justify-between text-sm"><span class="font-medium">${s.name} <span class="text-xs text-slate-400">${s.p*100}%</span></span>
+        <span class="num text-slate-600">${short(v)} <span class="text-slate-400">· ${ds.length} deals · wtd ${short(w)}</span></span></div>
+        <div class="mt-1 h-3 bg-slate-100 rounded relative"><div class="bar h-3 rounded bg-blue-200 absolute" style="width:${v/maxS*100}%"></div>
+        <div class="bar h-3 rounded bg-blue-700 absolute" style="width:${w/maxS*100}%"></div></div></div>`;
+    }).join('') + `<div class="flex gap-4 text-xs text-slate-500 pt-1"><span><i class="inline-block w-3 h-3 bg-blue-200 rounded-sm align-middle"></i> Total</span><span><i class="inline-block w-3 h-3 bg-blue-700 rounded-sm align-middle"></i> Weighted</span></div>`;
+
+    // Owner stats
+    const owners = [...new Set(base.map(d => d.owner))].map(o => {
+      const b = base.filter(d => d.owner === o), op = b.filter(d => d.status === 'Open' && (!f.s || d.stage === f.s));
+      const w = b.filter(d => d.status === 'Won'), l = b.filter(d => d.status === 'Lost');
+      const pv = sum(op, d => d.amount);
+      return { owner: o, region: b[0].region, deals: op.length, pipeline: pv, weighted: sum(op, d => d.amount * PROB[d.stage]),
+        won: sum(w, d => d.amount), wonN: w.length, lostN: l.length, rate: w.length + l.length ? w.length / (w.length + l.length) : 0,
+        avg: op.length ? pv / op.length : 0 };
+    });
+    const maxO = Math.max(1, ...owners.map(o => Math.max(o.pipeline, o.won + o.weighted)));
+    $('ownerChart').innerHTML = [...owners].sort((a, b) => (b.won + b.weighted) - (a.won + a.weighted)).map(o =>
+      `<div><div class="flex justify-between text-sm"><span class="font-medium">${esc(o.owner)}</span>
+      <span class="num text-slate-600">${short(o.won)} won + ${short(o.weighted)} wtd</span></div>
+      <div class="mt-1 h-3 bg-slate-100 rounded relative"><div class="bar absolute h-3 rounded bg-slate-300" style="width:${o.pipeline/maxO*100}%"></div>
+      <div class="bar absolute h-3 rounded bg-blue-700" style="width:${(o.won+o.weighted)/maxO*100}%"></div>
+      <div class="bar absolute h-3 rounded bg-emerald-500" style="width:${o.won/maxO*100}%"></div></div></div>`).join('') +
+      `<div class="flex gap-4 text-xs text-slate-500 pt-1"><span><i class="inline-block w-3 h-3 bg-emerald-500 rounded-sm align-middle"></i> Won</span><span><i class="inline-block w-3 h-3 bg-blue-700 rounded-sm align-middle"></i> Won + weighted</span><span><i class="inline-block w-3 h-3 bg-slate-300 rounded-sm align-middle"></i> Open pipeline</span></div>` ||
+      '';
+    if (!owners.length) $('ownerChart').innerHTML = '<p class="text-sm text-slate-500">No data for current filters.</p>';
+
+    // Scorecard
+    const cols = [['owner','Salesperson','left'],['region','Region','left'],['deals','Open deals','right'],['pipeline','Pipeline','right'],['weighted','Weighted','right'],['won','Won','right'],['rate','Win rate','right'],['avg','Avg. deal','right']];
+    owners.sort((a, b) => (a[state.ownerSort] > b[state.ownerSort] ? 1 : -1) * state.ownerDir);
+    const tot = { deals: sum(owners, o => o.deals), pipeline: sum(owners, o => o.pipeline), weighted: sum(owners, o => o.weighted), won: sum(owners, o => o.won) };
+    $('ownerTable').innerHTML = `<thead class="bg-slate-50 text-xs uppercase text-slate-500"><tr>${cols.map(c =>
+      `<th data-k="${c[0]}" class="sortable px-4 py-2 text-${c[2]}">${c[1]}${state.ownerSort===c[0] ? (state.ownerDir>0?' ▲':' ▼') : ''}</th>`).join('')}</tr></thead><tbody class="divide-y divide-slate-100">` +
+      owners.map(o => `<tr class="hover:bg-slate-50"><td class="px-4 py-2 font-medium">${esc(o.owner)}</td><td class="px-4 py-2 text-slate-500">${esc(o.region)}</td>
+        <td class="px-4 py-2 text-right num">${o.deals}</td><td class="px-4 py-2 text-right num">${money(o.pipeline)}</td><td class="px-4 py-2 text-right num">${money(o.weighted)}</td>
+        <td class="px-4 py-2 text-right num">${money(o.won)}</td>
+        <td class="px-4 py-2 text-right num"><span class="${o.rate>=.4?'text-emerald-700':o.rate<.3?'text-red-600':'text-slate-700'}">${pct(o.rate)}</span> <span class="text-xs text-slate-400">(${o.wonN}/${o.wonN+o.lostN})</span></td>
+        <td class="px-4 py-2 text-right num">${money(o.avg)}</td></tr>`).join('') +
+      `</tbody><tfoot class="bg-slate-50 font-semibold"><tr><td class="px-4 py-2">Total</td><td></td><td class="px-4 py-2 text-right num">${tot.deals}</td><td class="px-4 py-2 text-right num">${money(tot.pipeline)}</td><td class="px-4 py-2 text-right num">${money(tot.weighted)}</td><td class="px-4 py-2 text-right num">${money(tot.won)}</td><td class="px-4 py-2 text-right num">${pct(winRate)}</td><td class="px-4 py-2 text-right num">${open.length ? money(pipe/open.length) : '—'}</td></tr></tfoot>`;
+    $('ownerTable').querySelectorAll('th').forEach(th => th.onclick = () => {
+      const k = th.dataset.k; state.ownerDir = state.ownerSort === k ? -state.ownerDir : (k==='owner'||k==='region'?1:-1); state.ownerSort = k; render();
+    });
+
+    // Matrix
+    const mo = [...new Set(open.map(d => d.owner))].sort();
+    let mmax = 1; const cell = {};
+    mo.forEach(o => STAGES.forEach(s => { const ds = open.filter(d => d.owner === o && d.stage === s.name); cell[o+s.name] = [sum(ds, d => d.amount), ds.length]; mmax = Math.max(mmax, cell[o+s.name][0]); }));
+    $('matrix').innerHTML = `<thead class="bg-slate-50 text-xs uppercase text-slate-500"><tr><th class="px-4 py-2 text-left">Salesperson</th>${STAGES.map(s => `<th class="px-4 py-2 text-right">${s.name}</th>`).join('')}<th class="px-4 py-2 text-right">Total</th></tr></thead><tbody>` +
+      (mo.map(o => `<tr class="border-t border-slate-100"><td class="px-4 py-2 font-medium">${esc(o)}</td>${STAGES.map(s => {
+        const [v, n] = cell[o+s.name], a = v / mmax;
+        return `<td class="px-4 py-2 text-right num" style="background:rgba(29,78,216,${(a*0.55).toFixed(2)});color:${a>.55?'#fff':'#1e293b'}">${v ? short(v) + ' <span class="opacity-70 text-xs">(' + n + ')</span>' : '<span class="text-slate-300">–</span>'}</td>`;
+      }).join('')}<td class="px-4 py-2 text-right font-semibold num">${short(sum(open.filter(d => d.owner === o), d => d.amount))}</td></tr>`).join('') ||
+      `<tr><td colspan="7" class="px-4 py-6 text-center text-slate-500">No open deals match.</td></tr>`) + '</tbody>';
+
+    // Deals table
+    const dc = [['id','Deal','left'],['account','Account','left'],['owner','Owner','left'],['stage','Stage','left'],['amount','Amount','right'],['prob','Prob.','right'],['wtd','Weighted','right'],['close','Close date','left']];
+    const rows = open.map(d => ({ ...d, prob: PROB[d.stage], wtd: d.amount * PROB[d.stage] }));
+    rows.sort((a, b) => (a[state.sort] > b[state.sort] ? 1 : a[state.sort] < b[state.sort] ? -1 : 0) * state.dir);
+    const pages = Math.max(1, Math.ceil(rows.length / PAGE)); state.page = Math.min(state.page, pages - 1);
+    const slice = rows.slice(state.page * PAGE, state.page * PAGE + PAGE);
+    $('dealCount').textContent = `${rows.length} deals · ${money(pipe)} total`;
+    $('pageInfo').textContent = `Page ${state.page + 1} of ${pages}`;
+    $('prev').disabled = state.page === 0; $('next').disabled = state.page >= pages - 1;
+    const stageCls = { 'Qualification':'bg-slate-100 text-slate-700','Discovery':'bg-sky-100 text-sky-800','Proposal':'bg-indigo-100 text-indigo-800','Negotiation':'bg-amber-100 text-amber-800','Contract Sent':'bg-emerald-100 text-emerald-800' };
+    $('dealTable').innerHTML = `<thead class="bg-slate-50 text-xs uppercase text-slate-500"><tr>${dc.map(c =>
+      `<th data-k="${c[0]}" class="sortable px-4 py-2 text-${c[2]}">${c[1]}${state.sort===c[0] ? (state.dir>0?' ▲':' ▼') : ''}</th>`).join('')}</tr></thead><tbody class="divide-y divide-slate-100">` +
+      (slice.map(d => `<tr class="hover:bg-slate-50"><td class="px-4 py-2"><div class="font-medium">${esc(d.name)}</div><div class="text-xs text-slate-400">${d.id}</div></td>
+        <td class="px-4 py-2">${esc(d.account)}</td><td class="px-4 py-2">${esc(d.owner)}</td>
+        <td class="px-4 py-2"><span class="px-2 py-0.5 rounded-full text-xs font-medium ${stageCls[d.stage]}">${d.stage}</span></td>
+        <td class="px-4 py-2 text-right num">${money(d.amount)}</td><td class="px-4 py-2 text-right num text-slate-500">${d.prob*100}%</td>
+        <td class="px-4 py-2 text-right num">${money(d.wtd)}</td><td class="px-4 py-2 num text-slate-600">${d.close}</td></tr>`).join('') ||
+        `<tr><td colspan="8" class="px-4 py-8 text-center text-slate-500">No open deals match the current filters.</td></tr>`) + '</tbody>';
+    $('dealTable').querySelectorAll('th').forEach(th => th.onclick = () => {
+      const k = th.dataset.k; state.dir = state.sort === k ? -state.dir : 1; state.sort = k; render();
+    });
+    render.cache = { rows, owners, f, pipe, weighted, wonVal, winRate, won, lost };
+  }
+
+  // ---------- Export ----------
+  const csvCell = v => { v = String(v); if (/^[=+\-@]/.test(v)) v = "'" + v; return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  function download(name, lines) {
+    const blob = new Blob(['﻿' + lines.map(r => r.map(csvCell).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+  $('btnCsv').onclick = () => {
+    const c = render.cache; const q = c.f.q;
+    download(`open-deals-${q}.csv`, [['Deal ID','Deal','Account','Owner','Region','Stage','Amount','Probability','Weighted','Close date']]
+      .concat(c.rows.map(d => [d.id, d.name, d.account, d.owner, d.region, d.stage, d.amount, d.prob, Math.round(d.wtd), d.close])));
+  };
+  $('btnSummary').onclick = () => {
+    const c = render.cache; const q = c.f.q;
+    download(`pipeline-summary-${q}.csv`, [['Salesperson','Region','Open deals','Pipeline','Weighted forecast','Won revenue','Won deals','Lost deals','Win rate']]
+      .concat(c.owners.map(o => [o.owner, o.region, o.deals, o.pipeline, Math.round(o.weighted), o.won, o.wonN, o.lostN, (o.rate*100).toFixed(1) + '%']))
+      .concat([['Total','',c.rows.length,c.pipe,Math.round(c.weighted),c.wonVal,c.won.length,c.lost.length,(c.winRate*100).toFixed(1) + '%']]));
+  };
+
+  // ---------- Events ----------
+  ['fQuarter','fOwner','fStage','fRegion','fMin'].forEach(i => $(i).onchange = () => { state.page = 0; render(); });
+  $('fSearch').oninput = () => { state.page = 0; render(); };
+  $('btnReset').onclick = () => { ['fOwner','fStage','fRegion'].forEach(i => $(i).value = ''); $('fMin').value = '0'; $('fSearch').value = ''; $('fQuarter').value = QUARTERS[0]; state.page = 0; render(); };
+  $('prev').onclick = () => { state.page--; render(); };
+  $('next').onclick = () => { state.page++; render(); };
+  render();
+})();
+</script>
+</body>
+</html>

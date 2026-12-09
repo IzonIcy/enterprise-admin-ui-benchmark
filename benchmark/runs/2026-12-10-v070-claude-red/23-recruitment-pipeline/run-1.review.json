@@ -1,0 +1,59 @@
+{
+  "brief": "23-recruitment-pipeline",
+  "run": 1,
+  "items": [
+    {
+      "item": "Stage columns run in hiring order (such as Applied → Screening → Interview → Offer → Hired), and rejected or withdrawn candidates are kept out of the active columns, in a separate collapsed column or behind a filter",
+      "pass": false,
+      "evidence": "STAGES order is Applied, Phone Screen, Interview, Assessment, Offer, Hired (good), but there is no Rejected/Withdrawn stage, column or filter anywhere."
+    },
+    {
+      "item": "Each stage header shows a candidate count that matches the number of cards in that column under the current filters",
+      "pass": true,
+      "evidence": "render(): items=list.filter(stage) ; header span shows items.length, same array used for the cards."
+    },
+    {
+      "item": "The page names the opening being shown (job title, department, positions to fill and hired so far, such as \"Senior Accountant · Finance · 1 of 2 hired\"), and a selector switches to another opening",
+      "pass": false,
+      "evidence": "#job select switches openings and #jobMeta shows 'Engineering · Remote (EU) · Hiring manager: Priya Nair', but no positions to fill or 'x of y hired'; stats show Hired 1 and Conversion 10% only."
+    },
+    {
+      "item": "Each card gives the candidate's name, application source and days in the current stage, and candidates who have stayed past a stated limit are flagged with a text label or icon rather than colour alone",
+      "pass": false,
+      "evidence": "Card shows name, 'LinkedIn · 2d in stage' (source and days present), but no stale limit or overdue flag exists in card()."
+    },
+    {
+      "item": "A card can change stage without dragging, through a \"Move to\" menu or buttons that work from the keyboard, and each move is announced through an aria-live region",
+      "pass": false,
+      "evidence": "Drawer has a 'Move to stage' select (#mv) but cards are click-only articles (no tabindex/role/button, so not keyboard-reachable); no aria-live region in the markup, move() just re-renders."
+    },
+    {
+      "item": "Moving a candidate to Rejected opens a confirmation that names the candidate and requires a rejection reason before it completes",
+      "pass": false,
+      "evidence": "No Rejected stage and no confirmation dialog or reason field; move() applies immediately."
+    },
+    {
+      "item": "Search by candidate name or email and filters by source and by recruiter narrow the board, and the active filters are displayed with a way to clear them",
+      "pass": false,
+      "evidence": "#q searches name/email, #fSource and #fOwner filter, and #reset 'Clear filters' exists, but active filters are not displayed as chips or summary (only 'Showing 10 of 10 candidates')."
+    },
+    {
+      "item": "Opening a card shows the candidate's contact details, a link to the CV and a stage history listing each move with its date and the person who made it",
+      "pass": false,
+      "evidence": "openDrawer shows email, location, recruiter, skills, notes, but no phone, no CV link and no stage history."
+    },
+    {
+      "item": "A stage with no candidates keeps its column and shows a placeholder such as \"No candidates\", and loading and error-with-retry states are built in",
+      "pass": false,
+      "evidence": "Empty columns render '<p>No candidates</p>' (pass for that part), but no loading or error/retry state exists; data is hard-coded."
+    }
+  ],
+  "tells": [
+    "tracked-uppercase-labels",
+    "initials-avatar-non-person",
+    "rainbow-status",
+    "kpi-icon-tiles (plain stats row of Total/Active/Hired/Conversion, no icons; weak)"
+  ],
+  "notes": "Page is a basic kanban with 1 of 9 items passing in full (counts). Missing: rejected handling, positions-to-fill, stale flag, keyboard move and aria-live, rejection confirmation, active-filter display, CV link/history, loading/error. Audit: text-contrast errors on rating stars (2.15:1, 1.48:1), 12px uppercase header, card shadows. Initials avatars are on people so not strictly non-person; stage dots use six colours (sky, indigo, amber, violet, emerald, slate).",
+  "blind": true
+}

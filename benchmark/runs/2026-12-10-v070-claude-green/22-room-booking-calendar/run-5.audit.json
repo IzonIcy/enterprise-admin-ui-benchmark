@@ -1,0 +1,123 @@
+{
+  "tool": "enterprise-admin-ui-audit",
+  "version": "0.7.0",
+  "url": "benchmark/runs/2026-12-10-v070-claude-green/22-room-booking-calendar/run-5.html",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "options": {
+    "pageType": "list"
+  },
+  "score": 86,
+  "metrics": {
+    "dominantFontSize": 12,
+    "tableFontSize": 14,
+    "fontSizeShare": {
+      "12": 0.79,
+      "14": 0.18,
+      "16": 0.02,
+      "20": 0.01
+    },
+    "fontSizes": [
+      12,
+      14,
+      16,
+      20
+    ],
+    "fontFamilies": [
+      "system-ui"
+    ],
+    "radii": [
+      4,
+      6
+    ],
+    "rows": {
+      "single": 0,
+      "double": 8,
+      "multi": 0,
+      "medianHeight": 57,
+      "minHeight": 56,
+      "maxHeight": 57
+    },
+    "numericCells": {
+      "total": 0,
+      "misaligned": 0,
+      "nonTabular": 0
+    },
+    "firstTableTop": 211,
+    "smallTargets": 0,
+    "contrast": {
+      "checked": 89,
+      "unknown": 0
+    },
+    "hardStopGradients": 38,
+    "pageHeader": "div.flex.min-h-screen:nth-of-type(1) > main.flex-1.min-w-0 > div.px-4.md\\:px-6 > div.flex.flex-wrap:nth-of-type(1)",
+    "headerPrimaryActions": 1,
+    "applicable": {
+      "font-size-base": 1,
+      "type-scale": 1,
+      "radius-scale": 1,
+      "table-row-height": 8,
+      "table-row-two-line": 8,
+      "numeric-align": 0,
+      "tabular-nums": 0,
+      "table-above-fold": 1,
+      "row-header": 0,
+      "pagination": 0,
+      "icon-button-name": 145,
+      "slot-name": 116,
+      "target-size": 147,
+      "text-contrast": 89,
+      "no-gradient": 1,
+      "no-backdrop-blur": 1,
+      "surface-shadow": 1,
+      "uppercase-text": 1,
+      "emoji-icon": 147,
+      "single-primary-action": 1,
+      "hidden-overridden": 9,
+      "sticky-inert": 0,
+      "label-beside-field": 0,
+      "input-type": 0,
+      "contact-link": 0
+    }
+  },
+  "violations": [
+    {
+      "rule": "font-size-base",
+      "severity": "error",
+      "count": 1,
+      "message": "Body and table text is 13–14px (14px default); 12px only for labels and captions",
+      "examples": [
+        {
+          "selector": "body.text-sm > div.flex.min-h-screen:nth-of-type(1) > aside.hidden.md\\:flex > div.mt-auto.p-4:nth-of-type(2)",
+          "actual": "12px body text",
+          "expected": "13–14px"
+        }
+      ]
+    },
+    {
+      "rule": "table-row-two-line",
+      "severity": "warn",
+      "count": 1,
+      "message": "Most rows stack two or more lines per cell; keep rows single-line and move secondary data into its own column or the detail page",
+      "examples": [
+        {
+          "selector": "div#grid > div.flex.border-b:nth-of-type(2)",
+          "actual": "8 of 8 rows",
+          "expected": "single-line rows"
+        }
+      ]
+    }
+  ],
+  "summary": "Score 86/100 — 2 rule(s) violated:\n✗ font-size-base ×1: Body and table text is 13–14px (14px default); 12px only for labels and captions — e.g. body.text-sm > div.flex.min-h-screen:nth-of-type(1) > aside.hidden.md\\:flex > div.mt-auto.p-4:nth-of-type(2): 12px body text (expected 13–14px)\n! table-row-two-line ×1: Most rows stack two or more lines per cell; keep rows single-line and move secondary data into its own column or the detail page — e.g. div#grid > div.flex.border-b:nth-of-type(2): 8 of 8 rows (expected single-line rows)",
+  "env": {
+    "tailwindLoaded": true,
+    "networkIdle": true,
+    "loadEvent": "load",
+    "pageErrors": [],
+    "failedRequests": [],
+    "settleMs": 919,
+    "loadingPlaceholders": 0
+  }
+}

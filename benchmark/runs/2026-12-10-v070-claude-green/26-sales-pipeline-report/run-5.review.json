@@ -1,0 +1,54 @@
+{
+  "brief": "26-sales-pipeline-report",
+  "run": 5,
+  "items": [
+    {
+      "item": "The stage breakdown lists stages in pipeline order (not alphabetical), each with its win probability, and each stage's weighted value equals its open value × that probability, with the weighted total equal to the sum of the stages",
+      "pass": true,
+      "evidence": "#tStage rows Qualification 10%, Discovery 25%, Proposal 50%, Negotiation 75% (STAGES order, default sort 'ord'); weighted = sum(d.value*prob(stage)), e.g. $468,000 → $46,800; tfoot total $1,127,175 = sum of the per-deal weights."
+    },
+    {
+      "item": "Win rate is computed over closed deals only, won ÷ (won + lost), with the counts shown beside it (such as \"38% · 19 of 50 closed\"), and a salesperson with no closed deals shows \"—\" instead of 0% or NaN",
+      "pass": true,
+      "evidence": "winStats(): rate = won/(won+lost) or null; KPI '50.0%' with '15 won of 30 closed'; owner rows show 'pct (wonN/closedN)'; r.rate==null renders '<span title=\"No closed deals\">—</span>'."
+    },
+    {
+      "item": "The by-salesperson table ends in a totals row whose deal count, pipeline value and weighted value equal the sum of its rows and match the overall totals of the stage breakdown",
+      "pass": true,
+      "evidence": "#tOwner tfoot uses open.length, pipe, fc — the same values as the #tStage tfoot (51, $2,949,500, $1,127,175); rows partition the same open set by owner."
+    },
+    {
+      "item": "The period can be set to this quarter, next quarter or a custom range, the page says which date it applies to (expected close date), and the results can also be narrowed to one salesperson or team",
+      "pass": false,
+      "evidence": "PERIODS only has q4 (This quarter), q3 (Last quarter), q2; no next-quarter option and no custom date range. Basis line 'Open deals expected to close 01 Oct 2026 – 31 Dec 2026' and the Salesperson/Region filters are present, but the period requirement is not met."
+    },
+    {
+      "item": "Every money value shows its currency (one currency for the whole report) with thousands separators and lines up by digit within its column, and any abbreviated headline figure (such as \"1.2M\" ) has the full amount available in the table or a title attribute",
+      "pass": true,
+      "evidence": "Intl currency USD formatting ($2,949,500), 'Amounts in USD' in the basis line; numeric cells right-aligned with .num tabular-nums (audit: numericCells misaligned 0, nonTabular 0); compact '$2.95M' / '$1.1M' figures have the full amounts in the stage table."
+    },
+    {
+      "item": "Open deals whose expected close date has already passed are flagged with words (such as \"Close date passed\"), not colour alone, and the number of such deals is shown per salesperson",
+      "pass": false,
+      "evidence": "Deals table shows a text badge 'Overdue 12d' and 'N days ago', which meets the words requirement, but the by-salesperson table has no overdue-count column (columns: Open deals, Pipeline, Share, Weighted, Won, Win rate, Change)."
+    },
+    {
+      "item": "Each stage and salesperson figure drills down to the deals behind it (deal, account, owner, value, stage, close date) through a link or button that is keyboard-focusable and has a descriptive accessible name",
+      "pass": false,
+      "evidence": "Only the stage/salesperson name is a <button data-stage>/<button data-owner>; it sets a page filter. The counts and values are plain text, and the accessible name is just 'Qualification' or 'Amelia Hart', not something like 'Show 9 deals in Qualification'. The deals table does exist below with the needed columns."
+    },
+    {
+      "item": "When the filters match no deals, the page says so, names the active filters and offers to clear them; a loading indicator and a failed-load message with a retry action are also present",
+      "pass": false,
+      "evidence": "#emptyBox 'No deals match these filters' + 'Clear filters' button, #skeleton, and #errorBox with a Retry button all exist. However, emptyState only runs when open AND closed are both empty, so a filter with no open deals but some closed ones shows zeros with no message; the empty text ('Try removing a filter…') does not name the active filters (chips are only shown in the filter bar); the skeleton is aria-hidden with no text label."
+    },
+    {
+      "item": "Export (CSV or Excel) produces the deal-level rows for the current filters, and its label or confirmation states the scope (such as \"Export 42 deals · Q4 2026\")",
+      "pass": true,
+      "evidence": "exportCsv() writes one row per deal in window.__view.open (current filters); toast 'Exported 51 deals to sales-pipeline-q4-2026.csv' gives count and period. The button label itself is just 'Export CSV'."
+    }
+  ],
+  "tells": [],
+  "notes": "The design is plain and restrained: white sidebar, no gradient/glass/emoji/KPI icon tiles, and no greeting header. The KPI delta text names its comparison period ('vs Q3 2026'). The chart is a stage bar chart that duplicates the table and is aria-hidden, not decorative filler. The audit's emoji-icon violation is only the ↕/↑/↓ sort arrows in the column headers, a minor false positive. Main gaps: no next-quarter or custom range, no overdue count per salesperson, drill-down by name only with non-descriptive names, and the empty state is missing when only the open set is empty. The skeleton (loading) is aria-hidden. Chart legend and the stage/owner tables use the same $ format.",
+  "blind": true
+}

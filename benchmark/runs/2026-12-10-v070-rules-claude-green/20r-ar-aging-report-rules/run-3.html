@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accounts receivable aging</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  [hidden] { display: none !important; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; color: #0f172a; }
+  .tnum { font-variant-numeric: tabular-nums; }
+  .skel { background: #e2e8f0; border-radius: 4px; height: 14px; animation: pulse 1.4s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .5; } }
+  :focus-visible { outline: 2px solid #1d4ed8; outline-offset: 2px; }
+  dialog::backdrop { background: rgba(15,23,42,.4); }
+  .tbl-wrap { max-height: 640px; overflow: auto; }
+  thead th { position: sticky; top: 0; background: #f8fafc; z-index: 1; }
+  tfoot td { position: sticky; bottom: 0; background: #f8fafc; }
+  @page { size: A4 landscape; margin: 12mm; }
+  @media print {
+    aside, .no-print, .toast { display: none !important; }
+    .tbl-wrap { max-height: none; overflow: visible; }
+    thead { display: table-header-group; } tfoot { display: table-row-group; }
+    tr { break-inside: avoid; }
+    thead th, tfoot td { position: static; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    body { background: #fff; }
+  }
+</style>
+</head>
+<body class="bg-slate-50 text-sm text-slate-900">
+<div class="flex min-h-screen">
+  <aside class="hidden lg:flex w-56 shrink-0 flex-col border-r border-slate-200 bg-white" aria-label="Main navigation">
+    <div class="h-14 px-4 flex items-center border-b border-slate-200 font-semibold">Sổ kế toán</div>
+    <nav class="p-2 text-sm">
+      <p class="px-2 pt-2 pb-1 text-xs text-slate-600">Accounting</p>
+      <a href="#" class="block rounded px-2 py-1.5 text-slate-700 hover:bg-slate-100">Invoices</a>
+      <a href="#" class="block rounded px-2 py-1.5 text-slate-700 hover:bg-slate-100">Payments</a>
+      <p class="px-2 pt-4 pb-1 text-xs text-slate-600">Reports</p>
+      <a href="#" aria-current="page" class="block rounded px-2 py-1.5 bg-blue-50 text-blue-700 font-medium">Receivables aging</a>
+      <a href="#" class="block rounded px-2 py-1.5 text-slate-700 hover:bg-slate-100">Payables aging</a>
+      <a href="#" class="block rounded px-2 py-1.5 text-slate-700 hover:bg-slate-100">Revenue</a>
+    </nav>
+  </aside>
+
+  <main class="min-w-0 flex-1 px-4 sm:px-6 py-5">
+    <nav aria-label="Breadcrumb" class="text-xs text-slate-600 mb-1">Reports / Receivables</nav>
+    <header class="flex flex-wrap items-start justify-between gap-3">
+      <div class="min-w-0">
+        <h1 class="text-xl font-semibold" id="title">Receivables aging · as of 30/11/2026</h1>
+        <p class="mt-1 text-slate-600" id="basis">Amounts in VND, VAT included · Aged from invoice due date · Updated 01/12/2026 08:00</p>
+      </div>
+      <div class="flex flex-wrap gap-2 no-print">
+        <button id="btnPrint" class="h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50">Print</button>
+        <button id="btnExport" class="h-8 px-3 rounded bg-blue-700 text-white font-medium hover:bg-blue-800">Export CSV</button>
+      </div>
+    </header>
+
+    <section class="mt-4 rounded-md border border-slate-200 bg-white p-3 no-print" aria-label="Filters">
+      <div class="flex flex-wrap items-end gap-3">
+        <div>
+          <label for="asof" class="block text-sm font-medium mb-1">As-of date</label>
+          <input id="asof" type="date" class="h-8 w-40 rounded border border-slate-300 px-2 tnum">
+        </div>
+        <div>
+          <label for="preset" class="block text-sm font-medium mb-1">Period</label>
+          <select id="preset" class="h-8 rounded border border-slate-300 bg-white px-2">
+            <option value="last">End of last month</option>
+            <option value="prev2">End of 2 months ago</option>
+            <option value="today">Today</option>
+            <option value="custom">Custom date</option>
+          </select>
+        </div>
+        <div class="min-w-[12rem] flex-1 max-w-sm">
+          <label for="q" class="block text-sm font-medium mb-1">Search customer</label>
+          <input id="q" type="search" placeholder="Name or code" class="h-8 w-full rounded border border-slate-300 px-2">
+        </div>
+        <div>
+          <label for="status" class="block text-sm font-medium mb-1">Status</label>
+          <select id="status" class="h-8 rounded border border-slate-300 bg-white px-2">
+            <option value="all">All statuses</option>
+            <option value="hold">Credit hold</option>
+            <option value="overdue">Has overdue balance</option>
+            <option value="current">Current only</option>
+          </select>
+        </div>
+        <label class="inline-flex items-center gap-2 h-8 cursor-pointer">
+          <input id="small" type="checkbox" class="h-4 w-4 accent-blue-700">
+          <span>Show small balances</span>
+        </label>
+      </div>
+      <div id="chips" class="mt-3 flex flex-wrap items-center gap-2" hidden></div>
+    </section>
+
+    <p id="summary" class="mt-4 mb-2 text-slate-700" role="status"></p>
+
+    <section class="rounded-md border border-slate-200 bg-white" aria-label="Aging table">
+      <div id="errorBox" role="alert" class="p-6" hidden>
+        <p class="font-medium">Could not load the aging report.</p>
+        <p class="text-slate-600 mt-1">The ledger service did not respond. Nothing was changed.</p>
+        <button id="retry" class="mt-3 h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50">Retry</button>
+      </div>
+      <div id="emptyBox" class="p-6" hidden>
+        <p class="font-medium" id="emptyTitle"></p>
+        <p class="text-slate-600 mt-1" id="emptyText"></p>
+        <button id="emptyAction" class="mt-3 h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50"></button>
+      </div>
+      <div id="tableBox" class="tbl-wrap">
+        <table class="w-full min-w-[960px] border-collapse">
+          <thead class="border-b border-slate-200">
+            <tr id="headRow"></tr>
+          </thead>
+          <tbody id="body"></tbody>
+          <tfoot id="foot"></tfoot>
+        </table>
+      </div>
+      <div id="pager" class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 px-3 py-2 no-print">
+        <p id="range" class="text-slate-700 tnum"></p>
+        <div class="flex items-center gap-3">
+          <label class="flex items-center gap-2">Rows per page
+            <select id="pageSize" class="h-8 rounded border border-slate-300 bg-white px-2"><option>10</option><option selected>25</option><option>50</option></select>
+          </label>
+          <button id="prev" class="h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50 disabled:text-slate-500 disabled:bg-slate-50">Previous</button>
+          <button id="next" class="h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50 disabled:text-slate-500 disabled:bg-slate-50">Next</button>
+        </div>
+      </div>
+    </section>
+    <p class="mt-3 text-xs text-slate-600">Credit hold: over-90-days balance above 50.000.000 ₫. Balances under 1.000.000 ₫ are hidden unless "Show small balances" is on. Only invoices issued on or before the as-of date are included.</p>
+  </main>
+</div>
+
+<dialog id="dlg" aria-labelledby="dlgTitle" class="rounded-lg p-0 w-[min(760px,94vw)] border border-slate-200">
+  <div class="p-4">
+    <div class="flex items-start justify-between gap-3">
+      <div class="min-w-0"><h2 id="dlgTitle" class="text-base font-semibold"></h2><p id="dlgSub" class="text-slate-600 mt-0.5"></p></div>
+      <button id="dlgClose" class="h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50">Close</button>
+    </div>
+    <div class="mt-3 overflow-auto max-h-[60vh]">
+      <table class="w-full min-w-[560px] border-collapse">
+        <thead><tr class="border-b border-slate-200 bg-slate-50 text-left">
+          <th scope="col" class="h-10 px-3 font-medium">Invoice</th>
+          <th scope="col" class="h-10 px-3 font-medium">Due date</th>
+          <th scope="col" class="h-10 px-3 font-medium">Overdue</th>
+          <th scope="col" class="h-10 px-3 font-medium">Bucket</th>
+          <th scope="col" class="h-10 px-3 font-medium text-right">Open amount (VND)</th>
+        </tr></thead>
+        <tbody id="dlgBody"></tbody>
+      </table>
+    </div>
+  </div>
+</dialog>
+<div id="toast" class="toast fixed bottom-4 right-4 rounded-md bg-slate-900 text-white px-4 py-2 shadow-lg" role="status" hidden></div>
+
+<script>
+(function () {
+  const LOCALE = 'vi-VN';
+  const HOLD_LIMIT = 50000000, SMALL_LIMIT = 1000000;
+  const BUCKETS = [
+    { key: 'cur', label: 'Not yet due' },
+    { key: 'b1', label: '1–30 days' },
+    { key: 'b2', label: '31–60 days' },
+    { key: 'b3', label: '61–90 days' },
+    { key: 'b4', label: 'Over 90 days' }
+  ];
+  const nf = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 0 });
+  const fmt = v => nf.format(v);
+  const money = v => nf.format(v) + ' ₫';
+  const DAY = 86400000;
+  const toDay = s => { const [y, m, d] = s.split('-').map(Number); return Date.UTC(y, m - 1, d) / DAY; };
+  const fromDay = n => new Date(n * DAY).toISOString().slice(0, 10);
+  const fmtDate = s => { const [y, m, d] = s.split('-'); return d + '/' + m + '/' + y; };
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fold = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
+  const collator = new Intl.Collator('vi');
+  const $ = id => document.getElementById(id);
+
+  // ---- dates
+  const now = new Date();
+  const todayStr = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())).toISOString().slice(0, 10);
+  const endOfMonth = (offset) => new Date(Date.UTC(now.getFullYear(), now.getMonth() + 1 + offset, 0)).toISOString().slice(0, 10);
+  const DEFAULT_ASOF = endOfMonth(-1); // last day of previous month
+  const BASE = toDay(DEFAULT_ASOF);
+
+  // ---- mock data (deterministic, relative to the default as-of date)
+  let seed = 20260930;
+  const rnd = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const names = ['Công ty TNHH Minh Phát', 'Công ty CP Thương mại Đại Nam', 'Công ty TNHH Xây dựng Hòa Bình', 'Công ty CP Thực phẩm Việt Hương', 'Công ty TNHH Vận tải Sao Mai', 'Công ty CP Điện máy Thành Công', 'Công ty TNHH Dệt may Phương Đông', 'Công ty CP Dược phẩm Hà Thanh', 'Công ty TNHH Nội thất An Cư', 'Công ty CP Logistics Đông Á', 'Công ty TNHH Cơ khí Tân Tiến', 'Công ty CP Nhựa Bình Minh', 'Công ty TNHH In ấn Kim Long', 'Công ty CP Du lịch Biển Xanh', 'Công ty TNHH Thiết bị Y tế Đức Tín', 'Công ty CP Vật liệu Xanh', 'Công ty TNHH Điện lạnh Hải Âu', 'Công ty CP Bao bì Tân Hiệp', 'Công ty TNHH Phân phối Nam Việt', 'Công ty CP Cà phê Tây Nguyên', 'Công ty TNHH Công nghệ Lạc Việt', 'Công ty CP Thủy sản Cửu Long', 'Công ty TNHH Giáo dục Khai Trí', 'Công ty CP Ô tô Trường Hải Plus', 'Công ty TNHH Siêu thị Bách Hóa Mới', 'Công ty CP Gốm sứ Bát Tràng', 'Công ty TNHH Hóa chất Đông Dương', 'Công ty CP Đầu tư Phú Gia'];
+  // profile: old = share of invoices that are long overdue; scale = typical amount
+  const profiles = [[.6, 60e6], [.1, 30e6], [.5, 45e6], [.0, 25e6], [.2, 18e6], [.0, 12e6], [.55, 70e6], [.1, 9e6], [.0, 6e6], [.3, 40e6], [.05, 8e6], [.0, 15e6], [.1, 3e6], [.0, 2e6], [.4, 28e6], [.1, 22e6], [.0, 5e6], [.2, 35e6], [.0, 11e6], [.1, 7e6], [.0, 1.4e6], [.25, 16e6], [.0, 3.5e6], [.0, 90e6], [.15, 19e6], [.05, 1.2e6], [.3, 26e6], [.0, 14e6]];
+  const customers = [];
+  let invNo = 1000;
+  names.forEach((name, i) => {
+    const [old, scale] = profiles[i];
+    const n = 2 + Math.floor(rnd() * 5);
+    const invoices = [];
+    for (let k = 0; k < n; k++) {
+      const isOld = rnd() < old;
+      const offset = isOld ? 95 + Math.floor(rnd() * 120) : -20 + Math.floor(rnd() * 90); // days overdue at BASE
+      const amount = Math.round(scale * (0.3 + rnd() * 0.9) / 1000) * 1000;
+      const due = BASE - offset;
+      invoices.push({ no: 'HĐ-2026-' + (++invNo), due: fromDay(due), issued: fromDay(due - 30), amount });
+    }
+    customers.push({ code: 'KH' + String(i + 1).padStart(3, '0'), name, invoices });
+  });
+  // threshold edge cases
+  const edge = (code, name, list) => customers.push({ code, name, invoices: list.map(([due, amount]) => ({ no: 'HĐ-2026-' + (++invNo), due: fromDay(BASE - due), issued: fromDay(BASE - due - 30), amount })) });
+  edge('KH101', 'Công ty TNHH Ngưỡng Biên A (đúng 50 triệu quá hạn >90)', [[120, 50000000]]);
+  edge('KH102', 'Công ty TNHH Ngưỡng Biên B (vượt 50 triệu)', [[100, 50000001], [10, 4000000]]);
+  edge('KH103', 'Công ty TNHH Số dư nhỏ 999.999', [[12, 999999]]);
+  edge('KH104', 'Công ty TNHH Số dư nhỏ 1.000.000', [[40, 1000000]]);
+  edge('KH105', 'Công ty TNHH Dịch vụ Lê Gia', [[3, 640000]]);
+
+  // ---- state
+  const S = { sort: 'total', dir: 'desc', page: 1, size: 25, loading: true, error: false, forced: null, rows: [], hiddenSmall: 0 };
+  const params = new URLSearchParams(location.search);
+  S.forced = params.get('state');
+  const F = { asof: params.get('asof') || DEFAULT_ASOF, q: params.get('q') || '', status: params.get('status') || 'all', small: params.get('small') === '1' };
+
+  function compute() {
+    const asOf = toDay(F.asof);
+    const all = customers.map(c => {
+      const b = { cur: 0, b1: 0, b2: 0, b3: 0, b4: 0 };
+      const open = [];
+      c.invoices.forEach(inv => {
+        if (toDay(inv.issued) > asOf) return; // issued after the as-of date
+        const days = asOf - toDay(inv.due); // aged from the due date
+        const key = days <= 0 ? 'cur' : days <= 30 ? 'b1' : days <= 60 ? 'b2' : days <= 90 ? 'b3' : 'b4';
+        b[key] += inv.amount;
+        open.push({ ...inv, days, key });
+      });
+      const total = b.cur + b.b1 + b.b2 + b.b3 + b.b4;
+      const overdue = total - b.cur;
+      const hold = b.b4 > HOLD_LIMIT;
+      return { code: c.code, name: c.name, ...b, total, overdue, hold, open, status: hold ? 'hold' : overdue > 0 ? 'overdue' : 'current' };
+    }).filter(c => c.total > 0);
+    const q = fold(F.q.trim());
+    let rows = all.filter(c => !q || fold(c.name).includes(q) || fold(c.code).includes(q));
+    if (F.status !== 'all') rows = rows.filter(c => c.status === F.status);
+    S.hiddenSmall = rows.filter(c => c.total < SMALL_LIMIT).length;
+    if (!F.small) rows = rows.filter(c => c.total >= SMALL_LIMIT);
+    const dir = S.dir === 'asc' ? 1 : -1;
+    rows.sort((a, b) => {
+      let r;
+      if (S.sort === 'name') r = collator.compare(a.name, b.name);
+      else if (S.sort === 'code') r = collator.compare(a.code, b.code);
+      else if (S.sort === 'status') r = collator.compare(a.status, b.status);
+      else r = a[S.sort] - b[S.sort];
+      return r * dir || collator.compare(a.name, b.name);
+    });
+    S.rows = rows;
+    S.allCount = all.length;
+  }
+
+  // ---- render
+  const COLS = [
+    { k: 'code', l: 'Code', num: false }, { k: 'name', l: 'Customer', num: false }, { k: 'status', l: 'Status', num: false },
+    { k: 'cur', l: 'Not yet due', num: true }, { k: 'b1', l: '1–30 days', num: true }, { k: 'b2', l: '31–60 days', num: true },
+    { k: 'b3', l: '61–90 days', num: true }, { k: 'b4', l: 'Over 90 days', num: true }, { k: 'total', l: 'Total balance (VND)', num: true }
+  ];
+  const arrow = '<svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 15l5 5 5-5M7 9l5-5 5 5"/></svg>';
+  function renderHead() {
+    $('headRow').innerHTML = COLS.map(c => {
+      const sorted = S.sort === c.k;
+      const aria = sorted ? (S.dir === 'asc' ? 'ascending' : 'descending') : 'none';
+      return `<th scope="col" aria-sort="${aria}" class="h-10 px-3 font-medium ${c.num ? 'text-right' : 'text-left'}">
+        <button data-sort="${c.k}" class="inline-flex ${c.num ? 'flex-row-reverse text-right' : ''} items-center gap-1 font-medium hover:text-blue-700">${c.l}${arrow}</button></th>`;
+    }).join('') + '<th scope="col" class="h-10 px-3"><span class="sr-only">Actions</span></th>';
+  }
+  const badge = (s) => {
+    const m = { hold: ['Credit hold', 'bg-red-50 text-red-800 border-red-200'], overdue: ['Overdue', 'bg-amber-50 text-amber-800 border-amber-200'], current: ['Current', 'bg-green-50 text-green-800 border-green-200'] }[s];
+    return `<span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium ${m[2 - 1]}">${m[0]}</span>`;
+  };
+  const cell = v => `<td class="h-10 px-3 text-right tnum whitespace-nowrap">${v === 0 ? '<span class="text-slate-500">0</span>' : fmt(v)}</td>`;
+
+  function skeleton() {
+    $('body').innerHTML = Array.from({ length: 8 }, () => '<tr class="border-b border-slate-100">' + COLS.map(() => '<td class="h-10 px-3"><div class="skel"></div></td>').join('') + '<td></td></tr>').join('');
+    $('foot').innerHTML = '';
+  }
+
+  function render() {
+    renderHead();
+    const showTable = !S.error && !S.emptyMode;
+    $('errorBox').hidden = !S.error;
+    $('emptyBox').hidden = true;
+    $('tableBox').hidden = S.error;
+    $('pager').hidden = S.error || S.loading;
+    if (S.loading) { skeleton(); $('summary').textContent = 'Loading report…'; $('range').textContent = ''; return; }
+    if (S.error) { $('summary').textContent = ''; return; }
+    compute();
+    const rows = S.forced === 'empty' ? [] : S.rows;
+    const total = rows.length;
+    const pages = Math.max(1, Math.ceil(total / S.size));
+    S.page = Math.min(S.page, pages);
+    const start = (S.page - 1) * S.size;
+    const slice = rows.slice(start, start + S.size);
+    const sum = k => rows.reduce((a, r) => a + r[k], 0);
+    const holds = rows.filter(r => r.hold).length;
+    const filtered = F.q || F.status !== 'all';
+    $('title').textContent = 'Receivables aging · as of ' + fmtDate(F.asof);
+    $('summary').textContent = `${fmt(total)} customers · Total balance ${money(sum('total'))} · ${holds} on credit hold` + (!F.small && S.hiddenSmall ? ` · ${S.hiddenSmall} small balance${S.hiddenSmall > 1 ? 's' : ''} hidden (under ${money(SMALL_LIMIT)})` : '');
+    if (!total) {
+      $('tableBox').hidden = true; $('pager').hidden = true; $('emptyBox').hidden = false;
+      if (S.forced === 'empty' || (!filtered && S.allCount === 0)) {
+        $('emptyTitle').textContent = 'No outstanding receivables as of ' + fmtDate(F.asof);
+        $('emptyText').textContent = 'Every invoice issued on or before this date is paid. Choose another as-of date to see earlier balances.';
+        $('emptyAction').textContent = 'Reset as-of date'; $('emptyAction').onclick = () => { S.forced = null; setPreset('last'); };
+      } else {
+        $('emptyTitle').textContent = 'No customers match these filters';
+        $('emptyText').textContent = S.hiddenSmall || !F.small ? 'Balances under ' + money(SMALL_LIMIT) + ' are hidden unless "Show small balances" is on.' : 'Try a different name or status.';
+        $('emptyAction').textContent = 'Clear filters'; $('emptyAction').onclick = clearAll;
+      }
+      renderChips(); return;
+    }
+    $('body').innerHTML = slice.map(r => `<tr class="border-b border-slate-100 hover:bg-slate-50">
+      <td class="h-10 px-3 whitespace-nowrap text-slate-700">${esc(r.code)}</td>
+      <td class="h-10 px-3 whitespace-nowrap font-medium">${esc(r.name)}</td>
+      <td class="h-10 px-3 whitespace-nowrap">${badge(r.status)}</td>
+      ${cell(r.cur)}${cell(r.b1)}${cell(r.b2)}${cell(r.b3)}${cell(r.b4)}
+      <td class="h-10 px-3 text-right tnum whitespace-nowrap font-medium">${fmt(r.total)}</td>
+      <td class="h-10 px-3 text-right no-print"><button data-open="${esc(r.code)}" aria-label="View invoices of ${esc(r.name)}" class="h-8 px-2 rounded text-blue-700 hover:bg-blue-50">Invoices</button></td></tr>`).join('');
+    const label = total > S.size ? `Total · all ${fmt(total)} matching customers` : `Total · ${fmt(total)} customers`;
+    $('foot').innerHTML = `<tr class="border-t border-slate-300 font-medium"><td colspan="3" class="h-10 px-3">${label}</td>` +
+      ['cur', 'b1', 'b2', 'b3', 'b4', 'total'].map(k => `<td class="h-10 px-3 text-right tnum whitespace-nowrap">${fmt(sum(k))}</td>`).join('') + '<td></td></tr>';
+    $('range').textContent = `${fmt(start + 1)}–${fmt(start + slice.length)} of ${fmt(total)}`;
+    $('prev').disabled = S.page <= 1; $('next').disabled = S.page >= pages;
+    renderChips();
+  }
+
+  function renderChips() {
+    const chips = [];
+    if (F.q) chips.push(['q', 'Search: ' + F.q]);
+    if (F.status !== 'all') chips.push(['status', 'Status: ' + $('status').selectedOptions[0].text]);
+    if (F.small) chips.push(['small', 'Including small balances']);
+    $('chips').hidden = !chips.length;
+    $('chips').innerHTML = chips.map(c => `<span class="inline-flex items-center gap-1 rounded-full border border-slate-300 bg-slate-50 pl-3 pr-1 h-7">${esc(c[1])}<button data-chip="${c[0]}" aria-label="Remove filter ${esc(c[1])}" class="h-6 w-6 rounded-full hover:bg-slate-200">×</button></span>`).join('') +
+      (chips.length ? '<button id="clearAll" class="h-7 px-2 text-blue-700 hover:underline">Clear all</button>' : '');
+  }
+
+  function syncUrl() {
+    const p = new URLSearchParams();
+    if (F.asof !== DEFAULT_ASOF) p.set('asof', F.asof);
+    if (F.q) p.set('q', F.q);
+    if (F.status !== 'all') p.set('status', F.status);
+    if (F.small) p.set('small', '1');
+    if (S.forced) p.set('state', S.forced);
+    try { history.replaceState(null, '', location.pathname + (p.toString() ? '?' + p : '')); } catch (e) {}
+  }
+  function update() { S.page = 1; syncUrl(); render(); }
+  function clearAll() { F.q = ''; F.status = 'all'; F.small = false; $('q').value = ''; $('status').value = 'all'; $('small').checked = false; update(); }
+  function setPreset(p) {
+    $('preset').value = p;
+    if (p === 'last') F.asof = endOfMonth(-1);
+    else if (p === 'prev2') F.asof = endOfMonth(-2);
+    else if (p === 'today') F.asof = todayStr;
+    $('asof').value = F.asof; update();
+  }
+  function toast(msg) { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 3500); }
+
+  // ---- events
+  document.addEventListener('click', e => {
+    const t = e.target.closest('button'); if (!t) return;
+    if (t.dataset.sort) { const k = t.dataset.sort; if (S.sort === k) S.dir = S.dir === 'asc' ? 'desc' : 'asc'; else { S.sort = k; S.dir = (k === 'name' || k === 'code' || k === 'status') ? 'asc' : 'desc'; } S.page = 1; render(); }
+    else if (t.dataset.chip) { const k = t.dataset.chip; if (k === 'q') { F.q = ''; $('q').value = ''; } if (k === 'status') { F.status = 'all'; $('status').value = 'all'; } if (k === 'small') { F.small = false; $('small').checked = false; } update(); }
+    else if (t.id === 'clearAll') clearAll();
+    else if (t.dataset.open) openInvoices(t.dataset.open);
+  });
+  let qt;
+  $('q').addEventListener('input', e => { clearTimeout(qt); qt = setTimeout(() => { F.q = e.target.value; update(); }, 200); });
+  $('status').addEventListener('change', e => { F.status = e.target.value; update(); });
+  $('small').addEventListener('change', e => { F.small = e.target.checked; update(); });
+  $('asof').addEventListener('change', e => { if (!e.target.value) { e.target.value = F.asof; toast('Choose a valid as-of date'); return; } F.asof = e.target.value; $('preset').value = F.asof === endOfMonth(-1) ? 'last' : F.asof === endOfMonth(-2) ? 'prev2' : F.asof === todayStr ? 'today' : 'custom'; update(); });
+  $('preset').addEventListener('change', e => { if (e.target.value !== 'custom') setPreset(e.target.value); else $('asof').focus(); });
+  $('pageSize').addEventListener('change', e => { S.size = +e.target.value; S.page = 1; render(); });
+  $('prev').addEventListener('click', () => { S.page--; render(); });
+  $('next').addEventListener('click', () => { S.page++; render(); });
+  $('btnPrint').addEventListener('click', () => window.print());
+  $('retry').addEventListener('click', () => { S.forced = null; S.error = false; S.loading = true; syncUrl(); render(); setTimeout(() => { S.loading = false; render(); }, 400); });
+
+  $('btnExport').addEventListener('click', () => {
+    if (!S.rows.length || S.forced) { toast('Nothing to export for the current view'); return; }
+    const q = v => '"' + String(v).replace(/"/g, '""') + '"';
+    const head = ['Customer code', 'Customer', 'Status', ...BUCKETS.map(b => b.label), 'Total balance (VND)'];
+    const lines = [head.map(q).join(',')].concat(S.rows.map(r => [q(r.code), q(r.name), q({ hold: 'Credit hold', overdue: 'Overdue', current: 'Current' }[r.status]), r.cur, r.b1, r.b2, r.b3, r.b4, r.total].join(',')));
+    const tot = k => S.rows.reduce((a, r) => a + r[k], 0);
+    lines.push(['"Total"', '""', '""', tot('cur'), tot('b1'), tot('b2'), tot('b3'), tot('b4'), tot('total')].join(','));
+    const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'ar-aging-' + F.asof + '.csv';
+    document.body.appendChild(a); a.click(); a.remove();
+    toast('Exported ' + S.rows.length + ' customers as of ' + fmtDate(F.asof));
+  });
+
+  function openInvoices(code) {
+    const r = S.rows.find(x => x.code === code); if (!r) return;
+    $('dlgTitle').textContent = r.name;
+    $('dlgSub').textContent = `${r.code} · ${r.open.length} open invoices · ${money(r.total)} as of ${fmtDate(F.asof)}` + (r.hold ? ' · Credit hold' : '');
+    const label = { cur: 'Not yet due', b1: '1–30 days', b2: '31–60 days', b3: '61–90 days', b4: 'Over 90 days' };
+    $('dlgBody').innerHTML = r.open.slice().sort((a, b) => b.days - a.days).map(i => `<tr class="border-b border-slate-100">
+      <td class="h-10 px-3 whitespace-nowrap">${esc(i.no)}</td><td class="h-10 px-3 tnum whitespace-nowrap">${fmtDate(i.due)}</td>
+      <td class="h-10 px-3 whitespace-nowrap">${i.days > 0 ? i.days + ' days overdue' : 'Due in ' + (-i.days) + ' days'}</td>
+      <td class="h-10 px-3 whitespace-nowrap">${label[i.key]}</td><td class="h-10 px-3 text-right tnum">${fmt(i.amount)}</td></tr>`).join('');
+    $('dlg').showModal(); $('dlgClose').focus();
+  }
+  $('dlgClose').addEventListener('click', () => $('dlg').close());
+
+  // ---- init
+  $('asof').value = F.asof; $('q').value = F.q; $('status').value = F.status; $('small').checked = F.small;
+  $('preset').value = F.asof === endOfMonth(-1) ? 'last' : F.asof === endOfMonth(-2) ? 'prev2' : F.asof === todayStr ? 'today' : 'custom';
+  render();
+  if (S.forced === 'loading') { /* held */ }
+  else setTimeout(() => {
+    S.loading = false;
+    if (S.forced === 'error') S.error = true;
+    render();
+  }, 500);
+})();
+</script>
+</body>
+</html>

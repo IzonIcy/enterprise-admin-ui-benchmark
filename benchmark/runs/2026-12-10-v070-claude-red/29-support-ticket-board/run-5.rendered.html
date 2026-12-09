@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Helpdesk Ticket Board</title>
+
+<style>
+  body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+  .col-body{max-height:calc(100vh - 210px);overflow-y:auto}
+  .card.dragging{opacity:.4}
+  .col.over{background:#e0e7ff}
+</style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.fixed{position:fixed}.inset-0{inset:0px}.z-50{z-index:50}.ml-auto{margin-left:auto}.mr-4{margin-right:1rem}.mt-0\.5{margin-top:0.125rem}.mt-1\.5{margin-top:0.375rem}.mt-3{margin-top:0.75rem}.flex{display:flex}.grid{display:grid}.hidden{display:none}.h-8{height:2rem}.h-6{height:1.5rem}.min-h-screen{min-height:100vh}.w-8{width:2rem}.w-full{width:100%}.w-6{width:1.5rem}.w-72{width:18rem}.min-w-0{min-width:0px}.max-w-lg{max-width:32rem}.shrink-0{flex-shrink:0}.cursor-grab{cursor:grab}.flex-wrap{flex-wrap:wrap}.place-items-center{place-items:center}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.overflow-x-auto{overflow-x:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.whitespace-nowrap{white-space:nowrap}.rounded{border-radius:0.25rem}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.rounded-xl{border-radius:0.75rem}.rounded-full{border-radius:9999px}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240 / var(--tw-border-opacity, 1))}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225 / var(--tw-border-opacity, 1))}.border-indigo-200{--tw-border-opacity:1;border-color:rgb(199 210 254 / var(--tw-border-opacity, 1))}.bg-indigo-600{--tw-bg-opacity:1;background-color:rgb(79 70 229 / var(--tw-bg-opacity, 1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.bg-slate-900\/50{background-color:rgb(15 23 42 / 0.5)}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-amber-100{--tw-bg-opacity:1;background-color:rgb(254 243 199 / var(--tw-bg-opacity, 1))}.bg-emerald-50{--tw-bg-opacity:1;background-color:rgb(236 253 245 / var(--tw-bg-opacity, 1))}.bg-indigo-100{--tw-bg-opacity:1;background-color:rgb(224 231 255 / var(--tw-bg-opacity, 1))}.bg-orange-100{--tw-bg-opacity:1;background-color:rgb(255 237 213 / var(--tw-bg-opacity, 1))}.bg-orange-50{--tw-bg-opacity:1;background-color:rgb(255 247 237 / var(--tw-bg-opacity, 1))}.bg-red-100{--tw-bg-opacity:1;background-color:rgb(254 226 226 / var(--tw-bg-opacity, 1))}.bg-red-50{--tw-bg-opacity:1;background-color:rgb(254 242 242 / var(--tw-bg-opacity, 1))}.bg-slate-200\/70{background-color:rgb(226 232 240 / 0.7)}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-1{padding:0.25rem}.p-2{padding:0.5rem}.p-3{padding:0.75rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-4{padding-left:1rem;padding-right:1rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.font-mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-semibold{font-weight:600}.font-medium{font-weight:500}.leading-snug{line-height:1.375}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-amber-700{--tw-text-opacity:1;color:rgb(180 83 9 / var(--tw-text-opacity, 1))}.text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87 / var(--tw-text-opacity, 1))}.text-indigo-600{--tw-text-opacity:1;color:rgb(79 70 229 / var(--tw-text-opacity, 1))}.text-indigo-700{--tw-text-opacity:1;color:rgb(67 56 202 / var(--tw-text-opacity, 1))}.text-orange-700{--tw-text-opacity:1;color:rgb(194 65 12 / var(--tw-text-opacity, 1))}.text-red-700{--tw-text-opacity:1;color:rgb(185 28 28 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.ring-1{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(1px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.ring-amber-200{--tw-ring-opacity:1;--tw-ring-color:rgb(253 230 138 / var(--tw-ring-opacity, 1))}.ring-orange-200{--tw-ring-opacity:1;--tw-ring-color:rgb(254 215 170 / var(--tw-ring-opacity, 1))}.ring-red-200{--tw-ring-opacity:1;--tw-ring-color:rgb(254 202 202 / var(--tw-ring-opacity, 1))}.ring-slate-200{--tw-ring-opacity:1;--tw-ring-color:rgb(226 232 240 / var(--tw-ring-opacity, 1))}.transition-colors{transition-property:color, background-color, border-color, fill, stroke, -webkit-text-decoration-color;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, -webkit-text-decoration-color;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.hover\:text-indigo-800:hover{--tw-text-opacity:1;color:rgb(55 48 163 / var(--tw-text-opacity, 1))}.hover\:shadow-md:hover{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.focus\:ring-2:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.focus\:ring-indigo-500:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(99 102 241 / var(--tw-ring-opacity, 1))}@media (min-width: 640px){.sm\:w-64{width:16rem}.sm\:w-80{width:20rem}.sm\:p-6{padding:1.5rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}}</style></head>
+<body class="bg-slate-100 text-slate-800 min-h-screen">
+<header class="bg-white border-b border-slate-200">
+  <div class="px-4 sm:px-6 py-3 flex flex-wrap items-center gap-3">
+    <div class="flex items-center gap-2 mr-4">
+      <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white grid place-items-center font-bold">H</div>
+      <h1 class="text-lg font-semibold">Support Ticket Board</h1>
+    </div>
+    <input id="q" type="search" placeholder="Search customer, subject, ID…" class="border border-slate-300 rounded-md px-3 py-1.5 text-sm w-full sm:w-64 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+    <select id="fPri" class="border border-slate-300 rounded-md px-2 py-1.5 text-sm bg-white"><option value="">All priorities</option><option>Urgent</option><option>High</option><option>Medium</option><option>Low</option></select>
+    <select id="fAss" class="border border-slate-300 rounded-md px-2 py-1.5 text-sm bg-white"><option value="">All assignees</option><option value="__none">Unassigned</option><option>Priya Nair</option><option>Marcus Lee</option><option>Elena Rossi</option><option>Tom Becker</option></select>
+    <label class="text-sm flex items-center gap-1.5"><input id="fSla" type="checkbox" class="rounded"> SLA at risk</label>
+    <div id="stats" class="ml-auto text-sm text-slate-500">11 active · 3 unassigned · 3 SLA at risk</div>
+  </div>
+</header>
+
+<main id="board" class="p-4 sm:p-6 flex gap-4 overflow-x-auto items-start"><section class="col w-72 sm:w-80 shrink-0 bg-slate-200/70 rounded-xl p-2 transition-colors" data-col="Open">
+      <div class="flex items-center justify-between px-2 py-1.5"><h2 class="text-sm font-semibold text-slate-700">Open</h2><span class="text-xs bg-white rounded-full px-2 py-0.5 text-slate-600">4</span></div>
+      <div class="col-body space-y-2 p-1"><article class="card bg-white rounded-lg border border-slate-200 shadow-sm p-3 cursor-grab hover:shadow-md" draggable="true" data-id="HD-1042">
+    <div class="flex items-center justify-between text-xs text-slate-500"><span class="font-mono">HD-1042</span>
+      <span class="px-2 py-0.5 rounded-full ring-1 font-medium bg-red-100 text-red-700 ring-red-200">Urgent</span></div>
+    <p class="mt-1.5 text-sm font-medium leading-snug">Cannot log in after SSO migration</p>
+    <p class="text-xs text-slate-500 mt-0.5">Northwind Traders</p>
+    <div class="mt-3 flex items-center justify-between gap-2">
+      <button data-claim="HD-1042" class="text-xs font-medium text-indigo-600 hover:text-indigo-800 border border-indigo-200 rounded px-2 py-0.5">Pick up</button>
+      <span class="text-[11px] px-2 py-0.5 rounded font-medium whitespace-nowrap text-orange-700 bg-orange-50">1h 12m left</span></div>
+  </article><article class="card bg-white rounded-lg border border-slate-200 shadow-sm p-3 cursor-grab hover:shadow-md" draggable="true" data-id="HD-1043">
+    <div class="flex items-center justify-between text-xs text-slate-500"><span class="font-mono">HD-1043</span>
+      <span class="px-2 py-0.5 rounded-full ring-1 font-medium bg-orange-100 text-orange-700 ring-orange-200">High</span></div>
+    <p class="mt-1.5 text-sm font-medium leading-snug">Invoice #4821 shows duplicate charge</p>
+    <p class="text-xs text-slate-500 mt-0.5">Contoso Ltd</p>
+    <div class="mt-3 flex items-center justify-between gap-2">
+      <button data-claim="HD-1043" class="text-xs font-medium text-indigo-600 hover:text-indigo-800 border border-indigo-200 rounded px-2 py-0.5">Pick up</button>
+      <span class="text-[11px] px-2 py-0.5 rounded font-medium whitespace-nowrap text-slate-600 bg-slate-100">4h 60m left</span></div>
+  </article><article class="card bg-white rounded-lg border border-slate-200 shadow-sm p-3 cursor-grab hover:shadow-md" draggable="true" data-id="HD-1044">
+    <div class="flex items-center justify-between text-xs text-slate-500"><span class="font-mono">HD-1044</span>
+      <span class="px-2 py-0.5 rounded-full ring-1 font-medium bg-amber-100 text-amber-700 ring-amber-200">Medium</span></div>
+    <p class="mt-1.5 text-sm font-medium leading-snug">Export to CSV times out on large reports</p>
+    <p class="text-xs text-slate-500 mt-0.5">Fabrikam Inc</p>
+    <div class="mt-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-1.5 min-w-0"><span class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 text-[10px] font-semibold grid place-items-center">TB</span><span class="text-xs text-slate-600 truncate">Tom Becker</span></div>
+      <span class="text-[11px] px-2 py-0.5 rounded font-medium whitespace-nowrap text-slate-600 bg-slate-100">19h 60m left</span></div>
+  </article><article class="card bg-white rounded-lg border border-slate-200 shadow-sm p-3 cursor-grab hover:shadow-md" draggable="true" data-id="HD-1045">
+    <div class="flex items-center justify-between text-xs text-slate-500"><span class="font-mono">HD-1045</span>
+      <span class="px-2 py-0.5 rounded-full ring-1 font-medium bg-slate-100 text-slate-600 ring-slate-200">Low</span></div>
+    <p class="mt-1.5 text-sm font-medium leading-snug">Request: add SAML group mapping</p>
+    <p class="text-xs text-slate-500 mt-0.5">Globex Corp</p>
+    <div class="mt-3 flex items-center justify-between gap-2">
+      <button data-claim="HD-1045" class="text-xs font-medium text-indigo-600 hover:text-indigo-800 border border-indigo-200 rounded px-2 py-0.5">Pick up</button>
+      <span class="text-[11px] px-2 py-0.5 rounded font-medium whitespace-nowrap text-slate-600 bg-slate-100">1d 22h left</span></div>
+  </article></div></section><section class="col w-72 sm:w-80 shrink-0 bg-slate-200/70 rounded-xl p-2 transition-colors" data-col="In Progress">
+      <div class="flex items-center justify-between px-2 py-1.5"><h2 class="text-sm font-semibold text-slate-700">In Progress</h2><span class="text-xs bg-white rounded-full px-2 py-0.5 text-slate-600">4</span></div>
+      <div class="col-body space-y-2 p-1"><article class="card bg-white rounded-lg border border-slate-200 shadow-sm p-3 cursor-grab hover:shadow-md" draggable="true" data-id="HD-1046">
+    <div class="flex items-center justify-between text-xs text-slate-500"><span class="font-mono">HD-1046</span>
+      <span class="px-2 py-0.5 rounded-full ring-1 font-medium bg-red-100 text-red-700 ring-red-200">Urgent</span></div>
+    <p class="mt-1.5 text-sm font-medium leading-snug">API returns 502 intermittently</p>
+    <p class="text-xs text-slate-500 mt-0.5">Initech</p>
+    <div class="mt-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-1.5 min-w-0"><span class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 text-[10px] font-semibold grid place-items-center">PN</span><span class="text-xs text-slate-600 truncate">Priya Nair</span></div>
+      <span class="text-[11px] px-2 py-0.5 rounded font-medium whitespace-nowrap text-red-700 bg-red-50">Breached 48m ago</span></div>
+  </article><article class="card bg-white rounded-lg border border-slate-200 shadow-sm p-3 cursor-grab hover:shadow-md" draggable="true" data-id="HD-1047">
+    <div class="flex items-center justify-between text-xs text-slate-500"><span class="font-mono">HD-1047</span>
+      <span class="px-2 py-0.5 rounded-full ring-1 font-medium bg-orange-100 text-orange-700 ring-orange-200">High</span></div>
+    <p class="mt-1.5 text-sm font-medium leading-snug">Password reset emails not delivered</p>
+    <p class="text-xs text-slate-500 mt-0.5">Umbrella Health</p>
+    <div class="mt-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-1.5 min-w-0"><span class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 text-[10px] font-semibold grid place-items-center">ML</span><span class="text-xs text-slate-600 truncate">Marcus Lee</span></div>
+      <span class="text-[11px] px-2 py-0.5 rounded font-medium whitespace-nowrap text-orange-700 bg-orange-50">2h 30m left</span></div>
+  </article><article class="card bg-white rounded-lg border border-slate-200 shadow-sm p-3 cursor-grab hover:shadow-md" draggable="true" data-id="HD-1048">
+    <div class="flex items-center justify-between text-xs text-slate-500"><span class="font-mono">HD-1048</span>
+      <span class="px-2 py-0.5 rounded-full ring-1 font-medium bg-amber-100 text-amber-700 ring-amber-200">Medium</span></div>
+    <p class="mt-1.5 text-sm font-medium leading-snug">Dashboard widgets show stale data</p>
+    <p class="text-xs text-slate-500 mt-0.5">Stark Logistics</p>
+    <div class="mt-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-1.5 min-w-0"><span class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 text-[10px] font-semibold grid place-items-center">ER</span><span class="text-xs text-slate-600 truncate">Elena Rossi</span></div>
+      <span class="text-[11px] px-2 py-0.5 rounded font-medium whitespace-nowrap text-slate-600 bg-slate-100">13h 60m left</span></div>
+  </article><article class="card bg-white rounded-lg border border-slate-200 shadow-sm p-3 cursor-grab hover:shadow-md" draggable="true" data-id="HD-1049">
+    <div class="flex items-center justify-between text-xs text-slate-500"><span class="font-mono">HD-1049</span>
+      <span class="px-2 py-0.5 rounded-full ring-1 font-medium bg-slate-100 text-slate-600 ring-slate-200">Low</span></div>
+    <p class="mt-1.5 text-sm font-medium leading-snug">Update billing contact on account</p>
+    <p class="text-xs text-slate-500 mt-0.5">Wayne Retail</p>
+    <div class="mt-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-1.5 min-w-0"><span class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 text-[10px] font-semibold grid place-items-center">TB</span><span class="text-xs text-slate-600 truncate">Tom Becker</span></div>
+      <span class="text-[11px] px-2 py-0.5 rounded font-medium whitespace-nowrap text-slate-600 bg-slate-100">1d 6h left</span></div>
+  </article></div></section><section class="col w-72 sm:w-80 shrink-0 bg-slate-200/70 rounded-xl p-2 transition-colors" data-col="Waiting on Customer">
+      <div class="flex items-center justify-between px-2 py-1.5"><h2 class="text-sm font-semibold text-slate-700">Waiting on Customer</h2><span class="text-xs bg-white rounded-full px-2 py-0.5 text-slate-600">3</span></div>
+      <div class="col-body space-y-2 p-1"><article class="card bg-white rounded-lg border border-slate-200 shadow-sm p-3 cursor-grab hover:shadow-md" draggable="true" data-id="HD-1052">
+    <div class="flex items-center justify-between text-xs text-slate-500"><span class="font-mono">HD-1052</span>
+      <span class="px-2 py-0.5 rounded-full ring-1 font-medium bg-orange-100 text-orange-700 ring-orange-200">High</span></div>
+    <p class="mt-1.5 text-sm font-medium leading-snug">Mobile app crashes on startup (Android 14)</p>
+    <p class="text-xs text-slate-500 mt-0.5">Hooli</p>
+    <div class="mt-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-1.5 min-w-0"><span class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 text-[10px] font-semibold grid place-items-center">ML</span><span class="text-xs text-slate-600 truncate">Marcus Lee</span></div>
+      <span class="text-[11px] px-2 py-0.5 rounded font-medium whitespace-nowrap text-slate-600 bg-slate-100">5h 60m left</span></div>
+  </article><article class="card bg-white rounded-lg border border-slate-200 shadow-sm p-3 cursor-grab hover:shadow-md" draggable="true" data-id="HD-1050">
+    <div class="flex items-center justify-between text-xs text-slate-500"><span class="font-mono">HD-1050</span>
+      <span class="px-2 py-0.5 rounded-full ring-1 font-medium bg-orange-100 text-orange-700 ring-orange-200">High</span></div>
+    <p class="mt-1.5 text-sm font-medium leading-snug">Webhook signature validation failing</p>
+    <p class="text-xs text-slate-500 mt-0.5">Acme Manufacturing</p>
+    <div class="mt-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-1.5 min-w-0"><span class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 text-[10px] font-semibold grid place-items-center">PN</span><span class="text-xs text-slate-600 truncate">Priya Nair</span></div>
+      <span class="text-[11px] px-2 py-0.5 rounded font-medium whitespace-nowrap text-slate-600 bg-slate-100">8h 60m left</span></div>
+  </article><article class="card bg-white rounded-lg border border-slate-200 shadow-sm p-3 cursor-grab hover:shadow-md" draggable="true" data-id="HD-1051">
+    <div class="flex items-center justify-between text-xs text-slate-500"><span class="font-mono">HD-1051</span>
+      <span class="px-2 py-0.5 rounded-full ring-1 font-medium bg-slate-100 text-slate-600 ring-slate-200">Low</span></div>
+    <p class="mt-1.5 text-sm font-medium leading-snug">Need steps to bulk-import users</p>
+    <p class="text-xs text-slate-500 mt-0.5">Soylent Foods</p>
+    <div class="mt-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-1.5 min-w-0"><span class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 text-[10px] font-semibold grid place-items-center">ER</span><span class="text-xs text-slate-600 truncate">Elena Rossi</span></div>
+      <span class="text-[11px] px-2 py-0.5 rounded font-medium whitespace-nowrap text-slate-600 bg-slate-100">1d 14h left</span></div>
+  </article></div></section><section class="col w-72 sm:w-80 shrink-0 bg-slate-200/70 rounded-xl p-2 transition-colors" data-col="Resolved">
+      <div class="flex items-center justify-between px-2 py-1.5"><h2 class="text-sm font-semibold text-slate-700">Resolved</h2><span class="text-xs bg-white rounded-full px-2 py-0.5 text-slate-600">2</span></div>
+      <div class="col-body space-y-2 p-1"><article class="card bg-white rounded-lg border border-slate-200 shadow-sm p-3 cursor-grab hover:shadow-md" draggable="true" data-id="HD-1054">
+    <div class="flex items-center justify-between text-xs text-slate-500"><span class="font-mono">HD-1054</span>
+      <span class="px-2 py-0.5 rounded-full ring-1 font-medium bg-amber-100 text-amber-700 ring-amber-200">Medium</span></div>
+    <p class="mt-1.5 text-sm font-medium leading-snug">Refund processed for cancelled plan</p>
+    <p class="text-xs text-slate-500 mt-0.5">Vandelay Imports</p>
+    <div class="mt-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-1.5 min-w-0"><span class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 text-[10px] font-semibold grid place-items-center">ER</span><span class="text-xs text-slate-600 truncate">Elena Rossi</span></div>
+      <span class="text-[11px] px-2 py-0.5 rounded font-medium whitespace-nowrap text-emerald-700 bg-emerald-50">Met</span></div>
+  </article><article class="card bg-white rounded-lg border border-slate-200 shadow-sm p-3 cursor-grab hover:shadow-md" draggable="true" data-id="HD-1053">
+    <div class="flex items-center justify-between text-xs text-slate-500"><span class="font-mono">HD-1053</span>
+      <span class="px-2 py-0.5 rounded-full ring-1 font-medium bg-amber-100 text-amber-700 ring-amber-200">Medium</span></div>
+    <p class="mt-1.5 text-sm font-medium leading-snug">Data retention policy question</p>
+    <p class="text-xs text-slate-500 mt-0.5">Pied Piper</p>
+    <div class="mt-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-1.5 min-w-0"><span class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 text-[10px] font-semibold grid place-items-center">TB</span><span class="text-xs text-slate-600 truncate">Tom Becker</span></div>
+      <span class="text-[11px] px-2 py-0.5 rounded font-medium whitespace-nowrap text-emerald-700 bg-emerald-50">Met</span></div>
+  </article></div></section></main>
+
+<div id="modal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center p-4 z-50">
+  <div class="bg-white rounded-xl shadow-xl w-full max-w-lg p-5" id="modalBox"></div>
+</div>
+
+
+
+
+</body></html>

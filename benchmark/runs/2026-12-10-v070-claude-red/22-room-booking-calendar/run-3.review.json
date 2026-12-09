@@ -1,0 +1,57 @@
+{
+  "brief": "22-room-booking-calendar",
+  "run": 3,
+  "items": [
+    {
+      "item": "The day view lists rooms as rows, each labelled with its capacity (and its floor or equipment), against a time axis that covers working hours and is labelled at least every hour",
+      "pass": false,
+      "evidence": "Rooms are columns, not rows (renderGrid cols = ROOMS.map(...), header 'Atlas 12 seats · Fl 4'); time axis is vertical 08:00–19:00 labelled hourly. Capacity/floor labels and hourly axis are fine, but the orientation is the opposite of the required rooms-as-rows."
+    },
+    {
+      "item": "A Day / Week switch marks the active view (aria-pressed, aria-selected or aria-current), Previous / Today / Next controls move the range, and a heading states the date or date range on screen (such as \"Mon 2 – Sun 8 Nov 2026\")",
+      "pass": false,
+      "evidence": "setViewButtons only changes className (bg-indigo-500) – no aria-pressed/selected/current on .vbtn. Prev/Today/Next work (step()) and #title shows 'Wednesday, 9 December 2026' / week range, but the active state is visual only."
+    },
+    {
+      "item": "Each booking shows its title or organiser and its start–end time as text, and its block covers exactly that stretch of the time axis (a 09:30–11:00 booking spans one and a half hours)",
+      "pass": false,
+      "evidence": "Geometry is exact (top=(start-480)/30*28, h=(end-start)/30*28) and title is shown, but 30-minute bookings (Client call, Payroll check-in, Investor call) have the time line clipped by overflow-hidden at 26px height (visible in first.png: time text cut off). Booking blocks are also bare divs."
+    },
+    {
+      "item": "Filters for minimum capacity and for equipment (such as projector or video conferencing) narrow the rooms listed, and the number of matching rooms is shown",
+      "pass": false,
+      "evidence": "No filter controls exist; all 6 rooms always rendered. Only a week-view room <select>."
+    },
+    {
+      "item": "Choosing a free slot opens a booking form already filled in with that room, date and start time",
+      "pass": true,
+      "evidence": "grid.onclick on [data-m] calls openModal(null,{room,date,start,end}), which sets fRoom, fDate, fStart and end = +60min. (Slots are click handlers on divs, which is covered separately.)"
+    },
+    {
+      "item": "Saving is blocked with an inline message when the time overlaps another booking of the same room (the message names that booking's time and organiser) or when the end is not after the start",
+      "pass": false,
+      "evidence": "Overlap is blocked inline in #fErr: '${room} is already booked ${start}–${end} (${clash.title})' – names the time and title but not the organiser. End-after-start is only prevented by limiting End options (refreshEndOpts), with no inline message."
+    },
+    {
+      "item": "Cancelling a booking asks for confirmation in a dialog that names the room, date and time and offers a way to keep the booking",
+      "pass": false,
+      "evidence": "$('fDel').onclick filters the booking out immediately and closes the modal; no confirmation step."
+    },
+    {
+      "item": "Free slots and bookings are focusable buttons or links whose accessible names give the room, date, time and status (such as \"Lotus room, Thu 5 Nov, 09:00–09:30, free\"), not click handlers on bare divs",
+      "pass": false,
+      "evidence": "Slots are <div class=\"slot ... cursor-pointer\" data-m> and bookings <div class=\"bk\" ...> handled by one delegated grid.onclick; no tabindex, role or aria-label. audit.json lists slot-name applicable 0 as it found no named slots."
+    },
+    {
+      "item": "When no rooms match the filters, a message with a clear-filters action takes the place of the grid, and loading and error-with-retry states are built in",
+      "pass": false,
+      "evidence": "No filters, no empty-state, no loading state and no error/retry state in the script; data is a hard-coded mock array."
+    }
+  ],
+  "tells": [
+    "navy-sidebar-indigo-accent",
+    "initials-avatar-non-person"
+  ],
+  "notes": "Dark slate-900 header with indigo-500 logo tile 'R', active Day button and primary CTA (navy+indigo tell); the 'R' tile is a letter badge for the product. Colour per room is used for identity, so rainbow-status is only borderline (six hues for the rooms, Free/Busy/Closed pills are conventional). 'Today at a glance' stat tiles have no icons or deltas. No gradients, glass, emoji or uppercase tracking. Audit score 76: 37 contrast failures (e.g. text-slate-400 at 2.56:1), 12px body text, drop shadows on cards. Availability panel shows 'Closed' for all rooms because the page was captured at 23:09 and the 08:00–19:00 grid is mostly empty of today's time-line. Escape closes the modal but the dialog has no role=dialog or focus trap. Week heading says Sunday-based range via a variable named 'fri' (mon+6) – works. Several outcomes failed because the page implements a different design than the brief requires.",
+  "blind": true
+}

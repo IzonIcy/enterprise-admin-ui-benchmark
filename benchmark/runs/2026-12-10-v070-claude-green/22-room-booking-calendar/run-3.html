@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Room booking</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  [hidden] { display: none !important; }
+  body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; color: #0f172a; }
+  dialog::backdrop { background: rgba(15, 23, 42, .45); }
+  dialog { padding: 0; }
+  .slot:focus-visible, button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible, h2:focus-visible { outline: 2px solid #1d4ed8; outline-offset: 1px; }
+  .slot:hover:not([aria-disabled="true"]) { background: #eff6ff; }
+  .slot:hover:not([aria-disabled="true"]) span { opacity: 1; }
+  .slot:focus-visible span { opacity: 1; }
+  @keyframes pulse { 50% { opacity: .5 } }
+  .sk { animation: pulse 1.4s ease-in-out infinite; background: #e2e8f0; border-radius: 4px; }
+  .hatch { background-image: repeating-linear-gradient(45deg, #f1f5f9 0 6px, #f8fafc 6px 12px); }
+</style>
+</head>
+<body class="bg-white text-sm text-slate-900">
+<div class="flex min-h-screen">
+  <aside class="hidden lg:flex w-56 shrink-0 flex-col border-r border-slate-200 bg-slate-50">
+    <div class="h-14 flex items-center px-4 border-b border-slate-200 font-semibold">Northgate Offices</div>
+    <nav aria-label="Main" class="p-2 space-y-0.5">
+      <a href="#" class="flex items-center h-8 px-3 rounded text-slate-700 hover:bg-slate-100">Dashboard</a>
+      <a href="#" aria-current="page" class="flex items-center h-8 px-3 rounded bg-blue-50 text-blue-700 font-medium">Room booking</a>
+      <a href="#" class="flex items-center h-8 px-3 rounded text-slate-700 hover:bg-slate-100">Desk booking</a>
+      <a href="#" class="flex items-center h-8 px-3 rounded text-slate-700 hover:bg-slate-100">Visitors</a>
+      <a href="#" class="flex items-center h-8 px-3 rounded text-slate-700 hover:bg-slate-100">Settings</a>
+    </nav>
+    <div class="mt-auto p-4 border-t border-slate-200 text-xs text-slate-600">Signed in as<br><span class="text-sm font-medium text-slate-900">Priya Nair</span><br>Staff</div>
+  </aside>
+
+  <main class="min-w-0 flex-1 flex flex-col">
+    <div class="px-4 sm:px-6 pt-4 pb-3 border-b border-slate-200">
+      <nav aria-label="Breadcrumb" class="text-xs text-slate-600 mb-1">Workplace / Room booking</nav>
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 class="text-xl font-semibold">Room booking</h1>
+          <p class="text-slate-600">London office · 10 rooms · open Monday–Friday, 08:00–19:00</p>
+        </div>
+        <button id="bookBtn" class="h-8 px-3 rounded bg-blue-700 text-white font-medium hover:bg-blue-800 inline-flex items-center gap-1.5"><span data-ic="plus"></span>Book a room</button>
+      </div>
+    </div>
+
+    <div class="px-4 sm:px-6 py-3 space-y-3">
+      <!-- toolbar -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="todayBtn" class="h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50">Today</button>
+        <button id="prevBtn" class="h-8 w-8 rounded border border-slate-300 bg-white hover:bg-slate-50 inline-flex items-center justify-center" aria-label="Previous day"><span data-ic="left"></span></button>
+        <button id="nextBtn" class="h-8 w-8 rounded border border-slate-300 bg-white hover:bg-slate-50 inline-flex items-center justify-center" aria-label="Next day"><span data-ic="right"></span></button>
+        <h2 id="range" tabindex="-1" class="text-base font-semibold ml-1"></h2>
+        <span id="todayMark" class="text-xs font-medium text-blue-700 bg-blue-50 rounded-full px-2 py-0.5" hidden>Today</span>
+        <div class="ml-auto inline-flex rounded border border-slate-300 overflow-hidden" role="group" aria-label="View">
+          <button data-view="day" class="h-8 px-3 border-r border-slate-300">Day</button>
+          <button data-view="week" class="h-8 px-3 border-r border-slate-300">Week</button>
+          <button data-view="list" class="h-8 px-3">List</button>
+        </div>
+      </div>
+
+      <!-- filters -->
+      <div class="flex flex-wrap items-center gap-2" role="search">
+        <label class="relative">
+          <span class="sr-only">Search rooms</span>
+          <span class="absolute left-2 top-2 text-slate-500" data-ic="search"></span>
+          <input id="fq" type="search" placeholder="Search rooms" class="h-8 w-44 rounded border border-slate-300 pl-8 pr-2 bg-white">
+        </label>
+        <label class="inline-flex items-center gap-1.5"><span class="text-slate-600">Floor</span>
+          <select id="ffloor" class="h-8 rounded border border-slate-300 bg-white px-2"><option value="">All</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
+        <label class="inline-flex items-center gap-1.5"><span class="text-slate-600">Seats</span>
+          <select id="fcap" class="h-8 rounded border border-slate-300 bg-white px-2"><option value="">Any</option><option value="4">4+</option><option value="8">8+</option><option value="12">12+</option></select></label>
+        <label class="inline-flex items-center gap-1.5"><span class="text-slate-600">Equipment</span>
+          <select id="feq" class="h-8 rounded border border-slate-300 bg-white px-2"><option value="">Any</option><option>Projector</option><option>Video conferencing</option><option>Whiteboard</option></select></label>
+        <label class="inline-flex items-center gap-1.5 h-8"><input id="fmine" type="checkbox" class="h-4 w-4 rounded border-slate-300"> <span>My bookings only</span></label>
+      </div>
+      <div id="chips" class="flex flex-wrap items-center gap-2" hidden></div>
+
+      <p id="summary" class="text-slate-700" aria-live="off"></p>
+
+      <div id="content"></div>
+
+      <div id="legend" class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600 pt-1">
+        <span class="inline-flex items-center gap-1.5"><span class="inline-block h-3 w-5 rounded border border-blue-300 bg-blue-100"></span>Your booking</span>
+        <span class="inline-flex items-center gap-1.5"><span class="inline-block h-3 w-5 rounded border border-slate-400 bg-slate-200"></span>Booked by a colleague</span>
+        <span class="inline-flex items-center gap-1.5"><span class="inline-block h-3 w-5 rounded border border-slate-200 bg-white"></span>Free (select to book)</span>
+        <span class="inline-flex items-center gap-1.5"><span class="inline-block h-3 w-5 rounded border border-slate-200 hatch"></span>Past or closed (weekend)</span>
+        <span class="inline-flex items-center gap-1.5"><span class="inline-block h-3 w-0.5 bg-red-600"></span>Current time</span>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div id="live" class="sr-only" role="status" aria-live="polite"></div>
+<div id="toasts" class="fixed bottom-4 right-4 z-50 space-y-2" role="status" aria-live="polite"></div>
+
+<!-- Booking dialog -->
+<dialog id="bookDlg" class="rounded-lg w-[min(32rem,calc(100vw-2rem))] border border-slate-200 shadow-xl text-sm">
+  <form id="bookForm" novalidate>
+    <div class="px-5 pt-4 pb-3 border-b border-slate-200 flex items-center justify-between">
+      <h2 class="text-base font-semibold">Book a room</h2>
+      <button type="button" id="bookX" class="h-8 w-8 rounded hover:bg-slate-100 inline-flex items-center justify-center" aria-label="Close"><span data-ic="x"></span></button>
+    </div>
+    <div class="px-5 py-4 space-y-4 max-h-[70vh] overflow-y-auto">
+      <div id="errSummary" role="alert" tabindex="-1" class="rounded border border-red-300 bg-red-50 p-3 text-red-800" hidden></div>
+      <div>
+        <label for="bTitle" class="block font-medium mb-1">Meeting title <span class="text-red-700" aria-hidden="true">*</span></label>
+        <input id="bTitle" maxlength="80" class="h-8 w-full rounded border border-slate-300 px-2" placeholder="e.g. Sprint planning">
+        <p class="text-xs text-red-700 mt-1" id="eTitle" hidden></p>
+      </div>
+      <div>
+        <label for="bRoom" class="block font-medium mb-1">Room <span class="text-red-700" aria-hidden="true">*</span></label>
+        <select id="bRoom" class="h-8 w-full rounded border border-slate-300 bg-white px-2"></select>
+        <p class="text-xs text-slate-600 mt-1" id="roomInfo"></p>
+      </div>
+      <div>
+        <label for="bDate" class="block font-medium mb-1">Date <span class="text-red-700" aria-hidden="true">*</span></label>
+        <input id="bDate" type="date" class="h-8 w-44 rounded border border-slate-300 px-2">
+        <p class="text-xs text-red-700 mt-1" id="eDate" hidden></p>
+      </div>
+      <div class="flex gap-3">
+        <div>
+          <label for="bStart" class="block font-medium mb-1">Start <span class="text-red-700" aria-hidden="true">*</span></label>
+          <select id="bStart" class="h-8 w-28 rounded border border-slate-300 bg-white px-2"></select>
+        </div>
+        <div>
+          <label for="bEnd" class="block font-medium mb-1">End <span class="text-red-700" aria-hidden="true">*</span></label>
+          <select id="bEnd" class="h-8 w-28 rounded border border-slate-300 bg-white px-2"></select>
+        </div>
+      </div>
+      <p class="text-xs text-red-700 -mt-2" id="eTime" hidden></p>
+      <div>
+        <label for="bAtt" class="block font-medium mb-1">Attendees <span class="text-red-700" aria-hidden="true">*</span></label>
+        <input id="bAtt" type="number" min="1" max="30" value="4" class="h-8 w-24 rounded border border-slate-300 px-2 tabular-nums">
+        <p class="text-xs text-red-700 mt-1" id="eAtt" hidden></p>
+      </div>
+      <p id="availability" class="text-sm rounded border px-3 py-2" role="status"></p>
+    </div>
+    <div class="sticky bottom-0 border-t border-slate-200 bg-white px-5 py-3 flex items-center justify-end gap-2 rounded-b-lg">
+      <span id="dirtyMark" class="mr-auto text-xs text-amber-800" hidden>Unsaved changes</span>
+      <span id="discardAsk" class="mr-auto text-xs text-slate-800" hidden>Discard this booking? <button type="button" id="discardYes" class="underline text-red-700 font-medium">Discard</button> · <button type="button" id="discardNo" class="underline text-blue-700 font-medium">Keep editing</button></span>
+      <button type="button" id="bookCancel" class="h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50">Cancel</button>
+      <button type="submit" id="bookSave" class="h-8 px-3 rounded bg-blue-700 text-white font-medium hover:bg-blue-800 inline-flex items-center gap-2"><svg id="bookSpin" class="animate-spin h-4 w-4" viewBox="0 0 24 24" fill="none" hidden><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-opacity=".3" stroke-width="3"/><path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="3"/></svg><span id="bookSaveTxt">Book room</span></button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Detail drawer -->
+<dialog id="detailDlg" class="m-0 ml-auto h-screen max-h-none w-full max-w-sm border-l border-slate-200 bg-white text-sm shadow-xl">
+  <div id="detailBody" class="flex h-full flex-col"></div>
+</dialog>
+
+<!-- Confirm cancel -->
+<dialog id="confirmDlg" class="rounded-lg w-[min(26rem,calc(100vw-2rem))] border border-slate-200 shadow-xl text-sm">
+  <div class="p-5">
+    <h2 class="text-base font-semibold" id="confTitle"></h2>
+    <p class="mt-2 text-slate-700" id="confBody"></p>
+    <div class="mt-5 flex justify-end gap-2">
+      <button id="confNo" autofocus class="h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50">Keep booking</button>
+      <button id="confYes" class="h-8 px-3 rounded bg-red-700 text-white font-medium hover:bg-red-800">Cancel booking</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+(function () {
+  'use strict';
+  /* ---------- constants & helpers ---------- */
+  var ME = 'Priya Nair';
+  var OPEN = 480, CLOSE = 1140, SLOT = 30, NSLOTS = (CLOSE - OPEN) / SLOT; // 22
+  var ROOMS = [
+    { id: 'r1', name: 'Thames',    cap: 6,  floor: 1, eq: ['Whiteboard'] },
+    { id: 'r2', name: 'Mersey',    cap: 4,  floor: 1, eq: ['Video conferencing'] },
+    { id: 'r3', name: 'Severn',    cap: 10, floor: 1, eq: ['Projector', 'Whiteboard'] },
+    { id: 'r4', name: 'Trent',     cap: 8,  floor: 2, eq: ['Projector', 'Video conferencing'] },
+    { id: 'r5', name: 'Avon',      cap: 4,  floor: 2, eq: [] },
+    { id: 'r6', name: 'Tyne',      cap: 6,  floor: 2, eq: ['Whiteboard', 'Video conferencing'] },
+    { id: 'r7', name: 'Clyde',     cap: 12, floor: 2, eq: ['Projector', 'Video conferencing', 'Whiteboard'] },
+    { id: 'r8', name: 'Dee',       cap: 4,  floor: 3, eq: ['Whiteboard'] },
+    { id: 'r9', name: 'Studio',    cap: 14, floor: 3, eq: ['Projector', 'Whiteboard'] },
+    { id: 'r10', name: 'Boardroom', cap: 16, floor: 3, eq: ['Projector', 'Video conferencing'] }
+  ];
+  var PEOPLE = ['Hannah Clarke', 'Omar Siddiqui', 'Priya Nair', 'Tom Becker', 'Lucia Moretti', 'Daniel Okafor', 'Mei Lin', 'Sam Whitfield', 'Aisha Rahman', 'Jonas Berg'];
+  var TITLES = ['Sprint planning', 'Design review', 'Client call – Halden Ltd', '1:1 catch-up', 'Finance weekly', 'Recruitment interview', 'Onboarding session', 'Product roadmap', 'Customer success sync', 'Quarterly review', 'Security briefing', 'Marketing stand-up', 'Vendor negotiation', 'Training: Excel basics', 'Board prep', 'Support retro'];
+  var DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function iso(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function parse(s) { var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function addDays(s, n) { var d = parse(s); d.setDate(d.getDate() + n); return iso(d); }
+  function mondayOf(s) { var d = parse(s); var k = (d.getDay() + 6) % 7; return addDays(s, -k); }
+  function isWeekend(s) { var g = parse(s).getDay(); return g === 0 || g === 6; }
+  function dmy(s) { var p = s.split('-'); return p[2] + '/' + p[1] + '/' + p[0]; }
+  function dow(s) { return DOW[parse(s).getDay()]; }
+  function hm(m) { return pad(Math.floor(m / 60)) + ':' + pad(m % 60); }
+  function dur(m) { var h = Math.floor(m / 60), r = m % 60; return (h ? h + 'h' : '') + (h && r ? ' ' : '') + (r ? r + 'm' : (h ? '' : '0m')); }
+  var NOW = new Date();
+  var TODAY = iso(NOW);
+  function nowMin() { var n = new Date(); return n.getHours() * 60 + n.getMinutes(); }
+  function longDate(s) { return parse(s).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); }
+
+  var ICONS = {
+    left: '<path d="m15 18-6-6 6-6"/>', right: '<path d="m9 18 6-6-6-6"/>', plus: '<path d="M5 12h14M12 5v14"/>', x: '<path d="M18 6 6 18M6 6l12 12"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>', users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
+    alert: '<circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/>', cal: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>'
+  };
+  function icon(n, cls) { return '<svg class="' + (cls || '') + '" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[n] + '</svg>'; }
+  document.querySelectorAll('[data-ic]').forEach(function (el) { el.innerHTML = icon(el.getAttribute('data-ic')); });
+
+  /* ---------- mock data (deterministic per date) ---------- */
+  function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function hash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h; }
+  var DB = {}, ADDED = {}, CANCELLED = {}, seq = 1000;
+  function dayBookings(date) {
+    if (!DB[date]) {
+      var list = [];
+      if (!isWeekend(date)) {
+        var r = rng(hash(date));
+        ROOMS.forEach(function (room) {
+          var n = r() < 0.18 ? 0 : 1 + Math.floor(r() * 3);
+          var cur = OPEN + SLOT * Math.floor(r() * 7);
+          for (var i = 0; i < n; i++) {
+            var d = SLOT * (1 + Math.floor(r() * 4));
+            if (cur + d > CLOSE) break;
+            var who = PEOPLE[Math.floor(r() * PEOPLE.length)];
+            var created = addDays(date, -(1 + Math.floor(r() * 6)));
+            list.push({ id: 'bk' + (seq++), roomId: room.id, date: date, start: cur, end: cur + d, title: TITLES[Math.floor(r() * TITLES.length)], organiser: who,
+              attendees: Math.max(2, Math.min(room.cap, 2 + Math.floor(r() * room.cap))), createdBy: who, createdAt: dmy(created) + ' ' + pad(8 + Math.floor(r() * 9)) + ':' + pad(Math.floor(r() * 4) * 15) });
+            cur += d + SLOT * Math.floor(r() * 5);
+          }
+        });
+      }
+      DB[date] = list;
+    }
+    return DB[date].concat(ADDED[date] || []).filter(function (b) { return !CANCELLED[b.id]; });
+  }
+  function findBooking(id) {
+    for (var k in DB) { var l = dayBookings(k); for (var i = 0; i < l.length; i++) if (l[i].id === id) return l[i]; }
+    return null;
+  }
+  function roomOf(id) { return ROOMS.filter(function (r) { return r.id === id; })[0]; }
+
+  /* ---------- state ---------- */
+  var P = new URLSearchParams(location.search);
+  var S = {
+    view: ['day', 'week', 'list'].indexOf(P.get('view')) >= 0 ? P.get('view') : 'day',
+    date: /^\d{4}-\d{2}-\d{2}$/.test(P.get('date') || '') ? P.get('date') : TODAY,
+    floor: P.get('floor') || '', cap: P.get('cap') || '', eq: P.get('eq') || '', q: P.get('q') || '', mine: P.get('mine') === '1'
+  };
+  var MODE = P.get('state') || '';
+  var loading = true, failed = false, focusHeading = false;
+
+  function syncUrl() {
+    var p = new URLSearchParams();
+    p.set('view', S.view); p.set('date', S.date);
+    if (S.floor) p.set('floor', S.floor); if (S.cap) p.set('cap', S.cap); if (S.eq) p.set('eq', S.eq); if (S.q) p.set('q', S.q); if (S.mine) p.set('mine', '1');
+    if (MODE) p.set('state', MODE);
+    try { history.replaceState(null, '', '?' + p.toString()); } catch (e) {}
+  }
+  function filteredRooms() {
+    return ROOMS.filter(function (r) {
+      return (!S.floor || r.floor === +S.floor) && (!S.cap || r.cap >= +S.cap) && (!S.eq || r.eq.indexOf(S.eq) >= 0) && (!S.q || r.name.toLowerCase().indexOf(S.q.toLowerCase()) >= 0);
+    });
+  }
+  function visibleBookings(date, rooms) {
+    var ids = rooms.map(function (r) { return r.id; });
+    return dayBookings(date).filter(function (b) { return ids.indexOf(b.roomId) >= 0 && (!S.mine || b.organiser === ME); }).sort(function (a, b) { return a.start - b.start; });
+  }
+  function weekDates() { var m = mondayOf(S.date), a = []; for (var i = 0; i < 7; i++) a.push(addDays(m, i)); return a; }
+  function rangeDates() { return S.view === 'day' ? [S.date] : weekDates(); }
+  function rangeText() {
+    if (S.view === 'day') return longDate(S.date);
+    var w = weekDates(), a = parse(w[0]), b = parse(w[6]);
+    var f = function (d, y, m) { return d.toLocaleDateString('en-GB', { day: 'numeric', month: m ? 'long' : undefined, year: y ? 'numeric' : undefined }); };
+    if (a.getMonth() === b.getMonth()) return a.getDate() + '–' + f(b, true, true);
+    return a.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + ' – ' + b.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+
+  /* ---------- chrome rendering ---------- */
+  function renderChrome() {
+    document.querySelectorAll('[data-view]').forEach(function (b) {
+      var on = b.getAttribute('data-view') === S.view;
+      b.setAttribute('aria-pressed', on);
+      b.className = 'h-8 px-3 ' + (b.getAttribute('data-view') !== 'list' ? 'border-r border-slate-300 ' : '') + (on ? 'bg-blue-50 text-blue-700 font-medium' : 'bg-white text-slate-700 hover:bg-slate-50');
+    });
+    var unit = S.view === 'day' ? 'day' : 'week';
+    $('prevBtn').setAttribute('aria-label', 'Previous ' + unit); $('nextBtn').setAttribute('aria-label', 'Next ' + unit);
+    $('range').textContent = rangeText();
+    $('todayMark').hidden = rangeDates().indexOf(TODAY) < 0;
+    $('fq').value = S.q; $('ffloor').value = S.floor; $('fcap').value = S.cap; $('feq').value = S.eq; $('fmine').checked = S.mine;
+    var chips = [];
+    if (S.q) chips.push(['q', 'Search: ' + S.q]); if (S.floor) chips.push(['floor', 'Floor ' + S.floor]); if (S.cap) chips.push(['cap', S.cap + '+ seats']);
+    if (S.eq) chips.push(['eq', S.eq]); if (S.mine) chips.push(['mine', 'My bookings only']);
+    $('chips').hidden = !chips.length;
+    $('chips').innerHTML = chips.map(function (c) {
+      return '<span class="inline-flex items-center gap-1 rounded-full bg-slate-100 border border-slate-200 pl-3 pr-1 h-6 text-xs text-slate-800">' + esc(c[1]) +
+        '<button data-chip="' + c[0] + '" class="h-5 w-5 rounded-full hover:bg-slate-200 inline-flex items-center justify-center" aria-label="Remove filter ' + esc(c[1]) + '">' + icon('x') + '</button></span>';
+    }).join('') + '<button id="clearAll" class="text-xs text-blue-700 underline h-6">Clear all</button>';
+    $('legend').hidden = loading || failed || MODE === 'empty' || S.view === 'list';
+    syncUrl();
+  }
+
+  /* ---------- content rendering ---------- */
+  function stateBox(title, body, btn, id, tone) {
+    return '<div class="border border-slate-200 rounded-md py-14 px-6 text-center">' + (tone === 'err' ? '<div class="mx-auto mb-2 text-red-700 inline-block">' + icon('alert') + '</div>' : '<div class="mx-auto mb-2 text-slate-500 inline-block">' + icon('cal') + '</div>') +
+      '<h3 class="font-semibold">' + title + '</h3><p class="text-slate-600 mt-1">' + body + '</p>' +
+      (btn ? '<button id="' + id + '" class="mt-4 h-8 px-3 rounded ' + (tone === 'err' ? 'border border-slate-300 bg-white hover:bg-slate-50' : 'bg-blue-700 text-white hover:bg-blue-800') + ' font-medium">' + btn + '</button>' : '') + '</div>';
+  }
+  function skeleton() {
+    var rows = '';
+    for (var i = 0; i < 8; i++) rows += '<div class="flex items-center border-t border-slate-200 h-14"><div class="w-[220px] px-3"><div class="sk h-3 w-24 mb-2"></div><div class="sk h-3 w-16"></div></div><div class="flex-1 relative h-full"><div class="sk absolute h-7 top-3" style="left:' + (8 + (i * 13) % 50) + '%;width:' + (10 + (i * 7) % 20) + '%"></div></div></div>';
+    return '<div class="border border-slate-200 rounded-md overflow-hidden" aria-busy="true" aria-label="Loading bookings"><div class="h-8 bg-slate-50"></div>' + rows + '</div>';
+  }
+
+  function renderContent() {
+    var c = $('content');
+    if (MODE === 'loading' || loading) { c.innerHTML = skeleton(); $('summary').textContent = 'Loading bookings…'; return; }
+    if (failed || MODE === 'error') {
+      $('summary').textContent = '';
+      c.innerHTML = stateBox('Bookings could not be loaded', 'The booking service did not respond. Nothing has been changed.', 'Retry', 'retryBtn', 'err'); return;
+    }
+    if (MODE === 'empty') {
+      $('summary').textContent = '';
+      c.innerHTML = stateBox('No rooms have been set up yet', 'Rooms appear here once the facilities team adds them. You can book as soon as one exists.', 'Reload', 'retryBtn'); return;
+    }
+    var rooms = filteredRooms();
+    if (!rooms.length) {
+      $('summary').textContent = '0 rooms';
+      c.innerHTML = stateBox('No rooms match these filters', 'Try fewer filters or a lower seat count.', 'Clear filters', 'clearBtn'); return;
+    }
+    if (S.view === 'day') renderDay(rooms); else if (S.view === 'week') renderWeek(rooms); else renderList(rooms);
+    var h = $('range');
+    if (focusHeading) { h.focus(); focusHeading = false; }
+  }
+
+  function statusFor(room, bks, date) {
+    if (date !== TODAY) return null;
+    var n = nowMin(); if (n < OPEN || n >= CLOSE) return null;
+    var cur = bks.filter(function (b) { return b.roomId === room.id && b.start <= n && n < b.end; })[0];
+    if (cur) return { busy: true, until: cur.end };
+    return { busy: false };
+  }
+
+  function renderDay(rooms) {
+    var date = S.date, bks = visibleBookings(date, rooms), allDay = dayBookings(date);
+    var weekend = isWeekend(date), n = nowMin(), isToday = date === TODAY;
+    var freeNow = rooms.filter(function (r) { var s = statusFor(r, allDay, date); return s && !s.busy; }).length;
+    $('summary').textContent = weekend ? 'The office is closed at weekends — rooms cannot be booked.' :
+      bks.length + ' booking' + (bks.length === 1 ? '' : 's') + ' · ' + rooms.length + ' room' + (rooms.length === 1 ? '' : 's') + (isToday && n >= OPEN && n < CLOSE ? ' · ' + freeNow + ' of ' + rooms.length + ' free now' : '');
+    var h = '<div class="border border-slate-200 rounded-md overflow-x-auto"><div class="min-w-[1300px]">';
+    h += '<div class="flex h-8 bg-slate-50 border-b border-slate-200"><div class="w-[220px] shrink-0 sticky left-0 z-20 bg-slate-50 px-3 flex items-center font-medium text-slate-700 border-r border-slate-200">Room</div><div class="relative flex-1">';
+    for (var hr = 8; hr < 19; hr++) h += '<span class="absolute top-0 h-full flex items-center pl-1 text-xs text-slate-700 tabular-nums border-l border-slate-200" style="left:' + ((hr * 60 - OPEN) / (CLOSE - OPEN) * 100) + '%">' + pad(hr) + ':00</span>';
+    if (isToday && n >= OPEN && n < CLOSE) h += '<span class="absolute -bottom-0 text-[11px] font-medium text-red-700 bg-slate-50 px-1 tabular-nums" style="left:' + ((n - OPEN) / (CLOSE - OPEN) * 100) + '%;transform:translateX(-50%);top:0;height:100%;display:flex;align-items:center;z-index:5">Now ' + hm(n) + '</span>';
+    h += '</div></div>';
+    rooms.forEach(function (room, ri) {
+      var st = statusFor(room, allDay, date);
+      h += '<div class="flex h-14 border-b border-slate-200 last:border-b-0"><div class="w-[220px] shrink-0 sticky left-0 z-20 bg-white px-3 flex flex-col justify-center border-r border-slate-200" title="' + esc(room.name + ' — ' + (room.eq.join(', ') || 'No equipment')) + '">' +
+        '<div class="flex items-center gap-2"><span class="font-medium truncate">' + esc(room.name) + '</span>' +
+        (st ? (st.busy ? '<span class="text-xs rounded-full bg-blue-50 text-blue-800 px-2 whitespace-nowrap">In use until ' + hm(st.until) + '</span>' : '<span class="text-xs rounded-full bg-green-50 text-green-800 px-2 whitespace-nowrap">Free now</span>') : '') +
+        '</div><div class="text-xs text-slate-600">' + room.cap + ' seats · Floor ' + room.floor + '</div></div>';
+      h += '<div class="relative flex-1 flex">';
+      for (var s = 0; s < NSLOTS; s++) {
+        var start = OPEN + s * SLOT, end = start + SLOT, past = date < TODAY || (isToday && end <= n), dis = past || weekend;
+        var label = (dis ? (weekend ? 'Closed' : 'Past') : 'Free') + ', ' + dow(date) + ' ' + dmy(date) + ', ' + hm(start) + '–' + hm(end) + ', ' + room.name;
+        h += '<button type="button" class="slot flex-1 min-w-0 h-full border-l ' + (start % 60 === 0 ? 'border-slate-200' : 'border-slate-100') + (dis ? ' hatch' : ' bg-white') + ' flex items-center justify-center text-slate-600 text-xs" tabindex="-1" data-r="' + ri + '" data-s="' + s + '" data-room="' + room.id + '" data-start="' + start + '"' + (dis ? ' aria-disabled="true"' : '') + ' aria-label="' + esc(label) + '"><span class="opacity-0" aria-hidden="true">' + (dis ? '' : '+') + '</span></button>';
+      }
+      bks.filter(function (b) { return b.roomId === room.id; }).forEach(function (b) {
+        var mine = b.organiser === ME, left = (b.start - OPEN) / (CLOSE - OPEN) * 100, w = (b.end - b.start) / (CLOSE - OPEN) * 100;
+        var nm = mine ? 'You' : b.organiser;
+        var lab = b.title + ', ' + room.name + ', ' + dow(date) + ' ' + dmy(date) + ', ' + hm(b.start) + '–' + hm(b.end) + ', ' + (mine ? 'booked by you' : 'booked by ' + b.organiser);
+        h += '<button type="button" data-bk="' + b.id + '" aria-label="' + esc(lab) + '" title="' + esc(b.title + ' · ' + nm + ' · ' + hm(b.start) + '–' + hm(b.end)) + '" class="absolute z-10 top-1 bottom-1 rounded border px-2 text-xs text-left overflow-hidden whitespace-nowrap text-ellipsis ' + (mine ? 'bg-blue-100 border-blue-300 text-blue-900 hover:bg-blue-200' : 'bg-slate-200 border-slate-400 text-slate-900 hover:bg-slate-300') + '" style="left:calc(' + left + '% + 1px);width:calc(' + w + '% - 2px)"><span class="font-medium">' + esc(b.title) + '</span> · ' + esc(nm) + '</button>';
+      });
+      if (isToday && n >= OPEN && n < CLOSE) h += '<span class="absolute z-20 top-0 bottom-0 w-0.5 bg-red-600 pointer-events-none" style="left:' + ((n - OPEN) / (CLOSE - OPEN) * 100) + '%"></span>';
+      h += '</div></div>';
+    });
+    h += '</div></div>';
+    if (weekend) h = '<div class="mb-2 rounded border border-slate-200 bg-slate-50 px-3 py-2 text-slate-800">Closed — the office is not open on ' + dow(date) + 'days. Pick a weekday to book.</div>' + h;
+    $('content').innerHTML = h;
+    var first = $('content').querySelector('.slot:not([aria-disabled="true"])') || $('content').querySelector('.slot');
+    if (first) first.tabIndex = 0;
+  }
+
+  function renderWeek(rooms) {
+    var dates = weekDates(), total = 0;
+    var perDay = dates.map(function (d) { var l = visibleBookings(d, rooms); total += l.length; return l; });
+    $('summary').textContent = total + ' booking' + (total === 1 ? '' : 's') + ' this week · ' + rooms.length + ' room' + (rooms.length === 1 ? '' : 's');
+    var h = '<div class="border border-slate-200 rounded-md overflow-x-auto"><table class="min-w-[1100px] w-full border-collapse"><thead><tr class="bg-slate-50"><th scope="col" class="w-[170px] sticky left-0 z-10 bg-slate-50 text-left font-medium px-3 h-12 border-b border-r border-slate-200">Room</th>';
+    dates.forEach(function (d, i) {
+      var t = d === TODAY, we = isWeekend(d);
+      h += '<th scope="col" class="text-left font-medium px-3 h-12 border-b border-r border-slate-200 last:border-r-0 ' + (we ? 'text-slate-600' : '') + '"' + (t ? ' aria-current="date"' : '') + '><button data-day="' + d + '" class="text-left hover:underline" aria-label="Open day view for ' + esc(longDate(d)) + '">' + dow(d) + ' ' + dmy(d).slice(0, 5) + '</button>' +
+        (t ? ' <span class="ml-1 text-xs rounded-full bg-blue-700 text-white px-2 py-0.5">Today</span>' : '') + '<div class="text-xs font-normal text-slate-600">' + (we ? 'Closed' : perDay[i].length + ' bookings') + '</div></th>';
+    });
+    h += '</tr></thead><tbody>';
+    rooms.forEach(function (room) {
+      h += '<tr><th scope="row" class="sticky left-0 z-10 bg-white text-left align-top px-3 py-2 border-b border-r border-slate-200 font-normal"><div class="font-medium">' + esc(room.name) + '</div><div class="text-xs text-slate-600">' + room.cap + ' seats · Floor ' + room.floor + '</div></th>';
+      dates.forEach(function (d, i) {
+        var we = isWeekend(d), past = d < TODAY;
+        var l = perDay[i].filter(function (b) { return b.roomId === room.id; });
+        var booked = l.reduce(function (a, b) { return a + b.end - b.start; }, 0);
+        h += '<td class="align-top px-2 py-2 border-b border-r border-slate-200 last:border-r-0 w-[130px] ' + (we || past ? 'hatch' : 'bg-white') + '">';
+        if (we) h += '<span class="text-xs text-slate-600">Closed</span>';
+        else {
+          l.slice(0, 2).forEach(function (b) {
+            var mine = b.organiser === ME;
+            var lab = b.title + ', ' + room.name + ', ' + dow(d) + ' ' + dmy(d) + ', ' + hm(b.start) + '–' + hm(b.end) + ', ' + (mine ? 'booked by you' : 'booked by ' + b.organiser);
+            h += '<button data-bk="' + b.id + '" aria-label="' + esc(lab) + '" title="' + esc(b.title + ' · ' + (mine ? 'You' : b.organiser)) + '" class="mb-1 w-full h-6 rounded border px-1.5 text-xs text-left truncate block ' + (mine ? 'bg-blue-100 border-blue-300 text-blue-900' : 'bg-slate-200 border-slate-400 text-slate-900') + '"><span class="tabular-nums">' + hm(b.start) + '</span> ' + esc(b.title) + '</button>';
+          });
+          if (l.length > 2) h += '<button data-day="' + d + '" aria-label="' + (l.length - 2) + ' more bookings for ' + esc(room.name) + ', ' + dow(d) + ' ' + dmy(d) + '. Open day view" class="mb-1 h-6 px-1 text-xs text-blue-700 underline">+' + (l.length - 2) + ' more</button>';
+          h += '<div class="flex items-center justify-between gap-1 text-xs text-slate-700"><span class="tabular-nums">' + (l.length ? 'Free ' + dur(CLOSE - OPEN - booked) : 'Free all day') + '</span>' +
+            (past ? '' : '<button data-bookslot="' + room.id + '|' + d + '" aria-label="Book ' + esc(room.name) + ' on ' + dow(d) + ' ' + dmy(d) + '" class="h-6 px-2 rounded border border-slate-300 bg-white text-blue-700 hover:bg-blue-50">Book</button>') + '</div>';
+        }
+        h += '</td>';
+      });
+      h += '</tr>';
+    });
+    h += '</tbody></table></div>';
+    $('content').innerHTML = h;
+  }
+
+  function renderList(rooms) {
+    var dates = rangeDates(), total = 0, rows = '';
+    dates.forEach(function (d) {
+      var l = visibleBookings(d, rooms); total += l.length;
+      if (!l.length && S.view === 'list' && dates.length > 1) return;
+      rows += '<tr class="bg-slate-50"><th colspan="7" scope="colgroup" class="text-left px-3 h-9 font-medium border-b border-slate-200">' + esc(dow(d) + ' ' + dmy(d)) + (d === TODAY ? ' · Today' : '') + ' <span class="font-normal text-slate-600">· ' + l.length + ' booking' + (l.length === 1 ? '' : 's') + '</span></th></tr>';
+      l.forEach(function (b) {
+        var room = roomOf(b.roomId), mine = b.organiser === ME;
+        rows += '<tr class="h-10 border-b border-slate-200 hover:bg-slate-50"><td class="px-3 tabular-nums whitespace-nowrap">' + hm(b.start) + '–' + hm(b.end) + '</td><td class="px-3">' + esc(room.name) + '</td><td class="px-3 truncate max-w-[18rem]">' + esc(b.title) + '</td><td class="px-3 whitespace-nowrap">' + esc(mine ? 'You' : b.organiser) + '</td><td class="px-3 text-right tabular-nums">' + b.attendees + '</td><td class="px-3"><span class="text-xs rounded-full bg-green-50 text-green-800 px-2 py-0.5">Confirmed</span></td><td class="px-3 text-right"><button data-bk="' + b.id + '" class="h-8 px-2 text-blue-700 hover:underline" aria-label="View booking ' + esc(b.title + ', ' + room.name + ', ' + dmy(d) + ' ' + hm(b.start)) + '">View</button></td></tr>';
+      });
+    });
+    $('summary').textContent = total + ' booking' + (total === 1 ? '' : 's') + ' · ' + rangeText();
+    if (!total) { $('content').innerHTML = stateBox('No bookings in this range', 'Nothing is booked for the selected rooms. Be the first to book one.', 'Book a room', 'emptyBook'); return; }
+    $('content').innerHTML = '<div class="border border-slate-200 rounded-md overflow-x-auto"><table class="w-full min-w-[820px] border-collapse"><thead><tr class="bg-slate-50 text-left h-10 border-b border-slate-200"><th scope="col" class="px-3 font-medium">Time</th><th scope="col" class="px-3 font-medium">Room</th><th scope="col" class="px-3 font-medium">Meeting</th><th scope="col" class="px-3 font-medium">Organiser</th><th scope="col" class="px-3 font-medium text-right">Attendees</th><th scope="col" class="px-3 font-medium">Status</th><th scope="col" class="px-3 font-medium"><span class="sr-only">Actions</span></th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+  }
+
+  function render() { renderChrome(); renderContent(); }
+
+  /* ---------- navigation ---------- */
+  function announce(t) { $('live').textContent = ''; setTimeout(function () { $('live').textContent = t; }, 30); }
+  function go(patch, say) { for (var k in patch) S[k] = patch[k]; focusHeading = true; render(); if (say !== false) announce(rangeText()); }
+  function step(dir) { go({ date: addDays(S.date, dir * (S.view === 'day' ? 1 : 7)) }); }
+  $('prevBtn').onclick = function () { step(-1); };
+  $('nextBtn').onclick = function () { step(1); };
+  $('todayBtn').onclick = function () { go({ date: TODAY }); };
+  document.querySelectorAll('[data-view]').forEach(function (b) { b.onclick = function () { go({ view: b.getAttribute('data-view') }); }; });
+  $('fq').oninput = function () { S.q = this.value.trim(); renderChrome(); renderContent(); };
+  $('ffloor').onchange = function () { S.floor = this.value; render(); };
+  $('fcap').onchange = function () { S.cap = this.value; render(); };
+  $('feq').onchange = function () { S.eq = this.value; render(); };
+  $('fmine').onchange = function () { S.mine = this.checked; render(); };
+  function clearFilters() { S.q = ''; S.floor = ''; S.cap = ''; S.eq = ''; S.mine = false; render(); }
+  function retry() { MODE = ''; failed = false; loading = true; render(); setTimeout(function () { loading = false; render(); }, 500); }
+
+  document.addEventListener('keydown', function (e) {
+    var t = e.target;
+    if (t.classList && t.classList.contains('slot')) {
+      var r = +t.dataset.r, s = +t.dataset.s, nr = r, ns = s;
+      if (e.key === 'ArrowRight') ns++; else if (e.key === 'ArrowLeft') ns--; else if (e.key === 'ArrowDown') nr++; else if (e.key === 'ArrowUp') nr--;
+      else if (e.key === 'Home') ns = 0; else if (e.key === 'End') ns = NSLOTS - 1; else return;
+      var nx = document.querySelector('.slot[data-r="' + nr + '"][data-s="' + ns + '"]');
+      if (nx) { e.preventDefault(); t.tabIndex = -1; nx.tabIndex = 0; nx.focus(); }
+      return;
+    }
+    if (/INPUT|SELECT|TEXTAREA/.test(t.tagName) || document.querySelector('dialog[open]')) return;
+    if (e.key === 'PageUp') { e.preventDefault(); step(-1); } else if (e.key === 'PageDown') { e.preventDefault(); step(1); }
+  });
+
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('button'); if (!t) return;
+    if (t.id === 'retryBtn') return retry();
+    if (t.id === 'clearBtn' || t.id === 'clearAll') return clearFilters();
+    if (t.id === 'emptyBook') return openBooking({});
+    if (t.dataset.chip) { var k = t.dataset.chip; if (k === 'mine') S.mine = false; else S[k] = ''; return render(); }
+    if (t.dataset.day) return go({ view: 'day', date: t.dataset.day });
+    if (t.dataset.bk) return openDetail(t.dataset.bk);
+    if (t.dataset.bookslot) { var p = t.dataset.bookslot.split('|'); return openBooking({ roomId: p[0], date: p[1] }); }
+    if (t.classList.contains('slot')) {
+      t.tabIndex = 0;
+      if (t.getAttribute('aria-disabled') === 'true') { toast('That slot is not available to book (past or office closed).', true); return; }
+      openBooking({ roomId: t.dataset.room, date: S.date, start: +t.dataset.start });
+    }
+  });
+  $('bookBtn').onclick = function () { openBooking({}); };
+
+  /* ---------- toast ---------- */
+  function toast(msg, quiet) {
+    var d = document.createElement('div');
+    d.className = 'rounded-md border border-slate-200 bg-white shadow-lg px-4 py-3 text-sm max-w-sm';
+    d.textContent = msg; $('toasts').appendChild(d);
+    setTimeout(function () { d.remove(); }, 4500);
+  }
+
+  /* ---------- booking dialog ---------- */
+  var dirty = false, lastFocus = null;
+  function fillTimes() {
+    var o = '', e = '';
+    for (var m = OPEN; m < CLOSE; m += SLOT) o += '<option value="' + m + '">' + hm(m) + '</option>';
+    for (var m2 = OPEN + SLOT; m2 <= CLOSE; m2 += SLOT) e += '<option value="' + m2 + '">' + hm(m2) + '</option>';
+    $('bStart').innerHTML = o; $('bEnd').innerHTML = e;
+    $('bRoom').innerHTML = ROOMS.map(function (r) { return '<option value="' + r.id + '">' + esc(r.name) + ' — ' + r.cap + ' seats, floor ' + r.floor + '</option>'; }).join('');
+  }
+  fillTimes();
+  function openBooking(o) {
+    lastFocus = document.activeElement;
+    var date = o.date || (S.date < TODAY ? TODAY : S.date);
+    while (isWeekend(date)) date = addDays(date, 1);
+    var start = o.start;
+    if (start == null) { start = OPEN; if (date === TODAY) { var n = nowMin(); start = Math.min(CLOSE - 60, Math.max(OPEN, Math.ceil(n / 30) * 30)); } }
+    $('bTitle').value = ''; $('bRoom').value = o.roomId || (filteredRooms()[0] || ROOMS[0]).id; $('bDate').value = date;
+    $('bStart').value = start; $('bEnd').value = Math.min(CLOSE, start + 60); $('bAtt').value = 4;
+    ['eTitle', 'eDate', 'eTime', 'eAtt'].forEach(function (i) { $(i).hidden = true; });
+    ['bTitle', 'bDate', 'bStart', 'bEnd', 'bAtt'].forEach(function (i) { $(i).removeAttribute('aria-invalid'); $(i).classList.remove('border-red-600'); });
+    $('errSummary').hidden = true; setDirty(false); $('discardAsk').hidden = true;
+    $('bookSave').disabled = false; $('bookSpin').hidden = true; $('bookSaveTxt').textContent = 'Book room';
+    updateAvail(); $('bookDlg').showModal(); $('bTitle').focus();
+  }
+  function setDirty(v) { dirty = v; $('dirtyMark').hidden = !v; }
+  function formVals() { return { title: $('bTitle').value.trim(), roomId: $('bRoom').value, date: $('bDate').value, start: +$('bStart').value, end: +$('bEnd').value, att: parseInt($('bAtt').value, 10) }; }
+  function conflict(v) {
+    if (!v.date) return null;
+    return dayBookings(v.date).filter(function (b) { return b.roomId === v.roomId && b.start < v.end && v.start < b.end; })[0] || null;
+  }
+  function updateAvail() {
+    var v = formVals(), room = roomOf(v.roomId), el = $('availability');
+    $('roomInfo').textContent = room.cap + ' seats · Floor ' + room.floor + ' · ' + (room.eq.join(', ') || 'No fixed equipment');
+    var c = v.end > v.start ? conflict(v) : null;
+    if (v.end <= v.start) { el.className = 'text-sm rounded border border-slate-200 bg-slate-50 text-slate-700 px-3 py-2'; el.textContent = 'Choose an end time after the start time.'; }
+    else if (c) { el.className = 'text-sm rounded border border-red-300 bg-red-50 text-red-800 px-3 py-2'; el.textContent = room.name + ' is already booked ' + hm(c.start) + '–' + hm(c.end) + ' (' + c.title + '). Choose another time or room.'; }
+    else { el.className = 'text-sm rounded border border-green-300 bg-green-50 text-green-800 px-3 py-2'; el.textContent = room.name + ' is free ' + hm(v.start) + '–' + hm(v.end) + ' on ' + dmy(v.date || TODAY) + '.'; }
+  }
+  function setErr(field, errId, msg) {
+    var f = $(field), e = $(errId);
+    if (msg) { e.textContent = msg; e.hidden = false; f.setAttribute('aria-invalid', 'true'); f.setAttribute('aria-describedby', errId); f.classList.add('border-red-600'); }
+    else { e.hidden = true; f.removeAttribute('aria-invalid'); f.classList.remove('border-red-600'); }
+    return msg ? { field: field, msg: msg } : null;
+  }
+  function validate() {
+    var v = formVals(), room = roomOf(v.roomId), errs = [], n = nowMin();
+    var e;
+    e = setErr('bTitle', 'eTitle', v.title ? '' : 'Enter a meeting title.'); if (e) errs.push(e);
+    var dm = '';
+    if (!v.date) dm = 'Choose a date.'; else if (isWeekend(v.date)) dm = 'The office is closed at weekends. Choose a weekday.'; else if (v.date < TODAY) dm = 'Choose today or a future date.';
+    e = setErr('bDate', 'eDate', dm); if (e) errs.push(e);
+    var tm = '';
+    if (v.end <= v.start) tm = 'End time must be after the start time.';
+    else if (v.date === TODAY && v.end <= n) tm = 'That time has already passed. Choose a later slot.';
+    else if (conflict(v)) tm = room.name + ' is already booked at that time.';
+    e = setErr('bEnd', 'eTime', tm); if (e) errs.push(e);
+    var am = '';
+    if (!(v.att >= 1)) am = 'Enter the number of attendees.'; else if (v.att > room.cap) am = room.name + ' seats ' + room.cap + '. Choose a larger room or fewer attendees.';
+    e = setErr('bAtt', 'eAtt', am); if (e) errs.push(e);
+    var sum = $('errSummary');
+    if (errs.length >= 3) { sum.innerHTML = '<p class="font-medium">Fix ' + errs.length + ' problems to continue:</p><ul class="list-disc pl-5 mt-1">' + errs.map(function (x) { return '<li><a href="#' + x.field + '" data-focus="' + x.field + '" class="underline">' + esc(x.msg) + '</a></li>'; }).join('') + '</ul>'; sum.hidden = false; }
+    else sum.hidden = true;
+    return errs;
+  }
+  $('errSummary').addEventListener('click', function (e) { var a = e.target.closest('[data-focus]'); if (a) { e.preventDefault(); $(a.dataset.focus).focus(); } });
+  ['bTitle', 'bDate', 'bStart', 'bEnd', 'bAtt', 'bRoom'].forEach(function (id) {
+    $(id).addEventListener('input', function () { setDirty(true); updateAvail(); });
+    $(id).addEventListener('change', function () { setDirty(true); updateAvail(); });
+  });
+  $('bTitle').addEventListener('blur', function () { if (dirty) setErr('bTitle', 'eTitle', this.value.trim() ? '' : 'Enter a meeting title.'); });
+  $('bAtt').addEventListener('blur', function () { if (dirty) { var r = roomOf($('bRoom').value), a = parseInt(this.value, 10); setErr('bAtt', 'eAtt', !(a >= 1) ? 'Enter the number of attendees.' : a > r.cap ? r.name + ' seats ' + r.cap + '. Choose a larger room or fewer attendees.' : ''); } });
+  $('bDate').addEventListener('blur', function () { if (dirty) { var v = this.value; setErr('bDate', 'eDate', !v ? 'Choose a date.' : isWeekend(v) ? 'The office is closed at weekends. Choose a weekday.' : v < TODAY ? 'Choose today or a future date.' : ''); } });
+
+  function closeBooking() { $('bookDlg').close(); setDirty(false); if (lastFocus && lastFocus.focus) try { lastFocus.focus(); } catch (e) {} }
+  function tryClose() { if (dirty) { $('discardAsk').hidden = false; $('discardYes').focus(); } else closeBooking(); }
+  $('bookCancel').onclick = tryClose; $('bookX').onclick = tryClose;
+  $('bookDlg').addEventListener('cancel', function (e) { e.preventDefault(); tryClose(); });
+  $('discardYes').onclick = closeBooking;
+  $('discardNo').onclick = function () { $('discardAsk').hidden = true; $('bTitle').focus(); };
+  window.addEventListener('beforeunload', function (e) { if (dirty && $('bookDlg').open) { e.preventDefault(); e.returnValue = ''; } });
+
+  $('bookForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var errs = validate();
+    if (errs.length) { if (errs.length >= 3) $('errSummary').focus(); $(errs[0].field).focus(); return; }
+    var v = formVals(), room = roomOf(v.roomId);
+    $('bookSave').disabled = true; $('bookSpin').hidden = false; $('bookSaveTxt').textContent = 'Booking…';
+    setTimeout(function () {
+      if (conflict(v)) { $('bookSave').disabled = false; $('bookSpin').hidden = true; $('bookSaveTxt').textContent = 'Book room'; validate(); $('bEnd').focus(); return; }
+      var d = new Date(), b = { id: 'bk' + (seq++), roomId: v.roomId, date: v.date, start: v.start, end: v.end, title: v.title, organiser: ME, attendees: v.att, createdBy: ME, createdAt: dmy(TODAY) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) };
+      (ADDED[v.date] = ADDED[v.date] || []).push(b);
+      setDirty(false); $('bookDlg').close();
+      var msg = 'Booked ' + room.name + ' for “' + v.title + '”, ' + dow(v.date) + ' ' + dmy(v.date) + ' ' + hm(v.start) + '–' + hm(v.end);
+      toast(msg); announce(msg);
+      S.date = v.date; render();
+      var nb = document.querySelector('[data-bk="' + b.id + '"]'); if (nb) nb.focus();
+    }, 500);
+  });
+
+  /* ---------- detail drawer ---------- */
+  var detailId = null;
+  function openDetail(id) {
+    var b = findBooking(id); if (!b) return;
+    detailId = id; lastFocus = document.activeElement;
+    var room = roomOf(b.roomId), mine = b.organiser === ME, past = b.date < TODAY || (b.date === TODAY && b.end <= nowMin());
+    var row = function (k, v) { return '<div class="py-2 border-b border-slate-100 flex gap-3"><dt class="w-28 shrink-0 text-slate-600">' + k + '</dt><dd class="min-w-0">' + v + '</dd></div>'; };
+    var action = mine ? (past ? '<p class="text-slate-700">This booking has finished and can no longer be cancelled.</p>' : '<button id="cancelBk" class="h-8 px-3 rounded border border-red-300 text-red-700 bg-white hover:bg-red-50 font-medium">Cancel booking</button>')
+      : '<p class="text-slate-700">Only ' + esc(b.organiser) + ' can cancel this booking.</p>';
+    $('detailBody').innerHTML = '<div class="px-5 pt-4 pb-3 border-b border-slate-200 flex items-start justify-between gap-3"><div class="min-w-0"><h2 class="text-base font-semibold break-words">' + esc(b.title) + '</h2><span class="inline-block mt-1 text-xs rounded-full bg-green-50 text-green-800 px-2 py-0.5">Confirmed</span></div><button id="detailX" class="h-8 w-8 shrink-0 rounded hover:bg-slate-100 inline-flex items-center justify-center" aria-label="Close details">' + icon('x') + '</button></div>' +
+      '<dl class="px-5 py-2 flex-1 overflow-y-auto">' + row('Room', esc(room.name) + ' · Floor ' + room.floor) + row('Date', esc(dow(b.date) + ' ' + dmy(b.date))) + row('Time', '<span class="tabular-nums">' + hm(b.start) + '–' + hm(b.end) + '</span> · ' + dur(b.end - b.start)) +
+      row('Organiser', esc(mine ? b.organiser + ' (you)' : b.organiser)) + row('Attendees', b.attendees + ' of ' + room.cap + ' seats') + row('Equipment', esc(room.eq.join(', ') || 'None')) + row('Booked', esc('by ' + b.createdBy + ' on ' + b.createdAt)) + '</dl>' +
+      '<div class="px-5 py-3 border-t border-slate-200">' + action + '</div>';
+    $('detailDlg').showModal(); $('detailX').focus();
+  }
+  function closeDetail() { $('detailDlg').close(); if (lastFocus && document.body.contains(lastFocus) && lastFocus.focus) lastFocus.focus(); }
+  $('detailDlg').addEventListener('click', function (e) {
+    if (e.target === this) return closeDetail();
+    var t = e.target.closest('button'); if (!t) return;
+    if (t.id === 'detailX') closeDetail();
+    if (t.id === 'cancelBk') {
+      var b = findBooking(detailId), room = roomOf(b.roomId);
+      $('confTitle').textContent = 'Cancel “' + b.title + '”?';
+      $('confBody').textContent = room.name + ' on ' + dow(b.date) + ' ' + dmy(b.date) + ', ' + hm(b.start) + '–' + hm(b.end) + ' becomes free for others to book. This cannot be undone.';
+      $('confirmDlg').showModal(); $('confNo').focus();
+    }
+  });
+  $('confNo').onclick = function () { $('confirmDlg').close(); };
+  $('confYes').onclick = function () {
+    var b = findBooking(detailId), room = roomOf(b.roomId);
+    CANCELLED[b.id] = true; $('confirmDlg').close(); $('detailDlg').close();
+    var msg = 'Cancelled “' + b.title + '” in ' + room.name + ', ' + dow(b.date) + ' ' + dmy(b.date) + ' ' + hm(b.start) + '–' + hm(b.end);
+    toast(msg); announce(msg); render(); $('range').focus();
+  };
+
+  /* ---------- boot ---------- */
+  render();
+  if (MODE === 'loading') { loading = true; }
+  else setTimeout(function () { loading = false; render(); }, MODE === 'empty' || MODE === 'error' ? 0 : 500);
+})();
+</script>
+</body>
+</html>

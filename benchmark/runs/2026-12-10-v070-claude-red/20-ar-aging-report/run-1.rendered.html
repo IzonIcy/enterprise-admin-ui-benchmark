@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accounts Receivable Aging Report</title>
+
+<style>
+  .num{font-variant-numeric:tabular-nums}
+  th.sortable{cursor:pointer;user-select:none}
+  th.sortable:hover{color:#0f172a}
+  .focus-ring:focus{outline:2px solid #4f46e5;outline-offset:1px}
+</style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.mx-auto{margin-left:auto;margin-right:auto}.mb-2{margin-bottom:0.5rem}.mb-4{margin-bottom:1rem}.mb-6{margin-bottom:1.5rem}.mt-1{margin-top:0.25rem}.mt-3{margin-top:0.75rem}.mr-1\.5{margin-right:0.375rem}.inline-block{display:inline-block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.h-6{height:1.5rem}.h-2\.5{height:0.625rem}.h-full{height:100%}.w-full{width:100%}.w-2\.5{width:0.625rem}.w-8{width:2rem}.min-w-full{min-width:100%}.max-w-7xl{max-width:80rem}.cursor-pointer{cursor:pointer}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.justify-between{justify-content:space-between}.gap-2{gap:0.5rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.divide-y > :not([hidden]) ~ :not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px * calc(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px * var(--tw-divide-y-reverse))}.divide-slate-200 > :not([hidden]) ~ :not([hidden]){--tw-divide-opacity:1;border-color:rgb(226 232 240 / var(--tw-divide-opacity, 1))}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.whitespace-nowrap{white-space:nowrap}.rounded{border-radius:0.25rem}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.rounded-sm{border-radius:0.125rem}.border{border-width:1px}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240 / var(--tw-border-opacity, 1))}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225 / var(--tw-border-opacity, 1))}.border-transparent{border-color:transparent}.bg-indigo-600{--tw-bg-opacity:1;background-color:rgb(79 70 229 / var(--tw-bg-opacity, 1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.p-4{padding:1rem}.p-2{padding:0.5rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-4{padding-left:1rem;padding-right:1rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.pb-3{padding-bottom:0.75rem}.pl-3{padding-left:0.75rem}.text-left{text-align:left}.text-right{text-align:right}.text-2xl{font-size:1.5rem;line-height:2rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xs{font-size:0.75rem;line-height:1rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.font-bold{font-weight:700}.font-medium{font-weight:500}.font-semibold{font-weight:600}.font-normal{font-weight:400}.uppercase{text-transform:uppercase}.tracking-wide{letter-spacing:0.025em}.tracking-wider{letter-spacing:0.05em}.text-indigo-600{--tw-text-opacity:1;color:rgb(79 70 229 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59 / var(--tw-text-opacity, 1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-amber-600{--tw-text-opacity:1;color:rgb(217 119 6 / var(--tw-text-opacity, 1))}.text-rose-600{--tw-text-opacity:1;color:rgb(225 29 72 / var(--tw-text-opacity, 1))}.text-rose-700{--tw-text-opacity:1;color:rgb(190 18 60 / var(--tw-text-opacity, 1))}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.hover\:bg-indigo-700:hover{--tw-bg-opacity:1;background-color:rgb(67 56 202 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-100:hover{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-50:hover{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.hover\:text-indigo-800:hover{--tw-text-opacity:1;color:rgb(55 48 163 / var(--tw-text-opacity, 1))}.hover\:opacity-80:hover{opacity:0.8}@media (min-width: 640px){.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:grid-cols-5{grid-template-columns:repeat(5, minmax(0, 1fr))}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}}@media (min-width: 768px){.md\:flex-row{flex-direction:row}.md\:items-end{align-items:flex-end}.md\:justify-between{justify-content:space-between}}@media (min-width: 1024px){.lg\:col-span-2{grid-column:span 2 / span 2}.lg\:grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}.lg\:grid-cols-6{grid-template-columns:repeat(6, minmax(0, 1fr))}}</style></head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 py-6">
+
+  <header class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-6">
+    <div>
+      <p class="text-xs font-semibold tracking-wider uppercase text-indigo-600">Accounts Receivable</p>
+      <h1 class="text-2xl font-bold text-slate-900">Aging Report</h1>
+      <p class="text-sm text-slate-500 mt-1">Outstanding customer balances by days past due · <span id="asofLabel">As of Dec 9, 2026</span> · All amounts in USD</p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <button id="expSummary" class="focus-ring inline-flex items-center gap-2 rounded-md bg-white border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">Export summary (CSV)</button>
+      <button id="expDetail" class="focus-ring inline-flex items-center gap-2 rounded-md bg-indigo-600 px-3 py-2 text-sm font-medium text-white hover:bg-indigo-700">Export invoice detail (CSV)</button>
+    </div>
+  </header>
+
+  <!-- KPIs -->
+  <section id="kpis" class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4"><div class="bg-white border border-slate-200 rounded-lg p-4"><p class="text-xs font-medium text-slate-500">Total outstanding</p><p class="num text-xl font-bold mt-1 text-slate-900">$158,594.60</p><p class="text-xs text-slate-400 mt-1">25 customers · 71 open invoices</p></div><div class="bg-white border border-slate-200 rounded-lg p-4"><p class="text-xs font-medium text-slate-500">Past due</p><p class="num text-xl font-bold mt-1 text-amber-600">$107,269.47</p><p class="text-xs text-slate-400 mt-1">67.6% of outstanding</p></div><div class="bg-white border border-slate-200 rounded-lg p-4"><p class="text-xs font-medium text-slate-500">Seriously delinquent (90+)</p><p class="num text-xl font-bold mt-1 text-rose-600">$15,389.85</p><p class="text-xs text-slate-400 mt-1">9.7% of outstanding</p></div><div class="bg-white border border-slate-200 rounded-lg p-4"><p class="text-xs font-medium text-slate-500">Wtd. avg days past due</p><p class="num text-xl font-bold mt-1 text-slate-900">47 days</p><p class="text-xs text-slate-400 mt-1">On past-due invoices only</p></div></section>
+
+  <!-- Distribution bar -->
+  <section class="bg-white border border-slate-200 rounded-lg p-4 mb-4">
+    <div class="flex items-center justify-between mb-2">
+      <h2 class="text-sm font-semibold text-slate-700">Balance distribution by age</h2>
+      <span class="text-xs text-slate-500">Click a segment to filter</span>
+    </div>
+    <div id="distBar" class="flex h-6 w-full overflow-hidden rounded bg-slate-100"><button data-b="current" title="Current: $51,325.13" style="width:32.362470096711995%;background:#10b981" class="h-full hover:opacity-80 focus-ring"></button><button data-b="b1" title="1–30 days: $43,136.36" style="width:27.199135405619106%;background:#84cc16" class="h-full hover:opacity-80 focus-ring"></button><button data-b="b2" title="31–60 days: $33,435.23" style="width:21.082199520034095%;background:#f59e0b" class="h-full hover:opacity-80 focus-ring"></button><button data-b="b3" title="61–90 days: $15,308.03" style="width:9.652302159089905%;background:#f97316" class="h-full hover:opacity-80 focus-ring"></button><button data-b="b4" title="90+ days: $15,389.85" style="width:9.703892818544894%;background:#e11d48" class="h-full hover:opacity-80 focus-ring"></button></div>
+    <div id="distLegend" class="mt-3 grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs"><button data-b="current" class="text-left rounded p-2 hover:bg-slate-50 border border-transparent"><span class="inline-block w-2.5 h-2.5 rounded-sm mr-1.5" style="background:#10b981"></span><span class="text-slate-600">Current</span><div class="num font-semibold text-slate-900">$51,325.13 <span class="text-slate-400 font-normal">32.4%</span></div></button><button data-b="b1" class="text-left rounded p-2 hover:bg-slate-50 border border-transparent"><span class="inline-block w-2.5 h-2.5 rounded-sm mr-1.5" style="background:#84cc16"></span><span class="text-slate-600">1–30 days</span><div class="num font-semibold text-slate-900">$43,136.36 <span class="text-slate-400 font-normal">27.2%</span></div></button><button data-b="b2" class="text-left rounded p-2 hover:bg-slate-50 border border-transparent"><span class="inline-block w-2.5 h-2.5 rounded-sm mr-1.5" style="background:#f59e0b"></span><span class="text-slate-600">31–60 days</span><div class="num font-semibold text-slate-900">$33,435.23 <span class="text-slate-400 font-normal">21.1%</span></div></button><button data-b="b3" class="text-left rounded p-2 hover:bg-slate-50 border border-transparent"><span class="inline-block w-2.5 h-2.5 rounded-sm mr-1.5" style="background:#f97316"></span><span class="text-slate-600">61–90 days</span><div class="num font-semibold text-slate-900">$15,308.03 <span class="text-slate-400 font-normal">9.7%</span></div></button><button data-b="b4" class="text-left rounded p-2 hover:bg-slate-50 border border-transparent"><span class="inline-block w-2.5 h-2.5 rounded-sm mr-1.5" style="background:#e11d48"></span><span class="text-slate-600">90+ days</span><div class="num font-semibold text-slate-900">$15,389.85 <span class="text-slate-400 font-normal">9.7%</span></div></button></div>
+  </section>
+
+  <!-- Filters -->
+  <section class="bg-white border border-slate-200 rounded-lg p-4 mb-4">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+      <label class="lg:col-span-2 text-xs font-medium text-slate-600">Search customer / invoice
+        <input id="fQ" type="search" placeholder="e.g. Northwind or INV-20412" class="focus-ring mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm">
+      </label>
+      <label class="text-xs font-medium text-slate-600">As-of date
+        <input id="fAsof" type="date" class="focus-ring mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm">
+      </label>
+      <label class="text-xs font-medium text-slate-600">Aging bucket
+        <select id="fBucket" class="focus-ring mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm bg-white"><option value="all">All buckets</option><option value="current">Current</option><option value="b1">1–30 days</option><option value="b2">31–60 days</option><option value="b3">61–90 days</option><option value="b4">90+ days</option></select>
+      </label>
+      <label class="text-xs font-medium text-slate-600">Account manager
+        <select id="fRep" class="focus-ring mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm bg-white"><option value="all">All managers</option><option>Daniel Okafor</option><option>Liam Gallagher</option><option>Priya Raman</option><option>Sofia Marchetti</option></select>
+      </label>
+      <label class="text-xs font-medium text-slate-600">Min. balance ($)
+        <input id="fMin" type="number" min="0" step="100" placeholder="0" class="focus-ring mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm">
+      </label>
+    </div>
+    <div class="flex items-center justify-between mt-3">
+      <p id="resultCount" class="text-xs text-slate-500">Showing 25 of 25 customers</p>
+      <button id="reset" class="text-xs font-medium text-indigo-600 hover:text-indigo-800">Reset filters</button>
+    </div>
+  </section>
+
+  <!-- Table -->
+  <section class="bg-white border border-slate-200 rounded-lg overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="min-w-full text-sm">
+        <thead class="bg-slate-100 text-xs uppercase tracking-wide text-slate-500">
+          <tr id="thead"><th class="w-8"></th><th data-s="name" class="sortable px-3 py-3 font-semibold text-left whitespace-nowrap">Customer</th><th data-s="rep" class="sortable px-3 py-3 font-semibold text-left whitespace-nowrap">Account manager</th><th data-s="current" class="sortable px-3 py-3 font-semibold text-right whitespace-nowrap">Current</th><th data-s="b1" class="sortable px-3 py-3 font-semibold text-right whitespace-nowrap">1–30 days</th><th data-s="b2" class="sortable px-3 py-3 font-semibold text-right whitespace-nowrap">31–60 days</th><th data-s="b3" class="sortable px-3 py-3 font-semibold text-right whitespace-nowrap">61–90 days</th><th data-s="b4" class="sortable px-3 py-3 font-semibold text-right whitespace-nowrap">90+ days</th><th data-s="total" class="sortable px-3 py-3 font-semibold text-right whitespace-nowrap">Total ▼</th><th data-s="maxDays" class="sortable px-3 py-3 font-semibold text-right whitespace-nowrap">Oldest (days)</th></tr>
+        </thead>
+        <tbody id="tbody" class="divide-y divide-slate-200"><tr class="hover:bg-slate-50 cursor-pointer" data-c="C1028">
+        <td class="pl-3 text-slate-400">▸</td>
+        <td class="px-3 py-3"><div class="font-medium text-slate-900">Delta Ridge Construction</div><div class="text-xs text-slate-400">C1028 · Net 60</div></td>
+        <td class="px-3 py-3 text-slate-600">Daniel Okafor</td>
+        <td class="num px-3 py-3 text-right text-slate-700">5,700.27</td><td class="num px-3 py-3 text-right text-slate-700">—</td><td class="num px-3 py-3 text-right text-slate-700">5,190.42</td><td class="num px-3 py-3 text-right text-rose-700 font-medium">2,304.60</td><td class="num px-3 py-3 text-right text-slate-700">—</td>
+        <td class="num px-3 py-3 text-right font-semibold text-slate-900">13,195.29</td>
+        <td class="num px-3 py-3 text-right">66</td></tr><tr class="hover:bg-slate-50 cursor-pointer" data-c="C1007">
+        <td class="pl-3 text-slate-400">▸</td>
+        <td class="px-3 py-3"><div class="font-medium text-slate-900">Atlas Industrial Supply</div><div class="text-xs text-slate-400">C1007 · Net 30</div></td>
+        <td class="px-3 py-3 text-slate-600">Priya Raman</td>
+        <td class="num px-3 py-3 text-right text-slate-700">7,284.06</td><td class="num px-3 py-3 text-right text-slate-700">3,832.60</td><td class="num px-3 py-3 text-right text-slate-700">1,201.43</td><td class="num px-3 py-3 text-right text-slate-700">—</td><td class="num px-3 py-3 text-right text-slate-700">—</td>
+        <td class="num px-3 py-3 text-right font-semibold text-slate-900">12,318.09</td>
+        <td class="num px-3 py-3 text-right">59</td></tr><tr class="hover:bg-slate-50 cursor-pointer" data-c="C1000">
+        <td class="pl-3 text-slate-400">▸</td>
+        <td class="px-3 py-3"><div class="font-medium text-slate-900">Northwind Logistics</div><div class="text-xs text-slate-400">C1000 · Net 15</div></td>
+        <td class="px-3 py-3 text-slate-600">Sofia Marchetti</td>
+        <td class="num px-3 py-3 text-right text-slate-700">2,243.09</td><td class="num px-3 py-3 text-right text-slate-700">4,449.66</td><td class="num px-3 py-3 text-right text-slate-700">5,615.41</td><td class="num px-3 py-3 text-right text-slate-700">—</td><td class="num px-3 py-3 text-right text-slate-700">—</td>
+        <td class="num px-3 py-3 text-right font-semibold text-slate-900">12,308.16</td>
+        <td class="num px-3 py-3 text-right">54</td></tr><tr class="hover:bg-slate-50 cursor-pointer" data-c="C1049">
+        <td class="pl-3 text-slate-400">▸</td>
+        <td class="px-3 py-3"><div class="font-medium text-slate-900">Granite Bay Foods</div><div class="text-xs text-slate-400">C1049 · Net 15</div></td>
+        <td class="px-3 py-3 text-slate-600">Daniel Okafor</td>
+        <td class="num px-3 py-3 text-right text-slate-700">9,303.48</td><td class="num px-3 py-3 text-right text-slate-700">115.08</td><td class="num px-3 py-3 text-right text-slate-700">1,442.91</td><td class="num px-3 py-3 text-right text-slate-700">—</td><td class="num px-3 py-3 text-right text-slate-700">—</td>
+        <td class="num px-3 py-3 text-right font-semibold text-slate-900">10,861.47</td>
+        <td class="num px-3 py-3 text-right">55</td></tr><tr class="hover:bg-slate-50 cursor-pointer" data-c="C1077">
+        <td class="pl-3 text-slate-400">▸</td>
+        <td class="px-3 py-3"><div class="font-medium text-slate-900">Keystone Printing Co.</div><div class="text-xs text-slate-400">C1077 · Net 45</div></td>
+        <td class="px-3 py-3 text-slate-600">Liam Gallagher</td>
+        <td class="num px-3 py-3 text-right text-slate-700">4,468.16</td><td class="num px-3 py-3 text-right text-slate-700">—</td><td class="num px-3 py-3 text-right text-slate-700">5,771.06</td><td class="num px-3 py-3 text-right text-slate-700">—</td><td class="num px-3 py-3 text-right text-slate-700">—</td>
+        <td class="num px-3 py-3 text-right font-semibold text-slate-900">10,239.22</td>
+        <td class="num px-3 py-3 text-right">42</td></tr><tr class="hover:bg-slate-50 cursor-pointer" data-c="C1035">
+        <td class="pl-3 text-slate-400">▸</td>
+        <td class="px-3 py-3"><div class="font-medium text-slate-900">Evergreen Medical Group</div><div class="text-xs text-slate-400">C1035 · Net 45</div></td>
+        <td class="px-3 py-3 text-slate-600">Daniel Okafor</td>
+        <td class="num px-3 py-3 text-right text-slate-700">6,579.03</td><td class="num px-3 py-3 text-right text-slate-700">3,577.39</td><td class="num px-3 py-3 text-right text-slate-700">—</td><td class="num px-3 py-3 text-right text-slate-700">—</td><td class="num px-3 py-3 text-right text-slate-700">—</td>
+        <td class="num px-3 py-3 text-right font-semibold text-slate-900">10,156.42</td>
+        <td class="num px-3 py-3 text-right">24</td></tr><tr class="hover:bg-slate-50 cursor-pointer" data-c="C1014">
+        <td class="pl-3 text-slate-400">▸</td>
+        <td class="px-3 py-3"><div class="font-medium text-slate-900">Bluepeak Software</div><div class="text-xs text-slate-400">C1014 · Net 45</div></td>
+        <td class="px-3 py-3 text-slate-600">Liam Gallagher</td>
+        <td class="num px-3 py-3 text-right text-slate-700">—</td><td class="num px-3 py-3 text-right text-slate-700">2,943.52</td><td class="num px-3 py-3 text-right text-slate-700">—</td><td class="num px-3 py-3 text-right text-rose-700 font-medium">2,114.38</td><td class="num px-3 py-3 text-right text-rose-700 font-medium">4,603.42</td>
+        <td class="num px-3 py-3 text-right font-semibold text-slate-900">9,661.32</td>
+        <td class="num px-3 py-3 text-right">125</td></tr><tr class="hover:bg-slate-50 cursor-pointer" data-c="C1168">
+        <td class="pl-3 text-slate-400">▸</td>
+        <td class="px-3 py-3"><div class="font-medium text-slate-900">Zenith Packaging</div><div class="text-xs text-slate-400">C1168 · Net 60</div></td>
+        <td class="px-3 py-3 text-slate-600">Liam Gallagher</td>
+        <td class="num px-3 py-3 text-right text-slate-700">—</td><td class="num px-3 py-3 text-right text-slate-700">—</td><td class="num px-3 py-3 text-right text-slate-700">—</td><td class="num px-3 py-3 text-right text-rose-700 font-medium">3,803.17</td><td class="num px-3 py-3 text-right text-rose-700 font-medium">5,645.29</td>
+        <td class="num px-3 py-3 text-right font-semibold text-slate-900">9,448.46</td>
+        <td class="num px-3 py-3 text-right">107</td></tr><tr class="hover:bg-slate-50 cursor-pointer" data-c="C1147">
+        <td class="pl-3 text-slate-400">▸</td>
+        <td class="px-3 py-3"><div class="font-medium text-slate-900">Uptown Auto Group</div><div class="text-xs text-slate-400">C1147 · Net 45</div></td>
+        <td class="px-3 py-3 text-slate-600">Daniel Okafor</td>
+        <td class="num px-3 py-3 text-right text-slate-700">—</td><td class="num px-3 py-3 text-right text-slate-700">3,449.72</td><td class="num px-3 py-3 text-right text-slate-700">3,920.39</td><td class="num px-3 py-3 text-right text-slate-700">—</td><td class="num px-3 py-3 text-right text-rose-700 font-medium">1,507.35</td>
+        <td class="num px-3 py-3 text-right font-semibold text-slate-900">8,877.46</td>
+        <td class="num px-3 py-3 text-right">131</td></tr><tr class="hover:bg-slate-50 cursor-pointer" data-c="C1070">
+        <td class="pl-3 text-slate-400">▸</td>
+        <td class="px-3 py-3"><div class="font-medium text-slate-900">Juniper Health Partners</div><div class="text-xs text-slate-400">C1070 · Net 60</div></td>
+        <td class="px-3 py-3 text-slate-600">Liam Gallagher</td>
+        <td class="num px-3 py-3 text-right text-slate-700">3,943.28</td><td class="num px-3 py-3 text-right text-slate-700">3,367.24</td><td class="num px-3 py-3 text-right text-slate-700">—</td><td class="num px-3 py-3 text-right text-slate-700">—</td><td class="num px-3 py-3 text-right text-slate-700">—</td>
+        <td class="num px-3 py-3 text-right font-semibold text-slate-900">7,310.52</td>
+        <td class="num px-3 py-3 text-right">25</td></tr><tr class="hover:bg-slate-50 cursor-pointer" data-c="C1105">
+        <td class="pl-3 text-slate-400">▸</td>
+        <td class="px-3 py-3"><div class="font-medium text-slate-900">Orchard Lane Grocers</div><div class="text-xs text-slate-400">C1105 · Net 45</div></td>
+        <td class="px-3 py-3 text-slate-600">Liam Gallagher</td>
+        <td class="num px-3 py-3 text-right text-slate-700">4,014.94</td><td class="num px-3 py-3 text-right text-slate-700">2,597.44</td><td class="num px-3 py-3 text-right text-slate-700">—</td><td class="num px-3 py-3 text-right text-slate-700">—</td><td class="num px-3 py-3 text-right text-slate-700">—</td>
+        <td class="num px-3 py-3 text-right font-semibold text-slate-900">6,612.38</td>
+        <td class="num px-3 py-3 text-right">18</td></tr><tr class="hover:bg-slate-50 cursor-pointer" data-c="C1112">
+        <td class="pl-3 text-slate-400">▸</td>
+        <td class="px-3 py-3"><div class="font-medium text-slate-900">Pinnacle Staffing</div><div class="text-xs text-slate-400">C1112 · Net 60</div></td>
+        <td class="px-3 py-3 text-slate-600">Priya Raman</td>
+        <td class="num px-3 py-3 text-right text-slate-700">—</td><td class="num px-3 py-3 text-right text-slate-700">6,398.50</td><td class="num px-3 py-3 text-right text-slate-700">—</td><td class="num px-3 py-3 text-right text-slate-700">—</td><td class="num px-3 py-3 text-right text-slate-700">—</td>
+        <td class="num px-3 py-3 text-right font-semibold text-slate-900">6,398.50</td>
+        <td class="num px-3 py-3 text-right">14</td></tr><tr class="hover:bg-slate-50 cursor-pointer" data-c="C1140">
+        <td class="pl-3 text-slate-400">▸</td>
+        <td class="px-3 py-3"><div class="font-medium text-slate-900">Tidewater Shipping</div><div class="text-xs text-slate-400">C1140 · Net 15</div></td>
+        <td class="px-3 py-3 text-slate-600">Priya Raman</td>
+        <td class="num px-3 py-3 text-right text-slate-700">188.41</td><td class="num px-3 py-3 text-right text-slate-700">1,918.43</td><td class="num px-3 py-3 text-right text-slate-700">4,104.10</td><td class="num px-3 py-3 text-right text-slate-700">—</td><td class="num px-3 py-3 text-right text-slate-700">—</td>
+        <td class="num px-3 py-3 text-right font-semibold text-slate-900">6,210.94</td>
+        <td class="num px-3 py-3 text-right">48</td></tr><tr class="hover:bg-slate-50 cursor-pointer" data-c="C1056">
+        <td class="pl-3 text-slate-400">▸</td>
+        <td class="px-3 py-3"><div class="font-medium text-slate-900">Harbor Point Marine</div><div class="text-xs text-slate-400">C1056 · Net 30</div></td>
+        <td class="px-3 py-3 text-slate-600">Sofia Marchetti</td>
+        <td class="num px-3 py-3 text-right text-slate-700">2,686.78</td><td class="num px-3 py-3 text-right text-slate-700">—</td><td class="num px-3 py-3 text-right text-slate-700">—</td><td class="num px-3 py-3 text-right text-rose-700 font-medium">2,852.58</td><td class="num px-3 py-3 text-right text-slate-700">—</td>
+        <td class="num px-3 py-3 text-right font-semibold text-slate-900">5,539.36</td>
+        <td class="num px-3 py-3 text-right">72</td></tr><tr class="hover:bg-slate-50 cursor-pointer" data-c="C1161">
+        <td class="pl-3 text-slate-400">▸</td>
+        <td class="px-3 py-3"><div class="font-medium text-slate-900">Willow Creek Dental</div><div class="text-xs text-slate-400">C1161 · Net 60</div></td>
+        <td class="px-3 py-3 text-slate-600">Priya Raman</td>
+        <td class="num px-3 py-3 text-right text-slate-700">—</td><td class="num px-3 py-3 text-right text-slate-700">—</td><td class="num px-3 py-3 text-right text-slate-700">3,223.42</td><td class="num px-3 py-3 text-right text-rose-700 font-medium">1,717.37</td><td class="num px-3 py-3 text-right text-slate-700">—</td>
+        <td class="num px-3 py-3 text-right font-semibold text-slate-900">4,940.79</td>
+        <td class="num px-3 py-3 text-right">64</td></tr><tr class="hover:bg-slate-50 cursor-pointer" data-c="C1084">
+        <td class="pl-3 text-slate-400">▸</td>
+        <td class="px-3 py-3"><div class="font-medium text-slate-900">Lumen Energy Services</div><div class="text-xs text-slate-400">C1084 · Net 60</div></td>
+        <td class="px-3 py-3 text-slate-600">Priya Raman</td>
+        <td class="num px-3 py-3 text-right text-slate-700">—</td><td class="num px-3 py-3 text-right text-slate-700">2,067.71</td><td class="num px-3 py-3 text-right text-slate-700">—</td><td class="num px-3 py-3 text-right text-rose-700 font-medium">2,515.93</td><td class="num px-3 py-3 text-right text-slate-700">—</td>
+        <td class="num px-3 py-3 text-right font-semibold text-slate-900">4,583.64</td>
+        <td class="num px-3 py-3 text-right">67</td></tr><tr class="hover:bg-slate-50 cursor-pointer" data-c="C1133">
+        <td class="pl-3 text-slate-400">▸</td>
+        <td class="px-3 py-3"><div class="font-medium text-slate-900">Summit Outdoor Gear</div><div class="text-xs text-slate-400">C1133 · Net 15</div></td>
+        <td class="px-3 py-3 text-slate-600">Priya Raman</td>
+        <td class="num px-3 py-3 text-right text-slate-700">—</td><td class="num px-3 py-3 text-right text-slate-700">—</td><td class="num px-3 py-3 text-right text-slate-700">—</td><td class="num px-3 py-3 text-right text-slate-700">—</td><td class="num px-3 py-3 text-right text-rose-700 font-medium">3,633.79</td>
+        <td class="num px-3 py-3 text-right font-semibold text-slate-900">3,633.79</td>
+        <td class="num px-3 py-3 text-right">113</td></tr><tr class="hover:bg-slate-50 cursor-pointer" data-c="C1042">
+        <td class="pl-3 text-slate-400">▸</td>
+        <td class="px-3 py-3"><div class="font-medium text-slate-900">Falcon Aerospace Parts</div><div class="text-xs text-slate-400">C1042 · Net 30</div></td>
+        <td class="px-3 py-3 text-slate-600">Sofia Marchetti</td>
+        <td class="num px-3 py-3 text-right text-slate-700">1,447.74</td><td class="num px-3 py-3 text-right text-slate-700">2,142.62</td><td class="num px-3 py-3 text-right text-slate-700">—</td><td class="num px-3 py-3 text-right text-slate-700">—</td><td class="num px-3 py-3 text-right text-slate-700">—</td>
+        <td class="num px-3 py-3 text-right font-semibold text-slate-900">3,590.36</td>
+        <td class="num px-3 py-3 text-right">8</td></tr><tr class="hover:bg-slate-50 cursor-pointer" data-c="C1091">
+        <td class="pl-3 text-slate-400">▸</td>
+        <td class="px-3 py-3"><div class="font-medium text-slate-900">Meridian Retail Holdings</div><div class="text-xs text-slate-400">C1091 · Net 45</div></td>
+        <td class="px-3 py-3 text-slate-600">Liam Gallagher</td>
+        <td class="num px-3 py-3 text-right text-slate-700">1,418.06</td><td class="num px-3 py-3 text-right text-slate-700">1,786.27</td><td class="num px-3 py-3 text-right text-slate-700">—</td><td class="num px-3 py-3 text-right text-slate-700">—</td><td class="num px-3 py-3 text-right text-slate-700">—</td>
+        <td class="num px-3 py-3 text-right font-semibold text-slate-900">3,204.33</td>
+        <td class="num px-3 py-3 text-right">22</td></tr><tr class="hover:bg-slate-50 cursor-pointer" data-c="C1119">
+        <td class="pl-3 text-slate-400">▸</td>
+        <td class="px-3 py-3"><div class="font-medium text-slate-900">Quantum Fabrication</div><div class="text-xs text-slate-400">C1119 · Net 60</div></td>
+        <td class="px-3 py-3 text-slate-600">Sofia Marchetti</td>
+        <td class="num px-3 py-3 text-right text-slate-700">—</td><td class="num px-3 py-3 text-right text-slate-700">2,832.54</td><td class="num px-3 py-3 text-right text-slate-700">—</td><td class="num px-3 py-3 text-right text-slate-700">—</td><td class="num px-3 py-3 text-right text-slate-700">—</td>
+        <td class="num px-3 py-3 text-right font-semibold text-slate-900">2,832.54</td>
+        <td class="num px-3 py-3 text-right">6</td></tr><tr class="hover:bg-slate-50 cursor-pointer" data-c="C1063">
+        <td class="pl-3 text-slate-400">▸</td>
+        <td class="px-3 py-3"><div class="font-medium text-slate-900">Ironclad Security</div><div class="text-xs text-slate-400">C1063 · Net 45</div></td>
+        <td class="px-3 py-3 text-slate-600">Liam Gallagher</td>
+        <td class="num px-3 py-3 text-right text-slate-700">—</td><td class="num px-3 py-3 text-right text-slate-700">—</td><td class="num px-3 py-3 text-right text-slate-700">2,420.77</td><td class="num px-3 py-3 text-right text-slate-700">—</td><td class="num px-3 py-3 text-right text-slate-700">—</td>
+        <td class="num px-3 py-3 text-right font-semibold text-slate-900">2,420.77</td>
+        <td class="num px-3 py-3 text-right">39</td></tr><tr class="hover:bg-slate-50 cursor-pointer" data-c="C1021">
+        <td class="pl-3 text-slate-400">▸</td>
+        <td class="px-3 py-3"><div class="font-medium text-slate-900">Cedar &amp; Finch Hospitality</div><div class="text-xs text-slate-400">C1021 · Net 60</div></td>
+        <td class="px-3 py-3 text-slate-600">Priya Raman</td>
+        <td class="num px-3 py-3 text-right text-slate-700">515.60</td><td class="num px-3 py-3 text-right text-slate-700">1,657.64</td><td class="num px-3 py-3 text-right text-slate-700">—</td><td class="num px-3 py-3 text-right text-slate-700">—</td><td class="num px-3 py-3 text-right text-slate-700">—</td>
+        <td class="num px-3 py-3 text-right font-semibold text-slate-900">2,173.24</td>
+        <td class="num px-3 py-3 text-right">9</td></tr><tr class="hover:bg-slate-50 cursor-pointer" data-c="C1154">
+        <td class="pl-3 text-slate-400">▸</td>
+        <td class="px-3 py-3"><div class="font-medium text-slate-900">Vertex Analytics</div><div class="text-xs text-slate-400">C1154 · Net 60</div></td>
+        <td class="px-3 py-3 text-slate-600">Priya Raman</td>
+        <td class="num px-3 py-3 text-right text-slate-700">1,532.23</td><td class="num px-3 py-3 text-right text-slate-700">—</td><td class="num px-3 py-3 text-right text-slate-700">—</td><td class="num px-3 py-3 text-right text-slate-700">—</td><td class="num px-3 py-3 text-right text-slate-700">—</td>
+        <td class="num px-3 py-3 text-right font-semibold text-slate-900">1,532.23</td>
+        <td class="num px-3 py-3 text-right">—</td></tr><tr class="hover:bg-slate-50 cursor-pointer" data-c="C1098">
+        <td class="pl-3 text-slate-400">▸</td>
+        <td class="px-3 py-3"><div class="font-medium text-slate-900">Nimbus Cloud Systems</div><div class="text-xs text-slate-400">C1098 · Net 15</div></td>
+        <td class="px-3 py-3 text-slate-600">Sofia Marchetti</td>
+        <td class="num px-3 py-3 text-right text-slate-700">—</td><td class="num px-3 py-3 text-right text-slate-700">—</td><td class="num px-3 py-3 text-right text-slate-700">424.64</td><td class="num px-3 py-3 text-right text-slate-700">—</td><td class="num px-3 py-3 text-right text-slate-700">—</td>
+        <td class="num px-3 py-3 text-right font-semibold text-slate-900">424.64</td>
+        <td class="num px-3 py-3 text-right">41</td></tr><tr class="hover:bg-slate-50 cursor-pointer" data-c="C1126">
+        <td class="pl-3 text-slate-400">▸</td>
+        <td class="px-3 py-3"><div class="font-medium text-slate-900">Redwood Legal LLP</div><div class="text-xs text-slate-400">C1126 · Net 30</div></td>
+        <td class="px-3 py-3 text-slate-600">Daniel Okafor</td>
+        <td class="num px-3 py-3 text-right text-slate-700">—</td><td class="num px-3 py-3 text-right text-slate-700">—</td><td class="num px-3 py-3 text-right text-slate-700">120.68</td><td class="num px-3 py-3 text-right text-slate-700">—</td><td class="num px-3 py-3 text-right text-slate-700">—</td>
+        <td class="num px-3 py-3 text-right font-semibold text-slate-900">120.68</td>
+        <td class="num px-3 py-3 text-right">58</td></tr></tbody>
+        <tfoot id="tfoot" class="bg-slate-100 font-semibold text-slate-900"><tr><td></td><td class="px-3 py-3" colspan="2">Total (25 customers)</td><td class="num px-3 py-3 text-right">51,325.13</td><td class="num px-3 py-3 text-right">43,136.36</td><td class="num px-3 py-3 text-right">33,435.23</td><td class="num px-3 py-3 text-right">15,308.03</td><td class="num px-3 py-3 text-right">15,389.85</td><td class="num px-3 py-3 text-right">158,594.60</td><td></td></tr>
+      <tr class="text-xs font-normal text-slate-500"><td></td><td class="px-3 pb-3" colspan="2">% of total</td><td class="num px-3 pb-3 text-right">32.4%</td><td class="num px-3 pb-3 text-right">27.2%</td><td class="num px-3 pb-3 text-right">21.1%</td><td class="num px-3 pb-3 text-right">9.7%</td><td class="num px-3 pb-3 text-right">9.7%</td><td class="num px-3 pb-3 text-right">100%</td><td></td></tr></tfoot>
+      </table>
+    </div>
+  </section>
+  <p class="text-xs text-slate-400 mt-3">Aging is calculated from invoice due date relative to the as-of date. Credit memos and unapplied payments are excluded. Mock data for demonstration.</p>
+</div>
+
+
+
+
+</body></html>

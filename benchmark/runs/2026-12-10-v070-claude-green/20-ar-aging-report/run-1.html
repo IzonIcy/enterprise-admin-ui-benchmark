@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accounts receivable aging</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  [hidden]{display:none !important;}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#0f172a;}
+  .tnum{font-variant-numeric:tabular-nums;}
+  .skel{background:linear-gradient(90deg,#f1f5f9,#e2e8f0,#f1f5f9);background-size:200% 100%;animation:sh 1.2s infinite;border-radius:4px;height:14px}
+  @keyframes sh{0%{background-position:200% 0}100%{background-position:-200% 0}}
+  .dim{opacity:.5;transition:opacity .15s}
+  :focus-visible{outline:2px solid #1d4ed8;outline-offset:2px}
+  @page{size:A4 landscape;margin:12mm}
+  @media print{
+    aside,.no-print,#toast,#panel,#backdrop{display:none !important}
+    body,main{background:#fff !important}
+    .tablewrap{max-height:none !important;overflow:visible !important;border-color:#94a3b8 !important}
+    table{border-collapse:collapse;width:100%;font-size:10px}
+    th,td{border-bottom:1px solid #94a3b8}
+    thead{display:table-header-group} tfoot{display:table-row-group} tr{break-inside:avoid}
+    .print-only{display:block !important}
+    * {-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+  .print-only{display:none}
+</style>
+</head>
+<body class="bg-slate-50 text-sm">
+<div class="flex min-h-screen">
+  <aside class="hidden lg:flex w-60 shrink-0 flex-col border-r border-slate-200 bg-white" aria-label="Main navigation">
+    <div class="h-14 flex items-center px-4 border-b border-slate-200 font-semibold">Ledgerline</div>
+    <nav class="p-2 text-sm">
+      <p class="px-3 pt-3 pb-1 text-xs text-slate-600">Accounting</p>
+      <a href="#" class="block rounded px-3 py-2 text-slate-700 hover:bg-slate-100">Dashboard</a>
+      <a href="#" class="block rounded px-3 py-2 text-slate-700 hover:bg-slate-100">Invoices</a>
+      <a href="#" class="block rounded px-3 py-2 text-slate-700 hover:bg-slate-100">Payments received</a>
+      <a href="#" class="block rounded px-3 py-2 text-slate-700 hover:bg-slate-100">Customers</a>
+      <p class="px-3 pt-4 pb-1 text-xs text-slate-600">Reports</p>
+      <a href="#" aria-current="page" class="block rounded px-3 py-2 bg-blue-50 text-blue-700 font-medium">Receivables aging</a>
+      <a href="#" class="block rounded px-3 py-2 text-slate-700 hover:bg-slate-100">Payables aging</a>
+      <a href="#" class="block rounded px-3 py-2 text-slate-700 hover:bg-slate-100">Profit and loss</a>
+    </nav>
+  </aside>
+
+  <main class="flex-1 min-w-0">
+    <header class="no-print h-14 bg-white border-b border-slate-200 flex items-center justify-end px-4 sm:px-6 gap-3 text-slate-700">
+      <span class="text-xs text-slate-600">Finance team</span>
+      <span class="h-8 w-8 rounded-full bg-slate-200 grid place-items-center text-xs font-medium" aria-label="Signed in as Hannah Brooks, Accounts receivable lead">HB</span>
+    </header>
+
+    <div class="p-4 sm:p-6 max-w-[1500px]">
+      <nav class="no-print text-xs text-slate-600 mb-2" aria-label="Breadcrumb">Reports / <span class="text-slate-900">Receivables aging</span></nav>
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div class="min-w-0">
+          <h1 id="title" class="text-xl font-semibold">Receivables aging · as of 09/12/2026</h1>
+          <p id="basis" class="text-sm text-slate-600 mt-1">Amounts in USD, open invoices, excluding sales tax collected on account · Aged by due date · Updated 09/12/2026 07:30</p>
+        </div>
+        <div class="no-print flex gap-2">
+          <button id="btnPrint" class="h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50">Print</button>
+          <button id="btnExport" class="h-8 px-3 rounded bg-blue-700 text-white hover:bg-blue-800">Export CSV</button>
+        </div>
+      </div>
+
+      <!-- Filters -->
+      <section class="no-print mt-4 rounded-md border border-slate-200 bg-white p-3" aria-label="Filters">
+        <div class="flex flex-wrap items-end gap-3">
+          <div>
+            <label for="fAsof" class="block text-sm font-medium mb-1">Aging as of</label>
+            <select id="fAsof" class="h-8 rounded border border-slate-300 bg-white px-2 w-52">
+              <option value="2026-12-09">Today (09/12/2026)</option>
+              <option value="2026-11-30">End of last month (30/11/2026)</option>
+              <option value="2026-09-30">End of last quarter (30/09/2026)</option>
+              <option value="2025-12-31">End of last year (31/12/2025)</option>
+            </select>
+          </div>
+          <div class="grow min-w-[200px] max-w-sm">
+            <label for="fQ" class="block text-sm font-medium mb-1">Search customer</label>
+            <input id="fQ" type="search" placeholder="Name or code, e.g. C-1042" class="h-8 w-full rounded border border-slate-300 px-2">
+          </div>
+          <div>
+            <label for="fBucket" class="block text-sm font-medium mb-1">Has balance in</label>
+            <select id="fBucket" class="h-8 rounded border border-slate-300 bg-white px-2 w-44">
+              <option value="">Any period</option>
+              <option value="0">Current</option>
+              <option value="1">1–30 days overdue</option>
+              <option value="2">31–60 days overdue</option>
+              <option value="3">61–90 days overdue</option>
+              <option value="4">Over 90 days overdue</option>
+              <option value="od">Any overdue</option>
+            </select>
+          </div>
+          <button id="btnMore" aria-expanded="false" aria-controls="morePanel" class="h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50">More filters</button>
+        </div>
+        <div id="morePanel" hidden class="mt-3 pt-3 border-t border-slate-200 flex flex-wrap items-end gap-3">
+          <div>
+            <label for="fRep" class="block text-sm font-medium mb-1">Account manager</label>
+            <select id="fRep" class="h-8 rounded border border-slate-300 bg-white px-2 w-48"><option value="">All</option></select>
+          </div>
+          <div>
+            <label for="fMin" class="block text-sm font-medium mb-1">Minimum balance (USD)</label>
+            <input id="fMin" type="number" min="0" step="1000" placeholder="0" class="h-8 w-40 rounded border border-slate-300 px-2 text-right tnum">
+          </div>
+        </div>
+        <div id="chips" class="mt-3 flex flex-wrap items-center gap-2" hidden></div>
+      </section>
+
+      <p id="summary" class="mt-4 mb-2 text-sm text-slate-700" role="status" aria-live="polite"></p>
+
+      <div id="errorBox" hidden role="alert" class="rounded-md border border-red-200 bg-red-50 p-4 text-red-800 flex flex-wrap items-center gap-3">
+        <span>Could not load receivables. The ledger service did not respond.</span>
+        <button id="btnRetry" class="h-8 px-3 rounded border border-red-300 bg-white text-red-800 hover:bg-red-50">Retry</button>
+      </div>
+
+      <div id="emptyBox" hidden class="rounded-md border border-slate-200 bg-white p-10 text-center">
+        <p id="emptyTitle" class="font-medium"></p>
+        <p id="emptyText" class="text-slate-600 mt-1"></p>
+        <button id="emptyBtn" class="mt-4 h-8 px-3 rounded bg-blue-700 text-white hover:bg-blue-800"></button>
+      </div>
+
+      <div id="tableBox" class="rounded-md border border-slate-200 bg-white">
+        <div class="tablewrap overflow-auto max-h-[68vh]" tabindex="0" role="region" aria-label="Aging table, scrollable">
+          <table class="w-full text-sm" id="tbl">
+            <caption class="sr-only">Customer balances by days overdue</caption>
+            <thead class="bg-slate-50 text-slate-700">
+              <tr id="thead"></tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+            <tfoot id="tfoot" class="bg-slate-50 font-medium"></tfoot>
+          </table>
+        </div>
+        <div id="pager" class="no-print flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 px-3 py-2 text-sm text-slate-700">
+          <span id="range" aria-live="polite"></span>
+          <div class="flex items-center gap-3">
+            <label class="flex items-center gap-2">Rows per page
+              <select id="size" class="h-8 rounded border border-slate-300 bg-white px-2"><option>10</option><option selected>25</option><option>50</option></select>
+            </label>
+            <button id="prev" class="h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50 disabled:text-slate-500 disabled:bg-slate-50">Previous</button>
+            <button id="next" class="h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50 disabled:text-slate-500 disabled:bg-slate-50">Next</button>
+          </div>
+        </div>
+      </div>
+      <p class="mt-3 text-xs text-slate-600">Current = not yet due on the aging date. Overdue buckets count days past the invoice due date. The totals row covers every customer matching the filters, not only the current page.</p>
+    </div>
+  </main>
+</div>
+
+<!-- Detail panel -->
+<div id="backdrop" hidden class="fixed inset-0 bg-slate-900/30 z-30"></div>
+<aside id="panel" hidden role="dialog" aria-modal="true" aria-labelledby="pTitle" class="fixed right-0 top-0 bottom-0 w-full sm:w-[560px] bg-white border-l border-slate-200 shadow-xl z-40 flex flex-col">
+  <div class="flex items-start justify-between gap-3 p-4 border-b border-slate-200">
+    <div class="min-w-0">
+      <h2 id="pTitle" class="text-lg font-semibold"></h2>
+      <p id="pSub" class="text-sm text-slate-600 mt-1"></p>
+    </div>
+    <button id="pClose" class="h-8 px-3 rounded border border-slate-300 hover:bg-slate-50">Close</button>
+  </div>
+  <div id="pBody" class="p-4 overflow-auto grow"></div>
+</aside>
+
+<div id="toast" role="status" aria-live="polite" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 rounded bg-slate-900 text-white px-4 py-2 shadow-lg" hidden></div>
+
+<script>
+(() => {
+  const TODAY = '2026-12-09';
+  const BUCKETS = ['Current','1–30','31–60','61–90','Over 90'];
+  const BUCKET_LONG = ['Current','1–30 days overdue','31–60 days overdue','61–90 days overdue','Over 90 days overdue'];
+  const money = new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
+  const num = new Intl.NumberFormat('en-US');
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  /* ---------- dates ---------- */
+  const toDate = s => { const [y,m,d]=s.split('-').map(Number); return Date.UTC(y,m-1,d); };
+  const addDays = (s,n) => new Date(toDate(s)+n*864e5).toISOString().slice(0,10);
+  const fmtDate = s => s.split('-').reverse().join('/');
+  const diffDays = (a,b) => Math.round((toDate(a)-toDate(b))/864e5);
+
+  /* ---------- mock data (seeded) ---------- */
+  let seed = 20261209;
+  const rnd = () => (seed = (seed*1664525+1013904223)>>>0)/4294967296;
+  const ri = (a,b) => a+Math.floor(rnd()*(b-a+1));
+  const names = ['Northwind Logistics','Harbor Point Foods','Brightline Dental Group','Cedar & Pine Furniture','Atlas Construction Supply','Meridian Health Partners','Pioneer Auto Parts','Summit Outdoor Co.','Bluewater Marine Services','Keystone Печать'.replace('Печать','Printing'),'Orchard Lane Grocers','Redwood Engineering','Vantage Telecom','Lakeshore Hospitality','Granite State Hardware','Silverline Textiles','Evergreen Property Mgmt','Copperfield Brewing','Ironbridge Fabrication','Sunrise Pharmacy Chain','Highland Packaging','Crestview Medical Supply','Delta Freight Systems','Oakmont Builders','Pacific Rim Imports','Falcon Electrical','Willow Creek Dairy','Beacon Education Trust','Stonegate Realty','Quarry Hill Aggregates','Maple Street Bakeries','Trident Security Services','Juniper Software Ltd','Riverbend Farms','Lighthouse Print & Sign','Alder Wholesale','Skyline Aviation Services','Foxglove Florists','Tidewater Plastics','Monarch Hotels'];
+  const reps = ['Priya Nair','Marcus Webb','Elena Rossi','Tom Hadley'];
+  const customers = names.map((n,i)=>{
+    const code='C-'+(1001+i*7);
+    const terms=[15,30,30,45,60][ri(0,4)];
+    const slug=n.toLowerCase().replace(/[^a-z]+/g,'');
+    const inv=[]; const count=ri(1,6);
+    const risky = rnd()<0.3;
+    for(let k=0;k<count;k++){
+      const off = risky ? ri(-10,140) : ri(-25,75);       // days overdue vs TODAY (neg = not yet due)
+      const due = addDays(TODAY,-off);
+      const amt = ri(6,430)*100;
+      inv.push({no:'INV-'+(24000+i*13+k*3+ri(0,2)), issued:addDays(due,-terms), due, amt});
+    }
+    return {code,name:n,rep:reps[i%4],email:'ar@'+slug.slice(0,14)+'.example.com',terms,inv};
+  });
+  if(!customers.length) throw 0;
+  customers[3].inv=[]; // one customer fully paid (never shown)
+
+  /* ---------- state ---------- */
+  const P = new URLSearchParams(location.search);
+  const S = {
+    asof: P.get('asof')||TODAY, q:P.get('q')||'', bucket:P.get('bucket')||'', rep:P.get('rep')||'', min:P.get('min')||'',
+    sort:P.get('sort')||'overdue', dir:P.get('dir')||'desc', page:+(P.get('page')||1), size:+(P.get('size')||25),
+    mode:P.get('state')||'', loading:true, more:false
+  };
+  const ASOF_OPTS = [...$('fAsof').options].map(o=>o.value);
+  if(!ASOF_OPTS.includes(S.asof)) S.asof=TODAY;
+  if(![10,25,50].includes(S.size)) S.size=25;
+
+  function syncUrl(){
+    const p=new URLSearchParams();
+    if(S.asof!==TODAY)p.set('asof',S.asof); if(S.q)p.set('q',S.q); if(S.bucket)p.set('bucket',S.bucket);
+    if(S.rep)p.set('rep',S.rep); if(S.min)p.set('min',S.min);
+    if(S.sort!=='overdue'||S.dir!=='desc'){p.set('sort',S.sort);p.set('dir',S.dir);}
+    if(S.page>1)p.set('page',S.page); if(S.size!==25)p.set('size',S.size); if(S.mode)p.set('state',S.mode);
+    try{history.replaceState(null,'',(p.toString()?'?'+p:location.pathname));}catch(e){}
+  }
+
+  /* ---------- compute ---------- */
+  const bucketOf = d => d<=0?0 : d<=30?1 : d<=60?2 : d<=90?3 : 4;
+  function allRows(){
+    return customers.map(c=>{
+      const b=[0,0,0,0,0]; let oldest=0; const open=[];
+      c.inv.forEach(v=>{
+        if(v.issued>S.asof) return;
+        const d=diffDays(S.asof,v.due); const k=bucketOf(d);
+        b[k]+=v.amt; oldest=Math.max(oldest,d); open.push({...v,days:d,k});
+      });
+      const total=b.reduce((a,x)=>a+x,0);
+      return {c,b,total,overdue:total-b[0],oldest,open};
+    }).filter(r=>r.total>0);
+  }
+  function filtered(){
+    const q=S.q.trim().toLowerCase(); const min=+S.min||0;
+    return allRows().filter(r=>{
+      if(q && !(r.c.name.toLowerCase().includes(q)||r.c.code.toLowerCase().includes(q))) return false;
+      if(S.bucket==='od'){ if(r.overdue<=0) return false; }
+      else if(S.bucket!=='' && r.b[+S.bucket]<=0) return false;
+      if(S.rep && r.c.rep!==S.rep) return false;
+      if(r.total<min) return false;
+      return true;
+    });
+  }
+  const keyOf = {code:r=>r.c.code,name:r=>r.c.name.toLowerCase(),status:r=>r.oldest,b0:r=>r.b[0],b1:r=>r.b[1],b2:r=>r.b[2],b3:r=>r.b[3],b4:r=>r.b[4],total:r=>r.total,share:r=>r.total,overdue:r=>r.overdue};
+  function sorted(rows){
+    const f=keyOf[S.sort]||keyOf.overdue, m=S.dir==='asc'?1:-1;
+    return rows.slice().sort((a,b)=>{const x=f(a),y=f(b); const c=x<y?-1:x>y?1:0; return c? c*m : a.c.name.localeCompare(b.c.name);});
+  }
+  function statusBadge(r){
+    const base='inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap ';
+    if(r.oldest<=0) return `<span class="${base}bg-green-50 text-green-800">Current</span>`;
+    if(r.oldest<=30) return `<span class="${base}bg-amber-50 text-amber-800">Overdue ${r.oldest}d</span>`;
+    return `<span class="${base}bg-red-50 text-red-800">Overdue ${r.oldest}d</span>`;
+  }
+
+  /* ---------- render ---------- */
+  const COLS=[
+    ['code','Code','l'],['name','Customer','l'],['status','Status','l'],
+    ['b0','Current (USD)','r'],['b1','1–30 days','r'],['b2','31–60 days','r'],['b3','61–90 days','r'],['b4','Over 90 days','r'],
+    ['total','Total balance','r'],['share','Share','r']
+  ];
+  const sortIcon = d => `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">${d==='asc'?'<path d="m6 15 6-6 6 6"/>':d==='desc'?'<path d="m6 9 6 6 6-6"/>':'<path d="m8 9 4-4 4 4M8 15l4 4 4-4" opacity=".5"/>'}</svg>`;
+  function renderHead(){
+    $('thead').innerHTML = COLS.map(([k,label,al])=>{
+      const on=S.sort===k; const aria=on?(S.dir==='asc'?'ascending':'descending'):'none';
+      const cls=al==='r'?'text-right':'text-left';
+      const btn=al==='r'
+        ? `<button data-sort="${k}" class="inline-flex flex-row-reverse items-center gap-1 text-right font-medium">${label} ${sortIcon(on?S.dir:'')}</button>`
+        : `<button data-sort="${k}" class="inline-flex items-center gap-1 text-left font-medium">${label} ${sortIcon(on?S.dir:'')}</button>`;
+      return `<th scope="col" aria-sort="${aria}" class="sticky top-0 z-10 bg-slate-50 border-b border-slate-200 px-3 py-2 ${cls} font-medium ${k==='name'?'min-w-[220px]':''}">${btn}</th>`;
+    }).join('') + '<th scope="col" class="sticky top-0 z-10 bg-slate-50 border-b border-slate-200 px-3 py-2 text-left font-medium no-print"><span class="sr-only">Actions</span></th>';
+  }
+
+  let timer=null;
+  function load(){
+    S.loading=true; render();
+    clearTimeout(timer);
+    if(S.mode==='loading') return;
+    timer=setTimeout(()=>{S.loading=false; render();}, S.mode?150:500);
+  }
+
+  function render(){
+    syncUrl(); renderHead();
+    const asofLong=fmtDate(S.asof);
+    $('title').textContent='Receivables aging · as of '+asofLong;
+    $('fAsof').value=S.asof; $('fBucket').value=S.bucket; $('fRep').value=S.rep;
+    if($('fQ').value!==S.q) $('fQ').value=S.q; if($('fMin').value!==S.min) $('fMin').value=S.min;
+    renderChips();
+
+    const err=S.mode==='error', tbody=$('tbody');
+    $('errorBox').hidden=!err;
+    $('emptyBox').hidden=true; $('tableBox').hidden=err;
+    $('btnExport').disabled=true; $('btnExport').classList.add('opacity-50');
+    if(err){ $('summary').textContent=''; return; }
+
+    if(S.loading){
+      $('summary').textContent='Loading receivables…';
+      tbody.innerHTML=Array.from({length:8},()=>`<tr class="h-10">${COLS.map(()=>'<td class="px-3 border-b border-slate-100"><div class="skel"></div></td>').join('')}<td class="border-b border-slate-100"></td></tr>`).join('');
+      $('tfoot').innerHTML=''; $('range').textContent=''; $('prev').disabled=$('next').disabled=true;
+      return;
+    }
+
+    const base = S.mode==='empty' ? [] : filtered();
+    if(S.mode==='empty'){
+      $('tableBox').hidden=true; $('emptyBox').hidden=false;
+      $('emptyTitle').textContent='No open invoices yet';
+      $('emptyText').textContent='Customer balances appear here once invoices are issued and awaiting payment.';
+      $('emptyBtn').textContent='Create invoice'; $('emptyBtn').onclick=()=>toast('Opening new invoice form…');
+      $('summary').textContent='0 customers · Total receivables $0'; return;
+    }
+    if(!base.length){
+      $('tableBox').hidden=true; $('emptyBox').hidden=false;
+      $('emptyTitle').textContent='No customers match these filters';
+      $('emptyText').textContent='Try a different aging date or remove a filter.';
+      $('emptyBtn').textContent='Clear all filters'; $('emptyBtn').onclick=clearAll;
+      $('summary').textContent='0 customers match'; return;
+    }
+    $('btnExport').disabled=false; $('btnExport').classList.remove('opacity-50');
+
+    const rows=sorted(base);
+    const T=[0,0,0,0,0]; let grand=0;
+    rows.forEach(r=>{r.b.forEach((v,i)=>T[i]+=v); grand+=r.total;});
+    const od=grand-T[0];
+    $('summary').textContent=`${rows.length} customers · Total receivables ${money.format(grand)} · Overdue ${money.format(od)} (${(od/grand*100).toFixed(1)}% of total)`;
+
+    const pages=Math.max(1,Math.ceil(rows.length/S.size)); S.page=Math.min(Math.max(1,S.page),pages);
+    const start=(S.page-1)*S.size, view=rows.slice(start,start+S.size);
+    const cell='px-3 h-10 border-b border-slate-100 whitespace-nowrap';
+    const numc=cell+' text-right tnum';
+    const z = v => v? money.format(v) : '<span class="text-slate-500" aria-label="zero">—</span>';
+    tbody.innerHTML=view.map(r=>{
+      const sh=(r.total/grand*100).toFixed(1)+'%';
+      return `<tr class="hover:bg-slate-50">
+        <td class="${cell} text-slate-700 tnum">${esc(r.c.code)}</td>
+        <td class="${cell} font-medium">${esc(r.c.name)}</td>
+        <td class="${cell}">${statusBadge(r)}</td>
+        <td class="${numc}">${z(r.b[0])}</td><td class="${numc}">${z(r.b[1])}</td><td class="${numc}">${z(r.b[2])}</td><td class="${numc}">${z(r.b[3])}</td>
+        <td class="${numc} ${r.b[4]?'text-red-700 font-medium':''}">${z(r.b[4])}</td>
+        <td class="${numc} font-medium">${money.format(r.total)}</td>
+        <td class="${numc}">${sh}</td>
+        <td class="${cell} no-print"><button data-open="${esc(r.c.code)}" aria-label="View invoices for ${esc(r.c.name)}" class="h-8 px-2 rounded border border-slate-300 bg-white hover:bg-slate-50">Invoices</button></td>
+      </tr>`;
+    }).join('');
+    const pageT=[0,0,0,0,0]; let pageG=0; view.forEach(r=>{r.b.forEach((v,i)=>pageT[i]+=v); pageG+=r.total;});
+    const fr=(label,t,g,sh,cls)=>`<tr class="${cls}"><th scope="row" colspan="3" class="px-3 h-10 text-left font-medium">${label}</th>${t.map(v=>`<td class="px-3 text-right tnum">${money.format(v)}</td>`).join('')}<td class="px-3 text-right tnum">${money.format(g)}</td><td class="px-3 text-right tnum">${sh}</td><td class="no-print"></td></tr>`;
+    $('tfoot').innerHTML =
+      (rows.length>view.length ? fr('Page subtotal ('+view.length+' customers)',pageT,pageG,(pageG/grand*100).toFixed(1)+'%','border-t border-slate-200 text-slate-700 font-normal') : '') +
+      fr('Total (all '+rows.length+' customers)',T,grand,'100.0%','border-t-2 border-slate-400') +
+      `<tr><th scope="row" colspan="3" class="px-3 h-8 text-left font-normal text-slate-700">Share of total</th>${T.map(v=>`<td class="px-3 text-right tnum font-normal text-slate-700">${(v/grand*100).toFixed(1)}%</td>`).join('')}<td></td><td></td><td class="no-print"></td></tr>`;
+
+    $('range').textContent=`${start+1}–${start+view.length} of ${rows.length} customers`;
+    $('prev').disabled=S.page<=1; $('next').disabled=S.page>=pages;
+    $('tbl').parentElement.classList.remove('dim');
+    S.cache={rows,T,grand};
+  }
+
+  function renderChips(){
+    const ch=[];
+    if(S.asof!==TODAY) ch.push(['asof','Aging as of '+fmtDate(S.asof)]);
+    if(S.q) ch.push(['q','Customer: “'+S.q+'”']);
+    if(S.bucket!=='') ch.push(['bucket','Balance in: '+(S.bucket==='od'?'Any overdue':BUCKET_LONG[+S.bucket])]);
+    if(S.rep) ch.push(['rep','Manager: '+S.rep]);
+    if(S.min) ch.push(['min','Balance ≥ '+money.format(+S.min)]);
+    const box=$('chips'); box.hidden=!ch.length;
+    box.innerHTML=ch.map(([k,t])=>`<span class="inline-flex items-center gap-1 rounded-full bg-slate-100 text-slate-800 pl-3 pr-1 h-7 text-xs">${esc(t)}<button data-chip="${k}" aria-label="Remove filter ${esc(t)}" class="h-5 w-5 rounded-full hover:bg-slate-200 grid place-items-center">×</button></span>`).join('')
+      + (ch.length?'<button id="clearAll" class="text-sm text-blue-700 hover:underline px-1">Clear all</button>':'');
+  }
+  function clearAll(){ Object.assign(S,{asof:TODAY,q:'',bucket:'',rep:'',min:'',page:1}); load(); }
+
+  /* ---------- events ---------- */
+  function refilter(){ S.page=1; $('tbl').parentElement.classList.add('dim'); load(); }
+  $('fAsof').onchange=e=>{S.asof=e.target.value;refilter();};
+  $('fBucket').onchange=e=>{S.bucket=e.target.value;refilter();};
+  $('fRep').onchange=e=>{S.rep=e.target.value;refilter();};
+  let qt; $('fQ').oninput=e=>{clearTimeout(qt);qt=setTimeout(()=>{S.q=e.target.value;S.page=1;S.loading=false;render();},250);};
+  let mt; $('fMin').oninput=e=>{clearTimeout(mt);mt=setTimeout(()=>{S.min=e.target.value;S.page=1;S.loading=false;render();},250);};
+  $('btnMore').onclick=()=>{S.more=!S.more;$('morePanel').hidden=!S.more;$('btnMore').setAttribute('aria-expanded',S.more);};
+  $('chips').onclick=e=>{
+    if(e.target.id==='clearAll'){clearAll();return;}
+    const k=e.target.dataset.chip; if(!k) return;
+    S[k]= k==='asof'?TODAY:''; S.page=1; load();
+  };
+  $('thead').onclick=e=>{
+    const b=e.target.closest('[data-sort]'); if(!b) return; const k=b.dataset.sort;
+    if(S.sort===k) S.dir=S.dir==='asc'?'desc':'asc'; else {S.sort=k;S.dir=(k==='code'||k==='name')?'asc':'desc';}
+    S.page=1; S.loading=false; render();
+  };
+  $('size').value=S.size;
+  $('size').onchange=e=>{S.size=+e.target.value;S.page=1;render();};
+  $('prev').onclick=()=>{S.page--;render();}; $('next').onclick=()=>{S.page++;render();};
+  $('btnRetry').onclick=()=>{S.mode='';load();};
+  $('btnPrint').onclick=()=>window.print();
+
+  // export (CSV of the filtered view, same sort and columns)
+  $('btnExport').onclick=()=>{
+    if(!S.cache) return; const {rows,T,grand}=S.cache;
+    const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+    const lines=[['Code','Customer','Account manager','Current','1-30 days','31-60 days','61-90 days','Over 90 days','Total balance','Share %'].map(q).join(',')];
+    rows.forEach(r=>lines.push([q(r.c.code),q(r.c.name),q(r.c.rep),...r.b,r.total,(r.total/grand*100).toFixed(1)].join(',')));
+    lines.push([q('Total'),q(rows.length+' customers'),'""',...T,grand,'100.0'].join(','));
+    const blob=new Blob(['﻿'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
+    const url=URL.createObjectURL(blob), a=document.createElement('a');
+    a.href=url; a.download=`ar-aging-${S.asof}.csv`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),1000);
+    toast(`Exported ar-aging-${S.asof}.csv · ${rows.length} customers`);
+  };
+
+  // detail panel
+  let lastFocus=null;
+  $('tbody').onclick=e=>{
+    const b=e.target.closest('[data-open]'); if(!b) return;
+    const r=S.cache.rows.find(x=>x.c.code===b.dataset.open); if(!r) return;
+    lastFocus=b; openPanel(r);
+  };
+  function openPanel(r){
+    $('pTitle').textContent=r.c.name;
+    $('pSub').innerHTML=`${esc(r.c.code)} · Account manager ${esc(r.c.rep)} · Terms net ${r.c.terms} · <a class="text-blue-700 hover:underline" href="mailto:${esc(r.c.email)}">${esc(r.c.email)}</a>`;
+    const inv=r.open.slice().sort((a,b)=>b.days-a.days);
+    const when=d=>d>0?`${d} day${d>1?'s':''} overdue`:d===0?'Due today':`Due in ${-d} day${d<-1?'s':''}`;
+    const badge=(k)=>k===0?'bg-green-50 text-green-800':k<=2?'bg-amber-50 text-amber-800':'bg-red-50 text-red-800';
+    $('pBody').innerHTML=`
+      <p class="mb-3 text-slate-700">Open balance <strong class="tnum">${money.format(r.total)}</strong>, of which <strong class="tnum">${money.format(r.overdue)}</strong> overdue, as of ${fmtDate(S.asof)}.</p>
+      <div class="overflow-x-auto rounded-md border border-slate-200"><table class="w-full text-sm">
+        <thead class="bg-slate-50"><tr><th scope="col" class="px-3 py-2 text-left font-medium">Invoice</th><th scope="col" class="px-3 py-2 text-left font-medium">Due date</th><th scope="col" class="px-3 py-2 text-left font-medium">Aging</th><th scope="col" class="px-3 py-2 text-right font-medium">Amount (USD)</th></tr></thead>
+        <tbody>${inv.map(v=>`<tr><td class="px-3 h-10 border-t border-slate-100 whitespace-nowrap tnum">${v.no}<span class="sr-only"> issued ${fmtDate(v.issued)}</span></td><td class="px-3 h-10 border-t border-slate-100 whitespace-nowrap tnum">${fmtDate(v.due)}</td><td class="px-3 h-10 border-t border-slate-100 whitespace-nowrap"><span class="inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${badge(v.k)}">${when(v.days)}</span></td><td class="px-3 h-10 border-t border-slate-100 text-right tnum">${money.format(v.amt)}</td></tr>`).join('')}</tbody>
+        <tfoot class="bg-slate-50 font-medium"><tr class="border-t-2 border-slate-400"><th scope="row" colspan="3" class="px-3 h-10 text-left font-medium">Total</th><td class="px-3 text-right tnum">${money.format(inv.reduce((a,v)=>a+v.amt,0))}</td></tr></tfoot>
+      </table></div>`;
+    $('backdrop').hidden=false; $('panel').hidden=false; $('pClose').focus();
+  }
+  function closePanel(){ $('panel').hidden=true; $('backdrop').hidden=true; if(lastFocus) lastFocus.focus(); }
+  $('pClose').onclick=closePanel; $('backdrop').onclick=closePanel;
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&!$('panel').hidden) closePanel();
+    if(e.key==='Tab'&&!$('panel').hidden){
+      const f=[...$('panel').querySelectorAll('a,button')]; const a=f[0],z=f[f.length-1];
+      if(!$('panel').contains(document.activeElement)){a.focus();e.preventDefault();}
+      else if(e.shiftKey&&document.activeElement===a){z.focus();e.preventDefault();}
+      else if(!e.shiftKey&&document.activeElement===z){a.focus();e.preventDefault();}
+    }
+  });
+
+  let tt; function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3500);}
+
+  // init
+  $('fRep').innerHTML+=reps.map(r=>`<option>${r}</option>`).join('');
+  if(S.rep||S.min){S.more=true;$('morePanel').hidden=false;$('btnMore').setAttribute('aria-expanded','true');}
+  $('fQ').value=S.q; $('fMin').value=S.min;
+  load();
+})();
+</script>
+</body>
+</html>

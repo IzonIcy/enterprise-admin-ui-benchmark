@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Product categories</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+[hidden]{display:none !important}
+body{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.row:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[role=separator]:focus-visible{outline:2px solid #1d4ed8;outline-offset:-2px}
+.sk{background:linear-gradient(90deg,#f1f5f9,#e2e8f0,#f1f5f9);background-size:200% 100%;animation:sk 1.2s infinite}
+@keyframes sk{to{background-position:-200% 0}}
+mark{background:#fef08a;color:#0f172a}
+</style>
+</head>
+<body class="bg-slate-50 text-slate-900 text-sm">
+<div class="flex h-screen overflow-hidden">
+  <!-- Sidebar -->
+  <aside class="hidden md:flex w-56 shrink-0 flex-col border-r border-slate-200 bg-white" aria-label="Main navigation">
+    <div class="h-14 px-4 flex items-center border-b border-slate-200 font-semibold">Northline back office</div>
+    <nav class="p-2 space-y-4 overflow-y-auto">
+      <div>
+        <p class="px-2 py-1 text-xs text-slate-600">Sales</p>
+        <a href="#" class="block rounded px-2 py-1.5 text-slate-700 hover:bg-slate-100">Orders</a>
+        <a href="#" class="block rounded px-2 py-1.5 text-slate-700 hover:bg-slate-100">Customers</a>
+      </div>
+      <div>
+        <p class="px-2 py-1 text-xs text-slate-600">Catalog</p>
+        <a href="#" class="block rounded px-2 py-1.5 text-slate-700 hover:bg-slate-100">Products</a>
+        <a href="#" aria-current="page" class="block rounded px-2 py-1.5 bg-blue-50 text-blue-700 font-medium">Categories</a>
+        <a href="#" class="block rounded px-2 py-1.5 text-slate-700 hover:bg-slate-100">Brands</a>
+        <a href="#" class="block rounded px-2 py-1.5 text-slate-700 hover:bg-slate-100">Inventory</a>
+      </div>
+      <div>
+        <p class="px-2 py-1 text-xs text-slate-600">Settings</p>
+        <a href="#" class="block rounded px-2 py-1.5 text-slate-700 hover:bg-slate-100">Users &amp; roles</a>
+      </div>
+    </nav>
+  </aside>
+
+  <main class="flex-1 min-w-0 flex flex-col">
+    <header class="bg-white border-b border-slate-200 px-4 md:px-6 py-3 flex flex-wrap items-center gap-3">
+      <div class="min-w-0 flex-1">
+        <nav aria-label="Breadcrumb" class="text-xs text-slate-600"><a href="#" class="hover:underline">Catalog</a> / <span>Categories</span></nav>
+        <h1 class="text-xl font-semibold">Categories</h1>
+      </div>
+      <p id="summary" class="text-slate-600" role="status"></p>
+      <button id="btnImport" class="h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50">Export CSV</button>
+      <button id="btnAddRoot" class="h-8 px-3 rounded bg-blue-700 text-white hover:bg-blue-800">Add category</button>
+    </header>
+
+    <div id="split" class="flex-1 min-h-0 flex">
+      <!-- Tree pane -->
+      <section id="treePane" class="flex flex-col min-w-0 bg-white border-r border-slate-200 w-full lg:w-[380px] lg:shrink-0" aria-label="Category tree">
+        <div class="p-3 border-b border-slate-200 space-y-2">
+          <label class="block">
+            <span class="sr-only">Search categories</span>
+            <input id="search" type="search" placeholder="Search by name or slug" class="h-8 w-full rounded border border-slate-300 px-2 text-sm">
+          </label>
+          <div class="flex items-center gap-2">
+            <button id="expandAll" class="h-8 px-2 rounded border border-slate-300 hover:bg-slate-50">Expand all</button>
+            <button id="collapseAll" class="h-8 px-2 rounded border border-slate-300 hover:bg-slate-50">Collapse all</button>
+            <span class="ml-auto text-xs text-slate-600">Products</span>
+          </div>
+        </div>
+        <div id="treeBox" class="flex-1 overflow-y-auto"></div>
+      </section>
+
+      <div id="sep" role="separator" aria-orientation="vertical" aria-label="Resize tree" aria-valuenow="380" aria-valuemin="280" aria-valuemax="560" tabindex="0" class="hidden lg:block w-1.5 cursor-col-resize bg-slate-100 hover:bg-blue-200"></div>
+
+      <!-- Detail pane -->
+      <section id="detailPane" class="hidden lg:block flex-1 min-w-0 overflow-y-auto relative" aria-label="Category details"></section>
+    </div>
+  </main>
+</div>
+
+<div id="toasts" class="fixed bottom-4 right-4 z-50 space-y-2" role="status" aria-live="polite"></div>
+<div id="modalRoot"></div>
+
+<script>
+/* ---------- Mock data: [id, parent, name, own products, status, slug] ---------- */
+const RAW = [
+ ['c1',null,'Electronics',0,'Active','electronics'],
+ ['c11','c1','Computers & tablets',0,'Active','computers-tablets'],
+ ['c111','c11','Laptops',142,'Active','laptops'],
+ ['c112','c11','Desktops',58,'Active','desktops'],
+ ['c113','c11','Tablets',76,'Active','tablets'],
+ ['c12','c1','Phones & accessories',0,'Active','phones-accessories'],
+ ['c121','c12','Smartphones',121,'Active','smartphones'],
+ ['c122','c12','Cases & covers',214,'Active','cases-covers'],
+ ['c123','c12','Chargers & cables',167,'Active','chargers-cables'],
+ ['c13','c1','Audio',9,'Active','audio'],
+ ['c131','c13','Headphones',93,'Active','headphones'],
+ ['c132','c13','Speakers',44,'Active','speakers'],
+ ['c2',null,'Home & kitchen',0,'Active','home-kitchen'],
+ ['c21','c2','Kitchen appliances',0,'Active','kitchen-appliances'],
+ ['c211','c21','Coffee machines',38,'Active','coffee-machines'],
+ ['c212','c21','Blenders & mixers',52,'Active','blenders-mixers'],
+ ['c213','c21','Air fryers',29,'Active','air-fryers'],
+ ['c22','c2','Furniture',0,'Active','furniture'],
+ ['c221','c22','Office chairs',34,'Active','office-chairs'],
+ ['c222','c22','Desks',27,'Active','desks'],
+ ['c223','c22','Shelving',41,'Draft','shelving'],
+ ['c23','c2','Bedding',63,'Active','bedding'],
+ ['c3',null,'Sports & outdoors',12,'Active','sports-outdoors'],
+ ['c31','c3','Camping',0,'Active','camping'],
+ ['c311','c3','Tents',0,'Inactive','tents'],
+ ['c3111','c31','Backpacks',46,'Active','backpacks'],
+ ['c3112','c31','Sleeping bags',31,'Active','sleeping-bags'],
+ ['c32','c3','Fitness',0,'Active','fitness'],
+ ['c321','c32','Yoga mats',22,'Active','yoga-mats'],
+ ['c322','c32','Dumbbells & weights',37,'Active','dumbbells-weights'],
+ ['c4',null,'Office supplies',0,'Active','office-supplies'],
+ ['c41','c4','Paper & notebooks',88,'Active','paper-notebooks'],
+ ['c42','c4','Writing instruments',104,'Active','writing-instruments'],
+ ['c5',null,'Seasonal 2025',0,'Inactive','seasonal-2025'],
+];
+// fix: c311 is under c3 originally intended under c31 -> keep valid hierarchy
+RAW.find(r=>r[0]==='c311')[1]='c31';
+RAW.find(r=>r[0]==='c311')[2]='Tents';
+RAW.find(r=>r[0]==='c3111')[1]='c311';
+RAW.find(r=>r[0]==='c3112')[1]='c311';
+RAW.find(r=>r[0]==='c311')[3]=0;
+RAW.find(r=>r[0]==='c311')[4]='Active';
+RAW.push(['c51','c5','Holiday gift sets',0,'Inactive','holiday-gift-sets']);
+RAW.push(['c52','c5','Winter clearance',0,'Inactive','winter-clearance']);
+
+let cats = RAW.map(r=>({id:r[0],parent:r[1],name:r[2],own:r[3],status:r[4],slug:r[5],
+  desc:'Products listed under '+r[2]+' in the storefront navigation.',
+  by:['Lê Thu Hà','Nguyen Van An','Priya Raman','Marcus Lindqvist'][r[0].length%4],
+  at:'2026-1'+(r[0].length%3)+'-0'+(1+r[0].length%8)+' 1'+(r[0].length%10)+':2'+(r[0].length%6)}));
+const byId = id => cats.find(c=>c.id===id);
+const kids = id => cats.filter(c=>c.parent===id).sort((a,b)=>a.name.localeCompare(b.name));
+const roots = () => kids(null);
+const total = id => byId(id).own + kids(id).reduce((s,k)=>s+total(k.id),0);
+const pathOf = id => { const p=[]; let c=byId(id); while(c){p.unshift(c);c=c.parent?byId(c.parent):null} return p };
+const descendants = id => kids(id).flatMap(k=>[k.id,...descendants(k.id)]);
+const fmt = n => new Intl.NumberFormat('en-US').format(n);
+const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- State ---------- */
+const KEY='categories-expanded-v1';
+const qs = new URLSearchParams(location.search);
+const mode = qs.get('state'); // empty | error | loading
+let expanded;
+try{ expanded=new Set(JSON.parse(localStorage.getItem(KEY)||'null')||['c1','c2']) }catch(e){ expanded=new Set(['c1','c2']) }
+let selected = qs.get('category');
+if(selected && !byId(selected)) selected=null;
+let query='', focusId=selected||null, loading=true, failed=mode==='error', dirty=false, preSearchExpanded=null;
+const saveExp=()=>{ try{localStorage.setItem(KEY,JSON.stringify([...expanded]))}catch(e){} };
+function expandAncestors(id){ pathOf(id).slice(0,-1).forEach(c=>expanded.add(c.id)) }
+if(selected) expandAncestors(selected);
+
+const $ = s => document.querySelector(s);
+
+/* ---------- Tree ---------- */
+function matches(c){ const q=query.trim().toLowerCase(); return !q || c.name.toLowerCase().includes(q) || c.slug.includes(q) }
+function visibleRows(){
+  const q=query.trim();
+  const out=[];
+  const walk=(parent,level)=>{
+    const list=kids(parent);
+    list.forEach((c,i)=>{
+      const sub=[c.id,...descendants(c.id)].some(id=>matches(byId(id)));
+      if(q && !sub) return;
+      const hasChildren=kids(c.id).length>0;
+      const open = q ? hasChildren && descendants(c.id).some(id=>matches(byId(id))) : expanded.has(c.id);
+      out.push({id:c.id,parentId:c.parent,level,hasChildren,expanded:hasChildren?open:undefined,name:c.name,set:list.length,pos:i+1});
+      if(hasChildren&&open) walk(c.id,level+1);
+    });
+  };
+  walk(null,1);
+  return out;
+}
+function hl(name){
+  const q=query.trim(); if(!q) return esc(name);
+  const i=name.toLowerCase().indexOf(q.toLowerCase());
+  if(i<0) return esc(name);
+  return esc(name.slice(0,i))+'<mark>'+esc(name.slice(i,i+q.length))+'</mark>'+esc(name.slice(i+q.length));
+}
+function badge(status){
+  const m={Active:'bg-green-50 text-green-800 border-green-200',Draft:'bg-slate-100 text-slate-700 border-slate-300',Inactive:'bg-slate-100 text-slate-700 border-slate-300'};
+  return `<span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs ${m[status]}">${status}</span>`;
+}
+function renderTree(){
+  const box=$('#treeBox');
+  if(loading){ box.innerHTML='<div class="p-3 space-y-2" aria-busy="true" aria-label="Loading categories">'+Array.from({length:12},(_,i)=>`<div class="sk h-8 rounded" style="margin-left:${(i%3)*16}px"></div>`).join('')+'</div>'; return }
+  if(failed){ box.innerHTML=`<div role="alert" class="m-4 rounded border border-red-200 bg-red-50 p-4"><p class="font-medium text-red-800">Categories could not be loaded</p><p class="text-red-800 mt-1">The catalog service did not respond. Nothing was changed.</p><button id="retry" class="mt-3 h-8 px-3 rounded bg-blue-700 text-white">Retry</button></div>`; $('#retry').onclick=()=>{failed=false;if(mode==='error')qs.delete('state'),history.replaceState(null,'',location.pathname+(qs.toString()?'?'+qs:''));boot()}; return }
+  if(!cats.length){ box.innerHTML=`<div class="p-6 text-center"><p class="font-medium">No categories yet</p><p class="text-slate-600 mt-1">Categories group products in the storefront and in reports.</p><button id="emptyAdd" class="mt-3 h-8 px-3 rounded bg-blue-700 text-white">Add category</button></div>`; $('#emptyAdd').onclick=()=>openForm(null); return }
+  const rows=visibleRows();
+  if(!rows.length){ box.innerHTML=`<div class="p-6 text-center"><p>No category matches “${esc(query)}”</p><button id="clrS" class="mt-2 h-8 px-3 rounded border border-slate-300 hover:bg-slate-50">Clear search</button></div>`; $('#clrS').onclick=()=>{$('#search').value='';setQuery('')}; return }
+  if(!focusId||!rows.some(r=>r.id===focusId)) focusId=rows.some(r=>r.id===selected)?selected:rows[0].id;
+  box.innerHTML=`<div role="tree" aria-label="Product categories" id="tree">`+rows.map(r=>{
+    const c=byId(r.id), sel=r.id===selected;
+    return `<div role="treeitem" class="row group flex items-center h-9 pr-3 cursor-pointer border-l-2 ${sel?'bg-blue-50 border-blue-700':'border-transparent hover:bg-slate-50'}" data-id="${r.id}" tabindex="${r.id===focusId?0:-1}" aria-level="${r.level}" aria-setsize="${r.set}" aria-posinset="${r.pos}" ${r.hasChildren?`aria-expanded="${r.expanded}"`:''} aria-selected="${sel}" style="padding-left:${8+(r.level-1)*18}px">
+      <span class="w-6 h-6 shrink-0 flex items-center justify-center text-slate-600 chev" aria-hidden="true">${r.hasChildren?(r.expanded?'▾':'▸'):''}</span>
+      <span class="truncate flex-1 min-w-0 ${c.status==='Inactive'?'text-slate-600':''}" title="${esc(c.name)}">${hl(c.name)}</span>
+      ${c.status!=='Active'?`<span class="ml-2 text-xs text-slate-600 shrink-0">${c.status}</span>`:''}
+      <span class="ml-3 w-14 text-right tabular-nums shrink-0 ${sel?'font-medium':''}">${fmt(total(r.id))}</span>
+    </div>`}).join('')+`</div>`;
+}
+function focusRow(id){ focusId=id; renderTree(); const el=document.querySelector(`[data-id="${id}"]`); if(el) el.focus({preventScroll:false}) }
+function setExpanded(id,on){ on?expanded.add(id):expanded.delete(id); saveExp(); focusRow(id) }
+function select(id){
+  if(dirty && id!==selected && !confirmLeave()) return;
+  dirty=false; selected=id; focusId=id;
+  qs.set('category',id); history.pushState({id},'',location.pathname+'?'+qs);
+  renderTree(); renderDetail(); if(innerWidth<1024) showDetail(true);
+  const el=document.querySelector(`[data-id="${id}"]`); if(el) el.focus();
+}
+function confirmLeave(){ return window.confirm('Discard unsaved changes to this category?') }
+window.addEventListener('popstate',()=>{ const id=new URLSearchParams(location.search).get('category'); selected=id&&byId(id)?id:null; dirty=false; if(selected)expandAncestors(selected); renderTree(); renderDetail() });
+window.addEventListener('beforeunload',e=>{ if(dirty){e.preventDefault();e.returnValue=''} });
+
+$('#treeBox').addEventListener('click',e=>{
+  const row=e.target.closest('.row'); if(!row) return;
+  const id=row.dataset.id;
+  if(e.target.closest('.chev') && kids(id).length){ setExpanded(id,!expanded.has(id)); return }
+  select(id);
+});
+$('#treeBox').addEventListener('keydown',e=>{
+  const row=e.target.closest('.row'); if(!row) return;
+  const rows=visibleRows(); const i=rows.findIndex(r=>r.id===row.dataset.id); const r=rows[i];
+  const go=id=>{ if(id){e.preventDefault();focusRow(id)} };
+  switch(e.key){
+    case 'ArrowDown': return go(rows[i+1]?.id);
+    case 'ArrowUp': return go(rows[i-1]?.id);
+    case 'Home': return go(rows[0].id);
+    case 'End': return go(rows[rows.length-1].id);
+    case 'ArrowRight': e.preventDefault(); if(r.hasChildren&&!r.expanded) return setExpanded(r.id,true); return go(rows[i+1]?.parentId===r.id?rows[i+1].id:undefined);
+    case 'ArrowLeft': e.preventDefault(); if(r.expanded) return setExpanded(r.id,false); return go(r.parentId||undefined);
+    case 'Enter': case ' ': e.preventDefault(); return select(r.id);
+    case '*': e.preventDefault(); kids(r.parentId).forEach(k=>expanded.add(k.id)); saveExp(); return focusRow(r.id);
+    default:
+      if(e.key.length===1&&/\S/.test(e.key)&&!e.ctrlKey&&!e.metaKey){
+        const n=[...rows.slice(i+1),...rows.slice(0,i)].find(x=>x.name.toLowerCase().startsWith(e.key.toLowerCase())); go(n?.id);
+      }
+  }
+});
+
+function setQuery(v){
+  if(v && !query) preSearchExpanded=new Set(expanded);
+  if(!v && query && preSearchExpanded){ expanded=preSearchExpanded; preSearchExpanded=null }
+  query=v; renderTree();
+}
+$('#search').addEventListener('input',e=>setQuery(e.target.value));
+$('#expandAll').onclick=()=>{ cats.forEach(c=>kids(c.id).length&&expanded.add(c.id)); saveExp(); renderTree() };
+$('#collapseAll').onclick=()=>{ expanded.clear(); saveExp(); renderTree() };
+
+/* ---------- Resizable split ---------- */
+(function(){
+  const sep=$('#sep'), pane=$('#treePane'); let drag=false;
+  const set=w=>{ w=Math.max(280,Math.min(560,w)); pane.style.width=w+'px'; sep.setAttribute('aria-valuenow',w) };
+  sep.addEventListener('pointerdown',e=>{drag=true;sep.setPointerCapture(e.pointerId)});
+  sep.addEventListener('pointermove',e=>{ if(drag) set(e.clientX-pane.getBoundingClientRect().left) });
+  sep.addEventListener('pointerup',()=>drag=false);
+  sep.addEventListener('keydown',e=>{ const w=pane.getBoundingClientRect().width; if(e.key==='ArrowLeft'){e.preventDefault();set(w-20)} if(e.key==='ArrowRight'){e.preventDefault();set(w+20)} });
+})();
+function showDetail(on){ $('#detailPane').classList.toggle('hidden',!on); $('#detailPane').classList.toggle('block',on); $('#treePane').classList.toggle('hidden',on&&innerWidth<1024) }
+window.addEventListener('resize',()=>{ if(innerWidth>=1024){ $('#detailPane').classList.remove('hidden'); $('#treePane').classList.remove('hidden') } else { showDetail(!!selected && !$('#detailPane').classList.contains('hidden')) } });
+
+/* ---------- Detail ---------- */
+function sampleProducts(c){
+  const brands=['Northline','Aurel','Kestrel','Mavo','Lumen','Tessera'];
+  const n=Math.min(c.own,5); const out=[];
+  for(let i=0;i<n;i++){
+    const h=(c.id.split('').reduce((a,ch)=>a+ch.charCodeAt(0),0)+i*37);
+    out.push({sku:'SKU-'+(10000+h*7%89999),name:brands[(h+i)%brands.length]+' '+c.name.replace(/s$/,'').replace(/ & .*/,''),price:20+(h*13%480)+.99,stock:(h*11)%160,status:(h%9===0)?'Out of stock':'In stock'});
+  }
+  return out;
+}
+const usd=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(n);
+function renderDetail(){
+  const p=$('#detailPane');
+  if(loading){ p.innerHTML='<div class="p-6 space-y-3" aria-busy="true"><div class="sk h-6 w-1/2 rounded"></div><div class="sk h-4 w-1/3 rounded"></div><div class="sk h-40 rounded"></div><div class="sk h-32 rounded"></div></div>'; return }
+  if(failed||!cats.length){ p.innerHTML='<div class="p-10 text-slate-600">Details are unavailable until categories load.</div>'; return }
+  if(!selected){ p.innerHTML=`<div class="p-10 text-center"><p class="font-medium">Select a category to see its details</p><p class="text-slate-600 mt-1">Choose a row in the tree, or create a new top-level category.</p><button id="noSelAdd" class="mt-3 h-8 px-3 rounded bg-blue-700 text-white">Add category</button></div>`; $('#noSelAdd').onclick=()=>openForm(null); return }
+  const c=byId(selected), path=pathOf(c.id), ch=kids(c.id), t=total(c.id);
+  const prods=sampleProducts(c);
+  p.innerHTML=`
+  <form id="form" novalidate class="min-h-full flex flex-col">
+   <div class="p-4 md:p-6 space-y-6 flex-1">
+    <button type="button" id="backTree" class="lg:hidden text-blue-700 underline">← Back to tree</button>
+    <div>
+      <nav aria-label="Category path" class="text-xs text-slate-600 flex flex-wrap gap-1">${path.map((x,i)=>i<path.length-1?`<a href="?category=${x.id}" data-nav="${x.id}" class="hover:underline text-blue-700">${esc(x.name)}</a><span>/</span>`:`<span aria-current="page">${esc(x.name)}</span>`).join(' ')}</nav>
+      <div class="mt-2 flex flex-wrap items-center gap-3">
+        <h2 class="text-xl font-semibold break-words min-w-0">${esc(c.name)}</h2>${badge(c.status)}
+        <div class="ml-auto flex items-center gap-2 relative">
+          <button type="button" id="btnAddChild" class="h-8 px-3 rounded bg-blue-700 text-white hover:bg-blue-800">Add subcategory</button>
+          <button type="button" id="btnMenu" aria-haspopup="menu" aria-expanded="false" aria-label="Actions for category ${esc(c.name)}" class="h-8 w-8 rounded border border-slate-300 bg-white hover:bg-slate-50">⋯</button>
+          <div id="menu" role="menu" hidden class="absolute right-0 top-9 z-20 w-48 rounded-md border border-slate-200 bg-white py-1 shadow-lg">
+            <button type="button" role="menuitem" data-act="move" class="block w-full text-left px-3 h-8 hover:bg-slate-50">Move to…</button>
+            <button type="button" role="menuitem" data-act="toggle" class="block w-full text-left px-3 h-8 hover:bg-slate-50">${c.status==='Inactive'?'Activate':'Deactivate'}</button>
+            <button type="button" role="menuitem" data-act="delete" class="block w-full text-left px-3 h-8 text-red-700 hover:bg-red-50">Delete…</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <dl class="grid grid-cols-2 sm:grid-cols-4 gap-4 border border-slate-200 bg-white rounded-md p-4">
+      <div><dt class="text-xs text-slate-600">Products (total)</dt><dd class="text-lg font-semibold tabular-nums">${fmt(t)}</dd></div>
+      <div><dt class="text-xs text-slate-600">Directly in this category</dt><dd class="text-lg font-semibold tabular-nums">${fmt(c.own)}</dd></div>
+      <div><dt class="text-xs text-slate-600">Subcategories</dt><dd class="text-lg font-semibold tabular-nums">${ch.length}</dd></div>
+      <div><dt class="text-xs text-slate-600">Share of catalog</dt><dd class="text-lg font-semibold tabular-nums">${(t/cats.filter(x=>!x.parent).reduce((s,x)=>s+total(x.id),0)*100).toFixed(1)}%</dd></div>
+    </dl>
+
+    <div id="errSummary" role="alert" tabindex="-1" hidden class="rounded border border-red-200 bg-red-50 p-3 text-red-800"></div>
+
+    <section class="space-y-4 max-w-xl" aria-labelledby="hDetails">
+      <h3 id="hDetails" class="font-semibold">Details</h3>
+      <label class="block"><span class="font-medium">Name *</span>
+        <input name="name" required maxlength="60" value="${esc(c.name)}" class="mt-1 h-8 w-full rounded border border-slate-300 px-2" aria-describedby="e-name"><span id="e-name" class="text-red-700 text-sm"></span></label>
+      <label class="block"><span class="font-medium">URL slug *</span>
+        <input name="slug" required value="${esc(c.slug)}" class="mt-1 h-8 w-full rounded border border-slate-300 px-2 font-mono" aria-describedby="h-slug e-slug"><span id="h-slug" class="block text-xs text-slate-600">Lowercase letters, numbers and hyphens. Used in storefront URLs.</span><span id="e-slug" class="text-red-700 text-sm"></span></label>
+      <div><span class="font-medium">Parent category</span>
+        <p class="mt-1 h-8 flex items-center text-slate-700">${path.length>1?esc(path.slice(0,-1).map(x=>x.name).join(' / ')):'None (top level)'}</p></div>
+      <label class="block"><span class="font-medium">Status</span>
+        <select name="status" class="mt-1 h-8 w-48 rounded border border-slate-300 px-2 bg-white">${['Active','Draft','Inactive'].map(s=>`<option ${s===c.status?'selected':''}>${s}</option>`).join('')}</select></label>
+      <label class="block"><span class="font-medium">Description</span>
+        <textarea name="desc" rows="3" maxlength="300" class="mt-1 w-full rounded border border-slate-300 px-2 py-1">${esc(c.desc)}</textarea></label>
+      <p class="text-xs text-slate-600">Last changed by ${esc(c.by)} on ${c.at} · <a href="#" class="text-blue-700 underline" data-hist>View history</a></p>
+    </section>
+
+    <section aria-labelledby="hSub">
+      <h3 id="hSub" class="font-semibold mb-2">Subcategories</h3>
+      ${ch.length?`<div class="overflow-x-auto border border-slate-200 rounded-md bg-white"><table class="w-full text-sm"><thead class="bg-slate-50 text-slate-700"><tr><th class="text-left px-3 h-9 font-medium">Name</th><th class="text-left px-3 font-medium">Status</th><th class="text-right px-3 font-medium">Products</th></tr></thead><tbody>${ch.map(k=>`<tr class="border-t border-slate-200 h-10"><td class="px-3"><a href="?category=${k.id}" data-nav="${k.id}" class="text-blue-700 hover:underline">${esc(k.name)}</a></td><td class="px-3">${badge(k.status)}</td><td class="px-3 text-right tabular-nums">${fmt(total(k.id))}</td></tr>`).join('')}</tbody><tfoot><tr class="border-t border-slate-300 h-10 font-medium bg-slate-50"><td class="px-3" colspan="2">Total of subcategories</td><td class="px-3 text-right tabular-nums">${fmt(ch.reduce((s,k)=>s+total(k.id),0))}</td></tr></tfoot></table></div>`
+      :`<div class="border border-dashed border-slate-300 rounded-md p-4 text-slate-600">No subcategories yet. <button type="button" class="text-blue-700 underline" id="emptyChild">Add subcategory</button></div>`}
+    </section>
+
+    <section aria-labelledby="hProd">
+      <div class="flex items-center mb-2"><h3 id="hProd" class="font-semibold">Products in this category</h3><a href="#" class="ml-auto text-blue-700 underline">View all ${fmt(c.own)}</a></div>
+      ${prods.length?`<div class="overflow-x-auto border border-slate-200 rounded-md bg-white"><table class="w-full text-sm"><thead class="bg-slate-50 text-slate-700"><tr><th class="text-left px-3 h-9 font-medium">SKU</th><th class="text-left px-3 font-medium">Name</th><th class="text-right px-3 font-medium">Price (USD)</th><th class="text-right px-3 font-medium">Stock</th><th class="text-left px-3 font-medium">Availability</th></tr></thead><tbody>${prods.map(x=>`<tr class="border-t border-slate-200 h-10"><td class="px-3 font-mono text-xs">${x.sku}</td><td class="px-3 whitespace-nowrap">${esc(x.name)}</td><td class="px-3 text-right tabular-nums">${usd(x.price)}</td><td class="px-3 text-right tabular-nums">${x.stock}</td><td class="px-3"><span class="inline-flex rounded-full border px-2 py-0.5 text-xs ${x.status==='In stock'?'bg-green-50 text-green-800 border-green-200':'bg-amber-50 text-amber-800 border-amber-200'}">${x.status}</span></td></tr>`).join('')}</tbody></table></div>`
+      :`<div class="border border-dashed border-slate-300 rounded-md p-4 text-slate-600">${ch.length?'No products are assigned directly to this category; its products sit in subcategories.':'No products yet. Assign products from the Products page.'}</div>`}
+    </section>
+   </div>
+   <div class="sticky bottom-0 border-t border-slate-200 bg-white px-4 md:px-6 py-3 flex items-center gap-3">
+     <span id="dirtyTag" class="text-amber-800" ${dirty?'':'hidden'}>Unsaved changes</span>
+     <button type="button" id="btnCancel" class="ml-auto h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50">Cancel</button>
+     <button type="submit" id="btnSave" class="h-8 px-4 rounded bg-blue-700 text-white hover:bg-blue-800 inline-flex items-center gap-2">Save changes</button>
+   </div>
+  </form>`;
+  const f=$('#form');
+  f.addEventListener('input',()=>{dirty=true;$('#dirtyTag').hidden=false});
+  f.name.addEventListener('blur',()=>validate(f,false)); f.slug.addEventListener('blur',()=>validate(f,false));
+  f.addEventListener('submit',e=>{e.preventDefault();save(f,c)});
+  $('#btnCancel').onclick=()=>{dirty=false;renderDetail()};
+  $('#btnAddChild').onclick=()=>openForm(c.id);
+  const ec=$('#emptyChild'); if(ec) ec.onclick=()=>openForm(c.id);
+  const bt=$('#backTree'); if(bt) bt.onclick=()=>showDetail(false);
+  p.querySelectorAll('[data-nav]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();expandAncestors(a.dataset.nav);select(a.dataset.nav)}));
+  p.querySelector('[data-hist]').onclick=e=>{e.preventDefault();toast('History opens in the audit log (not part of this mock).')};
+  const menu=$('#menu'), mb=$('#btnMenu');
+  mb.onclick=()=>{menu.hidden=!menu.hidden;mb.setAttribute('aria-expanded',!menu.hidden); if(!menu.hidden) menu.querySelector('button').focus()};
+  menu.onkeydown=e=>{ if(e.key==='Escape'){menu.hidden=true;mb.setAttribute('aria-expanded','false');mb.focus()} const items=[...menu.querySelectorAll('button')],i=items.indexOf(document.activeElement); if(e.key==='ArrowDown'){e.preventDefault();items[(i+1)%items.length].focus()} if(e.key==='ArrowUp'){e.preventDefault();items[(i-1+items.length)%items.length].focus()} };
+  menu.querySelectorAll('button').forEach(b=>b.onclick=()=>{menu.hidden=true;mb.setAttribute('aria-expanded','false');action(b.dataset.act,c)});
+}
+function validate(f,all){
+  const errs=[];
+  const n=f.name.value.trim(), s=f.slug.value.trim();
+  const sib=cats.filter(x=>x.parent===byId(selected).parent&&x.id!==selected);
+  let en='',es='';
+  if(!n) en='Enter a category name.'; else if(sib.some(x=>x.name.toLowerCase()===n.toLowerCase())) en='A category named “'+n+'” already exists at this level.';
+  if(!s) es='Enter a URL slug.'; else if(!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(s)) es='Use lowercase letters, numbers and single hyphens only.'; else if(cats.some(x=>x.slug===s&&x.id!==selected)) es='This slug is already used by another category.';
+  $('#e-name').textContent=en; $('#e-slug').textContent=es;
+  f.name.setAttribute('aria-invalid',!!en); f.slug.setAttribute('aria-invalid',!!es);
+  if(en) errs.push(['name',en]); if(es) errs.push(['slug',es]);
+  return errs;
+}
+function save(f,c){
+  const errs=validate(f,true), sum=$('#errSummary');
+  if(errs.length){
+    sum.hidden=false; sum.innerHTML='<p class="font-medium">Fix '+errs.length+' '+(errs.length>1?'errors':'error')+' before saving</p><ul class="list-disc pl-5">'+errs.map(e=>`<li><a href="#" class="underline" data-f="${e[0]}">${esc(e[1])}</a></li>`).join('')+'</ul>';
+    sum.querySelectorAll('[data-f]').forEach(a=>a.onclick=ev=>{ev.preventDefault();f[a.dataset.f].focus()});
+    f[errs[0][0]].focus(); return;
+  }
+  sum.hidden=true;
+  const b=$('#btnSave'); b.disabled=true; b.innerHTML='<svg class="animate-spin h-4 w-4" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="3" opacity=".3"/><path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="3"/></svg> Saving…';
+  setTimeout(()=>{
+    c.name=f.name.value.trim(); c.slug=f.slug.value.trim(); c.status=f.status.value; c.desc=f.desc.value.trim();
+    c.by='You'; c.at=new Date().toISOString().slice(0,16).replace('T',' ');
+    dirty=false; renderTree(); renderDetail(); toast('Category “'+c.name+'” saved');
+  },500);
+}
+
+/* ---------- Actions & dialogs ---------- */
+function action(act,c){
+  if(act==='delete'){
+    const d=descendants(c.id).length, n=total(c.id);
+    if(d||n){ return dialog({title:'Cannot delete '+c.name,body:`<p>“${esc(c.name)}” cannot be deleted while it has ${d?d+' subcategor'+(d>1?'ies':'y'):''}${d&&n?' and ':''}${n?fmt(n)+' product'+(n>1?'s':''):''}.</p><p class="mt-2 text-slate-600">${n?'Move the products to another category':'Delete the subcategories'} first, or deactivate this category to hide it from the storefront.</p>`,ok:'Close',cancelHidden:true}) }
+    return dialog({title:'Delete category “'+c.name+'”?',body:`<p>This category has no products or subcategories. It will be removed from the catalog and its URL <span class="font-mono">/${esc(c.slug)}</span> will stop working.</p>`,ok:'Delete category',danger:true,onOk:()=>{ const par=c.parent; cats=cats.filter(x=>x.id!==c.id); selected=par||null; qs.delete('category'); if(par)qs.set('category',par); history.replaceState(null,'',location.pathname+(qs.toString()?'?'+qs:'')); renderTree(); renderDetail(); updSummary(); toast('Category “'+c.name+'” deleted') }});
+  }
+  if(act==='toggle'){
+    if(c.status!=='Inactive'){
+      const n=total(c.id);
+      return dialog({title:'Deactivate “'+c.name+'”?',body:`<p>${n?fmt(n)+' product'+(n>1?'s':''):'No products'} in this category${descendants(c.id).length?' and its subcategories':''} will be hidden from category pages in the storefront. Products stay in the catalog.</p>`,ok:'Deactivate',onOk:()=>setStatus(c,'Inactive')});
+    }
+    return setStatus(c,'Active');
+  }
+  if(act==='move'){
+    const bad=new Set([c.id,...descendants(c.id)]);
+    const opts=cats.filter(x=>!bad.has(x.id)).map(x=>({id:x.id,label:pathOf(x.id).map(y=>y.name).join(' / ')})).sort((a,b)=>a.label.localeCompare(b.label));
+    dialog({title:'Move “'+c.name+'”',body:`<label class="block"><span class="font-medium">New parent</span><select id="mvSel" class="mt-1 h-8 w-full rounded border border-slate-300 px-2 bg-white"><option value="">None (top level)</option>${opts.map(o=>`<option value="${o.id}" ${o.id===c.parent?'selected':''}>${esc(o.label)}</option>`).join('')}</select></label><p class="mt-2 text-xs text-slate-600">A category cannot be moved under itself or its own subcategories, so those are not listed.</p>`,ok:'Move',onOk:()=>{ const v=$('#mvSel').value||null; if(v===c.parent) return; c.parent=v; if(v){expanded.add(v)} expandAncestors(c.id); saveExp(); renderTree(); renderDetail(); toast('Category “'+c.name+'” moved') }});
+  }
+}
+function setStatus(c,s){ c.status=s; renderTree(); renderDetail(); toast('Category “'+c.name+'” '+(s==='Active'?'activated':'deactivated')) }
+function openForm(parentId){
+  const pp=parentId?pathOf(parentId).map(x=>x.name).join(' / '):null;
+  dialog({title:'Add category',body:`<p class="mb-3 text-slate-600">${pp?'Parent: '+esc(pp):'Parent: none (top level)'}</p><label class="block"><span class="font-medium">Name *</span><input id="newName" maxlength="60" class="mt-1 h-8 w-full rounded border border-slate-300 px-2"><span id="newErr" class="text-red-700 text-sm" role="alert"></span></label>`,ok:'Create category',keep:true,onOk:()=>{
+    const n=$('#newName').value.trim(); const sib=cats.filter(x=>x.parent===parentId);
+    if(!n){$('#newErr').textContent='Enter a category name.';$('#newName').focus();return false}
+    if(sib.some(x=>x.name.toLowerCase()===n.toLowerCase())){$('#newErr').textContent='A category with this name already exists at this level.';$('#newName').focus();return false}
+    const id='n'+Date.now(); cats.push({id,parent:parentId,name:n,own:0,status:'Draft',slug:n.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),desc:'',by:'You',at:new Date().toISOString().slice(0,16).replace('T',' ')});
+    if(parentId) expanded.add(parentId); saveExp(); expandAncestors(id); dirty=false; select(id); updSummary(); toast('Category “'+n+'” created as Draft');
+  },focus:'#newName'});
+}
+let lastFocus=null;
+function dialog({title,body,ok,danger,onOk,cancelHidden,focus}){
+  lastFocus=document.activeElement;
+  $('#modalRoot').innerHTML=`<div class="fixed inset-0 z-40 bg-slate-900/40 flex items-center justify-center p-4"><div role="dialog" aria-modal="true" aria-labelledby="dlgT" class="w-full max-w-md rounded-lg bg-white border border-slate-200 shadow-xl p-5">
+    <h2 id="dlgT" class="text-base font-semibold mb-2">${esc(title)}</h2><div>${body}</div>
+    <div class="mt-5 flex justify-end gap-2">${cancelHidden?'':'<button id="dlgCancel" class="h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50">Cancel</button>'}<button id="dlgOk" class="h-8 px-3 rounded text-white ${danger?'bg-red-700 hover:bg-red-800':'bg-blue-700 hover:bg-blue-800'}">${esc(ok)}</button></div></div></div>`;
+  const close=()=>{ $('#modalRoot').innerHTML=''; if(lastFocus&&document.contains(lastFocus)) lastFocus.focus() };
+  const root=$('#modalRoot');
+  (focus?$(focus):($('#dlgCancel')||$('#dlgOk'))).focus();
+  if($('#dlgCancel')) $('#dlgCancel').onclick=close;
+  $('#dlgOk').onclick=()=>{ if(onOk&&onOk()===false) return; close() };
+  root.onkeydown=e=>{ if(e.key==='Escape') close(); if(e.key==='Tab'){ const f=[...root.querySelectorAll('button,input,select')]; const i=f.indexOf(document.activeElement); if(e.shiftKey&&i===0){e.preventDefault();f[f.length-1].focus()} else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()} } if(e.key==='Enter'&&e.target.id==='newName'){e.preventDefault();$('#dlgOk').click()} };
+}
+function toast(msg){
+  const t=document.createElement('div'); t.className='rounded-md border border-slate-200 bg-white px-4 py-2 shadow-lg'; t.textContent=msg;
+  $('#toasts').appendChild(t); setTimeout(()=>t.remove(),4000);
+}
+function updSummary(){
+  $('#summary').textContent = loading||failed?'' : `${cats.length} categories · ${fmt(roots().reduce((s,r)=>s+total(r.id),0))} products`;
+}
+$('#btnAddRoot').onclick=()=>openForm(null);
+$('#btnImport').onclick=()=>toast('Export started: categories.csv ('+cats.length+' rows)');
+
+/* ---------- Boot ---------- */
+function boot(){
+  loading=true; renderTree(); renderDetail(); updSummary();
+  if(mode==='empty') cats=[];
+  if(mode==='loading') return;
+  setTimeout(()=>{ loading=false; if(failed){} renderTree(); renderDetail(); updSummary(); if(selected&&innerWidth<1024) showDetail(true) },mode?150:500);
+}
+boot();
+</script>
+</body>
+</html>

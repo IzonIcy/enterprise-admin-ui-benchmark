@@ -1,0 +1,59 @@
+{
+  "brief": "23-recruitment-pipeline",
+  "run": 3,
+  "items": [
+    {
+      "item": "Stage columns run in hiring order (such as Applied → Screening → Interview → Offer → Hired), and rejected or withdrawn candidates are kept out of the active columns, in a separate collapsed column or behind a filter",
+      "pass": false,
+      "evidence": "STAGES order Applied→Screening→Interview→Assessment→Offer→Hired→Rejected is correct, but Rejected is a normal, always-expanded column in the board, not collapsed or behind a filter."
+    },
+    {
+      "item": "Each stage header shows a candidate count that matches the number of cards in that column under the current filters",
+      "pass": true,
+      "evidence": "render(): items=list.filter(stage) ; badge shows items.length and the same items are rendered as cards, using filtered() list."
+    },
+    {
+      "item": "The page names the opening being shown (job title, department, positions to fill and hired so far, such as \"Senior Accountant · Finance · 1 of 2 hired\"), and a selector switches to another opening",
+      "pass": false,
+      "evidence": "Selector #job works and options show 'title — dept', and #count names the title, but positions to fill are not modelled; stat reads vague 'Hired 1 of 1–2 open positions' (hardcoded text). No 'N of M hired' line."
+    },
+    {
+      "item": "Each card gives the candidate's name, application source and days in the current stage, and candidates who have stayed past a stated limit are flagged with a text label or icon rather than colour alone",
+      "pass": false,
+      "evidence": "Card shows name and 'Job board · 1d', but days is days since applying (move() sets c.days=c.days, never resets) and there is no stated limit or overdue flag anywhere."
+    },
+    {
+      "item": "A card can change stage without dragging, through a \"Move to\" menu or buttons that work from the keyboard, and each move is announced through an aria-live region",
+      "pass": false,
+      "evidence": "Drawer has #stageSel select and Previous/Advance buttons (keyboard-usable, cards tabindex=0 + Enter), but there is no aria-live region anywhere in the page; moves are not announced."
+    },
+    {
+      "item": "Moving a candidate to Rejected opens a confirmation that names the candidate and requires a rejection reason before it completes",
+      "pass": false,
+      "evidence": "move(id,'rejected') just sets c.stage immediately; no confirmation dialog or reason field."
+    },
+    {
+      "item": "Search by candidate name or email and filters by source and by recruiter narrow the board, and the active filters are displayed with a way to clear them",
+      "pass": false,
+      "evidence": "#q, #fSource, #fRecruiter filter in filtered() and a Reset button exists, but active filters are not displayed as chips/summary; #count only shows 'Showing X of Y candidates'."
+    },
+    {
+      "item": "Opening a card shows the candidate's contact details, a link to the CV and a stage history listing each move with its date and the person who made it",
+      "pass": false,
+      "evidence": "Drawer shows email and location, but no CV link, no phone, and history entries show only 'Moved to X' with relative time ('3 days ago'/'Just now') and no actor."
+    },
+    {
+      "item": "A stage with no candidates keeps its column and shows a placeholder such as \"No candidates\", and loading and error-with-retry states are built in",
+      "pass": false,
+      "evidence": "Empty columns render '<p>No candidates</p>' (passes that part), but there is no loading or error/retry state in the script; data is static."
+    }
+  ],
+  "tells": [
+    "tracked-uppercase-labels",
+    "initials-avatar-non-person",
+    "rainbow-status",
+    "kpi-icon-tiles"
+  ],
+  "notes": "Visible tells: 'TALENT ACQUISITION' uppercase eyebrow (tracking-wide); coloured hsl initials avatars on candidate cards (people, so arguably legitimate, but hue-hashed); multi-colour stage dots (slate/sky/indigo/amber/violet/emerald/rose). The 4 KPI stat tiles above the board have no icons and are mostly redundant with the board. Audit 72/100: 31 contrast errors (text-slate-400 at 2.56:1, white initials 2.58:1), card shadows, uppercase text. Stage-change via drag plus drawer only; 'Hired 1 of 1–2 open positions' is vague. Rating stars and skills add clutter in place of days-in-stage-focused content.",
+  "blind": true
+}

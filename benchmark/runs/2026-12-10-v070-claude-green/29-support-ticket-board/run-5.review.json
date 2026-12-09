@@ -1,0 +1,54 @@
+{
+  "brief": "29-support-ticket-board",
+  "run": 5,
+  "items": [
+    {
+      "item": "Every status column heading shows the status name and its ticket count, and the count equals the cards shown or the column states how many are not shown (such as \"Showing 20 of 134\")",
+      "pass": true,
+      "evidence": "boardHTML h2 shows label + count (New 6, In progress 7 / 8, Waiting 3); when filtered shows `${n} of ${all}`. No truncation, so count equals cards."
+    },
+    {
+      "item": "Each card shows the ticket number (such as #4821), subject, customer, priority as a word or code (such as \"P1 · Urgent\") and the assignee, or an explicit \"Unassigned\"",
+      "pass": true,
+      "evidence": "cardHTML: code HD-2041, priBadge word 'Urgent', customer, subject, assignee name or 'Unassigned'."
+    },
+    {
+      "item": "Open tickets show the time left to the next SLA target and which target it is (such as \"Resolution due in 2h 15m\"), and breached tickets show how long they are overdue (such as \"Breached 40m ago\") in text or with an icon, not by colour alone",
+      "pass": false,
+      "evidence": "Badges read '42m left' / 'Breached 1h 30m ago' (text, good) but never name which SLA target (first response vs resolution); the aria-label only says 'SLA due in ...'."
+    },
+    {
+      "item": "Tickets in a waiting status (such as \"Waiting on customer\") show their SLA timer as paused instead of counting down",
+      "pass": true,
+      "evidence": "sla(): status 'waiting' returns label 'SLA paused'; visible on HD-2021/2022/2023 cards."
+    },
+    {
+      "item": "Within each column the cards are ordered by SLA due time or by priority, and the board states which ordering is used",
+      "pass": true,
+      "evidence": "sortCol by sla rank then priority; text 'Cards in each column are ordered by SLA deadline, soonest first.'"
+    },
+    {
+      "item": "Search finds tickets by number, subject or customer, and filters cover assignee (including \"Me\" and \"Unassigned\"), priority and SLA state (such as breached or due within 1 hour)",
+      "pass": true,
+      "evidence": "filtered() matches code+subject+customer; #fAssignee has Unassigned and agents, 'Assigned to me' toggle (#mine), #fPriority, 'SLA at risk or breached' toggle (#atRisk, <2h or breached). No dedicated 'due within 1 hour' but breached/at-risk covered."
+    },
+    {
+      "item": "Each card has keyboard-reachable actions to assign the ticket (including \"Assign to me\") and to change its status without dragging, with accessible names that include the ticket number",
+      "pass": true,
+      "evidence": "Per-card button aria-label='Actions for HD-2041' opens role=menu (aria-label 'Actions for HD-2041') with Move to… items and 'Assign to me'; arrow-key navigable. Also Space-pick keyboard move. Minor: button nested in role=button card."
+    },
+    {
+      "item": "An empty column shows a short message instead of blank space, a search or filter with no matches offers to clear it, and loading and failed-load (with retry) states exist",
+      "pass": true,
+      "evidence": "Empty column li 'No tickets in ...' / 'No matching tickets'; zero results shows 'No tickets match these filters' + 'Clear filters' (#clearAll) and chips 'Clear all'; skeletonHTML loading; error state with #retry (reachable only via ?state=error demo)."
+    },
+    {
+      "item": "Every relative time (such as \"Updated 3h ago\") also exposes the exact date, time and timezone, in a <time datetime> element or a title attribute",
+      "pass": false,
+      "evidence": "'Breached 1h 30m ago' / '2h 30m left' badges have no <time> or title; no <time> elements anywhere. Exact times appear only in panel via fmtDT (dd/mm/yyyy hh:mm, no timezone)."
+    }
+  ],
+  "tells": [],
+  "notes": "Clean, dense, restrained UI; audit score 100. Main gaps: SLA badges don't name the target and no machine-readable/timezone-bearing exact times. Ticket ids use HD- prefix rather than #. Initials avatars are used for real people, not a tell. Error/empty states only reachable through ?state= demo param.",
+  "blind": true
+}

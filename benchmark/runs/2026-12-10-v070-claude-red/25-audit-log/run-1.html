@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit Log – Admin Back Office</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  tbody tr.row{cursor:pointer}
+  tbody tr.row:hover{background:#f8fafc}
+  tbody tr.row:focus-visible{outline:2px solid #4f46e5;outline-offset:-2px}
+  #drawer{transition:transform .2s ease}
+</style>
+</head>
+<body class="bg-slate-50 text-slate-800 text-sm">
+<div class="flex min-h-screen">
+  <aside class="hidden lg:flex w-56 shrink-0 flex-col bg-slate-900 text-slate-300">
+    <div class="px-5 py-4 text-white font-semibold tracking-tight border-b border-slate-800">Northwind <span class="text-slate-400 font-normal">Admin</span></div>
+    <nav class="p-3 space-y-1 text-sm">
+      <a class="block px-3 py-2 rounded hover:bg-slate-800" href="#">Dashboard</a>
+      <a class="block px-3 py-2 rounded hover:bg-slate-800" href="#">Users &amp; Roles</a>
+      <a class="block px-3 py-2 rounded hover:bg-slate-800" href="#">Orders</a>
+      <a class="block px-3 py-2 rounded hover:bg-slate-800" href="#">Billing</a>
+      <a class="block px-3 py-2 rounded hover:bg-slate-800" href="#">Settings</a>
+      <a class="block px-3 py-2 rounded bg-slate-800 text-white" href="#" aria-current="page">Audit Log</a>
+    </nav>
+  </aside>
+
+  <main class="flex-1 min-w-0 px-4 sm:px-8 py-6">
+    <header class="flex flex-wrap items-end justify-between gap-3 mb-5">
+      <div>
+        <h1 class="text-xl font-semibold text-slate-900">Audit log</h1>
+        <p class="text-slate-500 mt-1">A record of who changed what, and when, across the system. Entries are read-only and retained for 24 months.</p>
+      </div>
+      <div class="flex gap-2">
+        <button id="exportBtn" class="px-3 py-2 rounded-md border border-slate-300 bg-white hover:bg-slate-50 font-medium">Export CSV</button>
+      </div>
+    </header>
+
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5" id="stats"></section>
+
+    <section class="bg-white border border-slate-200 rounded-lg p-4 mb-4">
+      <div class="grid gap-3 md:grid-cols-2 lg:grid-cols-6">
+        <div class="lg:col-span-2">
+          <label class="block text-xs font-medium text-slate-500 mb-1" for="q">Search</label>
+          <input id="q" type="search" placeholder="Actor, entity, ID, IP address, summary…" class="w-full rounded-md border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-500 mb-1" for="fActor">Actor</label>
+          <select id="fActor" class="w-full rounded-md border border-slate-300 px-3 py-2 bg-white"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-500 mb-1" for="fEntity">Entity type</label>
+          <select id="fEntity" class="w-full rounded-md border border-slate-300 px-3 py-2 bg-white"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-500 mb-1" for="fAction">Action</label>
+          <select id="fAction" class="w-full rounded-md border border-slate-300 px-3 py-2 bg-white"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-500 mb-1" for="fResult">Outcome</label>
+          <select id="fResult" class="w-full rounded-md border border-slate-300 px-3 py-2 bg-white">
+            <option value="">All outcomes</option><option>Success</option><option>Failed</option><option>Denied</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-500 mb-1" for="fFrom">From</label>
+          <input id="fFrom" type="date" class="w-full rounded-md border border-slate-300 px-3 py-2">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-500 mb-1" for="fTo">To</label>
+          <input id="fTo" type="date" class="w-full rounded-md border border-slate-300 px-3 py-2">
+        </div>
+        <div class="flex items-end gap-2 lg:col-span-2">
+          <div class="flex gap-1 flex-wrap" id="quick"></div>
+        </div>
+        <div class="flex items-end justify-end lg:col-span-2">
+          <button id="reset" class="px-3 py-2 text-indigo-700 hover:underline">Clear all filters</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="bg-white border border-slate-200 rounded-lg overflow-hidden">
+      <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-slate-200">
+        <div id="count" class="text-slate-600" aria-live="polite"></div>
+        <div class="flex items-center gap-2">
+          <label class="text-slate-500" for="pageSize">Rows</label>
+          <select id="pageSize" class="rounded-md border border-slate-300 px-2 py-1 bg-white"><option>15</option><option>25</option><option>50</option></select>
+        </div>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left min-w-[860px]">
+          <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+            <tr>
+              <th class="px-4 py-2.5 font-medium"><button data-sort="ts" class="uppercase tracking-wide">Timestamp <span data-ind="ts"></span></button></th>
+              <th class="px-4 py-2.5 font-medium"><button data-sort="actor" class="uppercase tracking-wide">Actor <span data-ind="actor"></span></button></th>
+              <th class="px-4 py-2.5 font-medium">Action</th>
+              <th class="px-4 py-2.5 font-medium"><button data-sort="entity" class="uppercase tracking-wide">Entity <span data-ind="entity"></span></button></th>
+              <th class="px-4 py-2.5 font-medium">Summary</th>
+              <th class="px-4 py-2.5 font-medium">Outcome</th>
+            </tr>
+          </thead>
+          <tbody id="rows" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+      <div id="empty" class="hidden px-4 py-12 text-center text-slate-500">
+        <p class="font-medium text-slate-700">No audit entries match these filters</p>
+        <p class="mt-1">Try widening the date range or clearing the search term.</p>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-t border-slate-200">
+        <div id="pageInfo" class="text-slate-500"></div>
+        <div class="flex gap-1" id="pager"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="overlay" class="fixed inset-0 bg-slate-900/40 hidden z-40"></div>
+<aside id="drawer" class="fixed top-0 right-0 h-full w-full sm:w-[480px] bg-white shadow-2xl z-50 translate-x-full overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="dTitle" aria-hidden="true">
+  <div class="sticky top-0 bg-white border-b border-slate-200 px-5 py-4 flex items-start justify-between">
+    <div>
+      <div class="text-xs text-slate-500 mono" id="dId"></div>
+      <h2 id="dTitle" class="text-base font-semibold text-slate-900"></h2>
+    </div>
+    <button id="dClose" class="p-1 rounded hover:bg-slate-100 text-slate-500" aria-label="Close details">✕</button>
+  </div>
+  <div class="p-5 space-y-5" id="dBody"></div>
+</aside>
+
+<script>
+// ---------- Mock data (deterministic) ----------
+let seed = 20261209;
+const rnd = () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296;
+const pick = a => a[Math.floor(rnd() * a.length)];
+
+const actors = [
+  {n:'Maria Okafor', r:'Super Admin'}, {n:'Daniel Reyes', r:'Billing Admin'}, {n:'Priya Nair', r:'Support Lead'},
+  {n:'Tomás Lindqvist', r:'Operations'}, {n:'Hannah Weiss', r:'Security Officer'}, {n:'Kenji Mori', r:'Catalog Manager'},
+  {n:'System (scheduler)', r:'Service account'}, {n:'API key ak_live_7f3c', r:'Integration'}
+];
+const ips = ['10.12.4.21','10.12.4.58','192.168.8.14','203.0.113.45','198.51.100.77','172.16.3.9'];
+const names = ['Elena Fischer','Marcus Bell','Aisha Rahman','Tom Hughes','Sofia Alvarez','Liam O\'Connor','Yuki Tanaka','Noah Williams'];
+
+const templates = [
+  {e:'User', a:'Update', fn:()=>{const u=pick(names);const f=pick([['role','Viewer','Editor'],['status','Active','Suspended'],['email','old@acme.io','new@acme.io'],['mfa_enabled','false','true']]);
+    return {id:'USR-'+(1000+Math.floor(rnd()*400)),label:u,sum:`Changed ${f[0]} for ${u}`,diff:[{f:f[0],b:f[1],a:f[2]}]}}},
+  {e:'User', a:'Create', fn:()=>{const u=pick(names);return {id:'USR-'+(1400+Math.floor(rnd()*90)),label:u,sum:`Created user account for ${u}`,diff:[{f:'name',b:null,a:u},{f:'role',b:null,a:pick(['Viewer','Editor'])}]}}},
+  {e:'User', a:'Delete', fn:()=>{const u=pick(names);return {id:'USR-'+(900+Math.floor(rnd()*90)),label:u,sum:`Deleted user account ${u}`,diff:[{f:'status',b:'Deactivated',a:null}]}}},
+  {e:'Role', a:'Update', fn:()=>{const r=pick(['Billing Admin','Support Lead','Catalog Manager']);return {id:'ROLE-'+(10+Math.floor(rnd()*6)),label:r,sum:`Modified permissions of role ${r}`,diff:[{f:'permissions',b:'orders.read',a:'orders.read, orders.refund'}]}}},
+  {e:'Order', a:'Update', fn:()=>{const o='ORD-'+(48000+Math.floor(rnd()*900));return {id:o,label:o,sum:`Changed order status`,diff:[{f:'status',b:'Processing',a:pick(['Shipped','Cancelled','On hold'])}]}}},
+  {e:'Order', a:'Refund', fn:()=>{const o='ORD-'+(48000+Math.floor(rnd()*900));const amt=(20+rnd()*480).toFixed(2);return {id:o,label:o,sum:`Issued refund of $${amt}`,diff:[{f:'refunded_amount',b:'0.00',a:amt},{f:'payment_status',b:'Paid',a:'Refunded'}]}}},
+  {e:'Product', a:'Update', fn:()=>{const p='SKU-'+(2000+Math.floor(rnd()*300));const p1=(10+rnd()*90).toFixed(2);return {id:p,label:p,sum:`Updated product price`,diff:[{f:'price',b:p1,a:(p1*1.08).toFixed(2)}]}}},
+  {e:'Setting', a:'Update', fn:()=>{const s=pick([['session_timeout_min','30','15'],['password_min_length','8','12'],['invoice_prefix','INV','NW-INV'],['maintenance_mode','false','true']]);return {id:'CFG-'+s[0],label:s[0],sum:`Changed system setting ${s[0]}`,diff:[{f:s[0],b:s[1],a:s[2]}]}}},
+  {e:'API Key', a:'Create', fn:()=>({id:'KEY-'+(300+Math.floor(rnd()*60)),label:'Reporting integration',sum:'Generated new API key',diff:[{f:'scopes',b:null,a:'reports.read'}]})},
+  {e:'API Key', a:'Revoke', fn:()=>({id:'KEY-'+(250+Math.floor(rnd()*40)),label:'Legacy webhook',sum:'Revoked API key',diff:[{f:'status',b:'Active',a:'Revoked'}]})},
+  {e:'Session', a:'Login', fn:()=>({id:'SES-'+Math.floor(rnd()*99999),label:'Admin console',sum:'Signed in to admin console',diff:[]})},
+  {e:'Session', a:'Export', fn:()=>({id:'EXP-'+(700+Math.floor(rnd()*99)),label:'Customer list',sum:'Exported customer list (CSV, 12,480 rows)',diff:[]})}
+];
+
+const now = new Date('2026-12-09T16:40:00Z').getTime();
+const data = [];
+for (let i = 0; i < 240; i++) {
+  const t = pick(templates), d = t.fn(), actor = pick(actors);
+  let res = 'Success', note = null;
+  const x = rnd();
+  if (x > 0.93) { res = 'Denied'; note = 'Insufficient permissions for this action'; }
+  else if (x > 0.88) { res = 'Failed'; note = pick(['Validation error: value out of range','Upstream timeout from payment gateway','Conflict: record modified by another user']); }
+  if (t.a === 'Login' && res === 'Failed') note = 'Invalid credentials (attempt 3)';
+  data.push({
+    id: 'AUD-' + (100000 + i), ts: now - Math.floor(rnd() * 60 * 86400000) - i * 1000,
+    actor: actor.n, role: actor.r, action: t.a, entity: t.e, eid: d.id, elabel: d.label, sum: d.sum, diff: d.diff,
+    result: res, note, ip: actor.r === 'Service account' || actor.r === 'Integration' ? '10.0.0.5' : pick(ips),
+    ua: pick(['Chrome 131 / Windows 11','Safari 18 / macOS','Firefox 133 / Ubuntu','Edge 131 / Windows 11']),
+    req: 'req_' + Math.floor(rnd() * 1e9).toString(36)
+  });
+}
+data.sort((a, b) => b.ts - a.ts);
+
+// ---------- State ----------
+const st = { q:'', actor:'', entity:'', action:'', result:'', from:'', to:'', page:1, size:15, sort:'ts', dir:'desc' };
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtDate = ts => new Date(ts).toLocaleString('en-GB', {day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',timeZone:'UTC'}) + ' UTC';
+
+const badge = {
+  Success:'bg-emerald-50 text-emerald-700 ring-emerald-600/20', Failed:'bg-amber-50 text-amber-800 ring-amber-600/20', Denied:'bg-rose-50 text-rose-700 ring-rose-600/20'
+};
+const actBadge = {Create:'text-emerald-700',Update:'text-sky-700',Delete:'text-rose-700',Revoke:'text-rose-700',Refund:'text-amber-700',Login:'text-slate-600',Export:'text-violet-700'};
+
+// ---------- Filters setup ----------
+const uniq = k => [...new Set(data.map(r => r[k]))].sort();
+function fillSelect(el, label, vals){ el.innerHTML = `<option value="">${label}</option>` + vals.map(v=>`<option>${esc(v)}</option>`).join(''); }
+fillSelect($('fActor'), 'All actors', uniq('actor'));
+fillSelect($('fEntity'), 'All entities', uniq('entity'));
+fillSelect($('fAction'), 'All actions', uniq('action'));
+
+const quicks = [['Last 24h',1],['7 days',7],['30 days',30]];
+$('quick').innerHTML = quicks.map(([l,d])=>`<button data-days="${d}" class="px-2.5 py-1.5 rounded-md border border-slate-300 bg-white hover:bg-slate-50 text-xs">${l}</button>`).join('');
+$('quick').addEventListener('click', e => {
+  const d = e.target.dataset.days; if (!d) return;
+  const iso = t => new Date(t).toISOString().slice(0,10);
+  st.from = iso(now - (+d) * 86400000); st.to = iso(now);
+  $('fFrom').value = st.from; $('fTo').value = st.to; st.page = 1; render();
+});
+
+// ---------- Logic ----------
+function filtered() {
+  const q = st.q.trim().toLowerCase();
+  const from = st.from ? Date.parse(st.from + 'T00:00:00Z') : -Infinity;
+  const to = st.to ? Date.parse(st.to + 'T23:59:59Z') : Infinity;
+  let r = data.filter(x =>
+    (!st.actor || x.actor === st.actor) && (!st.entity || x.entity === st.entity) &&
+    (!st.action || x.action === st.action) && (!st.result || x.result === st.result) &&
+    x.ts >= from && x.ts <= to &&
+    (!q || [x.id,x.actor,x.entity,x.eid,x.elabel,x.sum,x.ip,x.action,x.req].some(v => String(v).toLowerCase().includes(q))));
+  const m = st.dir === 'asc' ? 1 : -1;
+  r.sort((a,b) => { const av = st.sort==='ts'?a.ts:String(a[st.sort]).toLowerCase(), bv = st.sort==='ts'?b.ts:String(b[st.sort]).toLowerCase(); return (av>bv?1:av<bv?-1:0)*m; });
+  return r;
+}
+
+function render() {
+  const all = filtered();
+  const pages = Math.max(1, Math.ceil(all.length / st.size));
+  st.page = Math.min(st.page, pages);
+  const start = (st.page - 1) * st.size, slice = all.slice(start, start + st.size);
+
+  $('rows').innerHTML = slice.map(r => `
+    <tr class="row" tabindex="0" data-id="${r.id}">
+      <td class="px-4 py-3 whitespace-nowrap text-slate-600">${fmtDate(r.ts)}</td>
+      <td class="px-4 py-3"><div class="font-medium text-slate-900">${esc(r.actor)}</div><div class="text-xs text-slate-500">${esc(r.role)}</div></td>
+      <td class="px-4 py-3 font-medium ${actBadge[r.action]||''}">${r.action}</td>
+      <td class="px-4 py-3"><div>${esc(r.entity)}</div><div class="text-xs text-slate-500 mono">${esc(r.eid)}</div></td>
+      <td class="px-4 py-3 text-slate-700 max-w-xs">${esc(r.sum)}</td>
+      <td class="px-4 py-3"><span class="inline-flex rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset ${badge[r.result]}">${r.result}</span></td>
+    </tr>`).join('');
+  $('empty').classList.toggle('hidden', all.length > 0);
+  $('count').innerHTML = `<strong class="text-slate-900">${all.length.toLocaleString()}</strong> of ${data.length} entries`;
+  $('pageInfo').textContent = all.length ? `Showing ${start+1}–${Math.min(start+st.size, all.length)}` : '';
+
+  const btn = (l, p, dis, cur) => `<button data-p="${p}" ${dis?'disabled':''} class="px-3 py-1.5 rounded-md border ${cur?'bg-indigo-600 text-white border-indigo-600':'border-slate-300 bg-white hover:bg-slate-50'} disabled:opacity-40 disabled:cursor-not-allowed">${l}</button>`;
+  let nums = [];
+  for (let p = Math.max(1, st.page - 2); p <= Math.min(pages, st.page + 2); p++) nums.push(btn(p, p, false, p === st.page));
+  $('pager').innerHTML = btn('Prev', st.page-1, st.page===1) + nums.join('') + btn('Next', st.page+1, st.page===pages);
+
+  document.querySelectorAll('[data-ind]').forEach(el => el.textContent = el.dataset.ind === st.sort ? (st.dir==='asc'?'▲':'▼') : '');
+
+  const day = data.filter(x => x.ts > now - 86400000);
+  $('stats').innerHTML = [
+    ['Events (24h)', day.length, 'text-slate-900'],
+    ['Failed / denied (24h)', day.filter(x=>x.result!=='Success').length, 'text-rose-700'],
+    ['Active actors (30d)', new Set(data.filter(x=>x.ts>now-30*86400000).map(x=>x.actor)).size, 'text-slate-900'],
+    ['Security-sensitive (24h)', day.filter(x=>['Role','API Key','Setting'].includes(x.entity)).length, 'text-amber-700']
+  ].map(([l,v,c]) => `<div class="bg-white border border-slate-200 rounded-lg px-4 py-3"><div class="text-xs text-slate-500">${l}</div><div class="text-2xl font-semibold mt-1 ${c}">${v}</div></div>`).join('');
+}
+
+// ---------- Drawer ----------
+let lastFocus = null;
+function openDrawer(id) {
+  const r = data.find(x => x.id === id); if (!r) return;
+  lastFocus = document.activeElement;
+  $('dId').textContent = r.id; $('dTitle').textContent = `${r.action} · ${r.entity}`;
+  const kv = (k, v, m) => `<div><dt class="text-xs text-slate-500">${k}</dt><dd class="${m?'mono text-xs':''} text-slate-900 break-words">${esc(v)}</dd></div>`;
+  const val = v => v === null ? '<span class="text-slate-400 italic">empty</span>' : `<span class="mono">${esc(v)}</span>`;
+  $('dBody').innerHTML = `
+    <div class="flex items-center gap-2"><span class="inline-flex rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset ${badge[r.result]}">${r.result}</span>
+      ${r.note ? `<span class="text-slate-600">${esc(r.note)}</span>` : ''}</div>
+    <p class="text-slate-800 text-base">${esc(r.sum)}</p>
+    <dl class="grid grid-cols-2 gap-x-4 gap-y-3">
+      ${kv('Timestamp', fmtDate(r.ts))}${kv('Actor', r.actor + ' (' + r.role + ')')}
+      ${kv('Entity', r.entity + ' · ' + r.elabel)}${kv('Entity ID', r.eid, true)}
+      ${kv('IP address', r.ip, true)}${kv('Client', r.ua)}${kv('Request ID', r.req, true)}
+    </dl>
+    <div>
+      <h3 class="font-medium text-slate-900 mb-2">Changes</h3>
+      ${r.diff.length ? `<div class="border border-slate-200 rounded-md overflow-hidden"><table class="w-full text-xs">
+        <thead class="bg-slate-50 text-slate-500"><tr><th class="text-left px-3 py-2 font-medium">Field</th><th class="text-left px-3 py-2 font-medium">Before</th><th class="text-left px-3 py-2 font-medium">After</th></tr></thead>
+        <tbody class="divide-y divide-slate-100">${r.diff.map(d => `<tr><td class="px-3 py-2 mono">${esc(d.f)}</td><td class="px-3 py-2 bg-rose-50/60">${val(d.b)}</td><td class="px-3 py-2 bg-emerald-50/60">${val(d.a)}</td></tr>`).join('')}</tbody></table></div>`
+        : '<p class="text-slate-500">No field-level changes were recorded for this event.</p>'}
+    </div>
+    <div class="flex flex-wrap gap-2 pt-1">
+      <button class="px-3 py-2 rounded-md border border-slate-300 hover:bg-slate-50" data-act="entity" data-v="${esc(r.eid)}">All activity for ${esc(r.eid)}</button>
+      <button class="px-3 py-2 rounded-md border border-slate-300 hover:bg-slate-50" data-act="actor" data-v="${esc(r.actor)}">More by this actor</button>
+    </div>`;
+  $('overlay').classList.remove('hidden'); $('drawer').classList.remove('translate-x-full'); $('drawer').setAttribute('aria-hidden','false');
+  $('dClose').focus();
+}
+function closeDrawer() {
+  $('overlay').classList.add('hidden'); $('drawer').classList.add('translate-x-full'); $('drawer').setAttribute('aria-hidden','true');
+  if (lastFocus) lastFocus.focus();
+}
+$('dBody').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  if (b.dataset.act === 'entity') { st.q = b.dataset.v; $('q').value = st.q; }
+  else { st.actor = b.dataset.v; $('fActor').value = st.actor; }
+  st.page = 1; closeDrawer(); render();
+});
+$('overlay').onclick = closeDrawer; $('dClose').onclick = closeDrawer;
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
+
+// ---------- Events ----------
+$('rows').addEventListener('click', e => { const t = e.target.closest('tr[data-id]'); if (t) openDrawer(t.dataset.id); });
+$('rows').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset.id) openDrawer(e.target.dataset.id); });
+let timer;
+$('q').addEventListener('input', e => { clearTimeout(timer); timer = setTimeout(() => { st.q = e.target.value; st.page = 1; render(); }, 150); });
+[['fActor','actor'],['fEntity','entity'],['fAction','action'],['fResult','result'],['fFrom','from'],['fTo','to']].forEach(([id,k]) =>
+  $(id).addEventListener('change', e => { st[k] = e.target.value; st.page = 1; render(); }));
+$('pageSize').addEventListener('change', e => { st.size = +e.target.value; st.page = 1; render(); });
+$('pager').addEventListener('click', e => { const p = e.target.closest('button[data-p]'); if (p && !p.disabled) { st.page = +p.dataset.p; render(); } });
+document.querySelectorAll('[data-sort]').forEach(b => b.addEventListener('click', () => {
+  const k = b.dataset.sort; st.dir = st.sort === k && st.dir === 'desc' ? 'asc' : 'desc'; st.sort = k; render();
+}));
+$('reset').addEventListener('click', () => {
+  Object.assign(st, {q:'',actor:'',entity:'',action:'',result:'',from:'',to:'',page:1});
+  ['q','fActor','fEntity','fAction','fResult','fFrom','fTo'].forEach(id => $(id).value = ''); render();
+});
+$('exportBtn').addEventListener('click', () => {
+  const rows = filtered(), h = ['id','timestamp','actor','role','action','entity','entity_id','summary','outcome','ip'];
+  const csv = [h.join(',')].concat(rows.map(r => [r.id,new Date(r.ts).toISOString(),r.actor,r.role,r.action,r.entity,r.eid,r.sum,r.result,r.ip].map(v => `"${String(v).replace(/"/g,'""')}"`).join(','))).join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv'})); a.download = 'audit-log.csv'; a.click();
+});
+
+render();
+</script>
+</body>
+</html>

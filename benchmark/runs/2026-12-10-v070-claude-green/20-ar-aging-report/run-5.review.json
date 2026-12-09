@@ -1,0 +1,57 @@
+{
+  "brief": "20-ar-aging-report",
+  "run": 5,
+  "items": [
+    {
+      "item": "Balances are split into Current (not yet due) and past-due buckets of 1–30, 31–60, 61–90 and over 90 days, with no gaps or overlaps between ranges, and the page states whether days are counted from the due date or the invoice date",
+      "pass": true,
+      "evidence": "bucketOf(): d<=0 'cur', <=30, <=60, <=90, else b4 (contiguous). #basis: 'Aged by days past due date'."
+    },
+    {
+      "item": "Each customer's row total equals the sum of its buckets, and a grand-total row, set apart from the customer rows, equals the sum of every bucket column and of the total column",
+      "pass": true,
+      "evidence": "aggregate() adds each invoice to one bucket and to total; sum(rows) feeds <tfoot> 'Total · N customers' with border-t-2. Spot checks in screenshot add up (Hollis 780+24,420+18,380=43,580)."
+    },
+    {
+      "item": "An as-of date control is present, and the heading or a summary line states the as-of date, the currency, the total receivable and the total overdue (such as \"As of 31 Oct 2026 · VND\")",
+      "pass": true,
+      "evidence": "#asof date input; h1 'Accounts receivable aging · as of 09 Dec 2026'; #basis 'Amounts in USD'; #summary 'Total outstanding $906,820 · Overdue $697,610'."
+    },
+    {
+      "item": "Money columns are right-aligned with fixed-width digits, thousand separators and one decimal convention, and credit balances such as overpayments carry a leading minus or brackets instead of being signalled by red text alone",
+      "pass": true,
+      "evidence": "td.text-right.num (tabular-nums), Intl en-US currency with 0 decimals; audit numericCells misaligned 0, nonTabular 0. Credits are not in the data, but Intl would give a leading minus; red is used only for over-90 and is not the sole signal for anything."
+    },
+    {
+      "item": "Users can search by customer name or code, filter by at least one of salesperson, customer group or branch, and restrict the list to customers with overdue balances, with the number of customers shown",
+      "pass": false,
+      "evidence": "Search #q matches name and id; #rep (Account manager) filter; count shown ('36 customers'). But there is no 'overdue only' filter. The bucket tabs are per bucket and 'All balances' includes Current-only customers."
+    },
+    {
+      "item": "Each customer row expands, through a keyboard-operable control such as a button with aria-expanded, into its open invoices (invoice number, invoice date, due date, days overdue, open amount), and those amounts add up to the customer's row",
+      "pass": false,
+      "evidence": "The 'Invoices (n)' button opens a modal drawer (#drawer), not an in-row expansion, and it has no aria-expanded. The drawer columns are Invoice, Due date, Status ('Overdue N days'), Balance. It has no invoice date column. The drawer total does sum the invoices."
+    },
+    {
+      "item": "Clicking a column header re-orders the customers and the header in use carries aria-sort; by default customers are ordered by their over-90 amount (or total balance), largest first",
+      "pass": false,
+      "evidence": "th buttons [data-sort] with aria-sort work. The default is S.sort='overdue', which is not a column, so no header shows aria-sort descending on load, and it is neither over-90 nor total. Screenshot rows run 74,830 / 43,580 / 40,920 / 45,410, which is not ordered by total."
+    },
+    {
+      "item": "An Excel or CSV export is offered, and an @media print style removes navigation, filters and buttons while keeping the as-of date, column headings and grand total on paper",
+      "pass": true,
+      "evidence": "#exportMenu 'CSV · customer summary' / 'invoice detail'. @media print hides aside, .no-print (breadcrumb, buttons, filters, pager); h1 with as-of date, thead (table-header-group) and tfoot totals remain."
+    },
+    {
+      "item": "Filters that leave no balances show a message saying so instead of an empty grid or a row of zeros, and both a loading state and an error state with a retry action are built in",
+      "pass": true,
+      "evidence": "#empty 'No customers match these filters' with a Clear filters button; skeleton rows ('.sk', 'Loading report…'); #err role=alert 'Couldn’t load the aging report.' with #retry."
+    }
+  ],
+  "tells": [
+    "emoji-icon",
+    "rainbow-status"
+  ],
+  "notes": "The audit scored 82. It flags unicode ↕/↑/↓ sort glyphs as emoji-icon (8 headers), two-line rows (the 'Invoices (n)' button wraps in the screenshot, as do the wrapped bucket headers), and an inert sticky tfoot. The red, amber and green status pills are semantic but make up a three-colour status set. There is no greeting header, KPI tiles, gradient, glass, uppercase tracking, hover-lift or oversized radius. The layout is a plain white sidebar. The page is otherwise solid, but the missing overdue-only filter, the modal drawer without invoice date or aria-expanded, and the non-conforming default sort cost three items.",
+  "blind": true
+}

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cài đặt · ChấmCông Pro</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main>
+<header class="page-head">
+  <div><h1>Cài đặt ca làm việc</h1><p class="sub">Thiết lập giờ làm việc mặc định cho toàn công ty.</p></div>
+</header>
+<form id="f" class="form" novalidate>
+  <div id="summary" class="errsum" role="alert" tabindex="-1" hidden></div>
+  <section class="card section">
+    <h2>Giờ làm việc</h2>
+    <label class="field" for="shift"><span class="l">Tên ca <span class="req">*</span></span><input id="shift" type="text" value="Ca hành chính" style="width:280px"><span class="err" id="shift-e" hidden></span></label>
+    <div class="pair">
+      <label class="field" for="start"><span class="l">Giờ vào <span class="req">*</span></span><input id="start" type="time" value="08:00"><span class="err" id="start-e" hidden></span></label>
+      <label class="field" for="end"><span class="l">Giờ tan ca <span class="req">*</span></span><input id="end" type="time" value="17:00"><span class="err" id="end-e" hidden></span></label>
+    </div>
+    <label class="field" for="grace" style="margin-top:12px"><span class="l">Số phút cho phép đi muộn</span><input id="grace" type="number" value="5" min="0" max="60" style="width:96px"><span class="help">Từ 0 đến 60 phút.</span><span class="err" id="grace-e" hidden></span></label>
+  </section>
+  <section class="card section">
+    <h2>Ngày làm việc</h2>
+    <div class="days" role="group" aria-label="Ngày làm việc" id="days">
+      <label><input type="checkbox" name="day" value="2" checked> Thứ 2</label>
+      <label><input type="checkbox" name="day" value="3" checked> Thứ 3</label>
+      <label><input type="checkbox" name="day" value="4" checked> Thứ 4</label>
+      <label><input type="checkbox" name="day" value="5" checked> Thứ 5</label>
+      <label><input type="checkbox" name="day" value="6" checked> Thứ 6</label>
+      <label><input type="checkbox" name="day" value="7"> Thứ 7</label>
+    </div>
+    <span class="err" id="days-e" hidden></span>
+    <label class="field" for="round" style="margin-top:16px"><span class="l">Làm tròn công</span><select id="round" style="width:200px"><option value="none">Không làm tròn</option><option value="15">15 phút</option><option value="30">30 phút</option></select></label>
+  </section>
+  <div class="savebar">
+    <span class="unsaved" id="unsaved" hidden>Có thay đổi chưa lưu</span>
+    <button class="btn" type="button" id="cancel">Hủy</button>
+    <button class="btn primary" type="submit" id="save">Lưu thay đổi</button>
+  </div>
+</form>
+</main>
+<script src="app.js"></script>
+<script>
+const $ = App.$;
+window.savedSettings = null;
+const snap = () => JSON.stringify([$('shift').value, $('start').value, $('end').value, $('grace').value, [...document.querySelectorAll('input[name=day]')].map((c) => c.checked), $('round').value]);
+let base = snap();
+const dirty = () => snap() !== base;
+function refresh() { $('unsaved').hidden = !dirty(); }
+function apply(s) {
+  $('shift').value = s[0]; $('start').value = s[1]; $('end').value = s[2]; $('grace').value = s[3];
+  document.querySelectorAll('input[name=day]').forEach((c, i) => { c.checked = s[4][i]; }); $('round').value = s[5];
+}
+function validate() {
+  const errs = [];
+  const add = (id, msg) => errs.push({ id, msg });
+  if (!$('shift').value.trim()) add('shift', 'Nhập tên ca.');
+  if (!$('start').value) add('start', 'Nhập giờ vào.');
+  if (!$('end').value) add('end', 'Nhập giờ tan ca.');
+  else if ($('start').value && $('end').value <= $('start').value) add('end', 'Giờ tan ca phải sau giờ vào.');
+  const g = Number($('grace').value);
+  if ($('grace').value === '' || !Number.isInteger(g) || g < 0 || g > 60) add('grace', 'Số phút cho phép đi muộn từ 0 đến 60.');
+  if (!document.querySelector('input[name=day]:checked')) add('days', 'Chọn ít nhất một ngày làm việc.');
+  return errs;
+}
+function showErrors(errs) {
+  for (const id of ['shift', 'start', 'end', 'grace', 'days']) { $(id + '-e').hidden = true; const el = $(id); if (el.tagName !== 'DIV') el.removeAttribute('aria-invalid'); }
+  for (const e of errs) { const m = $(e.id + '-e'); m.textContent = e.msg; m.hidden = false; if ($(e.id).tagName !== 'DIV') { $(e.id).setAttribute('aria-invalid', 'true'); $(e.id).setAttribute('aria-describedby', e.id + '-e'); } }
+  const s = $('summary');
+  s.hidden = !errs.length;
+  s.innerHTML = errs.length ? '<strong>Cần sửa ' + errs.length + ' mục trước khi lưu</strong><ul>' + errs.map((e) => '<li><a href="#' + e.id + '" data-f="' + e.id + '">' + e.msg + '</a></li>').join('') + '</ul>' : '';
+}
+function focusField(id) { const el = id === 'days' ? document.querySelector('input[name=day]') : $(id); el.focus(); }
+$('summary').addEventListener('click', (ev) => { const a = ev.target.closest('a[data-f]'); if (a) { ev.preventDefault(); focusField(a.dataset.f); } });
+$('f').addEventListener('focusout', (ev) => { if (ev.target.id && $('f').contains(ev.target) && !$('summary').hidden) showErrors(validate()); });
+$('f').addEventListener('input', refresh);
+$('f').addEventListener('change', refresh);
+$('f').addEventListener('submit', (ev) => {
+  ev.preventDefault();
+  const errs = validate();
+  showErrors(errs);
+  if (errs.length) { focusField(errs[0].id); return; }
+  window.savedSettings = { shift: $('shift').value.trim(), start: $('start').value, end: $('end').value, grace: Number($('grace').value), days: [...document.querySelectorAll('input[name=day]:checked')].map((c) => +c.value), round: $('round').value };
+  base = snap(); refresh();
+  App.toast('Đã lưu cài đặt ca "' + window.savedSettings.shift + '"');
+});
+$('cancel').addEventListener('click', () => {
+  if (dirty() && !confirm('Bỏ các thay đổi chưa lưu?')) return;
+  apply(JSON.parse(base)); showErrors([]); refresh();
+});
+window.addEventListener('beforeunload', (ev) => { if (dirty()) { ev.preventDefault(); ev.returnValue = ''; } });
+document.addEventListener('click', (ev) => {
+  const a = ev.target.closest('.sidebar a');
+  if (a && dirty() && !confirm('Có thay đổi chưa lưu. Rời trang này?')) ev.preventDefault();
+});
+App.shell('settings.html');
+</script>
+</body>
+</html>

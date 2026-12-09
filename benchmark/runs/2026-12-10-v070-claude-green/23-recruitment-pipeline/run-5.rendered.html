@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recruitment pipeline</title>
+
+<style>
+  [hidden] { display: none !important; }
+  body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #0f172a; }
+  :focus-visible { outline: 2px solid #1d4ed8; outline-offset: 2px; }
+  .skel { background: linear-gradient(90deg,#e2e8f0,#f1f5f9,#e2e8f0); background-size: 200% 100%; animation: sk 1.2s infinite; border-radius: 4px; }
+  @keyframes sk { to { background-position: -200% 0; } }
+  .card.dragging { opacity: .5; }
+  .card.picked { outline: 2px solid #1d4ed8; box-shadow: 0 4px 12px rgba(15,23,42,.18); }
+  .col.target { outline: 2px dashed #1d4ed8; outline-offset: -2px; background: #eff6ff; }
+  .col.collapsed .colbody { display: none; }
+</style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0, 0, 0, 0);white-space:nowrap;border-width:0}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0px}.inset-y-0{top:0px;bottom:0px}.bottom-4{bottom:1rem}.left-1\/2{left:50%}.left-2{left:0.5rem}.right-0{right:0px}.top-2{top:0.5rem}.top-0{top:0px}.z-30{z-index:30}.z-40{z-index:40}.z-50{z-index:50}.ml-auto{margin-left:auto}.mt-1{margin-top:0.25rem}.mt-2{margin-top:0.5rem}.mt-auto{margin-top:auto}.mt-0\.5{margin-top:0.125rem}.mt-1\.5{margin-top:0.375rem}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.hidden{display:none}.h-14{height:3.5rem}.h-4{height:1rem}.h-8{height:2rem}.h-screen{height:100vh}.h-\[92px\]{height:92px}.h-full{height:100%}.h-5{height:1.25rem}.min-h-0{min-height:0px}.w-4{width:1rem}.w-52{width:13rem}.w-56{width:14rem}.w-64{width:16rem}.w-full{width:100%}.w-\[300px\]{width:300px}.w-5{width:1.25rem}.w-8{width:2rem}.w-\[296px\]{width:296px}.min-w-0{min-width:0px}.max-w-\[520px\]{max-width:520px}.max-w-md{max-width:28rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-2{gap:0.5rem}.gap-3{gap:0.75rem}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.space-y-0\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.125rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.125rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rounded{border-radius:0.25rem}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.rounded-full{border-radius:9999px}.rounded-t-md{border-top-left-radius:0.375rem;border-top-right-radius:0.375rem}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-l{border-left-width:1px}.border-r{border-right-width:1px}.border-t{border-top-width:1px}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240 / var(--tw-border-opacity, 1))}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225 / var(--tw-border-opacity, 1))}.border-amber-200{--tw-border-opacity:1;border-color:rgb(253 230 138 / var(--tw-border-opacity, 1))}.border-red-200{--tw-border-opacity:1;border-color:rgb(254 202 202 / var(--tw-border-opacity, 1))}.bg-blue-50{--tw-bg-opacity:1;background-color:rgb(239 246 255 / var(--tw-bg-opacity, 1))}.bg-blue-700{--tw-bg-opacity:1;background-color:rgb(29 78 216 / var(--tw-bg-opacity, 1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.bg-slate-900\/40{background-color:rgb(15 23 42 / 0.4)}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235 / var(--tw-bg-opacity, 1))}.bg-red-50{--tw-bg-opacity:1;background-color:rgb(254 242 242 / var(--tw-bg-opacity, 1))}.bg-slate-200{--tw-bg-opacity:1;background-color:rgb(226 232 240 / var(--tw-bg-opacity, 1))}.p-2{padding:0.5rem}.p-3{padding:0.75rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-2\.5{padding:0.625rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-4{padding-left:1rem;padding-right:1rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.pl-8{padding-left:2rem}.pr-2{padding-right:0.5rem}.pb-2{padding-bottom:0.5rem}.text-left{text-align:left}.text-base{font-size:1rem;line-height:1.5rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.text-\[10px\]{font-size:10px}.font-medium{font-weight:500}.font-semibold{font-weight:600}.font-normal{font-weight:400}.tabular-nums{--tw-numeric-spacing:tabular-nums;font-variant-numeric:var(--tw-ordinal) var(--tw-slashed-zero) var(--tw-numeric-figure) var(--tw-numeric-spacing) var(--tw-numeric-fraction)}.text-blue-700{--tw-text-opacity:1;color:rgb(29 78 216 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-amber-800{--tw-text-opacity:1;color:rgb(146 64 14 / var(--tw-text-opacity, 1))}.text-blue-800{--tw-text-opacity:1;color:rgb(30 64 175 / var(--tw-text-opacity, 1))}.text-green-800{--tw-text-opacity:1;color:rgb(22 101 52 / var(--tw-text-opacity, 1))}.text-red-800{--tw-text-opacity:1;color:rgb(153 27 27 / var(--tw-text-opacity, 1))}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.placeholder\:text-slate-500::placeholder{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.hover\:bg-blue-800:hover{--tw-bg-opacity:1;background-color:rgb(30 64 175 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-100:hover{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.hover\:underline:hover{-webkit-text-decoration-line:underline;text-decoration-line:underline}@media (min-width: 768px){.md\:flex{display:flex}.md\:px-6{padding-left:1.5rem;padding-right:1.5rem}}</style></head>
+<body class="bg-white text-sm text-slate-900">
+<div class="flex h-screen overflow-hidden">
+  <!-- Sidebar -->
+  <nav class="hidden w-56 shrink-0 flex-col border-r border-slate-200 bg-slate-50 md:flex" aria-label="Main">
+    <div class="flex h-14 items-center border-b border-slate-200 px-4 text-base font-semibold">Northwind HR</div>
+    <ul class="space-y-0.5 p-2">
+      <li><a class="block rounded px-3 py-1.5 text-slate-700 hover:bg-slate-100" href="#">Dashboard</a></li>
+      <li><a class="block rounded px-3 py-1.5 text-slate-700 hover:bg-slate-100" href="#">Job openings</a></li>
+      <li><a class="block rounded bg-blue-50 px-3 py-1.5 font-medium text-blue-700" href="#" aria-current="page">Recruitment</a></li>
+      <li><a class="block rounded px-3 py-1.5 text-slate-700 hover:bg-slate-100" href="#">Employees</a></li>
+      <li><a class="block rounded px-3 py-1.5 text-slate-700 hover:bg-slate-100" href="#">Time off</a></li>
+      <li><a class="block rounded px-3 py-1.5 text-slate-700 hover:bg-slate-100" href="#">Reports</a></li>
+      <li><a class="block rounded px-3 py-1.5 text-slate-700 hover:bg-slate-100" href="#">Settings</a></li>
+    </ul>
+    <div class="mt-auto border-t border-slate-200 p-3 text-xs text-slate-600">Signed in as <span class="font-medium text-slate-900">Priya Nair</span><br>Recruiter</div>
+  </nav>
+
+  <div class="flex min-w-0 flex-1 flex-col">
+    <!-- Page header -->
+    <header class="shrink-0 border-b border-slate-200 bg-white px-4 py-3 md:px-6">
+      <nav aria-label="Breadcrumb" class="text-xs text-slate-600"><a href="#" class="hover:underline">Recruitment</a> / <span id="crumb">Senior Backend Engineer</span></nav>
+      <div class="mt-1 flex flex-wrap items-center justify-between gap-3">
+        <div class="min-w-0">
+          <h1 class="text-xl font-semibold">Candidates</h1>
+          <p id="jobline" class="text-xs text-slate-600">J-204 · Engineering · 34 candidates (28 active) · 2 openings · Opened 03/11/2026 · Hiring manager Daniel Okafor</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <label class="flex items-center gap-2 text-sm"><span class="text-slate-700">Job opening</span>
+            <select id="job" class="h-8 rounded border border-slate-300 bg-white px-2 text-sm"><option value="J-204" selected="">Senior Backend Engineer (J-204)</option><option value="J-211">Product Designer (J-211)</option><option value="J-198">Financial Accountant (J-198)</option></select></label>
+          <button id="add" class="h-8 rounded bg-blue-700 px-3 font-medium text-white hover:bg-blue-800">Add candidate</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Toolbar -->
+    <div class="shrink-0 border-b border-slate-200 bg-white px-4 py-2 md:px-6">
+      <div class="flex flex-wrap items-center gap-2">
+        <label class="relative"><span class="sr-only">Search candidates</span>
+          <svg class="pointer-events-none absolute left-2 top-2 h-4 w-4 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg>
+          <input id="q" type="search" placeholder="Search name, code or email" class="h-8 w-64 rounded border border-slate-300 pl-8 pr-2 text-sm placeholder:text-slate-500"></label>
+        <label><span class="sr-only">Recruiter</span><select id="recruiter" class="h-8 rounded border border-slate-300 bg-white px-2 text-sm"><option value="">All recruiters</option><option>Priya Nair</option><option>Marcus Webb</option><option>Elena Rossi</option></select></label>
+        <label><span class="sr-only">Source</span><select id="source" class="h-8 rounded border border-slate-300 bg-white px-2 text-sm"><option value="">All sources</option><option>LinkedIn</option><option>Referral</option><option>Careers site</option><option>Agency</option><option>Job board</option></select></label>
+        <label><span class="sr-only">Fit</span><select id="fit" class="h-8 rounded border border-slate-300 bg-white px-2 text-sm"><option value="">Any fit</option><option>Strong</option><option>Good</option><option>Fair</option></select></label>
+        <label class="flex h-8 items-center gap-2 rounded border border-slate-300 px-2"><input id="mine" type="checkbox" class="h-4 w-4"> Assigned to me</label>
+        <div class="ml-auto inline-flex overflow-hidden rounded border border-slate-300" role="group" aria-label="View">
+          <button id="vBoard" class="h-8 px-3 bg-blue-50 font-medium text-blue-700" aria-pressed="true">Board</button>
+          <button id="vList" class="h-8 border-l border-slate-300 px-3 bg-white text-slate-700" aria-pressed="false">List</button>
+        </div>
+      </div>
+      <div id="chips" class="mt-2 flex flex-wrap items-center gap-2" hidden=""></div>
+    </div>
+
+    <main id="main" class="relative min-h-0 flex-1 bg-white"><div class="flex h-full min-h-0 gap-3 overflow-x-auto p-4 md:px-6" role="region" aria-label="Candidate board" tabindex="0"><section class="col flex w-[296px] shrink-0 flex-col rounded-md border border-slate-200 bg-slate-50 " data-col="applied" aria-labelledby="h-applied">
+        <h2 id="h-applied" class="sticky top-0 flex items-center gap-2 rounded-t-md bg-slate-50 px-3 py-2 text-sm font-medium">
+          <span>Applied</span>
+          <span class="tabular-nums text-slate-700">8</span>
+          
+          
+        </h2>
+        <ol class="colbody min-h-0 flex-1 space-y-2 overflow-y-auto px-2 pb-2" aria-label="Applied candidates">
+          <li class="card rounded-md border border-slate-200 bg-white" draggable="true" data-id="CAN-1004">
+      <div class="flex items-start gap-1 p-2.5">
+        <button class="cardbtn min-w-0 flex-1 rounded text-left" data-open="CAN-1004" aria-label="CAN-1004 Ananya Iyer, fit Strong, stage Applied">
+          <span class="flex items-center gap-2 text-xs"><span class="text-slate-600">CAN-1004</span><span class="font-medium text-green-800">Strong fit</span></span>
+          <span class="mt-0.5 block truncate font-medium" title="Ananya Iyer">Ananya Iyer</span>
+          <span class="block truncate text-xs text-slate-600" title="Senior Backend Engineer · Referral">Referral · applied 24/11</span>
+          <span class="mt-1 flex items-center gap-1.5 text-xs text-slate-700"><span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-200 text-[10px] font-semibold text-slate-700" aria-hidden="true">PN</span><span class="truncate">Priya Nair</span><span class="ml-auto shrink-0">Next step 06/12</span></span>
+          <span class="mt-1.5 block"><span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium bg-red-50 text-red-800 border-red-200">Overdue 3 days</span></span>
+        </button>
+        <button class="kebab flex h-8 w-8 shrink-0 items-center justify-center rounded text-slate-600 hover:bg-slate-100" data-menu="CAN-1004" aria-haspopup="menu" aria-label="Actions for CAN-1004 Ananya Iyer"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="12" cy="19" r="1.6"></circle></svg></button>
+      </div></li><li class="card rounded-md border border-slate-200 bg-white" draggable="true" data-id="CAN-1001">
+      <div class="flex items-start gap-1 p-2.5">
+        <button class="cardbtn min-w-0 flex-1 rounded text-left" data-open="CAN-1001" aria-label="CAN-1001 Amara Osei, fit Strong, stage Applied">
+          <span class="flex items-center gap-2 text-xs"><span class="text-slate-600">CAN-1001</span><span class="font-medium text-green-800">Strong fit</span></span>
+          <span class="mt-0.5 block truncate font-medium" title="Amara Osei">Amara Osei</span>
+          <span class="block truncate text-xs text-slate-600" title="Senior Backend Engineer · LinkedIn">LinkedIn · applied 30/11</span>
+          <span class="mt-1 flex items-center gap-1.5 text-xs text-slate-700"><span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-200 text-[10px] font-semibold text-slate-700" aria-hidden="true">PN</span><span class="truncate">Priya Nair</span><span class="ml-auto shrink-0">—</span></span>
+          
+        </button>
+        <button class="kebab flex h-8 w-8 shrink-0 items-center justify-center rounded text-slate-600 hover:bg-slate-100" data-menu="CAN-1001" aria-haspopup="menu" aria-label="Actions for CAN-1001 Amara Osei"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="12" cy="19" r="1.6"></circle></svg></button>
+      </div></li><li class="card rounded-md border border-slate-200 bg-white" draggable="true" data-id="CAN-1002">
+      <div class="flex items-start gap-1 p-2.5">
+        <button class="cardbtn min-w-0 flex-1 rounded text-left" data-open="CAN-1002" aria-label="CAN-1002 Carlos Ortega, fit Good, stage Applied">
+          <span class="flex items-center gap-2 text-xs"><span class="text-slate-600">CAN-1002</span><span class="font-medium text-blue-800">Good fit</span></span>
+          <span class="mt-0.5 block truncate font-medium" title="Carlos Ortega">Carlos Ortega</span>
+          <span class="block truncate text-xs text-slate-600" title="Senior Backend Engineer · Careers site">Careers site · applied 28/11</span>
+          <span class="mt-1 flex items-center gap-1.5 text-xs text-slate-700"><span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-200 text-[10px] font-semibold text-slate-700" aria-hidden="true">MW</span><span class="truncate">Marcus Webb</span><span class="ml-auto shrink-0">Next step 09/12</span></span>
+          <span class="mt-1.5 block"><span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium bg-amber-50 text-amber-800 border-amber-200">No update 5 days</span></span>
+        </button>
+        <button class="kebab flex h-8 w-8 shrink-0 items-center justify-center rounded text-slate-600 hover:bg-slate-100" data-menu="CAN-1002" aria-haspopup="menu" aria-label="Actions for CAN-1002 Carlos Ortega"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="12" cy="19" r="1.6"></circle></svg></button>
+      </div></li><li class="card rounded-md border border-slate-200 bg-white" draggable="true" data-id="CAN-1029">
+      <div class="flex items-start gap-1 p-2.5">
+        <button class="cardbtn min-w-0 flex-1 rounded text-left" data-open="CAN-1029" aria-label="CAN-1029 Felix Wagner, fit Good, stage Applied">
+          <span class="flex items-center gap-2 text-xs"><span class="text-slate-600">CAN-1029</span><span class="font-medium text-blue-800">Good fit</span></span>
+          <span class="mt-0.5 block truncate font-medium" title="Felix Wagner">Felix Wagner</span>
+          <span class="block truncate text-xs text-slate-600" title="Senior Backend Engineer · Referral">Referral · applied 12/11</span>
+          <span class="mt-1 flex items-center gap-1.5 text-xs text-slate-700"><span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-200 text-[10px] font-semibold text-slate-700" aria-hidden="true">MW</span><span class="truncate">Marcus Webb</span><span class="ml-auto shrink-0">—</span></span>
+          <span class="mt-1.5 block"><span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium bg-amber-50 text-amber-800 border-amber-200">No update 5 days</span></span>
+        </button>
+        <button class="kebab flex h-8 w-8 shrink-0 items-center justify-center rounded text-slate-600 hover:bg-slate-100" data-menu="CAN-1029" aria-haspopup="menu" aria-label="Actions for CAN-1029 Felix Wagner"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="12" cy="19" r="1.6"></circle></svg></button>
+      </div></li><li class="card rounded-md border border-slate-200 bg-white" draggable="true" data-id="CAN-1005">
+      <div class="flex items-start gap-1 p-2.5">
+        <button class="cardbtn min-w-0 flex-1 rounded text-left" data-open="CAN-1005" aria-label="CAN-1005 Kenji Mori, fit Good, stage Applied">
+          <span class="flex items-center gap-2 text-xs"><span class="text-slate-600">CAN-1005</span><span class="font-medium text-blue-800">Good fit</span></span>
+          <span class="mt-0.5 block truncate font-medium" title="Kenji Mori">Kenji Mori</span>
+          <span class="block truncate text-xs text-slate-600" title="Senior Backend Engineer · Agency">Agency · applied 22/11</span>
+          <span class="mt-1 flex items-center gap-1.5 text-xs text-slate-700"><span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-200 text-[10px] font-semibold text-slate-700" aria-hidden="true">MW</span><span class="truncate">Marcus Webb</span><span class="ml-auto shrink-0">—</span></span>
+          
+        </button>
+        <button class="kebab flex h-8 w-8 shrink-0 items-center justify-center rounded text-slate-600 hover:bg-slate-100" data-menu="CAN-1005" aria-haspopup="menu" aria-label="Actions for CAN-1005 Kenji Mori"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="12" cy="19" r="1.6"></circle></svg></button>
+      </div></li><li class="card rounded-md border border-slate-200 bg-white" draggable="true" data-id="CAN-1006">
+      <div class="flex items-start gap-1 p-2.5">
+        <button class="cardbtn min-w-0 flex-1 rounded text-left" data-open="CAN-1006" aria-label="CAN-1006 Chloe Martin, fit Fair, stage Applied">
+          <span class="flex items-center gap-2 text-xs"><span class="text-slate-600">CAN-1006</span><span class="font-medium text-slate-700">Fair fit</span></span>
+          <span class="mt-0.5 block truncate font-medium" title="Chloe Martin">Chloe Martin</span>
+          <span class="block truncate text-xs text-slate-600" title="Senior Backend Engineer · LinkedIn">LinkedIn · applied 20/11</span>
+          <span class="mt-1 flex items-center gap-1.5 text-xs text-slate-700"><span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-200 text-[10px] font-semibold text-slate-700" aria-hidden="true">ER</span><span class="truncate">Elena Rossi</span><span class="ml-auto shrink-0">Next step 12/12</span></span>
+          <span class="mt-1.5 block"><span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium bg-amber-50 text-amber-800 border-amber-200">No update 7 days</span></span>
+        </button>
+        <button class="kebab flex h-8 w-8 shrink-0 items-center justify-center rounded text-slate-600 hover:bg-slate-100" data-menu="CAN-1006" aria-haspopup="menu" aria-label="Actions for CAN-1006 Chloe Martin"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="12" cy="19" r="1.6"></circle></svg></button>
+      </div></li><li class="card rounded-md border border-slate-200 bg-white" draggable="true" data-id="CAN-1033">
+      <div class="flex items-start gap-1 p-2.5">
+        <button class="cardbtn min-w-0 flex-1 rounded text-left" data-open="CAN-1033" aria-label="CAN-1033 Jin Ho Kim, fit Fair, stage Applied">
+          <span class="flex items-center gap-2 text-xs"><span class="text-slate-600">CAN-1033</span><span class="font-medium text-slate-700">Fair fit</span></span>
+          <span class="mt-0.5 block truncate font-medium" title="Jin Ho Kim">Jin Ho Kim</span>
+          <span class="block truncate text-xs text-slate-600" title="Senior Backend Engineer · Job board">Job board · applied 04/11</span>
+          <span class="mt-1 flex items-center gap-1.5 text-xs text-slate-700"><span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-200 text-[10px] font-semibold text-slate-700" aria-hidden="true">ER</span><span class="truncate">Elena Rossi</span><span class="ml-auto shrink-0">—</span></span>
+          <span class="mt-1.5 block"><span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium bg-amber-50 text-amber-800 border-amber-200">No update 7 days</span></span>
+        </button>
+        <button class="kebab flex h-8 w-8 shrink-0 items-center justify-center rounded text-slate-600 hover:bg-slate-100" data-menu="CAN-1033" aria-haspopup="menu" aria-label="Actions for CAN-1033 Jin Ho Kim"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="12" cy="19" r="1.6"></circle></svg></button>
+      </div></li><li class="card rounded-md border border-slate-200 bg-white" draggable="true" data-id="CAN-1003">
+      <div class="flex items-start gap-1 p-2.5">
+        <button class="cardbtn min-w-0 flex-1 rounded text-left" data-open="CAN-1003" aria-label="CAN-1003 Yusuf Demir, fit Fair, stage Applied">
+          <span class="flex items-center gap-2 text-xs"><span class="text-slate-600">CAN-1003</span><span class="font-medium text-slate-700">Fair fit</span></span>
+          <span class="mt-0.5 block truncate font-medium" title="Yusuf Demir">Yusuf Demir</span>
+          <span class="block truncate text-xs text-slate-600" title="Senior Backend Engineer · Job board">Job board · applied 26/11</span>
+          <span class="mt-1 flex items-center gap-1.5 text-xs text-slate-700"><span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-200 text-[10px] font-semibold text-slate-700" aria-hidden="true">ER</span><span class="truncate">Elena Rossi</span><span class="ml-auto shrink-0">—</span></span>
+          
+        </button>
+        <button class="kebab flex h-8 w-8 shrink-0 items-center justify-center rounded text-slate-600 hover:bg-slate-100" data-menu="CAN-1003" aria-haspopup="menu" aria-label="Actions for CAN-1003 Yusuf Demir"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="12" cy="19" r="1.6"></circle></svg></button>
+      </div></li>
+        </ol></section><section class="col flex w-[296px] shrink-0 flex-col rounded-md border border-slate-200 bg-slate-50 " data-col="screening" aria-labelledby="h-screening">
+        <h2 id="h-screening" class="sticky top-0 flex items-center gap-2 rounded-t-md bg-slate-50 px-3 py-2 text-sm font-medium">
+          <span>Screening</span>
+          <span class="tabular-nums text-slate-700">6</span>
+          
+          
+        </h2>
+        <ol class="colbody min-h-0 flex-1 space-y-2 overflow-y-auto px-2 pb-2" aria-label="Screening candidates">
+          <li class="card rounded-md border border-slate-200 bg-white" draggable="true" data-id="CAN-1007">
+      <div class="flex items-start gap-1 p-2.5">
+        <button class="cardbtn min-w-0 flex-1 rounded text-left" data-open="CAN-1007" aria-label="CAN-1007 Ibrahim Kamara, fit Strong, stage Screening">
+          <span class="flex items-center gap-2 text-xs"><span class="text-slate-600">CAN-1007</span><span class="font-medium text-green-800">Strong fit</span></span>
+          <span class="mt-0.5 block truncate font-medium" title="Ibrahim Kamara">Ibrahim Kamara</span>
+          <span class="block truncate text-xs text-slate-600" title="Senior Backend Engineer · Careers site">Careers site · applied 18/11</span>
+          <span class="mt-1 flex items-center gap-1.5 text-xs text-slate-700"><span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-200 text-[10px] font-semibold text-slate-700" aria-hidden="true">PN</span><span class="truncate">Priya Nair</span><span class="ml-auto shrink-0">Next step 06/12</span></span>
+          <span class="mt-1.5 block"><span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium bg-red-50 text-red-800 border-red-200">Overdue 3 days</span></span>
+        </button>
+        <button class="kebab flex h-8 w-8 shrink-0 items-center justify-center rounded text-slate-600 hover:bg-slate-100" data-menu="CAN-1007" aria-haspopup="menu" aria-label="Actions for CAN-1007 Ibrahim Kamara"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="12" cy="19" r="1.6"></circle></svg></button>
+      </div></li><li class="card rounded-md border border-slate-200 bg-white" draggable="true" data-id="CAN-1010">
+      <div class="flex items-start gap-1 p-2.5">
+        <button class="cardbtn min-w-0 flex-1 rounded text-left" data-open="CAN-1010" aria-label="CAN-1010 Priyanka Das, fit Strong, stage Screening">
+          <span class="flex items-center gap-2 text-xs"><span class="text-slate-600">CAN-1010</span><span class="font-medium text-green-800">Strong fit</span></span>
+          <span class="mt-0.5 block truncate font-medium" title="Priyanka Das">Priyanka Das</span>
+          <span class="block truncate text-xs text-slate-600" title="Senior Backend Engineer · Agency">Agency · applied 12/11</span>
+          <span class="mt-1 flex items-center gap-1.5 text-xs text-slate-700"><span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-200 text-[10px] font-semibold text-slate-700" aria-hidden="true">PN</span><span class="truncate">Priya Nair</span><span class="ml-auto shrink-0">Next step 06/12</span></span>
+          <span class="mt-1.5 block"><span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium bg-red-50 text-red-800 border-red-200">Overdue 3 days</span></span>
+        </button>
+        <button class="kebab flex h-8 w-8 shrink-0 items-center justify-center rounded text-slate-600 hover:bg-slate-100" data-menu="CAN-1010" aria-haspopup="menu" aria-label="Actions for CAN-1010 Priyanka Das"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="12" cy="19" r="1.6"></circle></svg></button>
+      </div></li><li class="card rounded-md border border-slate-200 bg-white" draggable="true" data-id="CAN-1011">
+      <div class="flex items-start gap-1 p-2.5">
+        <button class="cardbtn min-w-0 flex-1 rounded text-left" data-open="CAN-1011" aria-label="CAN-1011 Andre Costa, fit Good, stage Screening">
+          <span class="flex items-center gap-2 text-xs"><span class="text-slate-600">CAN-1011</span><span class="font-medium text-blue-800">Good fit</span></span>
+          <span class="mt-0.5 block truncate font-medium" title="Andre Costa">Andre Costa</span>
+          <span class="block truncate text-xs text-slate-600" title="Senior Backend Engineer · LinkedIn">LinkedIn · applied 10/11</span>
+          <span class="mt-1 flex items-center gap-1.5 text-xs text-slate-700"><span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-200 text-[10px] font-semibold text-slate-700" aria-hidden="true">MW</span><span class="truncate">Marcus Webb</span><span class="ml-auto shrink-0">Next step 09/12</span></span>
+          <span class="mt-1.5 block"><span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium bg-amber-50 text-amber-800 border-amber-200">No update 5 days</span></span>
+        </button>
+        <button class="kebab flex h-8 w-8 shrink-0 items-center justify-center rounded text-slate-600 hover:bg-slate-100" data-menu="CAN-1011" aria-haspopup="menu" aria-label="Actions for CAN-1011 Andre Costa"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="12" cy="19" r="1.6"></circle></svg></button>
+      </div></li><li class="card rounded-md border border-slate-200 bg-white" draggable="true" data-id="CAN-1008">
+      <div class="flex items-start gap-1 p-2.5">
+        <button class="cardbtn min-w-0 flex-1 rounded text-left" data-open="CAN-1008" aria-label="CAN-1008 Grace Adeyemi, fit Good, stage Screening">
+          <span class="flex items-center gap-2 text-xs"><span class="text-slate-600">CAN-1008</span><span class="font-medium text-blue-800">Good fit</span></span>
+          <span class="mt-0.5 block truncate font-medium" title="Grace Adeyemi">Grace Adeyemi</span>
+          <span class="block truncate text-xs text-slate-600" title="Senior Backend Engineer · Job board">Job board · applied 16/11</span>
+          <span class="mt-1 flex items-center gap-1.5 text-xs text-slate-700"><span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-200 text-[10px] font-semibold text-slate-700" aria-hidden="true">MW</span><span class="truncate">Marcus Webb</span><span class="ml-auto shrink-0">Next step 09/12</span></span>
+          <span class="mt-1.5 block"><span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium bg-amber-50 text-amber-800 border-amber-200">No update 8 days</span></span>
+        </button>
+        <button class="kebab flex h-8 w-8 shrink-0 items-center justify-center rounded text-slate-600 hover:bg-slate-100" data-menu="CAN-1008" aria-haspopup="menu" aria-label="Actions for CAN-1008 Grace Adeyemi"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="12" cy="19" r="1.6"></circle></svg></button>
+      </div></li><li class="card rounded-md border border-slate-200 bg-white" draggable="true" data-id="CAN-1030">
+      <div class="flex items-start gap-1 p-2.5">
+        <button class="cardbtn min-w-0 flex-1 rounded text-left" data-open="CAN-1030" aria-label="CAN-1030 Olga Petrova, fit Fair, stage Screening">
+          <span class="flex items-center gap-2 text-xs"><span class="text-slate-600">CAN-1030</span><span class="font-medium text-slate-700">Fair fit</span></span>
+          <span class="mt-0.5 block truncate font-medium" title="Olga Petrova">Olga Petrova</span>
+          <span class="block truncate text-xs text-slate-600" title="Senior Backend Engineer · Agency">Agency · applied 10/11</span>
+          <span class="mt-1 flex items-center gap-1.5 text-xs text-slate-700"><span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-200 text-[10px] font-semibold text-slate-700" aria-hidden="true">ER</span><span class="truncate">Elena Rossi</span><span class="ml-auto shrink-0">Next step 12/12</span></span>
+          
+        </button>
+        <button class="kebab flex h-8 w-8 shrink-0 items-center justify-center rounded text-slate-600 hover:bg-slate-100" data-menu="CAN-1030" aria-haspopup="menu" aria-label="Actions for CAN-1030 Olga Petrova"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="12" cy="19" r="1.6"></circle></svg></button>
+      </div></li><li class="card rounded-md border border-slate-200 bg-white" draggable="true" data-id="CAN-1009">
+      <div class="flex items-start gap-1 p-2.5">
+        <button class="cardbtn min-w-0 flex-1 rounded text-left" data-open="CAN-1009" aria-label="CAN-1009 Samuel Park, fit Fair, stage Screening">
+          <span class="flex items-center gap-2 text-xs"><span class="text-slate-600">CAN-1009</span><span class="font-medium text-slate-700">Fair fit</span></span>
+          <span class="mt-0.5 block truncate font-medium" title="Samuel Park">Samuel Park</span>
+          <span class="block truncate text-xs text-slate-600" title="Senior Backend Engineer · Referral">Referral · applied 14/11</span>
+          <span class="mt-1 flex items-center gap-1.5 text-xs text-slate-700"><span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-200 text-[10px] font-semibold text-slate-700" aria-hidden="true">ER</span><span class="truncate">Elena Rossi</span><span class="ml-auto shrink-0">Next step 12/12</span></span>
+          
+        </button>
+        <button class="kebab flex h-8 w-8 shrink-0 items-center justify-center rounded text-slate-600 hover:bg-slate-100" data-menu="CAN-1009" aria-haspopup="menu" aria-label="Actions for CAN-1009 Samuel Park"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="12" cy="19" r="1.6"></circle></svg></button>
+      </div></li>
+        </ol></section><section class="col flex w-[296px] shrink-0 flex-col rounded-md border border-slate-200 bg-slate-50 " data-col="interview" aria-labelledby="h-interview">
+        <h2 id="h-interview" class="sticky top-0 flex items-center gap-2 rounded-t-md bg-slate-50 px-3 py-2 text-sm font-medium">
+          <span>Interview</span>
+          <span class="tabular-nums text-slate-700">9 / 6</span>
+          <span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium bg-amber-50 text-amber-800 border-amber-200">Over limit</span>
+          
+        </h2>
+        <ol class="colbody min-h-0 flex-1 space-y-2 overflow-y-auto px-2 pb-2" aria-label="Interview candidates">
+          <li class="card rounded-md border border-slate-200 bg-white" draggable="true" data-id="CAN-1016">
+      <div class="flex items-start gap-1 p-2.5">
+        <button class="cardbtn min-w-0 flex-1 rounded text-left" data-open="CAN-1016" aria-label="CAN-1016 Amélie Garnier, fit Strong, stage Interview">
+          <span class="flex items-center gap-2 text-xs"><span class="text-slate-600">CAN-1016</span><span class="font-medium text-green-800">Strong fit</span></span>
+          <span class="mt-0.5 block truncate font-medium" title="Amélie Garnier">Amélie Garnier</span>
+          <span class="block truncate text-xs text-slate-600" title="Senior Backend Engineer · LinkedIn">LinkedIn · applied 31/10</span>
+          <span class="mt-1 flex items-center gap-1.5 text-xs text-slate-700"><span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-200 text-[10px] font-semibold text-slate-700" aria-hidden="true">PN</span><span class="truncate">Priya Nair</span><span class="ml-auto shrink-0">Next step 06/12</span></span>
+          <span class="mt-1.5 block"><span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium bg-red-50 text-red-800 border-red-200">Overdue 3 days</span></span>
+        </button>
+        <button class="kebab flex h-8 w-8 shrink-0 items-center justify-center rounded text-slate-600 hover:bg-slate-100" data-menu="CAN-1016" aria-haspopup="menu" aria-label="Actions for CAN-1016 Amélie Garnier"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="12" cy="19" r="1.6"></circle></svg></button>
+      </div></li><li class="card rounded-md border border-slate-200 bg-white" draggable="true" data-id="CAN-1034">
+      <div class="flex items-start gap-1 p-2.5">
+        <button class="cardbtn min-w-0 flex-1 rounded text-left" data-open="CAN-1034" aria-label="CAN-1034 Clara Hoffmann, fit Strong, stage Interview">
+          <span class="flex items-center gap-2 text-xs"><span class="text-slate-600">CAN-1034</span><span class="font-medium text-green-800">Strong fit</span></span>
+          <span class="mt-0.5 block truncate font-medium" title="Clara Hoffmann">Clara Hoffmann</span>
+          <span class="block truncate text-xs text-slate-600" title="Senior Backend Engineer · Referral">Referral · applied 02/11</span>
+          <span class="mt-1 flex items-center gap-1.5 text-xs text-slate-700"><span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-200 text-[10px] font-semibold text-slate-700" aria-hidden="true">PN</span><span class="truncate">Priya Nair</span><span class="ml-auto shrink-0">Next step 06/12</span></span>
+          <span class="mt-1.5 block"><span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium bg-red-50 text-red-800 border-red-200">Overdue 3 days</span></span>
+        </button>
+        <button class="kebab flex h-8 w-8 shrink-0 items-center justify-center rounded text-slate-600 hover:bg-slate-100" data-menu="CAN-1034" aria-haspopup="menu" aria-label="Actions for CAN-1034 Clara Hoffmann"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="12" cy="19" r="1.6"></circle></svg></button>
+      </div></li><li class="card rounded-md border border-slate-200 bg-white" draggable="true" data-id="CAN-1013">
+      <div class="flex items-start gap-1 p-2.5">
+        <button class="cardbtn min-w-0 flex-1 rounded text-left" data-open="CAN-1013" aria-label="CAN-1013 Henry Zhao, fit Strong, stage Interview">
+          <span class="flex items-center gap-2 text-xs"><span class="text-slate-600">CAN-1013</span><span class="font-medium text-green-800">Strong fit</span></span>
+          <span class="mt-0.5 block truncate font-medium" title="Henry Zhao">Henry Zhao</span>
+          <span class="block truncate text-xs text-slate-600" title="Senior Backend Engineer · Job board">Job board · applied 06/11</span>
+          <span class="mt-1 flex items-center gap-1.5 text-xs text-slate-700"><span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-200 text-[10px] font-semibold text-slate-700" aria-hidden="true">PN</span><span class="truncate">Priya Nair</span><span class="ml-auto shrink-0">Next step 06/12</span></span>
+          <span class="mt-1.5 block"><span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium bg-red-50 text-red-800 border-red-200">Overdue 3 days</span></span>
+        </button>
+        <button class="kebab flex h-8 w-8 shrink-0 items-center justify-center rounded text-slate-600 hover:bg-slate-100" data-menu="CAN-1013" aria-haspopup="menu" aria-label="Actions for CAN-1013 Henry Zhao"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="12" cy="19" r="1.6"></circle></svg></button>
+      </div></li><li class="card rounded-md border border-slate-200 bg-white" draggable="true" data-id="CAN-1031">
+      <div class="flex items-start gap-1 p-2.5">
+        <button class="cardbtn min-w-0 flex-1 rounded text-left" data-open="CAN-1031" aria-label="CAN-1031 Ravi Shankar, fit Strong, stage Interview">
+          <span class="flex items-center gap-2 text-xs"><span class="text-slate-600">CAN-1031</span><span class="font-medium text-green-800">Strong fit</span></span>
+          <span class="mt-0.5 block truncate font-medium" title="Ravi Shankar">Ravi Shankar</span>
+          <span class="block truncate text-xs text-slate-600" title="Senior Backend Engineer · LinkedIn">LinkedIn · applied 08/11</span>
+          <span class="mt-1 flex items-center gap-1.5 text-xs text-slate-700"><span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-200 text-[10px] font-semibold text-slate-700" aria-hidden="true">PN</span><span class="truncate">Priya Nair</span><span class="ml-auto shrink-0">Next step 06/12</span></span>
+          <span class="mt-1.5 block"><span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium bg-red-50 text-red-800 border-red-200">Overdue 3 days</span></span>
+        </button>
+        <button class="kebab flex h-8 w-8 shrink-0 items-center justify-center rounded text-slate-600 hover:bg-slate-100" data-menu="CAN-1031" aria-haspopup="menu" aria-label="Actions for CAN-1031 Ravi Shankar"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="12" cy="19" r="1.6"></circle></svg></button>
+      </div></li><li class="card rounded-md border border-slate-200 bg-white" draggable="true" data-id="CAN-1014">
+      <div class="flex items-start gap-1 p-2.5">
+        <button class="cardbtn min-w-0 flex-1 rounded text-left" data-open="CAN-1014" aria-label="CAN-1014 Nora Eklund, fit Good, stage Interview">
+          <span class="flex items-center gap-2 text-xs"><span class="text-slate-600">CAN-1014</span><span class="font-medium text-blue-800">Good fit</span></span>
+          <span class="mt-0.5 block truncate font-medium" title="Nora Eklund">Nora Eklund</span>
+          <span class="block truncate text-xs text-slate-600" title="Senior Backend Engineer · Referral">Referral · applied 04/11</span>
+          <span class="mt-1 flex items-center gap-1.5 text-xs text-slate-700"><span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-200 text-[10px] font-semibold text-slate-700" aria-hidden="true">MW</span><span class="truncate">Marcus Webb</span><span class="ml-auto shrink-0">Next step 09/12</span></span>
+          
+        </button>
+        <button class="kebab flex h-8 w-8 shrink-0 items-center justify-center rounded text-slate-600 hover:bg-slate-100" data-menu="CAN-1014" aria-haspopup="menu" aria-label="Actions for CAN-1014 Nora Eklund"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="12" cy="19" r="1.6"></circle></svg></button>
+      </div></li><li class="card rounded-md border border-slate-200 bg-white" draggable="true" data-id="CAN-1017">
+      <div class="flex items-start gap-1 p-2.5">
+        <button class="cardbtn min-w-0 flex-1 rounded text-left" data-open="CAN-1017" aria-label="CAN-1017 Omar Khalil, fit Good, stage Interview">
+          <span class="flex items-center gap-2 text-xs"><span class="text-slate-600">CAN-1017</span><span class="font-medium text-blue-800">Good fit</span></span>
+          <span class="mt-0.5 block truncate font-medium" title="Omar Khalil">Omar Khalil</span>
+          <span class="block truncate text-xs text-slate-600" title="Senior Backend Engineer · Careers site">Careers site · applied 29/10</span>
+          <span class="mt-1 flex items-center gap-1.5 text-xs text-slate-700"><span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-200 text-[10px] font-semibold text-slate-700" aria-hidden="true">MW</span><span class="truncate">Marcus Webb</span><span class="ml-auto shrink-0">Next step 09/12</span></span>
+          <span class="mt-1.5 block"><span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium bg-amber-50 text-amber-800 border-amber-200">No update 8 days</span></span>
+        </button>
+        <button class="kebab flex h-8 w-8 shrink-0 items-center justify-center rounded text-slate-600 hover:bg-slate-100" data-menu="CAN-1017" aria-haspopup="menu" aria-label="Actions for CAN-1017 Omar Khalil"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="12" cy="19" r="1.6"></circle></svg></button>
+      </div></li><li class="card rounded-md border border-slate-200 bg-white" draggable="true" data-id="CAN-1012">
+      <div class="flex items-start gap-1 p-2.5">
+        <button class="cardbtn min-w-0 flex-1 rounded text-left" data-open="CAN-1012" aria-label="CAN-1012 Aisha Rahman, fit Fair, stage Interview">
+          <span class="flex items-center gap-2 text-xs"><span class="text-slate-600">CAN-1012</span><span class="font-medium text-slate-700">Fair fit</span></span>
+          <span class="mt-0.5 block truncate font-medium" title="Aisha Rahman">Aisha Rahman</span>
+          <span class="block truncate text-xs text-slate-600" title="Senior Backend Engineer · Careers site">Careers site · applied 08/11</span>
+          <span class="mt-1 flex items-center gap-1.5 text-xs text-slate-700"><span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-200 text-[10px] font-semibold text-slate-700" aria-hidden="true">ER</span><span class="truncate">Elena Rossi</span><span class="ml-auto shrink-0">Next step 12/12</span></span>
+          
+        </button>
+        <button class="kebab flex h-8 w-8 shrink-0 items-center justify-center rounded text-slate-600 hover:bg-slate-100" data-menu="CAN-1012" aria-haspopup="menu" aria-label="Actions for CAN-1012 Aisha Rahman"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="12" cy="19" r="1.6"></circle></svg></button>
+      </div></li><li class="card rounded-md border border-slate-200 bg-white" draggable="true" data-id="CAN-1015">
+      <div class="flex items-start gap-1 p-2.5">
+        <button class="cardbtn min-w-0 flex-1 rounded text-left" data-open="CAN-1015" aria-label="CAN-1015 Hugo Laurent, fit Fair, stage Interview">
+          <span class="flex items-center gap-2 text-xs"><span class="text-slate-600">CAN-1015</span><span class="font-medium text-slate-700">Fair fit</span></span>
+          <span class="mt-0.5 block truncate font-medium" title="Hugo Laurent">Hugo Laurent</span>
+          <span class="block truncate text-xs text-slate-600" title="Senior Backend Engineer · Agency">Agency · applied 02/11</span>
+          <span class="mt-1 flex items-center gap-1.5 text-xs text-slate-700"><span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-200 text-[10px] font-semibold text-slate-700" aria-hidden="true">ER</span><span class="truncate">Elena Rossi</span><span class="ml-auto shrink-0">Next step 12/12</span></span>
+          <span class="mt-1.5 block"><span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium bg-amber-50 text-amber-800 border-amber-200">No update 7 days</span></span>
+        </button>
+        <button class="kebab flex h-8 w-8 shrink-0 items-center justify-center rounded text-slate-600 hover:bg-slate-100" data-menu="CAN-1015" aria-haspopup="menu" aria-label="Actions for CAN-1015 Hugo Laurent"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="12" cy="19" r="1.6"></circle></svg></button>
+      </div></li><li class="card rounded-md border border-slate-200 bg-white" draggable="true" data-id="CAN-1018">
+      <div class="flex items-start gap-1 p-2.5">
+        <button class="cardbtn min-w-0 flex-1 rounded text-left" data-open="CAN-1018" aria-label="CAN-1018 Liam Fischer, fit Fair, stage Interview">
+          <span class="flex items-center gap-2 text-xs"><span class="text-slate-600">CAN-1018</span><span class="font-medium text-slate-700">Fair fit</span></span>
+          <span class="mt-0.5 block truncate font-medium" title="Liam Fischer">Liam Fischer</span>
+          <span class="block truncate text-xs text-slate-600" title="Senior Backend Engineer · Job board">Job board · applied 27/10</span>
+          <span class="mt-1 flex items-center gap-1.5 text-xs text-slate-700"><span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-200 text-[10px] font-semibold text-slate-700" aria-hidden="true">ER</span><span class="truncate">Elena Rossi</span><span class="ml-auto shrink-0">Next step 12/12</span></span>
+          
+        </button>
+        <button class="kebab flex h-8 w-8 shrink-0 items-center justify-center rounded text-slate-600 hover:bg-slate-100" data-menu="CAN-1018" aria-haspopup="menu" aria-label="Actions for CAN-1018 Liam Fischer"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="12" cy="19" r="1.6"></circle></svg></button>
+      </div></li>
+        </ol></section><section class="col flex w-[296px] shrink-0 flex-col rounded-md border border-slate-200 bg-slate-50 " data-col="assessment" aria-labelledby="h-assessment">
+        <h2 id="h-assessment" class="sticky top-0 flex items-center gap-2 rounded-t-md bg-slate-50 px-3 py-2 text-sm font-medium">
+          <span>Assessment</span>
+          <span class="tabular-nums text-slate-700">3</span>
+          
+          
+        </h2>
+        <ol class="colbody min-h-0 flex-1 space-y-2 overflow-y-auto px-2 pb-2" aria-label="Assessment candidates">
+          <li class="card rounded-md border border-slate-200 bg-white" draggable="true" data-id="CAN-1019">
+      <div class="flex items-start gap-1 p-2.5">
+        <button class="cardbtn min-w-0 flex-1 rounded text-left" data-open="CAN-1019" aria-label="CAN-1019 Nadia Haddad, fit Strong, stage Assessment">
+          <span class="flex items-center gap-2 text-xs"><span class="text-slate-600">CAN-1019</span><span class="font-medium text-green-800">Strong fit</span></span>
+          <span class="mt-0.5 block truncate font-medium" title="Nadia Haddad">Nadia Haddad</span>
+          <span class="block truncate text-xs text-slate-600" title="Senior Backend Engineer · Referral">Referral · applied 25/10</span>
+          <span class="mt-1 flex items-center gap-1.5 text-xs text-slate-700"><span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-200 text-[10px] font-semibold text-slate-700" aria-hidden="true">PN</span><span class="truncate">Priya Nair</span><span class="ml-auto shrink-0">Next step 06/12</span></span>
+          <span class="mt-1.5 block"><span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium bg-red-50 text-red-800 border-red-200">Overdue 3 days</span></span>
+        </button>
+        <button class="kebab flex h-8 w-8 shrink-0 items-center justify-center rounded text-slate-600 hover:bg-slate-100" data-menu="CAN-1019" aria-haspopup="menu" aria-label="Actions for CAN-1019 Nadia Haddad"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="12" cy="19" r="1.6"></circle></svg></button>
+      </div></li><li class="card rounded-md border border-slate-200 bg-white" draggable="true" data-id="CAN-1020">
+      <div class="flex items-start gap-1 p-2.5">
+        <button class="cardbtn min-w-0 flex-1 rounded text-left" data-open="CAN-1020" aria-label="CAN-1020 Isabella Conti, fit Good, stage Assessment">
+          <span class="flex items-center gap-2 text-xs"><span class="text-slate-600">CAN-1020</span><span class="font-medium text-blue-800">Good fit</span></span>
+          <span class="mt-0.5 block truncate font-medium" title="Isabella Conti">Isabella Conti</span>
+          <span class="block truncate text-xs text-slate-600" title="Senior Backend Engineer · Agency">Agency · applied 30/11</span>
+          <span class="mt-1 flex items-center gap-1.5 text-xs text-slate-700"><span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-200 text-[10px] font-semibold text-slate-700" aria-hidden="true">MW</span><span class="truncate">Marcus Webb</span><span class="ml-auto shrink-0">Next step 09/12</span></span>
+          <span class="mt-1.5 block"><span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium bg-amber-50 text-amber-800 border-amber-200">No update 5 days</span></span>
+        </button>
+        <button class="kebab flex h-8 w-8 shrink-0 items-center justify-center rounded text-slate-600 hover:bg-slate-100" data-menu="CAN-1020" aria-haspopup="menu" aria-label="Actions for CAN-1020 Isabella Conti"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="12" cy="19" r="1.6"></circle></svg></button>
+      </div></li><li class="card rounded-md border border-slate-200 bg-white" draggable="true" data-id="CAN-1021">
+      <div class="flex items-start gap-1 p-2.5">
+        <button class="cardbtn min-w-0 flex-1 rounded text-left" data-open="CAN-1021" aria-label="CAN-1021 Tomás Silva, fit Fair, stage Assessment">
+          <span class="flex items-center gap-2 text-xs"><span class="text-slate-600">CAN-1021</span><span class="font-medium text-slate-700">Fair fit</span></span>
+          <span class="mt-0.5 block truncate font-medium" title="Tomás Silva">Tomás Silva</span>
+          <span class="block truncate text-xs text-slate-600" title="Senior Backend Engineer · LinkedIn">LinkedIn · applied 28/11</span>
+          <span class="mt-1 flex items-center gap-1.5 text-xs text-slate-700"><span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-200 text-[10px] font-semibold text-slate-700" aria-hidden="true">ER</span><span class="truncate">Elena Rossi</span><span class="ml-auto shrink-0">Next step 12/12</span></span>
+          
+        </button>
+        <button class="kebab flex h-8 w-8 shrink-0 items-center justify-center rounded text-slate-600 hover:bg-slate-100" data-menu="CAN-1021" aria-haspopup="menu" aria-label="Actions for CAN-1021 Tomás Silva"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="12" cy="19" r="1.6"></circle></svg></button>
+      </div></li>
+        </ol></section><section class="col flex w-[296px] shrink-0 flex-col rounded-md border border-slate-200 bg-slate-50 " data-col="offer" aria-labelledby="h-offer">
+        <h2 id="h-offer" class="sticky top-0 flex items-center gap-2 rounded-t-md bg-slate-50 px-3 py-2 text-sm font-medium">
+          <span>Offer</span>
+          <span class="tabular-nums text-slate-700">2 / 3</span>
+          
+          
+        </h2>
+        <ol class="colbody min-h-0 flex-1 space-y-2 overflow-y-auto px-2 pb-2" aria-label="Offer candidates">
+          <li class="card rounded-md border border-slate-200 bg-white" draggable="true" data-id="CAN-1022">
+      <div class="flex items-start gap-1 p-2.5">
+        <button class="cardbtn min-w-0 flex-1 rounded text-left" data-open="CAN-1022" aria-label="CAN-1022 Fatima Zahra, fit Strong, stage Offer">
+          <span class="flex items-center gap-2 text-xs"><span class="text-slate-600">CAN-1022</span><span class="font-medium text-green-800">Strong fit</span></span>
+          <span class="mt-0.5 block truncate font-medium" title="Fatima Zahra">Fatima Zahra</span>
+          <span class="block truncate text-xs text-slate-600" title="Senior Backend Engineer · Careers site">Careers site · applied 26/11</span>
+          <span class="mt-1 flex items-center gap-1.5 text-xs text-slate-700"><span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-200 text-[10px] font-semibold text-slate-700" aria-hidden="true">PN</span><span class="truncate">Priya Nair</span><span class="ml-auto shrink-0">Next step 06/12</span></span>
+          <span class="mt-1.5 block"><span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium bg-red-50 text-red-800 border-red-200">Overdue 3 days</span></span>
+        </button>
+        <button class="kebab flex h-8 w-8 shrink-0 items-center justify-center rounded text-slate-600 hover:bg-slate-100" data-menu="CAN-1022" aria-haspopup="menu" aria-label="Actions for CAN-1022 Fatima Zahra"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="12" cy="19" r="1.6"></circle></svg></button>
+      </div></li><li class="card rounded-md border border-slate-200 bg-white" draggable="true" data-id="CAN-1023">
+      <div class="flex items-start gap-1 p-2.5">
+        <button class="cardbtn min-w-0 flex-1 rounded text-left" data-open="CAN-1023" aria-label="CAN-1023 Rahul Mehta, fit Good, stage Offer">
+          <span class="flex items-center gap-2 text-xs"><span class="text-slate-600">CAN-1023</span><span class="font-medium text-blue-800">Good fit</span></span>
+          <span class="mt-0.5 block truncate font-medium" title="Rahul Mehta">Rahul Mehta</span>
+          <span class="block truncate text-xs text-slate-600" title="Senior Backend Engineer · Job board">Job board · applied 24/11</span>
+          <span class="mt-1 flex items-center gap-1.5 text-xs text-slate-700"><span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-200 text-[10px] font-semibold text-slate-700" aria-hidden="true">MW</span><span class="truncate">Marcus Webb</span><span class="ml-auto shrink-0">Next step 09/12</span></span>
+          
+        </button>
+        <button class="kebab flex h-8 w-8 shrink-0 items-center justify-center rounded text-slate-600 hover:bg-slate-100" data-menu="CAN-1023" aria-haspopup="menu" aria-label="Actions for CAN-1023 Rahul Mehta"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="12" cy="19" r="1.6"></circle></svg></button>
+      </div></li>
+        </ol></section><section class="col flex w-[296px] shrink-0 flex-col rounded-md border border-slate-200 bg-slate-50 " data-col="hired" aria-labelledby="h-hired">
+        <h2 id="h-hired" class="sticky top-0 flex items-center gap-2 rounded-t-md bg-slate-50 px-3 py-2 text-sm font-medium">
+          <span>Hired</span>
+          <span class="tabular-nums text-slate-700">1 / 2</span>
+          
+          <button class="ml-auto rounded px-1.5 text-xs font-normal text-blue-700 hover:underline" data-collapse="hired" aria-expanded="true">Hide</button>
+        </h2>
+        <ol class="colbody min-h-0 flex-1 space-y-2 overflow-y-auto px-2 pb-2" aria-label="Hired candidates">
+          <li class="card rounded-md border border-slate-200 bg-white" draggable="true" data-id="CAN-1024">
+      <div class="flex items-start gap-1 p-2.5">
+        <button class="cardbtn min-w-0 flex-1 rounded text-left" data-open="CAN-1024" aria-label="CAN-1024 Elise Moreau, fit Fair, stage Hired">
+          <span class="flex items-center gap-2 text-xs"><span class="text-slate-600">CAN-1024</span><span class="font-medium text-slate-700">Fair fit</span></span>
+          <span class="mt-0.5 block truncate font-medium" title="Elise Moreau">Elise Moreau</span>
+          <span class="block truncate text-xs text-slate-600" title="Senior Backend Engineer · Referral">Referral · applied 22/11</span>
+          <span class="mt-1 flex items-center gap-1.5 text-xs text-slate-700"><span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-200 text-[10px] font-semibold text-slate-700" aria-hidden="true">ER</span><span class="truncate">Elena Rossi</span><span class="ml-auto shrink-0">—</span></span>
+          
+        </button>
+        <button class="kebab flex h-8 w-8 shrink-0 items-center justify-center rounded text-slate-600 hover:bg-slate-100" data-menu="CAN-1024" aria-haspopup="menu" aria-label="Actions for CAN-1024 Elise Moreau"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="12" cy="19" r="1.6"></circle></svg></button>
+      </div></li>
+        </ol></section><section class="col flex w-[296px] shrink-0 flex-col rounded-md border border-slate-200 bg-slate-50 collapsed" data-col="rejected" aria-labelledby="h-rejected">
+        <h2 id="h-rejected" class="sticky top-0 flex items-center gap-2 rounded-t-md bg-slate-50 px-3 py-2 text-sm font-medium">
+          <span>Rejected</span>
+          <span class="tabular-nums text-slate-700">5</span>
+          
+          <button class="ml-auto rounded px-1.5 text-xs font-normal text-blue-700 hover:underline" data-collapse="rejected" aria-expanded="false">Show</button>
+        </h2>
+        <ol class="colbody min-h-0 flex-1 space-y-2 overflow-y-auto px-2 pb-2" aria-label="Rejected candidates">
+          <li class="card rounded-md border border-slate-200 bg-white" draggable="true" data-id="CAN-1025">
+      <div class="flex items-start gap-1 p-2.5">
+        <button class="cardbtn min-w-0 flex-1 rounded text-left" data-open="CAN-1025" aria-label="CAN-1025 Mateo Rojas, fit Strong, stage Rejected">
+          <span class="flex items-center gap-2 text-xs"><span class="text-slate-600">CAN-1025</span><span class="font-medium text-green-800">Strong fit</span></span>
+          <span class="mt-0.5 block truncate font-medium" title="Mateo Rojas">Mateo Rojas</span>
+          <span class="block truncate text-xs text-slate-600" title="Senior Backend Engineer · Agency">Agency · applied 20/11</span>
+          <span class="mt-1 flex items-center gap-1.5 text-xs text-slate-700"><span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-200 text-[10px] font-semibold text-slate-700" aria-hidden="true">PN</span><span class="truncate">Priya Nair</span><span class="ml-auto shrink-0">—</span></span>
+          
+        </button>
+        <button class="kebab flex h-8 w-8 shrink-0 items-center justify-center rounded text-slate-600 hover:bg-slate-100" data-menu="CAN-1025" aria-haspopup="menu" aria-label="Actions for CAN-1025 Mateo Rojas"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="12" cy="19" r="1.6"></circle></svg></button>
+      </div></li><li class="card rounded-md border border-slate-200 bg-white" draggable="true" data-id="CAN-1028">
+      <div class="flex items-start gap-1 p-2.5">
+        <button class="cardbtn min-w-0 flex-1 rounded text-left" data-open="CAN-1028" aria-label="CAN-1028 Mina Kovacs, fit Strong, stage Rejected">
+          <span class="flex items-center gap-2 text-xs"><span class="text-slate-600">CAN-1028</span><span class="font-medium text-green-800">Strong fit</span></span>
+          <span class="mt-0.5 block truncate font-medium" title="Mina Kovacs">Mina Kovacs</span>
+          <span class="block truncate text-xs text-slate-600" title="Senior Backend Engineer · Job board">Job board · applied 14/11</span>
+          <span class="mt-1 flex items-center gap-1.5 text-xs text-slate-700"><span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-200 text-[10px] font-semibold text-slate-700" aria-hidden="true">PN</span><span class="truncate">Priya Nair</span><span class="ml-auto shrink-0">—</span></span>
+          
+        </button>
+        <button class="kebab flex h-8 w-8 shrink-0 items-center justify-center rounded text-slate-600 hover:bg-slate-100" data-menu="CAN-1028" aria-haspopup="menu" aria-label="Actions for CAN-1028 Mina Kovacs"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="12" cy="19" r="1.6"></circle></svg></button>
+      </div></li><li class="card rounded-md border border-slate-200 bg-white" draggable="true" data-id="CAN-1026">
+      <div class="flex items-start gap-1 p-2.5">
+        <button class="cardbtn min-w-0 flex-1 rounded text-left" data-open="CAN-1026" aria-label="CAN-1026 Leila Karimi, fit Good, stage Rejected">
+          <span class="flex items-center gap-2 text-xs"><span class="text-slate-600">CAN-1026</span><span class="font-medium text-blue-800">Good fit</span></span>
+          <span class="mt-0.5 block truncate font-medium" title="Leila Karimi">Leila Karimi</span>
+          <span class="block truncate text-xs text-slate-600" title="Senior Backend Engineer · LinkedIn">LinkedIn · applied 18/11</span>
+          <span class="mt-1 flex items-center gap-1.5 text-xs text-slate-700"><span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-200 text-[10px] font-semibold text-slate-700" aria-hidden="true">MW</span><span class="truncate">Marcus Webb</span><span class="ml-auto shrink-0">—</span></span>
+          
+        </button>
+        <button class="kebab flex h-8 w-8 shrink-0 items-center justify-center rounded text-slate-600 hover:bg-slate-100" data-menu="CAN-1026" aria-haspopup="menu" aria-label="Actions for CAN-1026 Leila Karimi"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="12" cy="19" r="1.6"></circle></svg></button>
+      </div></li><li class="card rounded-md border border-slate-200 bg-white" draggable="true" data-id="CAN-1032">
+      <div class="flex items-start gap-1 p-2.5">
+        <button class="cardbtn min-w-0 flex-1 rounded text-left" data-open="CAN-1032" aria-label="CAN-1032 Lina Sato, fit Good, stage Rejected">
+          <span class="flex items-center gap-2 text-xs"><span class="text-slate-600">CAN-1032</span><span class="font-medium text-blue-800">Good fit</span></span>
+          <span class="mt-0.5 block truncate font-medium" title="Lina Sato">Lina Sato</span>
+          <span class="block truncate text-xs text-slate-600" title="Senior Backend Engineer · Careers site">Careers site · applied 06/11</span>
+          <span class="mt-1 flex items-center gap-1.5 text-xs text-slate-700"><span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-200 text-[10px] font-semibold text-slate-700" aria-hidden="true">MW</span><span class="truncate">Marcus Webb</span><span class="ml-auto shrink-0">—</span></span>
+          
+        </button>
+        <button class="kebab flex h-8 w-8 shrink-0 items-center justify-center rounded text-slate-600 hover:bg-slate-100" data-menu="CAN-1032" aria-haspopup="menu" aria-label="Actions for CAN-1032 Lina Sato"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="12" cy="19" r="1.6"></circle></svg></button>
+      </div></li><li class="card rounded-md border border-slate-200 bg-white" draggable="true" data-id="CAN-1027">
+      <div class="flex items-start gap-1 p-2.5">
+        <button class="cardbtn min-w-0 flex-1 rounded text-left" data-open="CAN-1027" aria-label="CAN-1027 Viktor Horvat, fit Fair, stage Rejected">
+          <span class="flex items-center gap-2 text-xs"><span class="text-slate-600">CAN-1027</span><span class="font-medium text-slate-700">Fair fit</span></span>
+          <span class="mt-0.5 block truncate font-medium" title="Viktor Horvat">Viktor Horvat</span>
+          <span class="block truncate text-xs text-slate-600" title="Senior Backend Engineer · Careers site">Careers site · applied 16/11</span>
+          <span class="mt-1 flex items-center gap-1.5 text-xs text-slate-700"><span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-200 text-[10px] font-semibold text-slate-700" aria-hidden="true">ER</span><span class="truncate">Elena Rossi</span><span class="ml-auto shrink-0">—</span></span>
+          
+        </button>
+        <button class="kebab flex h-8 w-8 shrink-0 items-center justify-center rounded text-slate-600 hover:bg-slate-100" data-menu="CAN-1027" aria-haspopup="menu" aria-label="Actions for CAN-1027 Viktor Horvat"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="12" cy="19" r="1.6"></circle></svg></button>
+      </div></li>
+        </ol></section></div></main>
+  </div>
+</div>
+
+<!-- Side panel -->
+<aside id="panel" role="dialog" aria-modal="false" aria-labelledby="panelTitle" class="fixed inset-y-0 right-0 z-30 flex w-full max-w-[520px] flex-col border-l border-slate-200 bg-white shadow-xl" hidden=""></aside>
+
+<!-- Dialog -->
+<div id="dlgWrap" class="fixed inset-0 z-40 flex items-center justify-center bg-slate-900/40 p-4" hidden="">
+  <div id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgTitle" class="w-full max-w-md rounded-lg border border-slate-200 bg-white p-5 shadow-xl"></div>
+</div>
+
+<!-- Menu -->
+<div id="menu" role="menu" class="fixed z-50 w-52 rounded-md border border-slate-200 bg-white py-1 shadow-lg" hidden=""></div>
+
+<!-- Toasts and live region -->
+<div id="toasts" class="fixed bottom-4 left-1/2 z-50 flex -translate-x-1/2 flex-col gap-2"></div>
+<div id="live" class="sr-only" role="status" aria-live="polite"></div>
+
+
+
+
+</body></html>

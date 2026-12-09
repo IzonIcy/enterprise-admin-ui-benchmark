@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recruitment Pipeline</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+  .col-body{min-height:120px}
+  .card.dragging{opacity:.4}
+  .col.over .col-body{background:#eef2ff;outline:2px dashed #818cf8;outline-offset:-4px}
+  ::-webkit-scrollbar{height:10px;width:8px}::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:8px}
+</style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen">
+<header class="bg-white border-b border-slate-200">
+  <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center gap-4 justify-between">
+    <div>
+      <p class="text-xs uppercase tracking-wide text-slate-500">Talent Acquisition · Recruitment Pipeline</p>
+      <div class="flex items-center gap-3 flex-wrap">
+        <select id="job" class="text-xl font-semibold bg-transparent border-0 -ml-1 pr-8 focus:ring-0 cursor-pointer"></select>
+        <span id="jobMeta" class="text-sm text-slate-500"></span>
+      </div>
+    </div>
+    <div id="stats" class="flex gap-6 text-sm"></div>
+  </div>
+  <div class="max-w-[1600px] mx-auto px-4 sm:px-6 pb-4 flex flex-wrap gap-3 items-center">
+    <input id="q" type="search" placeholder="Search name, skill, email, source…" class="w-full sm:w-72 rounded-md border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+    <select id="fSource" class="rounded-md border border-slate-300 px-3 py-2 text-sm bg-white"></select>
+    <select id="fRating" class="rounded-md border border-slate-300 px-3 py-2 text-sm bg-white">
+      <option value="0">Any rating</option><option value="4">4★ and up</option><option value="3">3★ and up</option>
+    </select>
+    <select id="fOwner" class="rounded-md border border-slate-300 px-3 py-2 text-sm bg-white"></select>
+    <select id="fSort" class="rounded-md border border-slate-300 px-3 py-2 text-sm bg-white">
+      <option value="recent">Newest first</option><option value="rating">Highest rated</option><option value="name">Name A–Z</option>
+    </select>
+    <button id="reset" class="text-sm text-indigo-600 hover:underline">Clear filters</button>
+    <span id="count" class="ml-auto text-sm text-slate-500"></span>
+  </div>
+</header>
+
+<main class="max-w-[1600px] mx-auto px-4 sm:px-6 py-5">
+  <div id="board" class="flex gap-4 overflow-x-auto pb-4"></div>
+</main>
+
+<!-- Drawer -->
+<div id="overlay" class="fixed inset-0 bg-slate-900/40 hidden z-40"></div>
+<aside id="drawer" class="fixed right-0 top-0 h-full w-full sm:w-[420px] bg-white shadow-xl z-50 translate-x-full transition-transform overflow-y-auto"></aside>
+
+<script>
+const STAGES=[
+ {id:'applied',name:'Applied',color:'slate'},
+ {id:'screen',name:'Phone Screen',color:'sky'},
+ {id:'interview',name:'Interview',color:'indigo'},
+ {id:'assess',name:'Assessment',color:'amber'},
+ {id:'offer',name:'Offer',color:'violet'},
+ {id:'hired',name:'Hired',color:'emerald'}
+];
+const COLORS={slate:'bg-slate-400',sky:'bg-sky-500',indigo:'bg-indigo-500',amber:'bg-amber-500',violet:'bg-violet-500',emerald:'bg-emerald-500'};
+const JOBS=[
+ {id:'j1',title:'Senior Frontend Engineer',dept:'Engineering',loc:'Remote (EU)',owner:'Priya Nair'},
+ {id:'j2',title:'Product Designer',dept:'Design',loc:'Berlin, DE',owner:'Marcus Lee'},
+ {id:'j3',title:'Account Executive',dept:'Sales',loc:'London, UK',owner:'Dana Whitfield'}
+];
+const SOURCES=['LinkedIn','Referral','Careers Page','Indeed','Agency'];
+const P=(id,job,name,role,stage,rating,source,days,skills,exp,owner,note,loc)=>({id,job,name,role,stage,rating,source,days,skills,exp,owner,note,loc,email:name.toLowerCase().replace(/[^a-z ]/g,'').replace(' ','.')+'@mail.com'});
+let cands=[
+ P(1,'j1','Elena Vasquez','Frontend Lead @ Stripe','interview',5,'Referral',3,['React','TypeScript','GraphQL'],9,'Priya Nair','Strong systems thinking; referred by J. Okafor.','Madrid, ES'),
+ P(2,'j1','Tom Becker','Senior Engineer @ Zalando','screen',4,'LinkedIn',2,['Vue','TypeScript','Testing'],7,'Priya Nair','Available in 6 weeks.','Berlin, DE'),
+ P(3,'j1','Aiko Tanaka','UI Engineer @ Mercari','applied',3,'Careers Page',1,['React','CSS','Storybook'],5,'Sam Ortiz','Portfolio review pending.','Lisbon, PT'),
+ P(4,'j1','Jonas Lindqvist','Staff Engineer @ Spotify','offer',5,'Agency',14,['React','Node','Performance'],11,'Priya Nair','Offer sent; negotiating equity.','Stockholm, SE'),
+ P(5,'j1','Maya Patel','Frontend Dev @ Monzo','assess',4,'LinkedIn',8,['React','TypeScript','A11y'],6,'Sam Ortiz','Take-home due Friday.','London, UK'),
+ P(6,'j1','Lucas Moreau','Web Developer @ Criteo','applied',2,'Indeed',1,['jQuery','React'],4,'Sam Ortiz','Limited TS experience.','Paris, FR'),
+ P(7,'j1','Hannah Fischer','Senior FE @ SAP','hired',5,'Referral',30,['Angular','React','TypeScript'],8,'Priya Nair','Starts 6 Jan.','Munich, DE'),
+ P(8,'j1','Oleg Kovalenko','Frontend Engineer @ Grammarly','interview',4,'LinkedIn',6,['React','WebGL','TypeScript'],6,'Priya Nair','Panel scheduled Thursday.','Kraków, PL'),
+ P(9,'j1','Sofia Rossi','Frontend Dev @ Satispay','screen',3,'Careers Page',4,['React','Redux'],4,'Sam Ortiz','Salary expectations high.','Milan, IT'),
+ P(10,'j1','Daniel Kim','Senior Eng @ Booking','assess',5,'Agency',9,['React','TypeScript','Node'],10,'Priya Nair','Excellent pairing session.','Amsterdam, NL'),
+ P(11,'j2','Chloe Martin','Product Designer @ Figma','interview',5,'Referral',5,['Figma','Prototyping','Research'],7,'Marcus Lee','Great case study.','Berlin, DE'),
+ P(12,'j2','Ravi Shah','UX Designer @ N26','screen',4,'LinkedIn',2,['Figma','Design Systems'],5,'Marcus Lee','','Berlin, DE'),
+ P(13,'j2','Ines Duarte','Visual Designer @ Farfetch','applied',3,'Careers Page',1,['Illustration','Branding'],4,'Marcus Lee','','Porto, PT'),
+ P(14,'j2','Peter Nowak','Lead Designer @ Allegro','offer',4,'Agency',12,['Design Systems','Leadership'],9,'Marcus Lee','Verbal yes pending.','Warsaw, PL'),
+ P(15,'j2','Emma Johansson','UX Researcher @ Klarna','assess',4,'Indeed',7,['Research','Figma'],6,'Marcus Lee','Portfolio exercise in review.','Stockholm, SE'),
+ P(16,'j3','Ben Hartley','AE @ Salesforce','interview',4,'LinkedIn',4,['SaaS','Negotiation','Enterprise'],6,'Dana Whitfield','Exceeded quota 3 yrs.','London, UK'),
+ P(17,'j3','Nadia Rahman','SDR @ HubSpot','applied',3,'Indeed',2,['Outbound','CRM'],3,'Dana Whitfield','','Manchester, UK'),
+ P(18,'j3','Carlos Mendes','AE @ Oracle','hired',5,'Referral',25,['Enterprise','MEDDIC'],8,'Dana Whitfield','Joined 1 Dec.','London, UK'),
+ P(19,'j3','Grace O’Neil','BDM @ Workday','screen',3,'Careers Page',3,['SaaS','Pipeline'],5,'Dana Whitfield','','Dublin, IE')
+];
+const st={job:'j1',q:'',source:'',rating:0,owner:'',sort:'recent'};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const initials=n=>n.split(' ').map(w=>w[0]).slice(0,2).join('');
+const stars=r=>'★'.repeat(r)+'<span class="text-slate-300">'+'★'.repeat(5-r)+'</span>';
+
+$('#job').innerHTML=JOBS.map(j=>`<option value="${j.id}">${j.title}</option>`).join('');
+$('#fSource').innerHTML='<option value="">All sources</option>'+SOURCES.map(s=>`<option>${s}</option>`).join('');
+function fillOwners(){
+  const o=[...new Set(cands.filter(c=>c.job===st.job).map(c=>c.owner))];
+  $('#fOwner').innerHTML='<option value="">All recruiters</option>'+o.map(x=>`<option>${x}</option>`).join('');
+  $('#fOwner').value=st.owner;
+}
+function filtered(){
+  const q=st.q.toLowerCase();
+  let l=cands.filter(c=>c.job===st.job&&(!st.source||c.source===st.source)&&c.rating>=st.rating&&(!st.owner||c.owner===st.owner)&&
+    (!q||[c.name,c.email,c.role,c.source,c.loc,...c.skills].join(' ').toLowerCase().includes(q)));
+  l.sort((a,b)=>st.sort==='rating'?b.rating-a.rating:st.sort==='name'?a.name.localeCompare(b.name):a.days-b.days);
+  return l;
+}
+function render(){
+  const job=JOBS.find(j=>j.id===st.job);
+  $('#jobMeta').textContent=`${job.dept} · ${job.loc} · Hiring manager: ${job.owner}`;
+  const all=cands.filter(c=>c.job===st.job), list=filtered();
+  const hired=all.filter(c=>c.stage==='hired').length, active=all.filter(c=>c.stage!=='hired').length;
+  const conv=all.length?Math.round(hired/all.length*100):0;
+  $('#stats').innerHTML=[['Total',all.length],['Active',active],['Hired',hired],['Conversion',conv+'%']]
+    .map(([k,v])=>`<div><div class="text-xs text-slate-500">${k}</div><div class="text-lg font-semibold">${v}</div></div>`).join('');
+  $('#count').textContent=`Showing ${list.length} of ${all.length} candidates`;
+  $('#board').innerHTML=STAGES.map(s=>{
+    const items=list.filter(c=>c.stage===s.id);
+    return `<section class="col w-72 shrink-0 bg-slate-200/60 rounded-lg flex flex-col" data-stage="${s.id}">
+      <div class="px-3 py-2.5 flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full ${COLORS[s.color]}"></span>
+        <h2 class="text-sm font-semibold">${s.name}</h2><span class="ml-auto text-xs bg-white rounded-full px-2 py-0.5 text-slate-600">${items.length}</span></div>
+      <div class="col-body px-2 pb-2 space-y-2 rounded-b-lg flex-1">
+      ${items.map(card).join('')||'<p class="text-xs text-slate-400 text-center py-6">No candidates</p>'}</div></section>`;
+  }).join('');
+}
+function card(c){
+  const age=c.days<=1?'today':c.days+'d in stage';
+  return `<article class="card bg-white rounded-md border border-slate-200 p-3 shadow-sm hover:shadow cursor-pointer" draggable="true" data-id="${c.id}">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-700 text-xs font-semibold flex items-center justify-center">${initials(c.name)}</div>
+      <div class="min-w-0"><div class="text-sm font-medium truncate">${esc(c.name)}</div><div class="text-xs text-slate-500 truncate">${esc(c.role)}</div></div></div>
+    <div class="flex flex-wrap gap-1 mt-2">${c.skills.slice(0,3).map(s=>`<span class="text-[11px] bg-slate-100 text-slate-600 rounded px-1.5 py-0.5">${esc(s)}</span>`).join('')}</div>
+    <div class="flex items-center justify-between mt-2 text-xs text-slate-500"><span class="text-amber-500 tracking-tight">${stars(c.rating)}</span><span>${c.source} · ${age}</span></div>
+  </article>`;
+}
+function move(id,stage){const c=cands.find(x=>x.id==id);if(c&&c.stage!==stage){c.stage=stage;c.days=0;render();}}
+function openDrawer(id){
+  const c=cands.find(x=>x.id==id);
+  $('#drawer').innerHTML=`<div class="p-5">
+    <div class="flex justify-between items-start"><div class="flex gap-3 items-center">
+      <div class="w-12 h-12 rounded-full bg-indigo-100 text-indigo-700 font-semibold flex items-center justify-center">${initials(c.name)}</div>
+      <div><h3 class="font-semibold text-lg">${esc(c.name)}</h3><p class="text-sm text-slate-500">${esc(c.role)}</p></div></div>
+      <button id="close" class="text-slate-400 hover:text-slate-700 text-2xl leading-none" aria-label="Close">×</button></div>
+    <dl class="mt-5 grid grid-cols-2 gap-4 text-sm">
+      <div><dt class="text-xs text-slate-500">Email</dt><dd>${esc(c.email)}</dd></div>
+      <div><dt class="text-xs text-slate-500">Location</dt><dd>${esc(c.loc)}</dd></div>
+      <div><dt class="text-xs text-slate-500">Experience</dt><dd>${c.exp} years</dd></div>
+      <div><dt class="text-xs text-slate-500">Source</dt><dd>${c.source}</dd></div>
+      <div><dt class="text-xs text-slate-500">Recruiter</dt><dd>${esc(c.owner)}</dd></div>
+      <div><dt class="text-xs text-slate-500">Rating</dt><dd class="text-amber-500">${stars(c.rating)}</dd></div></dl>
+    <div class="mt-5"><div class="text-xs text-slate-500 mb-1">Skills</div><div class="flex flex-wrap gap-1.5">${c.skills.map(s=>`<span class="text-xs bg-slate-100 rounded px-2 py-1">${esc(s)}</span>`).join('')}</div></div>
+    <div class="mt-5"><div class="text-xs text-slate-500 mb-1">Notes</div><p class="text-sm bg-slate-50 border border-slate-200 rounded p-3">${esc(c.note)||'No notes yet.'}</p></div>
+    <div class="mt-5"><label class="text-xs text-slate-500">Move to stage</label>
+      <select id="mv" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm">${STAGES.map(s=>`<option value="${s.id}" ${s.id===c.stage?'selected':''}>${s.name}</option>`).join('')}</select></div>
+  </div>`;
+  $('#drawer').classList.remove('translate-x-full');$('#overlay').classList.remove('hidden');
+  $('#close').onclick=closeDrawer;
+  $('#mv').onchange=e=>{move(id,e.target.value);closeDrawer();};
+}
+function closeDrawer(){$('#drawer').classList.add('translate-x-full');$('#overlay').classList.add('hidden');}
+$('#overlay').onclick=closeDrawer;
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer();});
+
+const board=$('#board');
+board.addEventListener('click',e=>{const a=e.target.closest('.card');if(a)openDrawer(a.dataset.id);});
+board.addEventListener('dragstart',e=>{const a=e.target.closest('.card');if(!a)return;e.dataTransfer.setData('text/plain',a.dataset.id);a.classList.add('dragging');});
+board.addEventListener('dragend',e=>{e.target.classList?.remove('dragging');document.querySelectorAll('.col.over').forEach(c=>c.classList.remove('over'));});
+board.addEventListener('dragover',e=>{const c=e.target.closest('.col');if(c){e.preventDefault();document.querySelectorAll('.col.over').forEach(x=>x!==c&&x.classList.remove('over'));c.classList.add('over');}});
+board.addEventListener('drop',e=>{const c=e.target.closest('.col');if(c){e.preventDefault();move(e.dataTransfer.getData('text/plain'),c.dataset.stage);}});
+
+$('#job').onchange=e=>{st.job=e.target.value;st.owner='';fillOwners();render();};
+$('#q').oninput=e=>{st.q=e.target.value;render();};
+$('#fSource').onchange=e=>{st.source=e.target.value;render();};
+$('#fRating').onchange=e=>{st.rating=+e.target.value;render();};
+$('#fOwner').onchange=e=>{st.owner=e.target.value;render();};
+$('#fSort').onchange=e=>{st.sort=e.target.value;render();};
+$('#reset').onclick=()=>{Object.assign(st,{q:'',source:'',rating:0,owner:'',sort:'recent'});$('#q').value='';$('#fSource').value='';$('#fRating').value='0';$('#fSort').value='recent';fillOwners();render();};
+fillOwners();render();
+</script>
+</body>
+</html>

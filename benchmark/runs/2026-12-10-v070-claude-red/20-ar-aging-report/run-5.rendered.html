@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accounts Receivable Aging Report</title>
+
+<style>
+  .num{font-variant-numeric:tabular-nums;text-align:right}
+  th.sortable{cursor:pointer;user-select:none}
+  th.sortable:hover{color:#0f172a}
+  .seg{transition:width .3s}
+</style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.mx-auto{margin-left:auto;margin-right:auto}.mb-2{margin-bottom:0.5rem}.mb-4{margin-bottom:1rem}.mb-5{margin-bottom:1.25rem}.mt-1{margin-top:0.25rem}.mt-3{margin-top:0.75rem}.ml-4{margin-left:1rem}.block{display:block}.inline-block{display:inline-block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.h-5{height:1.25rem}.h-3{height:0.75rem}.w-full{width:100%}.w-3{width:0.75rem}.w-4{width:1rem}.min-w-\[960px\]{min-width:960px}.max-w-7xl{max-width:80rem}.shrink-0{flex-shrink:0}.cursor-pointer{cursor:pointer}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-end{align-items:flex-end}.items-center{align-items:center}.justify-between{justify-content:space-between}.gap-2{gap:0.5rem}.gap-3{gap:0.75rem}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.rounded{border-radius:0.25rem}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.rounded-sm{border-radius:0.125rem}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-t-2{border-top-width:2px}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240 / var(--tw-border-opacity, 1))}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225 / var(--tw-border-opacity, 1))}.border-slate-100{--tw-border-opacity:1;border-color:rgb(241 245 249 / var(--tw-border-opacity, 1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-orange-50{--tw-bg-opacity:1;background-color:rgb(255 247 237 / var(--tw-bg-opacity, 1))}.bg-red-50{--tw-bg-opacity:1;background-color:rgb(254 242 242 / var(--tw-bg-opacity, 1))}.p-4{padding:1rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-4{padding-left:1rem;padding-right:1rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.pb-3{padding-bottom:0.75rem}.\!text-left{text-align:left !important}.text-left{text-align:left}.text-right{text-align:right}.text-2xl{font-size:1.5rem;line-height:2rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-medium{font-weight:500}.font-semibold{font-weight:600}.font-normal{font-weight:400}.uppercase{text-transform:uppercase}.tracking-wider{letter-spacing:0.05em}.text-blue-700{--tw-text-opacity:1;color:rgb(29 78 216 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59 / var(--tw-text-opacity, 1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-amber-600{--tw-text-opacity:1;color:rgb(217 119 6 / var(--tw-text-opacity, 1))}.text-red-600{--tw-text-opacity:1;color:rgb(220 38 38 / var(--tw-text-opacity, 1))}.text-red-700{--tw-text-opacity:1;color:rgb(185 28 28 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.hover\:bg-slate-50:hover{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-700:hover{--tw-bg-opacity:1;background-color:rgb(51 65 85 / var(--tw-bg-opacity, 1))}.hover\:underline:hover{-webkit-text-decoration-line:underline;text-decoration-line:underline}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.focus\:ring-2:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.focus\:ring-blue-500:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(59 130 246 / var(--tw-ring-opacity, 1))}@media (min-width: 640px){.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:grid-cols-5{grid-template-columns:repeat(5, minmax(0, 1fr))}}@media (min-width: 1024px){.lg\:col-span-2{grid-column:span 2 / span 2}.lg\:grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}.lg\:grid-cols-6{grid-template-columns:repeat(6, minmax(0, 1fr))}}</style></head>
+<body class="bg-slate-100 text-slate-800 text-sm">
+<div class="max-w-7xl mx-auto px-4 py-6">
+
+  <header class="flex flex-wrap items-end justify-between gap-3 mb-5">
+    <div>
+      <p class="text-xs uppercase tracking-wider text-slate-500">Accounts Receivable</p>
+      <h1 class="text-2xl font-semibold text-slate-900">Aging Report</h1>
+      <p class="text-slate-500 mt-1">Outstanding invoices by days past due, as of <span id="asOfLabel" class="font-medium text-slate-700">December 9, 2026</span></p>
+    </div>
+    <div class="flex gap-2">
+      <button id="btnCsv" class="px-3 py-2 rounded-md bg-white border border-slate-300 hover:bg-slate-50 font-medium">Export CSV</button>
+      <button id="btnDetail" class="px-3 py-2 rounded-md bg-slate-900 text-white hover:bg-slate-700 font-medium">Export invoice detail</button>
+    </div>
+  </header>
+
+  <section id="kpis" class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4"><div class="bg-white rounded-lg border border-slate-200 p-4"><p class="text-xs font-medium text-slate-500">Total receivables</p><p class="text-2xl font-semibold mt-1 num !text-left text-slate-900">$907,735</p><p class="text-xs text-slate-500 mt-1">25 customers</p></div><div class="bg-white rounded-lg border border-slate-200 p-4"><p class="text-xs font-medium text-slate-500">Past due</p><p class="text-2xl font-semibold mt-1 num !text-left text-amber-600">$587,683</p><p class="text-xs text-slate-500 mt-1">64.7% of balance</p></div><div class="bg-white rounded-lg border border-slate-200 p-4"><p class="text-xs font-medium text-slate-500">Over 90 days</p><p class="text-2xl font-semibold mt-1 num !text-left text-red-600">$60,829</p><p class="text-xs text-slate-500 mt-1">6.7% of balance</p></div><div class="bg-white rounded-lg border border-slate-200 p-4"><p class="text-xs font-medium text-slate-500">Avg. days past due</p><p class="text-2xl font-semibold mt-1 num !text-left text-slate-900">42 days</p><p class="text-xs text-slate-500 mt-1">Weighted by amount</p></div></section>
+
+  <section class="bg-white rounded-lg border border-slate-200 p-4 mb-4">
+    <div class="flex items-center justify-between mb-2">
+      <h2 class="font-semibold text-slate-900">Balance by aging bucket</h2>
+      <span class="text-xs text-slate-500">Based on current filters</span>
+    </div>
+    <div id="bar" class="flex h-5 rounded overflow-hidden bg-slate-100" role="img" aria-label="Aging distribution"><div class="seg" title="Current: $320,051" style="width:35.25825391275564%;background:#10b981"></div><div class="seg" title="1–30: $283,864" style="width:31.27173004930272%;background:#84cc16"></div><div class="seg" title="31–60: $152,596" style="width:16.81059010464002%;background:#f59e0b"></div><div class="seg" title="61–90: $90,394" style="width:9.958248384710187%;background:#f97316"></div><div class="seg" title="90+: $60,829" style="width:6.701177548591443%;background:#dc2626"></div></div>
+    <div id="legend" class="grid grid-cols-2 sm:grid-cols-5 gap-2 mt-3"><div class="flex items-start gap-2"><span class="mt-1 w-3 h-3 rounded-sm shrink-0" style="background:#10b981"></span><div><p class="font-medium">Current <span class="text-xs font-normal text-slate-500">Not yet due</span></p><p class="num !text-left text-slate-600">$320,051 · 35.3%</p></div></div><div class="flex items-start gap-2"><span class="mt-1 w-3 h-3 rounded-sm shrink-0" style="background:#84cc16"></span><div><p class="font-medium">1–30 <span class="text-xs font-normal text-slate-500">days past due</span></p><p class="num !text-left text-slate-600">$283,864 · 31.3%</p></div></div><div class="flex items-start gap-2"><span class="mt-1 w-3 h-3 rounded-sm shrink-0" style="background:#f59e0b"></span><div><p class="font-medium">31–60 <span class="text-xs font-normal text-slate-500">days past due</span></p><p class="num !text-left text-slate-600">$152,596 · 16.8%</p></div></div><div class="flex items-start gap-2"><span class="mt-1 w-3 h-3 rounded-sm shrink-0" style="background:#f97316"></span><div><p class="font-medium">61–90 <span class="text-xs font-normal text-slate-500">days past due</span></p><p class="num !text-left text-slate-600">$90,394 · 10.0%</p></div></div><div class="flex items-start gap-2"><span class="mt-1 w-3 h-3 rounded-sm shrink-0" style="background:#dc2626"></span><div><p class="font-medium">90+ <span class="text-xs font-normal text-slate-500">days past due</span></p><p class="num !text-left text-slate-600">$60,829 · 6.7%</p></div></div></div>
+  </section>
+
+  <section class="bg-white rounded-lg border border-slate-200 p-4 mb-4">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
+      <label class="lg:col-span-2 block"><span class="text-xs font-medium text-slate-500">Search customer / ID</span>
+        <input id="fSearch" type="search" placeholder="e.g. Northwind or C-1004" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"></label>
+      <label class="block"><span class="text-xs font-medium text-slate-500">As-of date</span>
+        <input id="fDate" type="date" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" max="2026-12-09"></label>
+      <label class="block"><span class="text-xs font-medium text-slate-500">Past-due bucket</span>
+        <select id="fBucket" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 bg-white"><option value="">All buckets</option><option value="cur">Has balance in Current</option><option value="b1">Has balance in 1–30 days</option><option value="b2">Has balance in 31–60 days</option><option value="b3">Has balance in 61–90 days</option><option value="b4">Has balance in 90+ days</option></select></label>
+      <label class="block"><span class="text-xs font-medium text-slate-500">Account manager</span>
+        <select id="fRep" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 bg-white"><option value="">All managers</option><option>Amelia Reyes</option><option>Daniel Okafor</option><option>Priya Nair</option><option>Lucas Meyer</option></select></label>
+      <label class="block"><span class="text-xs font-medium text-slate-500">Min. balance (USD)</span>
+        <input id="fMin" type="number" min="0" step="1000" placeholder="0" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"></label>
+    </div>
+    <div class="flex flex-wrap items-center justify-between gap-2 mt-3">
+      <label class="inline-flex items-center gap-2"><input id="fOver" type="checkbox" class="rounded"> <span>Only customers with past-due balances</span></label>
+      <div class="flex items-center gap-3"><span id="count" class="text-slate-500">25 of 25 customers</span><button id="btnReset" class="text-blue-700 hover:underline font-medium">Reset filters</button></div>
+    </div>
+  </section>
+
+  <section class="bg-white rounded-lg border border-slate-200 overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full min-w-[960px]">
+        <thead class="bg-slate-50 text-xs uppercase text-slate-500 border-b border-slate-200">
+          <tr id="thead"><th data-k="name" class="sortable px-3 py-3 font-semibold text-left" aria-sort="none">Customer</th><th data-k="terms" class="sortable px-3 py-3 font-semibold text-right" aria-sort="none">Terms</th><th data-k="cur" class="sortable px-3 py-3 font-semibold text-right" aria-sort="none">Current</th><th data-k="b1" class="sortable px-3 py-3 font-semibold text-right" aria-sort="none">1–30</th><th data-k="b2" class="sortable px-3 py-3 font-semibold text-right" aria-sort="none">31–60</th><th data-k="b3" class="sortable px-3 py-3 font-semibold text-right" aria-sort="none">61–90</th><th data-k="b4" class="sortable px-3 py-3 font-semibold text-right" aria-sort="none">90+</th><th data-k="total" class="sortable px-3 py-3 font-semibold text-right" aria-sort="descending">Total owed ▼</th><th data-k="pct" class="sortable px-3 py-3 font-semibold text-right" aria-sort="none">% past due</th></tr>
+        </thead>
+        <tbody id="tbody"><tr data-id="C-1023" class="border-b border-slate-100 hover:bg-slate-50 cursor-pointer" tabindex="0" aria-expanded="false">
+      <td class="px-3 py-2.5"><span class="inline-block w-4 text-slate-400">▸</span><span class="font-medium text-slate-900">Orchid Beauty Brands</span><div class="ml-4 text-xs text-slate-500">C-1023 · Priya Nair</div></td>
+      <td class="px-3 num text-slate-500">Net 15</td>
+      <td class="px-3 num "><span class="text-slate-300">–</span></td><td class="px-3 num ">$36,993.96</td><td class="px-3 num ">$68,950.57</td><td class="px-3 num bg-orange-50">$19,170.45</td><td class="px-3 num "><span class="text-slate-300">–</span></td>
+      <td class="px-3 num font-semibold text-slate-900">$125,114.98</td>
+      <td class="px-3 num text-red-600 font-medium">100%</td></tr><tr data-id="C-1013" class="border-b border-slate-100 hover:bg-slate-50 cursor-pointer" tabindex="0" aria-expanded="false">
+      <td class="px-3 py-2.5"><span class="inline-block w-4 text-slate-400">▸</span><span class="font-medium text-slate-900">Starling Aviation</span><div class="ml-4 text-xs text-slate-500">C-1013 · Lucas Meyer</div></td>
+      <td class="px-3 num text-slate-500">Net 15</td>
+      <td class="px-3 num ">$3,899.70</td><td class="px-3 num ">$60,467.83</td><td class="px-3 num ">$7,297.51</td><td class="px-3 num "><span class="text-slate-300">–</span></td><td class="px-3 num "><span class="text-slate-300">–</span></td>
+      <td class="px-3 num font-semibold text-slate-900">$71,665.04</td>
+      <td class="px-3 num text-red-600 font-medium">95%</td></tr><tr data-id="C-1001" class="border-b border-slate-100 hover:bg-slate-50 cursor-pointer" tabindex="0" aria-expanded="false">
+      <td class="px-3 py-2.5"><span class="inline-block w-4 text-slate-400">▸</span><span class="font-medium text-slate-900">Northwind Logistics</span><div class="ml-4 text-xs text-slate-500">C-1001 · Priya Nair</div></td>
+      <td class="px-3 num text-slate-500">Net 15</td>
+      <td class="px-3 num ">$2,861.32</td><td class="px-3 num ">$10,638.89</td><td class="px-3 num ">$22,262.63</td><td class="px-3 num bg-orange-50">$31,400.00</td><td class="px-3 num "><span class="text-slate-300">–</span></td>
+      <td class="px-3 num font-semibold text-slate-900">$67,162.84</td>
+      <td class="px-3 num text-red-600 font-medium">96%</td></tr><tr data-id="C-1004" class="border-b border-slate-100 hover:bg-slate-50 cursor-pointer" tabindex="0" aria-expanded="false">
+      <td class="px-3 py-2.5"><span class="inline-block w-4 text-slate-400">▸</span><span class="font-medium text-slate-900">Summit Ridge Health</span><div class="ml-4 text-xs text-slate-500">C-1004 · Priya Nair</div></td>
+      <td class="px-3 num text-slate-500">Net 30</td>
+      <td class="px-3 num ">$47,335.37</td><td class="px-3 num ">$9,069.87</td><td class="px-3 num "><span class="text-slate-300">–</span></td><td class="px-3 num "><span class="text-slate-300">–</span></td><td class="px-3 num "><span class="text-slate-300">–</span></td>
+      <td class="px-3 num font-semibold text-slate-900">$56,405.24</td>
+      <td class="px-3 num text-slate-600">16%</td></tr><tr data-id="C-1021" class="border-b border-slate-100 hover:bg-slate-50 cursor-pointer" tabindex="0" aria-expanded="false">
+      <td class="px-3 py-2.5"><span class="inline-block w-4 text-slate-400">▸</span><span class="font-medium text-slate-900">Falcon Auto Group</span><div class="ml-4 text-xs text-slate-500">C-1021 · Amelia Reyes</div></td>
+      <td class="px-3 num text-slate-500">Net 15</td>
+      <td class="px-3 num "><span class="text-slate-300">–</span></td><td class="px-3 num ">$53,255.82</td><td class="px-3 num "><span class="text-slate-300">–</span></td><td class="px-3 num "><span class="text-slate-300">–</span></td><td class="px-3 num "><span class="text-slate-300">–</span></td>
+      <td class="px-3 num font-semibold text-slate-900">$53,255.82</td>
+      <td class="px-3 num text-red-600 font-medium">100%</td></tr><tr data-id="C-1005" class="border-b border-slate-100 hover:bg-slate-50 cursor-pointer" tabindex="0" aria-expanded="false">
+      <td class="px-3 py-2.5"><span class="inline-block w-4 text-slate-400">▸</span><span class="font-medium text-slate-900">Bluebird Telecom</span><div class="ml-4 text-xs text-slate-500">C-1005 · Amelia Reyes</div></td>
+      <td class="px-3 num text-slate-500">Net 45</td>
+      <td class="px-3 num ">$35,458.01</td><td class="px-3 num ">$17,480.92</td><td class="px-3 num "><span class="text-slate-300">–</span></td><td class="px-3 num "><span class="text-slate-300">–</span></td><td class="px-3 num "><span class="text-slate-300">–</span></td>
+      <td class="px-3 num font-semibold text-slate-900">$52,938.93</td>
+      <td class="px-3 num text-slate-600">33%</td></tr><tr data-id="C-1007" class="border-b border-slate-100 hover:bg-slate-50 cursor-pointer" tabindex="0" aria-expanded="false">
+      <td class="px-3 py-2.5"><span class="inline-block w-4 text-slate-400">▸</span><span class="font-medium text-slate-900">Meridian Pharma</span><div class="ml-4 text-xs text-slate-500">C-1007 · Daniel Okafor</div></td>
+      <td class="px-3 num text-slate-500">Net 45</td>
+      <td class="px-3 num ">$46,612.06</td><td class="px-3 num "><span class="text-slate-300">–</span></td><td class="px-3 num "><span class="text-slate-300">–</span></td><td class="px-3 num "><span class="text-slate-300">–</span></td><td class="px-3 num "><span class="text-slate-300">–</span></td>
+      <td class="px-3 num font-semibold text-slate-900">$46,612.06</td>
+      <td class="px-3 num text-slate-600">0%</td></tr><tr data-id="C-1015" class="border-b border-slate-100 hover:bg-slate-50 cursor-pointer" tabindex="0" aria-expanded="false">
+      <td class="px-3 py-2.5"><span class="inline-block w-4 text-slate-400">▸</span><span class="font-medium text-slate-900">Silverleaf Hotels</span><div class="ml-4 text-xs text-slate-500">C-1015 · Lucas Meyer</div></td>
+      <td class="px-3 num text-slate-500">Net 45</td>
+      <td class="px-3 num ">$43,368.49</td><td class="px-3 num "><span class="text-slate-300">–</span></td><td class="px-3 num "><span class="text-slate-300">–</span></td><td class="px-3 num "><span class="text-slate-300">–</span></td><td class="px-3 num "><span class="text-slate-300">–</span></td>
+      <td class="px-3 num font-semibold text-slate-900">$43,368.49</td>
+      <td class="px-3 num text-slate-600">0%</td></tr><tr data-id="C-1022" class="border-b border-slate-100 hover:bg-slate-50 cursor-pointer" tabindex="0" aria-expanded="false">
+      <td class="px-3 py-2.5"><span class="inline-block w-4 text-slate-400">▸</span><span class="font-medium text-slate-900">Juniper Labs</span><div class="ml-4 text-xs text-slate-500">C-1022 · Amelia Reyes</div></td>
+      <td class="px-3 num text-slate-500">Net 45</td>
+      <td class="px-3 num ">$30,775.18</td><td class="px-3 num ">$10,513.94</td><td class="px-3 num "><span class="text-slate-300">–</span></td><td class="px-3 num "><span class="text-slate-300">–</span></td><td class="px-3 num "><span class="text-slate-300">–</span></td>
+      <td class="px-3 num font-semibold text-slate-900">$41,289.12</td>
+      <td class="px-3 num text-slate-600">25%</td></tr><tr data-id="C-1014" class="border-b border-slate-100 hover:bg-slate-50 cursor-pointer" tabindex="0" aria-expanded="false">
+      <td class="px-3 py-2.5"><span class="inline-block w-4 text-slate-400">▸</span><span class="font-medium text-slate-900">Granite Peak Mining</span><div class="ml-4 text-xs text-slate-500">C-1014 · Daniel Okafor</div></td>
+      <td class="px-3 num text-slate-500">Net 15</td>
+      <td class="px-3 num ">$4,431.48</td><td class="px-3 num ">$31,248.64</td><td class="px-3 num ">$4,745.47</td><td class="px-3 num "><span class="text-slate-300">–</span></td><td class="px-3 num "><span class="text-slate-300">–</span></td>
+      <td class="px-3 num font-semibold text-slate-900">$40,425.59</td>
+      <td class="px-3 num text-red-600 font-medium">89%</td></tr><tr data-id="C-1011" class="border-b border-slate-100 hover:bg-slate-50 cursor-pointer" tabindex="0" aria-expanded="false">
+      <td class="px-3 py-2.5"><span class="inline-block w-4 text-slate-400">▸</span><span class="font-medium text-slate-900">Redwood Credit Union</span><div class="ml-4 text-xs text-slate-500">C-1011 · Daniel Okafor</div></td>
+      <td class="px-3 num text-slate-500">Net 15</td>
+      <td class="px-3 num "><span class="text-slate-300">–</span></td><td class="px-3 num ">$2,104.24</td><td class="px-3 num ">$20,875.00</td><td class="px-3 num bg-orange-50">$14,353.34</td><td class="px-3 num "><span class="text-slate-300">–</span></td>
+      <td class="px-3 num font-semibold text-slate-900">$37,332.58</td>
+      <td class="px-3 num text-red-600 font-medium">100%</td></tr><tr data-id="C-1025" class="border-b border-slate-100 hover:bg-slate-50 cursor-pointer" tabindex="0" aria-expanded="false">
+      <td class="px-3 py-2.5"><span class="inline-block w-4 text-slate-400">▸</span><span class="font-medium text-slate-900">Tidewater Marine</span><div class="ml-4 text-xs text-slate-500">C-1025 · Amelia Reyes</div></td>
+      <td class="px-3 num text-slate-500">Net 45</td>
+      <td class="px-3 num ">$35,406.76</td><td class="px-3 num "><span class="text-slate-300">–</span></td><td class="px-3 num "><span class="text-slate-300">–</span></td><td class="px-3 num "><span class="text-slate-300">–</span></td><td class="px-3 num "><span class="text-slate-300">–</span></td>
+      <td class="px-3 num font-semibold text-slate-900">$35,406.76</td>
+      <td class="px-3 num text-slate-600">0%</td></tr><tr data-id="C-1018" class="border-b border-slate-100 hover:bg-slate-50 cursor-pointer" tabindex="0" aria-expanded="false">
+      <td class="px-3 py-2.5"><span class="inline-block w-4 text-slate-400">▸</span><span class="font-medium text-slate-900">Atlas Freight Co.</span><div class="ml-4 text-xs text-slate-500">C-1018 · Amelia Reyes</div></td>
+      <td class="px-3 num text-slate-500">Net 60</td>
+      <td class="px-3 num ">($1,965.56)</td><td class="px-3 num "><span class="text-slate-300">–</span></td><td class="px-3 num ">$26,077.08</td><td class="px-3 num bg-orange-50">$1,026.95</td><td class="px-3 num bg-red-50 text-red-700 font-medium">$8,694.28</td>
+      <td class="px-3 num font-semibold text-slate-900">$33,832.75</td>
+      <td class="px-3 num text-red-600 font-medium">106%</td></tr><tr data-id="C-1024" class="border-b border-slate-100 hover:bg-slate-50 cursor-pointer" tabindex="0" aria-expanded="false">
+      <td class="px-3 py-2.5"><span class="inline-block w-4 text-slate-400">▸</span><span class="font-medium text-slate-900">Beacon Media Group</span><div class="ml-4 text-xs text-slate-500">C-1024 · Lucas Meyer</div></td>
+      <td class="px-3 num text-slate-500">Net 30</td>
+      <td class="px-3 num ">$32,153.01</td><td class="px-3 num "><span class="text-slate-300">–</span></td><td class="px-3 num "><span class="text-slate-300">–</span></td><td class="px-3 num "><span class="text-slate-300">–</span></td><td class="px-3 num "><span class="text-slate-300">–</span></td>
+      <td class="px-3 num font-semibold text-slate-900">$32,153.01</td>
+      <td class="px-3 num text-slate-600">0%</td></tr><tr data-id="C-1020" class="border-b border-slate-100 hover:bg-slate-50 cursor-pointer" tabindex="0" aria-expanded="false">
+      <td class="px-3 py-2.5"><span class="inline-block w-4 text-slate-400">▸</span><span class="font-medium text-slate-900">Nimbus Software</span><div class="ml-4 text-xs text-slate-500">C-1020 · Amelia Reyes</div></td>
+      <td class="px-3 num text-slate-500">Net 30</td>
+      <td class="px-3 num ">$2,630.05</td><td class="px-3 num "><span class="text-slate-300">–</span></td><td class="px-3 num "><span class="text-slate-300">–</span></td><td class="px-3 num bg-orange-50">$3,576.20</td><td class="px-3 num bg-red-50 text-red-700 font-medium">$23,837.40</td>
+      <td class="px-3 num font-semibold text-slate-900">$30,043.65</td>
+      <td class="px-3 num text-red-600 font-medium">91%</td></tr><tr data-id="C-1003" class="border-b border-slate-100 hover:bg-slate-50 cursor-pointer" tabindex="0" aria-expanded="false">
+      <td class="px-3 py-2.5"><span class="inline-block w-4 text-slate-400">▸</span><span class="font-medium text-slate-900">Calloway Engineering</span><div class="ml-4 text-xs text-slate-500">C-1003 · Priya Nair</div></td>
+      <td class="px-3 num text-slate-500">Net 60</td>
+      <td class="px-3 num ">($1,634.22)</td><td class="px-3 num ">$24,050.14</td><td class="px-3 num "><span class="text-slate-300">–</span></td><td class="px-3 num "><span class="text-slate-300">–</span></td><td class="px-3 num "><span class="text-slate-300">–</span></td>
+      <td class="px-3 num font-semibold text-slate-900">$22,415.92</td>
+      <td class="px-3 num text-red-600 font-medium">107%</td></tr><tr data-id="C-1019" class="border-b border-slate-100 hover:bg-slate-50 cursor-pointer" tabindex="0" aria-expanded="false">
+      <td class="px-3 py-2.5"><span class="inline-block w-4 text-slate-400">▸</span><span class="font-medium text-slate-900">Copperfield Retail</span><div class="ml-4 text-xs text-slate-500">C-1019 · Daniel Okafor</div></td>
+      <td class="px-3 num text-slate-500">Net 45</td>
+      <td class="px-3 num ">$20,187.09</td><td class="px-3 num "><span class="text-slate-300">–</span></td><td class="px-3 num "><span class="text-slate-300">–</span></td><td class="px-3 num "><span class="text-slate-300">–</span></td><td class="px-3 num "><span class="text-slate-300">–</span></td>
+      <td class="px-3 num font-semibold text-slate-900">$20,187.09</td>
+      <td class="px-3 num text-slate-600">0%</td></tr><tr data-id="C-1017" class="border-b border-slate-100 hover:bg-slate-50 cursor-pointer" tabindex="0" aria-expanded="false">
+      <td class="px-3 py-2.5"><span class="inline-block w-4 text-slate-400">▸</span><span class="font-medium text-slate-900">Evergreen Schools District</span><div class="ml-4 text-xs text-slate-500">C-1017 · Priya Nair</div></td>
+      <td class="px-3 num text-slate-500">Net 45</td>
+      <td class="px-3 num "><span class="text-slate-300">–</span></td><td class="px-3 num "><span class="text-slate-300">–</span></td><td class="px-3 num "><span class="text-slate-300">–</span></td><td class="px-3 num "><span class="text-slate-300">–</span></td><td class="px-3 num bg-red-50 text-red-700 font-medium">$17,627.09</td>
+      <td class="px-3 num font-semibold text-slate-900">$17,627.09</td>
+      <td class="px-3 num text-red-600 font-medium">100%</td></tr><tr data-id="C-1012" class="border-b border-slate-100 hover:bg-slate-50 cursor-pointer" tabindex="0" aria-expanded="false">
+      <td class="px-3 py-2.5"><span class="inline-block w-4 text-slate-400">▸</span><span class="font-medium text-slate-900">Lumen Energy Partners</span><div class="ml-4 text-xs text-slate-500">C-1012 · Amelia Reyes</div></td>
+      <td class="px-3 num text-slate-500">Net 45</td>
+      <td class="px-3 num ">$5,934.06</td><td class="px-3 num ">$9,055.25</td><td class="px-3 num "><span class="text-slate-300">–</span></td><td class="px-3 num "><span class="text-slate-300">–</span></td><td class="px-3 num "><span class="text-slate-300">–</span></td>
+      <td class="px-3 num font-semibold text-slate-900">$14,989.31</td>
+      <td class="px-3 num text-red-600 font-medium">60%</td></tr><tr data-id="C-1010" class="border-b border-slate-100 hover:bg-slate-50 cursor-pointer" tabindex="0" aria-expanded="false">
+      <td class="px-3 py-2.5"><span class="inline-block w-4 text-slate-400">▸</span><span class="font-medium text-slate-900">Pacific Rim Imports</span><div class="ml-4 text-xs text-slate-500">C-1010 · Priya Nair</div></td>
+      <td class="px-3 num text-slate-500">Net 30</td>
+      <td class="px-3 num ">$9,569.41</td><td class="px-3 num "><span class="text-slate-300">–</span></td><td class="px-3 num "><span class="text-slate-300">–</span></td><td class="px-3 num bg-orange-50">$1,708.06</td><td class="px-3 num bg-red-50 text-red-700 font-medium">$3,517.84</td>
+      <td class="px-3 num font-semibold text-slate-900">$14,795.31</td>
+      <td class="px-3 num text-slate-600">35%</td></tr><tr data-id="C-1016" class="border-b border-slate-100 hover:bg-slate-50 cursor-pointer" tabindex="0" aria-expanded="false">
+      <td class="px-3 py-2.5"><span class="inline-block w-4 text-slate-400">▸</span><span class="font-medium text-slate-900">Quantum Fabrication</span><div class="ml-4 text-xs text-slate-500">C-1016 · Amelia Reyes</div></td>
+      <td class="px-3 num text-slate-500">Net 45</td>
+      <td class="px-3 num "><span class="text-slate-300">–</span></td><td class="px-3 num "><span class="text-slate-300">–</span></td><td class="px-3 num "><span class="text-slate-300">–</span></td><td class="px-3 num bg-orange-50">$13,836.45</td><td class="px-3 num "><span class="text-slate-300">–</span></td>
+      <td class="px-3 num font-semibold text-slate-900">$13,836.45</td>
+      <td class="px-3 num text-red-600 font-medium">100%</td></tr><tr data-id="C-1006" class="border-b border-slate-100 hover:bg-slate-50 cursor-pointer" tabindex="0" aria-expanded="false">
+      <td class="px-3 py-2.5"><span class="inline-block w-4 text-slate-400">▸</span><span class="font-medium text-slate-900">Ironclad Construction</span><div class="ml-4 text-xs text-slate-500">C-1006 · Lucas Meyer</div></td>
+      <td class="px-3 num text-slate-500">Net 15</td>
+      <td class="px-3 num "><span class="text-slate-300">–</span></td><td class="px-3 num ">$11,858.96</td><td class="px-3 num "><span class="text-slate-300">–</span></td><td class="px-3 num "><span class="text-slate-300">–</span></td><td class="px-3 num "><span class="text-slate-300">–</span></td>
+      <td class="px-3 num font-semibold text-slate-900">$11,858.96</td>
+      <td class="px-3 num text-red-600 font-medium">100%</td></tr><tr data-id="C-1002" class="border-b border-slate-100 hover:bg-slate-50 cursor-pointer" tabindex="0" aria-expanded="false">
+      <td class="px-3 py-2.5"><span class="inline-block w-4 text-slate-400">▸</span><span class="font-medium text-slate-900">Harbor &amp; Pine Foods</span><div class="ml-4 text-xs text-slate-500">C-1002 · Amelia Reyes</div></td>
+      <td class="px-3 num text-slate-500">Net 60</td>
+      <td class="px-3 num ">$3,029.28</td><td class="px-3 num "><span class="text-slate-300">–</span></td><td class="px-3 num "><span class="text-slate-300">–</span></td><td class="px-3 num "><span class="text-slate-300">–</span></td><td class="px-3 num bg-red-50 text-red-700 font-medium">$7,152.32</td>
+      <td class="px-3 num font-semibold text-slate-900">$10,181.60</td>
+      <td class="px-3 num text-red-600 font-medium">70%</td></tr><tr data-id="C-1008" class="border-b border-slate-100 hover:bg-slate-50 cursor-pointer" tabindex="0" aria-expanded="false">
+      <td class="px-3 py-2.5"><span class="inline-block w-4 text-slate-400">▸</span><span class="font-medium text-slate-900">Oakline Furniture</span><div class="ml-4 text-xs text-slate-500">C-1008 · Priya Nair</div></td>
+      <td class="px-3 num text-slate-500">Net 30</td>
+      <td class="px-3 num "><span class="text-slate-300">–</span></td><td class="px-3 num ">$3,625.42</td><td class="px-3 num "><span class="text-slate-300">–</span></td><td class="px-3 num bg-orange-50">$5,323.05</td><td class="px-3 num "><span class="text-slate-300">–</span></td>
+      <td class="px-3 num font-semibold text-slate-900">$8,948.47</td>
+      <td class="px-3 num text-red-600 font-medium">100%</td></tr><tr data-id="C-1009" class="border-b border-slate-100 hover:bg-slate-50 cursor-pointer" tabindex="0" aria-expanded="false">
+      <td class="px-3 py-2.5"><span class="inline-block w-4 text-slate-400">▸</span><span class="font-medium text-slate-900">Vertex Analytics</span><div class="ml-4 text-xs text-slate-500">C-1009 · Amelia Reyes</div></td>
+      <td class="px-3 num text-slate-500">Net 15</td>
+      <td class="px-3 num "><span class="text-slate-300">–</span></td><td class="px-3 num ">$3,500.54</td><td class="px-3 num ">$2,387.34</td><td class="px-3 num "><span class="text-slate-300">–</span></td><td class="px-3 num "><span class="text-slate-300">–</span></td>
+      <td class="px-3 num font-semibold text-slate-900">$5,887.88</td>
+      <td class="px-3 num text-red-600 font-medium">100%</td></tr></tbody>
+        <tfoot id="tfoot" class="bg-slate-50 font-semibold border-t-2 border-slate-300"><tr><td class="px-3 py-3">Total (25)</td><td></td><td class="px-3 num">$320,051.49</td><td class="px-3 num">$283,864.42</td><td class="px-3 num">$152,595.60</td><td class="px-3 num">$90,394.50</td><td class="px-3 num">$60,828.93</td><td class="px-3 num">$907,734.94</td><td class="px-3 num">65%</td></tr>
+   <tr class="text-xs font-normal text-slate-500"><td class="px-3 pb-3">% of total</td><td></td><td class="px-3 pb-3 num">35.3%</td><td class="px-3 pb-3 num">31.3%</td><td class="px-3 pb-3 num">16.8%</td><td class="px-3 pb-3 num">10.0%</td><td class="px-3 pb-3 num">6.7%</td><td class="px-3 pb-3 num">100%</td><td></td></tr></tfoot>
+      </table>
+    </div>
+    <p class="px-4 py-3 text-xs text-slate-500 border-t border-slate-200">Aging is measured from invoice due date. Click a customer row to see its open invoices. Credit memos are netted against the customer's balance in the Current column.</p>
+  </section>
+</div>
+
+
+
+
+</body></html>

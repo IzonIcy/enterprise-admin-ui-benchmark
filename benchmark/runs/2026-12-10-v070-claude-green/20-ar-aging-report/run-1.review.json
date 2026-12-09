@@ -1,0 +1,54 @@
+{
+  "brief": "20-ar-aging-report",
+  "run": 1,
+  "items": [
+    {
+      "item": "Balances are split into Current (not yet due) and past-due buckets of 1–30, 31–60, 61–90 and over 90 days, with no gaps or overlaps between ranges, and the page states whether days are counted from the due date or the invoice date",
+      "pass": true,
+      "evidence": "bucketOf = d<=0?0 : d<=30?1 : d<=60?2 : d<=90?3 : 4; columns Current/1–30/31–60/61–90/Over 90; #basis says 'Aged by due date'; footnote 'days past the invoice due date'."
+    },
+    {
+      "item": "Each customer's row total equals the sum of its buckets, and a grand-total row, set apart from the customer rows, equals the sum of every bucket column and of the total column",
+      "pass": true,
+      "evidence": "total=b.reduce(...) per row; tfoot row 'Total (all N customers)' with border-t-2, T[] and grand computed from the same filtered rows (all pages)."
+    },
+    {
+      "item": "An as-of date control is present, and the heading or a summary line states the as-of date, the currency, the total receivable and the total overdue (such as \"As of 31 Oct 2026 · VND\")",
+      "pass": true,
+      "evidence": "select#fAsof 'Aging as of'; h1 'Receivables aging · as of 09/12/2026'; #basis 'Amounts in USD…'; #summary 'Total receivables $3,233,800 · Overdue $2,739,600'. As-of is a preset select, not a free date, but it is a control."
+    },
+    {
+      "item": "Money columns are right-aligned with fixed-width digits, thousand separators and one decimal convention, and credit balances such as overpayments carry a leading minus or brackets instead of being signalled by red text alone",
+      "pass": false,
+      "evidence": "Right-aligned, tnum, Intl en-US currency with 0 decimals pass (audit numericCells misaligned 0). But there is no credit/overpayment handling at all: data has only positive amounts, no minus/bracket format, and rows with total<=0 are filtered out (.filter(r=>r.total>0))."
+    },
+    {
+      "item": "Users can search by customer name or code, filter by at least one of salesperson, customer group or branch, and restrict the list to customers with overdue balances, with the number of customers shown",
+      "pass": true,
+      "evidence": "#fQ matches name or code; #fRep 'Account manager' (under More filters); #fBucket option 'Any overdue'; summary '39 customers' and range '1–25 of N customers'."
+    },
+    {
+      "item": "Each customer row expands, through a keyboard-operable control such as a button with aria-expanded, into its open invoices (invoice number, invoice date, due date, days overdue, open amount), and those amounts add up to the customer's row",
+      "pass": false,
+      "evidence": "Row button 'Invoices' [data-open] opens a modal side dialog (#panel), not an inline expansion, and has no aria-expanded. Invoice date is only in an sr-only span, not visible; days overdue is shown. Panel total does sum to the row."
+    },
+    {
+      "item": "Clicking a column header re-orders the customers and the header in use carries aria-sort; by default customers are ordered by their over-90 amount (or total balance), largest first",
+      "pass": false,
+      "evidence": "Header buttons [data-sort] set S.sort and th has aria-sort asc/desc/none, which works. But default sort is 'overdue' (total minus current), which is neither over-90 nor total balance and has no column, so no header carries aria-sort on load (screenshot: Vantage 162,000 above Willow 151,300 with no over-90)."
+    },
+    {
+      "item": "An Excel or CSV export is offered, and an @media print style removes navigation, filters and buttons while keeping the as-of date, column headings and grand total on paper",
+      "pass": true,
+      "evidence": "#btnExport 'Export CSV' builds a Blob CSV with totals row; @media print hides aside,.no-print (header, breadcrumb, filters, buttons, pager); h1, thead (table-header-group) and tfoot Total row remain."
+    },
+    {
+      "item": "Filters that leave no balances show a message saying so instead of an empty grid or a row of zeros, and both a loading state and an error state with a retry action are built in",
+      "pass": true,
+      "evidence": "#emptyBox 'No customers match these filters' + 'Clear all filters'; skeleton rows .skel with 'Loading receivables…'; #errorBox role=alert with #btnRetry 'Retry' (?state=error / loading)."
+    }
+  ],
+  "tells": [],
+  "notes": "Clean, restrained enterprise table; audit score 100, no template tells (green/amber/red overdue pills are semantic and paired with text). Failures are functional: no credit/overpayment sign convention, invoice drill-down is a modal without aria-expanded and hides invoice date, and default sort is by overdue total rather than over-90/total balance so no header shows aria-sort initially.",
+  "blind": true
+}

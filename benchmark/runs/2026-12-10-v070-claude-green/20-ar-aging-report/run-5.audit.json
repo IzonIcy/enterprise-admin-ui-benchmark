@@ -1,0 +1,154 @@
+{
+  "tool": "enterprise-admin-ui-audit",
+  "version": "0.7.0",
+  "url": "benchmark/runs/2026-12-10-v070-claude-green/20-ar-aging-report/run-5.html",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "options": {
+    "pageType": "list"
+  },
+  "score": 82,
+  "metrics": {
+    "dominantFontSize": 14,
+    "tableFontSize": 14,
+    "fontSizeShare": {
+      "12": 0.17,
+      "14": 0.8,
+      "20": 0.02
+    },
+    "fontSizes": [
+      12,
+      14,
+      20
+    ],
+    "fontFamilies": [
+      "ui-sans-serif"
+    ],
+    "radii": [
+      4,
+      6
+    ],
+    "rows": {
+      "single": 0,
+      "double": 10,
+      "multi": 0,
+      "medianHeight": 44,
+      "minHeight": 43.5,
+      "maxHeight": 44.5
+    },
+    "numericCells": {
+      "total": 34,
+      "misaligned": 0,
+      "nonTabular": 0
+    },
+    "firstTableTop": 383,
+    "smallTargets": 0,
+    "contrast": {
+      "checked": 192,
+      "unknown": 0
+    },
+    "hardStopGradients": 0,
+    "pageHeader": "body.bg-slate-50.text-sm > div.shell.flex:nth-of-type(1) > main.flex-1.min-w-0 > header.flex.flex-wrap",
+    "headerPrimaryActions": 1,
+    "applicable": {
+      "font-size-base": 1,
+      "type-scale": 1,
+      "radius-scale": 1,
+      "table-row-height": 10,
+      "table-row-two-line": 10,
+      "numeric-align": 34,
+      "tabular-nums": 34,
+      "table-above-fold": 1,
+      "row-header": 0,
+      "pagination": 1,
+      "icon-button-name": 48,
+      "slot-name": 0,
+      "target-size": 53,
+      "text-contrast": 192,
+      "no-gradient": 1,
+      "no-backdrop-blur": 1,
+      "surface-shadow": 1,
+      "uppercase-text": 1,
+      "emoji-icon": 49,
+      "single-primary-action": 1,
+      "hidden-overridden": 6,
+      "sticky-inert": 2,
+      "label-beside-field": 0,
+      "input-type": 0,
+      "contact-link": 0
+    }
+  },
+  "violations": [
+    {
+      "rule": "emoji-icon",
+      "severity": "error",
+      "count": 8,
+      "message": "Use icons from one icon set, never emoji, in navigation, buttons and headings",
+      "examples": [
+        {
+          "selector": "thead#thead > tr.h-10 > th.px-3.font-medium:nth-of-type(1) > button.inline-flex.items-center",
+          "actual": "Customer\n↕",
+          "expected": "icon component"
+        },
+        {
+          "selector": "thead#thead > tr.h-10 > th.px-3.font-medium:nth-of-type(3) > button.inline-flex.items-center",
+          "actual": "Account manager\n↕",
+          "expected": "icon component"
+        },
+        {
+          "selector": "thead#thead > tr.h-10 > th.px-3.font-medium:nth-of-type(5) > button.inline-flex.items-center",
+          "actual": "Current (USD)\n↕",
+          "expected": "icon component"
+        },
+        {
+          "selector": "thead#thead > tr.h-10 > th.px-3.font-medium:nth-of-type(6) > button.inline-flex.items-center",
+          "actual": "1–30 days (USD)\n↕",
+          "expected": "icon component"
+        },
+        {
+          "selector": "thead#thead > tr.h-10 > th.px-3.font-medium:nth-of-type(7) > button.inline-flex.items-center",
+          "actual": "31–60 days (USD)\n↕",
+          "expected": "icon component"
+        }
+      ]
+    },
+    {
+      "rule": "table-row-two-line",
+      "severity": "warn",
+      "count": 1,
+      "message": "Most rows stack two or more lines per cell; keep rows single-line and move secondary data into its own column or the detail page",
+      "examples": [
+        {
+          "selector": "tbody#tbody > tr.h-10.border-b:nth-of-type(1)",
+          "actual": "10 of 10 rows",
+          "expected": "single-line rows"
+        }
+      ]
+    },
+    {
+      "rule": "sticky-inert",
+      "severity": "warn",
+      "count": 1,
+      "message": "A sticky element only sticks inside a container that scrolls. Its overflow wrapper grows with the content, so the page scrolls instead and the element scrolls away: let the page scroll (no overflow on the wrapper) or give the wrapper a fixed height",
+      "examples": [
+        {
+          "selector": "tfoot#tfoot",
+          "actual": "div#tw does not scroll",
+          "expected": "its scroll container scrolls"
+        }
+      ]
+    }
+  ],
+  "summary": "Score 82/100 — 3 rule(s) violated:\n✗ emoji-icon ×8: Use icons from one icon set, never emoji, in navigation, buttons and headings — e.g. thead#thead > tr.h-10 > th.px-3.font-medium:nth-of-type(1) > button.inline-flex.items-center: Customer\n↕ (expected icon component)\n! table-row-two-line ×1: Most rows stack two or more lines per cell; keep rows single-line and move secondary data into its own column or the detail page — e.g. tbody#tbody > tr.h-10.border-b:nth-of-type(1): 10 of 10 rows (expected single-line rows)\n! sticky-inert ×1: A sticky element only sticks inside a container that scrolls. Its overflow wrapper grows with the content, so the page scrolls instead and the element scrolls away: let the page scroll (no overflow on the wrapper) or give the wrapper a fixed height — e.g. tfoot#tfoot: div#tw does not scroll (expected its scroll container scrolls)",
+  "env": {
+    "tailwindLoaded": true,
+    "networkIdle": true,
+    "loadEvent": "load",
+    "pageErrors": [],
+    "failedRequests": [],
+    "settleMs": 920,
+    "loadingPlaceholders": 0
+  }
+}

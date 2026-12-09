@@ -1,0 +1,93 @@
+{
+  "tool": "enterprise-admin-ui-audit",
+  "version": "0.7.0",
+  "url": "benchmark/runs/2026-12-10-v070-claude-green/29-support-ticket-board/run-3.html",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "options": {
+    "pageType": "list"
+  },
+  "score": 100,
+  "metrics": {
+    "dominantFontSize": 14,
+    "tableFontSize": null,
+    "fontSizeShare": {
+      "12": 0.48,
+      "14": 0.52,
+      "20": 0
+    },
+    "fontSizes": [
+      10,
+      12,
+      14
+    ],
+    "fontFamilies": [
+      "ui-sans-serif"
+    ],
+    "radii": [
+      4,
+      6
+    ],
+    "rows": {
+      "single": 0,
+      "double": 0,
+      "multi": 0,
+      "medianHeight": null,
+      "minHeight": null,
+      "maxHeight": null
+    },
+    "numericCells": {
+      "total": 0,
+      "misaligned": 0,
+      "nonTabular": 0
+    },
+    "smallTargets": 0,
+    "contrast": {
+      "checked": 163,
+      "unknown": 0
+    },
+    "hardStopGradients": 0,
+    "pageHeader": "div.flex.h-screen:nth-of-type(1) > div.flex.min-w-0 > header.shrink-0.border-b > div.mt-1.flex",
+    "headerPrimaryActions": 1,
+    "applicable": {
+      "font-size-base": 1,
+      "type-scale": 1,
+      "radius-scale": 1,
+      "table-row-height": 0,
+      "table-row-two-line": 0,
+      "numeric-align": 0,
+      "tabular-nums": 0,
+      "table-above-fold": 0,
+      "row-header": 0,
+      "pagination": 0,
+      "icon-button-name": 51,
+      "slot-name": 0,
+      "target-size": 55,
+      "text-contrast": 163,
+      "no-gradient": 1,
+      "no-backdrop-blur": 1,
+      "surface-shadow": 1,
+      "uppercase-text": 1,
+      "emoji-icon": 56,
+      "single-primary-action": 1,
+      "hidden-overridden": 4,
+      "sticky-inert": 4,
+      "label-beside-field": 0,
+      "input-type": 0,
+      "contact-link": 0
+    }
+  },
+  "violations": [],
+  "summary": "Score 100/100 — no measurable violations. Still walk the manual checklist in SKILL.md.",
+  "env": {
+    "tailwindLoaded": true,
+    "networkIdle": true,
+    "loadEvent": "load",
+    "pageErrors": [],
+    "failedRequests": [],
+    "settleMs": 895,
+    "loadingPlaceholders": 0
+  }
+}

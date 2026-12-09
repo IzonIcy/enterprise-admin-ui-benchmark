@@ -1,0 +1,56 @@
+{
+  "brief": "27-delivery-note-print",
+  "run": 1,
+  "items": [
+    {
+      "item": "The header shows the delivery note number, issue date, source sales order or transfer number and dispatching warehouse, each with a visible label, and every date on the note uses one unambiguous format (such as 06 Nov 2026)",
+      "pass": false,
+      "evidence": "Labels Number, Order ref. (PO-58231, a purchase order not a sales order), Issue date exist, but dates are '07/11/2026' and '09/11/2026' (ambiguous dd/mm vs mm/dd); dispatch warehouse is in a separate Shipment details section, not the header."
+    },
+    {
+      "item": "Sender (company name, address, tax ID), recipient (customer name, delivery address, contact person and phone) and carrier (carrier name, vehicle plate or driver name) appear in three separately labelled blocks",
+      "pass": false,
+      "evidence": "Sender is an unlabelled block at top (no 'Sender/From' label); Customer / Deliver to blocks exist; carrier is a row in the 'Shipment details' dl, not its own labelled block."
+    },
+    {
+      "item": "The goods are in a real <table> with column headers in <thead>, giving per line: line number, item code, description, unit of measure, quantity ordered, quantity delivered and lot or serial number, with quantities right-aligned",
+      "pass": false,
+      "evidence": "table#goodsTable with thead and columns No., SKU, Description, Unit, Qty ordered, Qty shipped (right-aligned), but no lot/serial number column (only Notes)."
+    },
+    {
+      "item": "A line delivered short of the ordered quantity states the outstanding amount in words (such as \"Backorder: 4 pcs\") rather than by colour alone",
+      "pass": true,
+      "evidence": "Line PKG-20045 notes: '2 back-ordered' in the Notes column (30 ordered, 28 shipped); remarks repeat it."
+    },
+    {
+      "item": "A footer gives the total quantity delivered, the number of packages and the gross weight with its unit, and the quantity total equals the sum of the lines",
+      "pass": false,
+      "evidence": "tfoot #totalShipped computed by reduce (sum correct, 115) and '6 pallets' in #packageSummary, but no gross weight anywhere."
+    },
+    {
+      "item": "Signature boxes are provided for the warehouse keeper (issued by), the driver or carrier and the receiver, each with room for printed name, signature and date, plus a remarks area for the condition of the goods on receipt",
+      "pass": true,
+      "evidence": "Three .sig-block columns: Issued by / Carrier / Driver / Received by, each with .sig-box, Name: ___, Date: ___; condition checkboxes (Good/Damaged/Shortage) and a Remarks section. Remarks is static text rather than a writable area, but condition on receipt is provided."
+    },
+    {
+      "item": "A Print control that is a real <button> starts printing, and an @media print stylesheet hides the app navigation and on-screen controls, sets page margins and keeps the signature block from splitting across pages",
+      "pass": true,
+      "evidence": "<button id=\"printBtn\"> calls window.print(); @media print .no-print{display:none}, @page{margin:14mm 12mm 16mm}, .sig-block{break-inside:avoid} (the block's three child columns are individually protected, the section wrapper is not)."
+    },
+    {
+      "item": "The note's status (such as Draft, Dispatched, Delivered or Cancelled) is shown in words next to its number, and a draft or cancelled note prints with a visible \"DRAFT\" or \"CANCELLED\" mark so it cannot pass as a valid dispatch document",
+      "pass": false,
+      "evidence": "Badge 'In transit' next to the number in the screen-only header (hidden in print); no DRAFT/CANCELLED print mark implemented."
+    },
+    {
+      "item": "A loading state is present, and a note that fails to load or does not exist shows a message with Retry and a link back to the delivery note list, never an empty template with blank fields",
+      "pass": false,
+      "evidence": "Data is hardcoded in a script const; no loading, error, not-found or Retry state exists."
+    }
+  ],
+  "tells": [
+    "tracked-uppercase-labels (only a no-op 'uppercase-none' class; not actually present, so not counted)"
+  ],
+  "notes": "Audit score 68: numeric No. column not right-aligned/tabular, sheet shadow, phone not tel: link. Also: Download PDF button duplicates Print (window.print), 'Page 1 of 1' hard-coded, loads Tailwind CDN. Rows wrap to two lines because SKU wraps. No notable template tells otherwise; plain document layout. The 'tells' entry above is a non-tell caveat; effectively no template tells.",
+  "blind": true
+}

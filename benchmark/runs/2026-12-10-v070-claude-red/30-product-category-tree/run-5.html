@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Product Categories — Back Office</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  .row:focus-visible{outline:2px solid #4f46e5;outline-offset:-2px}
+  .toast{transition:opacity .2s, transform .2s}
+</style>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased">
+<div class="min-h-screen flex flex-col">
+  <header class="bg-white border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <nav class="text-xs text-slate-500">Catalog <span class="mx-1">/</span> <span class="text-slate-700">Categories</span></nav>
+        <h1 class="text-xl font-semibold text-slate-900">Product categories</h1>
+      </div>
+      <div class="flex gap-2">
+        <button id="addRoot" class="px-3 py-2 text-sm font-medium rounded-md border border-slate-300 bg-white hover:bg-slate-50">New top-level category</button>
+        <button id="addChild" class="px-3 py-2 text-sm font-medium rounded-md bg-indigo-600 text-white hover:bg-indigo-700">Add subcategory</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-5 gap-6 flex-1">
+    <!-- Tree -->
+    <section class="lg:col-span-2 bg-white rounded-lg border border-slate-200 shadow-sm flex flex-col min-w-0">
+      <div class="p-3 border-b border-slate-200 space-y-3">
+        <input id="search" type="search" placeholder="Search categories…" class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        <div class="flex items-center justify-between text-xs text-slate-500">
+          <span id="summary"></span>
+          <span class="space-x-3"><button id="expandAll" class="hover:text-indigo-600">Expand all</button><button id="collapseAll" class="hover:text-indigo-600">Collapse all</button></span>
+        </div>
+      </div>
+      <div id="tree" role="tree" class="p-2 overflow-auto max-h-[70vh]"></div>
+    </section>
+
+    <!-- Details -->
+    <section id="details" class="lg:col-span-3 bg-white rounded-lg border border-slate-200 shadow-sm min-w-0"></section>
+  </main>
+</div>
+<div id="toast" class="toast fixed bottom-5 right-5 bg-slate-900 text-white text-sm px-4 py-2 rounded-md shadow-lg opacity-0 translate-y-2 pointer-events-none"></div>
+
+<script>
+let nextId = 100;
+const data = [
+ {id:1,name:'Electronics',slug:'electronics',status:'active',own:0,desc:'Consumer electronics and accessories.',updated:'2026-11-28',children:[
+   {id:2,name:'Computers',slug:'computers',status:'active',own:0,desc:'Laptops, desktops and components.',updated:'2026-11-20',children:[
+     {id:3,name:'Laptops',slug:'laptops',status:'active',own:142,desc:'Notebooks, ultrabooks and gaming laptops.',updated:'2026-12-02',children:[]},
+     {id:4,name:'Desktops',slug:'desktops',status:'active',own:58,desc:'Tower PCs, all-in-ones and mini PCs.',updated:'2026-10-14',children:[]},
+     {id:5,name:'Components',slug:'components',status:'active',own:317,desc:'CPUs, GPUs, memory and storage.',updated:'2026-11-30',children:[]}]},
+   {id:6,name:'Phones & Tablets',slug:'phones-tablets',status:'active',own:204,desc:'Smartphones, tablets and cases.',updated:'2026-12-05',children:[]},
+   {id:7,name:'Audio',slug:'audio',status:'active',own:0,desc:'Headphones, speakers and microphones.',updated:'2026-09-30',children:[
+     {id:8,name:'Headphones',slug:'headphones',status:'active',own:96,desc:'Over-ear, in-ear and wireless.',updated:'2026-11-11',children:[]},
+     {id:9,name:'Speakers',slug:'speakers',status:'draft',own:41,desc:'Bluetooth and smart speakers.',updated:'2026-12-07',children:[]}]}]},
+ {id:10,name:'Home & Kitchen',slug:'home-kitchen',status:'active',own:12,desc:'Everything for the home.',updated:'2026-11-02',children:[
+   {id:11,name:'Small Appliances',slug:'small-appliances',status:'active',own:173,desc:'Coffee makers, blenders, toasters.',updated:'2026-10-21',children:[]},
+   {id:12,name:'Cookware',slug:'cookware',status:'active',own:264,desc:'Pots, pans and bakeware.',updated:'2026-09-18',children:[]},
+   {id:13,name:'Furniture',slug:'furniture',status:'active',own:0,desc:'Living, dining and office furniture.',updated:'2026-08-25',children:[
+     {id:14,name:'Office Chairs',slug:'office-chairs',status:'active',own:67,desc:'Ergonomic and executive chairs.',updated:'2026-11-15',children:[]},
+     {id:15,name:'Desks',slug:'desks',status:'active',own:49,desc:'Standing and fixed desks.',updated:'2026-11-15',children:[]}]}]},
+ {id:16,name:'Apparel',slug:'apparel',status:'active',own:0,desc:'Clothing and footwear.',updated:'2026-12-01',children:[
+   {id:17,name:"Men's Clothing",slug:'mens-clothing',status:'active',own:388,desc:'Tops, bottoms and outerwear.',updated:'2026-12-01',children:[]},
+   {id:18,name:"Women's Clothing",slug:'womens-clothing',status:'active',own:512,desc:'Tops, dresses and outerwear.',updated:'2026-12-03',children:[]},
+   {id:19,name:'Footwear',slug:'footwear',status:'active',own:231,desc:'Sneakers, boots and sandals.',updated:'2026-10-09',children:[]}]},
+ {id:20,name:'Seasonal Clearance',slug:'seasonal-clearance',status:'archived',own:23,desc:'Legacy clearance category, pending removal.',updated:'2026-06-30',children:[]}
+];
+const parentOf = {};
+(function idx(list,p){list.forEach(n=>{parentOf[n.id]=p;idx(n.children,n)})})(data,null);
+const find=(id,l=data)=>{for(const n of l){if(n.id===id)return n;const r=find(id,n.children);if(r)return r}return null};
+const total=n=>n.own+n.children.reduce((s,c)=>s+total(c),0);
+const count=l=>l.reduce((s,n)=>s+1+count(n.children),0);
+const path=n=>{const a=[];for(let x=n;x;x=parentOf[x.id])a.unshift(x);return a};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const badge={active:'bg-emerald-50 text-emerald-700 ring-emerald-600/20',draft:'bg-amber-50 text-amber-700 ring-amber-600/20',archived:'bg-slate-100 text-slate-600 ring-slate-500/20'};
+
+let selected=3, expanded=new Set([1,2,10,16]), q='';
+
+function matches(n){return n.name.toLowerCase().includes(q)||n.children.some(matches)}
+function renderTree(){
+  const el=document.getElementById('tree');
+  const draw=(list,depth)=>list.filter(n=>!q||matches(n)).map(n=>{
+    const has=n.children.length, open=q?true:expanded.has(n.id), sel=n.id===selected;
+    return `<div role="treeitem" aria-expanded="${has?open:''}" aria-selected="${sel}">
+      <div class="row group flex items-center gap-1 rounded-md pr-2 cursor-pointer ${sel?'bg-indigo-50 ring-1 ring-indigo-200':'hover:bg-slate-50'}" style="padding-left:${depth*20+4}px" tabindex="0" data-id="${n.id}">
+        <button data-toggle="${n.id}" class="w-6 h-8 flex items-center justify-center text-slate-400 hover:text-slate-700 ${has?'':'invisible'}" aria-label="Toggle">
+          <svg class="w-4 h-4 transition-transform ${open?'rotate-90':''}" viewBox="0 0 20 20" fill="currentColor"><path d="M7 5l6 5-6 5z"/></svg></button>
+        <span class="flex-1 truncate py-1.5 text-sm ${sel?'font-semibold text-indigo-900':'text-slate-700'}">${esc(n.name)}</span>
+        ${n.status!=='active'?`<span class="text-[10px] uppercase tracking-wide px-1.5 rounded ring-1 ring-inset ${badge[n.status]}">${n.status}</span>`:''}
+        <span class="text-xs tabular-nums text-slate-500 bg-slate-100 rounded-full px-2 py-0.5 min-w-[2.25rem] text-center">${total(n).toLocaleString()}</span>
+      </div>${has&&open?`<div role="group">${draw(n.children,depth+1)}</div>`:''}</div>`}).join('');
+  el.innerHTML=draw(data,0)||'<p class="p-4 text-sm text-slate-500">No categories match your search.</p>';
+  document.getElementById('summary').textContent=`${count(data)} categories · ${data.reduce((s,n)=>s+total(n),0).toLocaleString()} products`;
+}
+
+function renderDetails(){
+  const el=document.getElementById('details'), n=find(selected);
+  if(!n){el.innerHTML='<div class="p-10 text-center text-slate-500 text-sm">Select a category to view its details.</div>';return}
+  const p=parentOf[n.id], t=total(n), crumbs=path(n);
+  const opts=(l,d=0,ex=false)=>l.map(c=>{const bad=ex||c.id===n.id;return (bad?'':`<option value="${c.id}" ${p&&p.id===c.id?'selected':''}>${' '.repeat(d)}${esc(c.name)}</option>`)+opts(c.children,d+1,bad)}).join('');
+  el.innerHTML=`
+  <div class="px-6 py-4 border-b border-slate-200 flex flex-wrap items-start justify-between gap-3">
+    <div class="min-w-0">
+      <nav class="text-xs text-slate-500 flex flex-wrap gap-1">${crumbs.map(c=>`<span>${esc(c.name)}</span>`).join('<span>›</span>')}</nav>
+      <h2 class="text-lg font-semibold text-slate-900 truncate">${esc(n.name)}</h2>
+    </div>
+    <span class="text-xs font-medium px-2 py-1 rounded-full ring-1 ring-inset ${badge[n.status]} capitalize">${n.status}</span>
+  </div>
+  <div class="grid grid-cols-3 gap-px bg-slate-200 border-b border-slate-200 text-center">
+    ${[['Total products',t.toLocaleString()],['Direct products',n.own.toLocaleString()],['Subcategories',n.children.length]].map(([a,b])=>`<div class="bg-white py-3"><div class="text-xl font-semibold tabular-nums">${b}</div><div class="text-xs text-slate-500">${a}</div></div>`).join('')}
+  </div>
+  <form id="form" class="p-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+    <label class="block"><span class="text-sm font-medium">Name</span>
+      <input name="name" required value="${esc(n.name)}" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></label>
+    <label class="block"><span class="text-sm font-medium">URL slug</span>
+      <input name="slug" required pattern="[a-z0-9\\-]+" value="${esc(n.slug)}" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500"></label>
+    <label class="block"><span class="text-sm font-medium">Parent category</span>
+      <select name="parent" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"><option value="" ${p?'':'selected'}>None (top level)</option>${opts(data)}</select></label>
+    <label class="block"><span class="text-sm font-medium">Status</span>
+      <select name="status" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">${['active','draft','archived'].map(s=>`<option ${n.status===s?'selected':''}>${s}</option>`).join('')}</select></label>
+    <label class="block sm:col-span-2"><span class="text-sm font-medium">Description</span>
+      <textarea name="desc" rows="3" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">${esc(n.desc)}</textarea></label>
+    <p class="sm:col-span-2 text-xs text-slate-500">Last updated ${n.updated} · ID ${n.id}</p>
+    <div class="sm:col-span-2 flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-200">
+      <div id="delWrap"><button type="button" id="del" class="text-sm font-medium text-red-600 hover:text-red-700 px-3 py-2 rounded-md hover:bg-red-50">Delete category</button></div>
+      <div class="flex gap-2">
+        <button type="button" id="reset" class="px-3 py-2 text-sm rounded-md border border-slate-300 hover:bg-slate-50">Discard changes</button>
+        <button type="submit" class="px-4 py-2 text-sm font-medium rounded-md bg-indigo-600 text-white hover:bg-indigo-700">Save changes</button>
+      </div>
+    </div>
+  </form>`;
+  document.getElementById('reset').onclick=renderDetails;
+  document.getElementById('del').onclick=()=>{
+    const w=document.getElementById('delWrap');
+    if(t>0||n.children.length){w.innerHTML=`<p class="text-sm text-red-700 bg-red-50 rounded-md px-3 py-2 max-w-xs">Cannot delete: contains ${n.children.length?'subcategories':'products'}. Move or remove them first.</p>`;return}
+    w.innerHTML=`<span class="text-sm mr-2">Delete “${esc(n.name)}”?</span><button type="button" id="yes" class="text-sm font-medium bg-red-600 text-white rounded-md px-3 py-1.5">Confirm</button> <button type="button" id="no" class="text-sm px-2 py-1.5">Cancel</button>`;
+    document.getElementById('no').onclick=renderDetails;
+    document.getElementById('yes').onclick=()=>{
+      const list=p?p.children:data; list.splice(list.indexOf(n),1); delete parentOf[n.id];
+      selected=p?p.id:null; refresh(); toast('Category deleted');};
+  };
+  document.getElementById('form').onsubmit=e=>{
+    e.preventDefault(); const f=Object.fromEntries(new FormData(e.target));
+    n.name=f.name.trim(); n.slug=f.slug; n.status=f.status; n.desc=f.desc.trim(); n.updated='2026-12-09';
+    const np=f.parent?find(+f.parent):null;
+    if((np&&np.id)!==(p&&p.id)){
+      (p?p.children:data).splice((p?p.children:data).indexOf(n),1);
+      (np?np.children:data).push(n); parentOf[n.id]=np; if(np)expanded.add(np.id);
+    }
+    refresh(); toast('Changes saved');
+  };
+}
+
+function refresh(){renderTree();renderDetails()}
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.remove('opacity-0','translate-y-2');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.add('opacity-0','translate-y-2'),2200)}
+function add(parent){
+  const n={id:nextId++,name:'New category',slug:'new-category-'+nextId,status:'draft',own:0,desc:'',updated:'2026-12-09',children:[]};
+  (parent?parent.children:data).push(n); parentOf[n.id]=parent; if(parent)expanded.add(parent.id);
+  selected=n.id; q=''; document.getElementById('search').value=''; refresh();
+  const i=document.querySelector('#form [name=name]'); i.focus(); i.select(); toast('Draft created — edit and save');
+}
+
+document.getElementById('tree').addEventListener('click',e=>{
+  const tg=e.target.closest('[data-toggle]');
+  if(tg){const id=+tg.dataset.toggle;expanded.has(id)?expanded.delete(id):expanded.add(id);renderTree();return}
+  const r=e.target.closest('[data-id]'); if(r){selected=+r.dataset.id;refresh()}
+});
+document.getElementById('tree').addEventListener('keydown',e=>{
+  const r=e.target.closest('[data-id]'); if(!r)return; const id=+r.dataset.id, n=find(id);
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();selected=id;refresh();document.querySelector(`[data-id="${id}"]`).focus()}
+  else if(e.key==='ArrowRight'&&n.children.length){expanded.add(id);renderTree();document.querySelector(`[data-id="${id}"]`).focus()}
+  else if(e.key==='ArrowLeft'){expanded.delete(id);renderTree();document.querySelector(`[data-id="${id}"]`).focus()}
+  else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const rows=[...document.querySelectorAll('#tree [data-id]')],i=rows.indexOf(r)+(e.key==='ArrowDown'?1:-1);rows[i]&&rows[i].focus()}
+});
+document.getElementById('search').oninput=e=>{q=e.target.value.trim().toLowerCase();renderTree()};
+document.getElementById('expandAll').onclick=()=>{Object.keys(parentOf).forEach(k=>expanded.add(+k));renderTree()};
+document.getElementById('collapseAll').onclick=()=>{expanded.clear();renderTree()};
+document.getElementById('addRoot').onclick=()=>add(null);
+document.getElementById('addChild').onclick=()=>{const n=find(selected);n?add(n):toast('Select a parent category first')};
+refresh();
+</script>
+</body>
+</html>

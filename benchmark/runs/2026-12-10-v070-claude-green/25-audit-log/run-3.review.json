@@ -1,0 +1,54 @@
+{
+  "brief": "25-audit-log",
+  "run": 3,
+  "items": [
+    {
+      "item": "Each entry shows when, who (the person's name and account, or \"System\" or the integration's name for automated changes), the action, the affected record (type plus ID or name) and the outcome (such as Success, Failed or Denied) in text",
+      "pass": false,
+      "evidence": "Table columns are When, User, Event, Record type, Record, Summary, Source. There is no Outcome column. Outcome ('Success'/'Failed') appears only in the drawer (openEvent meta). Sign-in failures show only as the 'Sign-in failed' event. User is a name only, with no account or email; the role appears only in the drawer."
+    },
+    {
+      "item": "Timestamps give the date and the time to the second with the time zone stated (such as \"05/11/2026 14:32:07 UTC+7\"), and entries are listed newest first",
+      "pass": false,
+      "evidence": "fmt() uses dd/MM/yyyy HH:mm with no seconds, and cells show '09/12/2026 13:12' with no zone. The zone is stated only in the header and footnote. Newest first does pass: sort defaults to 'desc'."
+    },
+    {
+      "item": "An update entry shows each changed field with its old and new value side by side under \"Before\" and \"After\" labels, so the change reads correctly without relying on colour",
+      "pass": false,
+      "evidence": "The drawer diff table has the columns Field / 'Old value' / 'New value', side by side and readable without colour. The labels are not 'Before' and 'After'. It is close, but it misses the required wording."
+    },
+    {
+      "item": "Passwords, tokens and other secret fields never appear in clear text; their changes are shown masked (such as \"•••••• changed\")",
+      "pass": false,
+      "evidence": "No masking logic exists. No secret fields are in the data and no '•••••• changed' rendering is implemented. Nothing leaks, but the behaviour is not implemented."
+    },
+    {
+      "item": "Filters cover a date range with presets, the actor, the action type and the record type, a search box finds a record by its ID, and the number of matching entries is shown",
+      "pass": false,
+      "evidence": "Present: #fFrom/#fTo date inputs, the User select, the Record type select, event-type tabs, a search over rid/id, and a '260 events' count (#summary). Missing: date range presets such as Today or Last 7 days."
+    },
+    {
+      "item": "Entries are read-only: no edit or delete control appears on any entry, and the page states that the log cannot be altered",
+      "pass": true,
+      "evidence": "The only row control is 'Details'. The footer says 'Audit entries cannot be edited or deleted from this screen.' The subtitle says 'Entries are read-only.'"
+    },
+    {
+      "item": "Export to CSV or Excel covers exactly the entries matching the current filters, and the export control states how many entries it will include",
+      "pass": false,
+      "evidence": "The exportBtn handler exports DATA.filter(match), so it covers the current filters. The button label is a static 'Export CSV' and shows no count. The count appears only in a toast after the export."
+    },
+    {
+      "item": "The log is a table with column header cells, and each entry's details open from a keyboard-operable control (a button with aria-expanded or a link) rather than only from a click on the row",
+      "pass": true,
+      "evidence": "<table> with <th scope=\"col\">. Each row has a <button data-open aria-label=\"View details for event …\">Details</button>. It opens a modal drawer with focus management, Escape to close and a Tab trap. It has no aria-expanded, but it is a real button, not row-click only."
+    },
+    {
+      "item": "Filters that match nothing show a message with a clear-filters action, and a loading state and an error state with retry are built in",
+      "pass": true,
+      "evidence": "The no-match box shows 'No events match these filters' with a 'Clear filters' button (#clearAll). The loading skeleton rows have the 'Loading audit events…' summary. The error state is role=alert 'Audit events could not be loaded' with a #retry button."
+    }
+  ],
+  "tells": [],
+  "notes": "Audit score is 100 and the layout is clean and dense, with no template tells. The five status tones for event badges are muted and always paired with a text label and a glyph, so I did not count them as rainbow-status. The gradient is only in the loading skeleton. Failures are all content-spec gaps: no outcome column, minute-precision timestamps with no zone per entry, Old/New labels instead of Before/After, no date presets, no secret masking, and an export button with no count.",
+  "blind": true
+}

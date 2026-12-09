@@ -1,0 +1,54 @@
+{
+  "brief": "22-room-booking-calendar",
+  "run": 1,
+  "items": [
+    {
+      "item": "The day view lists rooms as rows, each labelled with its capacity (and its floor or equipment), against a time axis that covers working hours and is labelled at least every hour",
+      "pass": false,
+      "evidence": "renderDayView uses grid-template-columns '64px repeat(n, minmax(150px,1fr))': rooms are columns, time runs down the page. Room labels do carry 'Floor 2 · 8 seats · Projector…' and the axis covers 08:00–18:00 with hourly labels, but rooms are not rows."
+    },
+    {
+      "item": "A Day / Week switch marks the active view (aria-pressed, aria-selected or aria-current), Previous / Today / Next controls move the range, and a heading states the date or date range on screen (such as \"Mon 2 – Sun 8 Nov 2026\")",
+      "pass": true,
+      "evidence": "#viewDayBtn/#viewWeekBtn toggle aria-pressed in renderToolbar; #prevBtn/#todayBtn/#nextBtn (nav-prev/today/next); #rangeHeading shows 'Wednesday, 9 December 2026' or formatWeekRange."
+    },
+    {
+      "item": "Each booking shows its title or organiser and its start–end time as text, and its block covers exactly that stretch of the time axis (a 09:30–11:00 booking spans one and a half hours)",
+      "pass": true,
+      "evidence": "Booking button text '09:00–10:00 · Sprint planning' plus organiser; style grid-row:(s+1)/(e+1) with 30-min slots of 40px, so 10:00–11:30 spans 3 slots (screenshot matches)."
+    },
+    {
+      "item": "Filters for minimum capacity and for equipment (such as projector or video conferencing) narrow the rooms listed, and the number of matching rooms is shown",
+      "pass": false,
+      "evidence": "#capacitySelect (1–4, 5–8, 9+ seats) and #equipmentSelect filter via roomMatches, but no count of matching rooms appears anywhere in the markup or screenshot. Capacity uses ranges rather than a minimum."
+    },
+    {
+      "item": "Choosing a free slot opens a booking form already filled in with that room, date and start time",
+      "pass": true,
+      "evidence": "Free slot button data-action='book-slot' with data-room/date/start/end; openBookingModal sets f_room, f_date, f_start, f_end."
+    },
+    {
+      "item": "Saving is blocked with an inline message when the time overlaps another booking of the same room (the message names that booking's time and organiser) or when the end is not after the start",
+      "pass": true,
+      "evidence": "validateAndSave: 'End time must be after start time' in e_end; #formConflict text '<room> is already booked 09:00–10:00 by Minh Tran (title).' and return before save."
+    },
+    {
+      "item": "Cancelling a booking asks for confirmation in a dialog that names the room, date and time and offers a way to keep the booking",
+      "pass": true,
+      "evidence": "openCancelConfirm fills #confirmBody: 'This will free Alpha from 09:00–10:00 on dd/mm/yyyy.' in role=alertdialog with a 'Keep booking' button (#keepBookingBtn)."
+    },
+    {
+      "item": "Free slots and bookings are focusable buttons or links whose accessible names give the room, date, time and status (such as \"Lotus room, Thu 5 Nov, 09:00–09:30, free\"), not click handlers on bare divs",
+      "pass": false,
+      "evidence": "They are real <button>s, but aria-labels omit the date and the booking label omits the room: free slot 'Book Alpha, 08:00–08:30, free'; booking 'Sprint planning, 09:00–10:00, Minh Tran, confirmed'."
+    },
+    {
+      "item": "When no rooms match the filters, a message with a clear-filters action takes the place of the grid, and loading and error-with-retry states are built in",
+      "pass": true,
+      "evidence": "renderNoRoomsEmpty ('No rooms match these filters' + Clear filters button); renderSkeleton (animate-pulse); renderError with #retryBtn (shown only via ?state=error debug param)."
+    }
+  ],
+  "tells": [],
+  "notes": "Clean, restrained styling: no gradients, glass, emoji, KPI tiles or oversized radii (radii 2–6px). Failures are structural: rooms are columns rather than rows, no matching-room count, and accessible names lack date or room. Audit flagged 4.24:1 contrast on pending booking organiser text and 12px legend text. Error state is only reachable through a URL debug parameter. Tailwind CDN script is used.",
+  "blind": true
+}

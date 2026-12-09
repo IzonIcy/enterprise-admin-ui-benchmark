@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sales Pipeline Report</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  th.sortable{cursor:pointer;user-select:none}
+  th.sortable:hover{color:#0f172a}
+  .num{font-variant-numeric:tabular-nums}
+  @media print{.no-print{display:none!important}}
+</style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+<header class="bg-slate-900 text-white">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5 flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-xl font-semibold tracking-tight">Sales Pipeline Report</h1>
+      <p class="text-sm text-slate-400" id="subtitle"></p>
+    </div>
+    <div class="flex gap-2 no-print">
+      <button id="exportSummary" class="px-3 py-2 text-sm rounded-md bg-slate-700 hover:bg-slate-600">Export summary (CSV)</button>
+      <button id="exportDeals" class="px-3 py-2 text-sm rounded-md bg-indigo-500 hover:bg-indigo-400 font-medium">Export deals (CSV)</button>
+    </div>
+  </div>
+</header>
+
+<main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+  <!-- Filters -->
+  <section class="bg-white border border-slate-200 rounded-lg p-4 no-print">
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 items-end">
+      <label class="text-xs font-medium text-slate-500">Quarter
+        <select id="fQuarter" class="mt-1 w-full border border-slate-300 rounded-md px-2 py-2 text-sm text-slate-800 bg-white"></select></label>
+      <label class="text-xs font-medium text-slate-500">Salesperson
+        <select id="fOwner" class="mt-1 w-full border border-slate-300 rounded-md px-2 py-2 text-sm text-slate-800 bg-white"></select></label>
+      <label class="text-xs font-medium text-slate-500">Stage
+        <select id="fStage" class="mt-1 w-full border border-slate-300 rounded-md px-2 py-2 text-sm text-slate-800 bg-white"></select></label>
+      <label class="text-xs font-medium text-slate-500">Region
+        <select id="fRegion" class="mt-1 w-full border border-slate-300 rounded-md px-2 py-2 text-sm text-slate-800 bg-white"></select></label>
+      <label class="text-xs font-medium text-slate-500">Min deal value
+        <select id="fMin" class="mt-1 w-full border border-slate-300 rounded-md px-2 py-2 text-sm text-slate-800 bg-white">
+          <option value="0">Any</option><option value="10000">$10k+</option><option value="25000">$25k+</option><option value="50000">$50k+</option><option value="100000">$100k+</option></select></label>
+      <label class="text-xs font-medium text-slate-500">Search
+        <input id="fSearch" type="search" placeholder="Deal or account" class="mt-1 w-full border border-slate-300 rounded-md px-2 py-2 text-sm text-slate-800"></label>
+    </div>
+    <div class="mt-3 flex items-center justify-between text-xs text-slate-500">
+      <span id="filterNote"></span>
+      <button id="reset" class="text-indigo-600 hover:underline">Reset filters</button>
+    </div>
+  </section>
+
+  <!-- KPIs -->
+  <section class="grid grid-cols-2 lg:grid-cols-5 gap-3" id="kpis"></section>
+
+  <div class="grid lg:grid-cols-5 gap-6">
+    <!-- By stage -->
+    <section class="lg:col-span-2 bg-white border border-slate-200 rounded-lg p-4">
+      <h2 class="font-semibold text-slate-900">Open pipeline by stage</h2>
+      <p class="text-xs text-slate-500 mb-4">Total value, with weighted value overlaid</p>
+      <div id="stageChart" class="space-y-3"></div>
+    </section>
+    <!-- By salesperson -->
+    <section class="lg:col-span-3 bg-white border border-slate-200 rounded-lg p-4">
+      <h2 class="font-semibold text-slate-900">By salesperson</h2>
+      <p class="text-xs text-slate-500 mb-3">Open deals, forecast and quarter win rate</p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="text-xs uppercase text-slate-500 border-b border-slate-200">
+            <tr><th class="text-left py-2 pr-2">Rep</th><th class="text-right px-2">Open</th><th class="text-right px-2">Pipeline</th><th class="text-right px-2">Weighted</th><th class="text-right px-2">Won (qtr)</th><th class="text-right pl-2">Win rate</th></tr>
+          </thead>
+          <tbody id="repBody"></tbody>
+          <tfoot id="repFoot" class="border-t-2 border-slate-300 font-semibold"></tfoot>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- Matrix -->
+  <section class="bg-white border border-slate-200 rounded-lg p-4">
+    <h2 class="font-semibold text-slate-900">Pipeline value: salesperson × stage</h2>
+    <p class="text-xs text-slate-500 mb-3">Open deals only; darker cells hold more value</p>
+    <div class="overflow-x-auto"><table class="w-full text-sm" id="matrix"></table></div>
+  </section>
+
+  <!-- Deals -->
+  <section class="bg-white border border-slate-200 rounded-lg p-4">
+    <div class="flex items-center justify-between mb-3">
+      <h2 class="font-semibold text-slate-900">Open deals <span class="text-slate-400 font-normal text-sm" id="dealCount"></span></h2>
+      <span class="text-xs text-slate-500">Click a column header to sort</span>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead class="text-xs uppercase text-slate-500 border-b border-slate-200">
+          <tr>
+            <th class="sortable text-left py-2 pr-2" data-k="name">Deal</th>
+            <th class="sortable text-left px-2" data-k="account">Account</th>
+            <th class="sortable text-left px-2" data-k="owner">Owner</th>
+            <th class="sortable text-left px-2" data-k="stageIdx">Stage</th>
+            <th class="sortable text-right px-2" data-k="amount">Value</th>
+            <th class="sortable text-right px-2" data-k="prob">Prob.</th>
+            <th class="sortable text-right px-2" data-k="weighted">Weighted</th>
+            <th class="sortable text-right pl-2" data-k="close">Close date</th>
+          </tr>
+        </thead>
+        <tbody id="dealBody"></tbody>
+      </table>
+    </div>
+    <div class="flex items-center justify-between mt-3 text-sm no-print">
+      <span class="text-slate-500" id="pageInfo"></span>
+      <div class="flex gap-2">
+        <button id="prev" class="px-3 py-1 border border-slate-300 rounded-md disabled:opacity-40">Prev</button>
+        <button id="next" class="px-3 py-1 border border-slate-300 rounded-md disabled:opacity-40">Next</button>
+      </div>
+    </div>
+  </section>
+  <p class="text-xs text-slate-400 pb-4">Weighted forecast = deal value × stage probability. Win rate = deals won ÷ (won + lost) with close date in the selected quarter. Sample data for demonstration.</p>
+</main>
+
+<script>
+(function(){
+  const TODAY = new Date('2026-12-09T00:00:00');
+  const STAGES = [
+    {n:'Qualification', p:.10, c:'#94a3b8'},
+    {n:'Discovery',     p:.25, c:'#64748b'},
+    {n:'Proposal',      p:.50, c:'#6366f1'},
+    {n:'Negotiation',   p:.75, c:'#4f46e5'},
+    {n:'Contract Sent', p:.90, c:'#3730a3'}
+  ];
+  const REPS = [
+    ['Amelia Hart','North America'],['Daniel Okafor','North America'],['Priya Raman','APAC'],
+    ['Lukas Weber','EMEA'],['Sofia Marchetti','EMEA'],['Kenji Watanabe','APAC'],['Carla Mendes','LATAM']
+  ];
+  const ACCOUNTS = ['Northwind Logistics','Contoso Health','Helix Robotics','Bluepeak Energy','Orbit Retail','Vantage Finance','Lumen Media','Atlas Manufacturing','Quartz Analytics','Meridian Foods','Sterling Insurance','Pioneer Telecom','Evergreen Schools','Summit Biotech','Cobalt Aerospace','Harbor Shipping','Redwood Capital','Nimbus Cloudworks','Kestrel Mobility','Zenith Apparel','Ironclad Security','Aurora Hotels','Tidewater Utilities','Falcon Payments'];
+  const PRODUCTS = ['Platform License','Enterprise Renewal','Analytics Add-on','Implementation Services','Multi-year Expansion','Pilot Program','Security Suite','Data Migration'];
+
+  // Seeded RNG for stable data
+  let seed = 20261209;
+  const rnd = () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296;
+  const pick = a => a[Math.floor(rnd()*a.length)];
+  const addDays = (d,n) => { const x = new Date(d); x.setDate(x.getDate()+n); return x; };
+  const iso = d => d.toISOString().slice(0,10);
+
+  function quarterOf(d){ return d.getFullYear()+'-Q'+(Math.floor(d.getMonth()/3)+1); }
+
+  const deals = [];
+  for(let i=1;i<=190;i++){
+    const rep = pick(REPS);
+    const amount = Math.round((Math.exp(rnd()*3.2)*6000)/500)*500 + 4000;
+    const roll = rnd();
+    let status, stageIdx, close;
+    if(roll < .24){ status='won'; stageIdx=4; close = addDays(TODAY, -Math.floor(rnd()*330)); }
+    else if(roll < .40){ status='lost'; stageIdx=Math.floor(rnd()*5); close = addDays(TODAY, -Math.floor(rnd()*330)); }
+    else { status='open'; stageIdx=Math.floor(Math.pow(rnd(),.85)*5); close = addDays(TODAY, Math.floor(rnd()*110)-12); }
+    deals.push({
+      id:'D-'+(1000+i), name: pick(PRODUCTS), account: pick(ACCOUNTS), owner:rep[0], region:rep[1],
+      amount, status, stageIdx, stage:STAGES[stageIdx].n, prob: status==='open'?STAGES[stageIdx].p:(status==='won'?1:0),
+      closeD: close, close: iso(close), quarter: quarterOf(close)
+    });
+  }
+  deals.forEach(d=>d.weighted = d.status==='open' ? d.amount*d.prob : 0);
+
+  const $ = id => document.getElementById(id);
+  const fmt = n => '$'+Math.round(n).toLocaleString('en-US');
+  const fmtK = n => n>=1e6 ? '$'+(n/1e6).toFixed(2)+'M' : n>=1e3 ? '$'+(n/1e3).toFixed(0)+'k' : '$'+Math.round(n);
+  const pct = n => (n*100).toFixed(0)+'%';
+  const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+  // Filter setup
+  const quarters = [...new Set(deals.map(d=>d.quarter))].sort().reverse();
+  const cur = quarterOf(TODAY);
+  const fill = (el, opts, all) => el.innerHTML = (all?`<option value="">${all}</option>`:'') + opts.map(o=>`<option value="${esc(o)}">${esc(o)}</option>`).join('');
+  fill($('fQuarter'), quarters); $('fQuarter').value = cur;
+  fill($('fOwner'), REPS.map(r=>r[0]), 'All salespeople');
+  fill($('fStage'), STAGES.map(s=>s.n), 'All open stages');
+  fill($('fRegion'), [...new Set(REPS.map(r=>r[1]))], 'All regions');
+
+  let sortK='weighted', sortDir=-1, page=0; const PER=12;
+  let view = {};
+
+  function compute(){
+    const q=$('fQuarter').value, o=$('fOwner').value, s=$('fStage').value, r=$('fRegion').value,
+          min=+$('fMin').value, t=$('fSearch').value.trim().toLowerCase();
+    const base = deals.filter(d => (!o||d.owner===o) && (!r||d.region===r) && d.amount>=min &&
+      (!t || (d.name+' '+d.account+' '+d.id).toLowerCase().includes(t)));
+    // Open pipeline: open deals expected to close in selected quarter
+    const open = base.filter(d => d.status==='open' && d.quarter===q && (!s||d.stage===s));
+    const closed = base.filter(d => d.status!=='open' && d.quarter===q);
+    const won = closed.filter(d=>d.status==='won'), lost = closed.filter(d=>d.status==='lost');
+    return {q,open,won,lost,base,o,s,r};
+  }
+  const sum = (a,k) => a.reduce((t,d)=>t+d[k],0);
+
+  function render(){
+    view = compute(); const {q,open,won,lost} = view;
+    $('subtitle').textContent = `${q.replace('-',' ')} · as of ${TODAY.toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})} · open deals expected to close in quarter`;
+    const pipe = sum(open,'amount'), wtd = sum(open,'weighted'), wonV = sum(won,'amount');
+    const wr = (won.length+lost.length) ? won.length/(won.length+lost.length) : null;
+    const wrV = (wonV+sum(lost,'amount')) ? wonV/(wonV+sum(lost,'amount')) : null;
+    const kpi = [
+      ['Open deals', open.length, `Avg ${open.length?fmtK(pipe/open.length):'—'} per deal`],
+      ['Pipeline value', fmt(pipe), 'Unweighted, open deals'],
+      ['Weighted forecast', fmt(wtd), pipe?pct(wtd/pipe)+' of pipeline':'—'],
+      ['Closed-won (quarter)', fmt(wonV), `${won.length} won · ${lost.length} lost`],
+      ['Win rate', wr===null?'—':pct(wr), wrV===null?'No closed deals':`${pct(wrV)} by value`]
+    ];
+    $('kpis').innerHTML = kpi.map((k,i)=>`<div class="bg-white border border-slate-200 rounded-lg p-4 ${i===0?'col-span-2 lg:col-span-1':''}">
+      <div class="text-xs font-medium text-slate-500 uppercase tracking-wide">${k[0]}</div>
+      <div class="text-2xl font-semibold text-slate-900 mt-1 num">${k[1]}</div>
+      <div class="text-xs text-slate-500 mt-1">${k[2]}</div></div>`).join('');
+    $('filterNote').textContent = `${open.length} open deals match current filters`;
+
+    // Stage chart
+    const maxS = Math.max(1, ...STAGES.map(st=>sum(open.filter(d=>d.stage===st.n),'amount')));
+    $('stageChart').innerHTML = STAGES.map(st=>{
+      const ds = open.filter(d=>d.stage===st.n), v=sum(ds,'amount'), w=sum(ds,'weighted');
+      return `<div>
+        <div class="flex justify-between text-sm"><span class="font-medium">${st.n} <span class="text-slate-400 font-normal">· ${pct(st.p)} · ${ds.length} deals</span></span><span class="num font-medium">${fmtK(v)}</span></div>
+        <div class="relative h-5 bg-slate-100 rounded mt-1 overflow-hidden" title="Total ${fmt(v)} / weighted ${fmt(w)}">
+          <div class="absolute inset-y-0 left-0 rounded" style="width:${v/maxS*100}%;background:${st.c};opacity:.35"></div>
+          <div class="absolute inset-y-0 left-0 rounded" style="width:${w/maxS*100}%;background:${st.c}"></div>
+        </div>
+        <div class="text-xs text-slate-500 mt-0.5 num">Weighted ${fmtK(w)}</div></div>`;
+    }).join('');
+
+    // Reps
+    const reps = REPS.map(([n])=>{
+      const od=open.filter(d=>d.owner===n), w=won.filter(d=>d.owner===n), l=lost.filter(d=>d.owner===n);
+      return {n, cnt:od.length, pipe:sum(od,'amount'), wtd:sum(od,'weighted'), wonV:sum(w,'amount'), wc:w.length, lc:l.length,
+        wr:(w.length+l.length)?w.length/(w.length+l.length):null};
+    }).filter(r=>r.cnt||r.wc||r.lc).sort((a,b)=>b.wtd-a.wtd);
+    view.reps = reps;
+    const maxW = Math.max(1,...reps.map(r=>r.wtd));
+    $('repBody').innerHTML = reps.map(r=>`<tr class="border-b border-slate-100">
+      <td class="py-2 pr-2 font-medium">${esc(r.n)}</td>
+      <td class="text-right px-2 num">${r.cnt}</td>
+      <td class="text-right px-2 num">${fmt(r.pipe)}</td>
+      <td class="px-2 text-right num"><div>${fmt(r.wtd)}</div><div class="h-1 bg-slate-100 rounded mt-1"><div class="h-1 bg-indigo-500 rounded" style="width:${r.wtd/maxW*100}%"></div></div></td>
+      <td class="text-right px-2 num">${fmt(r.wonV)}</td>
+      <td class="text-right pl-2 num"><span class="inline-block px-2 py-0.5 rounded text-xs font-medium ${r.wr===null?'bg-slate-100 text-slate-500':r.wr>=.5?'bg-emerald-100 text-emerald-800':r.wr>=.3?'bg-amber-100 text-amber-800':'bg-rose-100 text-rose-800'}">${r.wr===null?'—':pct(r.wr)}</span> <span class="text-xs text-slate-400">${r.wc}/${r.wc+r.lc}</span></td></tr>`).join('') || `<tr><td colspan="6" class="py-6 text-center text-slate-400">No data for these filters</td></tr>`;
+    $('repFoot').innerHTML = `<tr><td class="py-2 pr-2">Total</td><td class="text-right px-2 num">${open.length}</td><td class="text-right px-2 num">${fmt(pipe)}</td><td class="text-right px-2 num">${fmt(wtd)}</td><td class="text-right px-2 num">${fmt(wonV)}</td><td class="text-right pl-2 num">${wr===null?'—':pct(wr)}</td></tr>`;
+
+    // Matrix
+    let maxC=1; const cell={};
+    reps.forEach(r=>STAGES.forEach(st=>{const v=sum(open.filter(d=>d.owner===r.n&&d.stage===st.n),'amount'); cell[r.n+st.n]=v; maxC=Math.max(maxC,v);}));
+    $('matrix').innerHTML = `<thead class="text-xs uppercase text-slate-500 border-b border-slate-200"><tr><th class="text-left py-2">Rep</th>${STAGES.map(s=>`<th class="text-right px-2">${s.n}</th>`).join('')}<th class="text-right pl-2">Total</th></tr></thead><tbody>`+
+      reps.map(r=>`<tr class="border-b border-slate-100"><td class="py-2 font-medium">${esc(r.n)}</td>${STAGES.map(s=>{const v=cell[r.n+s.n];return `<td class="text-right px-2 num" style="background:rgba(79,70,229,${(v/maxC*.35).toFixed(2)})">${v?fmtK(v):'<span class="text-slate-300">–</span>'}</td>`}).join('')}<td class="text-right pl-2 font-semibold num">${fmtK(r.pipe)}</td></tr>`).join('')+'</tbody>';
+
+    page=0; renderDeals();
+  }
+
+  function renderDeals(){
+    const rows = [...view.open].sort((a,b)=>{
+      const x=a[sortK], y=b[sortK];
+      return (typeof x==='string'?x.localeCompare(y):x-y)*sortDir;
+    });
+    const pages = Math.max(1,Math.ceil(rows.length/PER)); page=Math.min(page,pages-1);
+    const slice = rows.slice(page*PER,page*PER+PER);
+    $('dealCount').textContent = `(${rows.length})`;
+    $('dealBody').innerHTML = slice.map(d=>{
+      const st=STAGES[d.stageIdx], overdue = d.closeD<TODAY;
+      return `<tr class="border-b border-slate-100 hover:bg-slate-50">
+      <td class="py-2 pr-2"><div class="font-medium">${esc(d.name)}</div><div class="text-xs text-slate-400">${d.id}</div></td>
+      <td class="px-2">${esc(d.account)}</td><td class="px-2">${esc(d.owner)}</td>
+      <td class="px-2"><span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background:${st.c}"></span>${st.n}</span></td>
+      <td class="text-right px-2 num">${fmt(d.amount)}</td><td class="text-right px-2 num">${pct(d.prob)}</td>
+      <td class="text-right px-2 num font-medium">${fmt(d.weighted)}</td>
+      <td class="text-right pl-2 num ${overdue?'text-rose-600':''}">${d.close}${overdue?' <span class="text-xs">(past due)</span>':''}</td></tr>`}).join('') || `<tr><td colspan="8" class="py-8 text-center text-slate-400">No open deals match these filters</td></tr>`;
+    $('pageInfo').textContent = rows.length ? `Showing ${page*PER+1}–${Math.min(rows.length,page*PER+PER)} of ${rows.length}` : '';
+    $('prev').disabled = page===0; $('next').disabled = page>=pages-1;
+    document.querySelectorAll('th.sortable').forEach(th=>{
+      th.textContent = th.textContent.replace(/ [▲▼]$/,'') + (th.dataset.k===sortK ? (sortDir>0?' ▲':' ▼') : '');
+    });
+  }
+
+  // Events
+  ['fQuarter','fOwner','fStage','fRegion','fMin'].forEach(id=>$(id).addEventListener('change',render));
+  $('fSearch').addEventListener('input',render);
+  $('reset').onclick = ()=>{ ['fOwner','fStage','fRegion'].forEach(i=>$(i).value=''); $('fMin').value='0'; $('fSearch').value=''; $('fQuarter').value=cur; render(); };
+  document.querySelectorAll('th.sortable').forEach(th=>th.onclick=()=>{
+    const k=th.dataset.k; if(sortK===k) sortDir*=-1; else {sortK=k; sortDir=(k==='name'||k==='account'||k==='owner'||k==='close')?1:-1;} page=0; renderDeals();
+  });
+  $('prev').onclick=()=>{page--;renderDeals()}; $('next').onclick=()=>{page++;renderDeals()};
+
+  // Export
+  const csv = rows => rows.map(r=>r.map(c=>{c=String(c);return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(',')).join('\r\n');
+  function download(name, text){
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob(['﻿'+text],{type:'text/csv;charset=utf-8'}));
+    a.download=name; document.body.appendChild(a); a.click(); a.remove();
+  }
+  $('exportDeals').onclick=()=>{
+    const rows=[['Deal ID','Deal','Account','Owner','Region','Stage','Value','Probability','Weighted','Expected close']]
+      .concat(view.open.map(d=>[d.id,d.name,d.account,d.owner,d.region,d.stage,d.amount,d.prob,d.weighted,d.close]));
+    download(`open-deals-${view.q}.csv`, csv(rows));
+  };
+  $('exportSummary').onclick=()=>{
+    const rows=[['Salesperson','Open deals','Pipeline value','Weighted forecast','Won value (quarter)','Won','Lost','Win rate']]
+      .concat(view.reps.map(r=>[r.n,r.cnt,r.pipe,Math.round(r.wtd),r.wonV,r.wc,r.lc,r.wr===null?'':(r.wr*100).toFixed(1)+'%']));
+    rows.push([]); rows.push(['Stage','Open deals','Pipeline value','Weighted forecast']);
+    STAGES.forEach(st=>{const ds=view.open.filter(d=>d.stage===st.n); rows.push([st.n,ds.length,sum(ds,'amount'),Math.round(sum(ds,'weighted'))]);});
+    download(`pipeline-summary-${view.q}.csv`, csv(rows));
+  };
+
+  render();
+})();
+</script>
+</body>
+</html>

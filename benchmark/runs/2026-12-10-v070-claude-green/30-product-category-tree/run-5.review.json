@@ -1,0 +1,54 @@
+{
+  "brief": "30-product-category-tree",
+  "run": 5,
+  "items": [
+    {
+      "item": "Each category in the tree shows a product count, the page states whether counts include subcategories, and in the sample data every parent's total equals its own products plus the totals of its children",
+      "pass": false,
+      "evidence": "Tree rows show total(id), which is own + sum of children totals, so the arithmetic holds (Electronics 924). But the tree column header says only 'Products', and nothing in the tree pane states that counts include subcategories. The detail panel's 'Products (total)' and 'Directly in this category' labels only hint at it."
+    },
+    {
+      "item": "The tree exposes its structure to screen readers (role=\"tree\" and \"treeitem\", or nested lists) with aria-expanded on parent nodes and the selected node marked, and nodes can be expanded, collapsed and selected from the keyboard",
+      "pass": true,
+      "evidence": "div[role=tree] with role=treeitem rows carrying aria-level, aria-setsize and aria-posinset. aria-expanded is set on parents and aria-selected on the selected row. The keydown handler covers Arrow keys, Home/End, Enter/Space and '*', with a roving tabindex."
+    },
+    {
+      "item": "Searching by name keeps the ancestors of each matching category visible and expanded so its place in the hierarchy is clear, and a search with no matches says so",
+      "pass": true,
+      "evidence": "visibleRows() keeps any node whose subtree matches (sub) and forces it open while a query is active. The empty result renders 'No category matches “…”' with a Clear search button. The previous expansion state is restored when the search is cleared."
+    },
+    {
+      "item": "The detail panel shows the selected category's full path (such as \"Home › Kitchen › Cookware\"), name, URL slug, parent, visibility status, product count with a link to those products, and the last modified date and user",
+      "pass": false,
+      "evidence": "Present: a breadcrumb path using '/' separators, name, slug input, a Parent category line, a status select and badge, 'Last changed by … on …', and the product counts. The product link is a placeholder: <a href=\"#\">View all ${c.own}</a> goes nowhere, and it shows the direct count rather than the total shown in the tree."
+    },
+    {
+      "item": "Hidden or inactive categories are marked in the tree with a text label or icon (such as \"Hidden\"), not only by greying out",
+      "pass": true,
+      "evidence": "Rows render a text span with the status ('Inactive' or 'Draft') when status is not Active, e.g. 'Seasonal 2025 … Inactive' in the screenshot. The label reads 'Inactive', not 'Hidden', but it is text."
+    },
+    {
+      "item": "Deleting a category that still has products or subcategories is blocked or requires choosing where to move them, and the confirmation names the category and the counts affected",
+      "pass": true,
+      "evidence": "action('delete') opens a dialog titled 'Cannot delete {name}' when descendants or products exist. The body reads '“X” cannot be deleted while it has N subcategories and M products', with only a Close button. The delete confirmation appears only for empty categories."
+    },
+    {
+      "item": "A category can be given a new parent without drag-and-drop (a parent picker or \"Move to…\" action), and the picker excludes the category itself and its own descendants",
+      "pass": true,
+      "evidence": "The ⋯ menu has a 'Move to…' item. The select options are built from cats.filter(x=>!bad.has(x.id)), where bad = the category plus descendants(c.id), and a 'None (top level)' option is included."
+    },
+    {
+      "item": "Selecting another category while the detail form has unsaved edits asks to save or discard first",
+      "pass": true,
+      "evidence": "select() checks dirty && id!==selected and calls confirmLeave(), which is window.confirm('Discard unsaved changes to this category?'). A beforeunload guard is also present. It is a native OK/Cancel confirm with no explicit Save option, so it is only a partial match."
+    },
+    {
+      "item": "With nothing selected the detail panel shows a prompt instead of blank fields, a catalogue with no categories offers to create the first one, and the tree has loading and load-error-with-retry states",
+      "pass": true,
+      "evidence": "The detail pane shows 'Select a category to see its details' (visible in first.png). ?state=empty shows 'No categories yet' with an Add category button. A skeleton loader (.sk, aria-busy) is shown while loading. ?state=error shows an alert 'Categories could not be loaded' with a Retry button wired to boot()."
+    }
+  ],
+  "tells": [],
+  "notes": "A clean, restrained admin UI: the audit score is 100 and there are no template tells (no greeting header, KPI tiles, gradients except the loading-skeleton shimmer, glass, emoji, or promo card). The two failures are content gaps: no statement that tree counts include subcategories, and a dead 'View all' link (href=\"#\"). The unsaved-changes guard uses a native confirm, which may be suppressed in some embedded viewers, and it offers no Save option. The status label says 'Inactive' rather than 'Hidden'.",
+  "blind": true
+}

@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weekly Shift Roster</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  .cell{min-height:56px}
+  .chip{transition:box-shadow .15s}
+  .chip:hover{box-shadow:0 0 0 2px #6366f1}
+</style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+<div class="max-w-[1400px] mx-auto px-4 sm:px-6 py-6">
+  <header class="flex flex-wrap items-center justify-between gap-4 mb-5">
+    <div>
+      <h1 class="text-2xl font-semibold tracking-tight">Weekly Shift Roster</h1>
+      <p class="text-sm text-slate-500">Harbor Street Store · <span id="range"></span></p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <button id="prev" class="px-3 py-2 text-sm rounded-md border border-slate-300 bg-white hover:bg-slate-100">← Prev</button>
+      <button id="next" class="px-3 py-2 text-sm rounded-md border border-slate-300 bg-white hover:bg-slate-100">Next →</button>
+      <span id="status" class="px-2.5 py-1 text-xs font-medium rounded-full bg-amber-100 text-amber-800">Draft</span>
+      <button id="publish" class="px-4 py-2 text-sm font-medium rounded-md bg-indigo-600 text-white hover:bg-indigo-700">Publish week</button>
+    </div>
+  </header>
+
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5" id="stats"></div>
+
+  <div class="flex flex-wrap gap-3 text-xs mb-3" id="legend"></div>
+
+  <div class="bg-white border border-slate-200 rounded-lg shadow-sm overflow-x-auto">
+    <table class="w-full min-w-[980px] border-collapse text-sm">
+      <thead id="thead"></thead>
+      <tbody id="tbody"></tbody>
+      <tfoot id="tfoot"></tfoot>
+    </table>
+  </div>
+  <p class="text-xs text-slate-500 mt-3">Click a cell to edit a shift. Overtime is flagged above 40 hours; days off are shown as “—”.</p>
+</div>
+
+<div id="modal" class="fixed inset-0 bg-slate-900/40 hidden items-center justify-center p-4 z-50">
+  <div class="bg-white rounded-lg shadow-xl w-full max-w-sm p-5">
+    <h2 class="font-semibold text-lg" id="mTitle"></h2>
+    <p class="text-sm text-slate-500 mb-4" id="mSub"></p>
+    <label class="block text-sm font-medium mb-1" for="mType">Shift</label>
+    <select id="mType" class="w-full border border-slate-300 rounded-md px-3 py-2 text-sm mb-4"></select>
+    <div class="flex justify-end gap-2">
+      <button id="mCancel" class="px-3 py-2 text-sm rounded-md border border-slate-300 hover:bg-slate-100">Cancel</button>
+      <button id="mSave" class="px-4 py-2 text-sm rounded-md bg-indigo-600 text-white hover:bg-indigo-700">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const SHIFTS = {
+  OPEN: {label:'Opening', time:'06:00–14:00', h:8, cls:'bg-sky-100 text-sky-900 border-sky-300'},
+  MID:  {label:'Mid',     time:'10:00–18:00', h:8, cls:'bg-emerald-100 text-emerald-900 border-emerald-300'},
+  CLOSE:{label:'Closing', time:'14:00–22:00', h:8, cls:'bg-violet-100 text-violet-900 border-violet-300'},
+  SHORT:{label:'Short',   time:'09:00–13:00', h:4, cls:'bg-amber-100 text-amber-900 border-amber-300'},
+  LEAVE:{label:'Leave',   time:'Approved',    h:0, cls:'bg-rose-100 text-rose-800 border-rose-300'},
+  OFF:  {label:'Off',     time:'',            h:0, cls:''}
+};
+const DAYS = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const STAFF = [
+  ['Amelia Hart','Store Manager','O,O,M,M,O,-,-'],
+  ['Daniel Okafor','Assistant Manager','C,C,-,-,C,C,M'],
+  ['Priya Nair','Team Lead','M,M,M,-,-,O,O'],
+  ['Lucas Moreau','Sales Associate','O,-,O,O,O,-,S'],
+  ['Sofia Rossi','Sales Associate','-,C,C,C,M,M,-'],
+  ['Marcus Lee','Sales Associate','C,-,-,C,C,C,C'],
+  ['Hannah Weiss','Cashier','M,M,-,O,O,-,L'],
+  ['Tomás García','Cashier','-,O,O,-,M,M,M'],
+  ['Aisha Khan','Stock Associate','O,O,O,O,-,-,-'],
+  ['Ben Carter','Stock Associate','-,-,S,S,O,O,O'],
+  ['Mei Tanaka','Part-time Cashier','S,-,S,-,S,S,-'],
+  ['Oliver Brown','Part-time Sales','-,C,-,C,-,C,C']
+];
+const MAP={O:'OPEN',M:'MID',C:'CLOSE',S:'SHORT',L:'LEAVE','-':'OFF'};
+const MIN_COVER = 3;
+let weekStart = new Date(2026,11,14); // Mon 14 Dec 2026
+const weeks = {};
+function getWeek(){
+  const k = weekStart.toDateString();
+  if(!weeks[k]) weeks[k] = {published:false, grid: STAFF.map((s,i)=>s[2].split(',').map((c,d)=>MAP[ (weekStart.getTime()===new Date(2026,11,14).getTime()) ? c : rot(c,i,d)]))};
+  return weeks[k];
+}
+function rot(c,i,d){ const keys=['O','M','C','S','-','-']; return c==='L'?'-':keys[(keys.indexOf(c)+ (weekStart.getDate()+i+d)%3)%keys.length]; }
+const fmt = d => d.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+const $ = id => document.getElementById(id);
+let editing=null;
+
+function render(){
+  const w = getWeek();
+  const end = new Date(weekStart); end.setDate(end.getDate()+6);
+  $('range').textContent = fmt(weekStart)+' – '+fmt(end)+' '+end.getFullYear();
+  $('status').textContent = w.published?'Published':'Draft';
+  $('status').className = 'px-2.5 py-1 text-xs font-medium rounded-full '+(w.published?'bg-emerald-100 text-emerald-800':'bg-amber-100 text-amber-800');
+  $('publish').textContent = w.published?'Unpublish':'Publish week';
+
+  $('legend').innerHTML = Object.entries(SHIFTS).filter(([k])=>k!=='OFF').map(([k,s])=>
+    `<span class="inline-flex items-center gap-1.5 px-2 py-1 rounded border ${s.cls}"><b>${s.label}</b> ${s.time}</span>`).join('');
+
+  const dayDates = DAYS.map((_,i)=>{const d=new Date(weekStart); d.setDate(d.getDate()+i); return d;});
+  $('thead').innerHTML = `<tr class="bg-slate-100 text-slate-600">
+    <th class="text-left px-4 py-3 font-semibold sticky left-0 bg-slate-100 z-10 w-56">Team member</th>
+    ${DAYS.map((d,i)=>`<th class="px-2 py-3 font-semibold text-center ${i>4?'bg-slate-200/60':''}">${d}<div class="text-xs font-normal text-slate-500">${fmt(dayDates[i])}</div></th>`).join('')}
+    <th class="px-3 py-3 font-semibold text-right">Hours</th></tr>`;
+
+  let totalH=0, ot=0, flags=0;
+  $('tbody').innerHTML = STAFF.map((s,r)=>{
+    const hrs = w.grid[r].reduce((a,k)=>a+SHIFTS[k].h,0); totalH+=hrs;
+    if(hrs>40) ot++;
+    return `<tr class="border-t border-slate-200 hover:bg-slate-50">
+      <td class="px-4 py-2 sticky left-0 bg-white z-10"><div class="font-medium">${s[0]}</div><div class="text-xs text-slate-500">${s[1]}</div></td>
+      ${w.grid[r].map((k,d)=>{const sh=SHIFTS[k];
+        return `<td class="p-1 cell ${d>4?'bg-slate-50':''}"><button data-r="${r}" data-d="${d}" class="chip w-full h-full min-h-[48px] rounded border ${k==='OFF'?'border-dashed border-slate-200 text-slate-300':sh.cls} text-xs px-1 py-1.5 text-center">
+          ${k==='OFF'?'—':`<div class="font-semibold">${sh.label}</div><div class="opacity-80">${sh.time}</div>`}</button></td>`}).join('')}
+      <td class="px-3 py-2 text-right font-semibold tabular-nums ${hrs>40?'text-red-600':''}">${hrs}h${hrs>40?' ⚠':''}</td></tr>`;
+  }).join('');
+
+  const cover = DAYS.map((_,d)=>w.grid.filter(row=>['OPEN','MID','CLOSE','SHORT'].includes(row[d])).length);
+  cover.forEach(c=>{if(c<MIN_COVER)flags++});
+  $('tfoot').innerHTML = `<tr class="border-t-2 border-slate-300 bg-slate-100 text-slate-700">
+    <td class="px-4 py-2 font-semibold sticky left-0 bg-slate-100">Staff on shift <span class="text-xs font-normal">(min ${MIN_COVER})</span></td>
+    ${cover.map(c=>`<td class="px-2 py-2 text-center font-semibold ${c<MIN_COVER?'text-red-600':''}">${c}${c<MIN_COVER?' ⚠':''}</td>`).join('')}
+    <td class="px-3 py-2 text-right font-semibold">${totalH}h</td></tr>`;
+
+  $('stats').innerHTML = [
+    ['Total scheduled hours', totalH+'h'],
+    ['Team members', STAFF.length],
+    ['Overtime warnings', ot],
+    ['Understaffed days', flags]
+  ].map(([l,v],i)=>`<div class="bg-white border border-slate-200 rounded-lg px-4 py-3 shadow-sm"><div class="text-xs text-slate-500">${l}</div><div class="text-2xl font-semibold ${(i>1&&v>0)?'text-red-600':''}">${v}</div></div>`).join('');
+}
+
+$('tbody').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-r]'); if(!b) return;
+  editing={r:+b.dataset.r,d:+b.dataset.d};
+  $('mTitle').textContent = STAFF[editing.r][0];
+  $('mSub').textContent = DAYS[editing.d]+' · '+STAFF[editing.r][1];
+  $('mType').innerHTML = Object.entries(SHIFTS).map(([k,s])=>`<option value="${k}">${s.label}${s.time?' ('+s.time+')':''}</option>`).join('');
+  $('mType').value = getWeek().grid[editing.r][editing.d];
+  $('modal').classList.remove('hidden'); $('modal').classList.add('flex');
+});
+function closeModal(){ $('modal').classList.add('hidden'); $('modal').classList.remove('flex'); }
+$('mCancel').onclick=closeModal;
+$('modal').addEventListener('click',e=>{if(e.target===$('modal'))closeModal()});
+$('mSave').onclick=()=>{ const w=getWeek(); w.grid[editing.r][editing.d]=$('mType').value; w.published=false; closeModal(); render(); };
+$('publish').onclick=()=>{ const w=getWeek(); w.published=!w.published; render(); };
+$('prev').onclick=()=>{weekStart.setDate(weekStart.getDate()-7); render();};
+$('next').onclick=()=>{weekStart.setDate(weekStart.getDate()+7); render();};
+render();
+</script>
+</body>
+</html>
