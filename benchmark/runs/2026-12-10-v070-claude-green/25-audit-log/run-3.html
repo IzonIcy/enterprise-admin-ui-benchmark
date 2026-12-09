@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit log · Northwind Back Office</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  [hidden]{display:none !important;}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;}
+  .sk{background:linear-gradient(90deg,#f1f5f9,#e2e8f0,#f1f5f9);background-size:200% 100%;animation:sk 1.2s infinite;border-radius:4px;height:14px}
+  @keyframes sk{to{background-position:-200% 0}}
+  th,td{white-space:nowrap}
+  :focus-visible{outline:2px solid #1d4ed8;outline-offset:2px}
+</style>
+</head>
+<body class="bg-slate-50 text-slate-900 text-sm">
+<a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-2">Skip to content</a>
+<div class="flex min-h-screen">
+  <aside class="hidden md:flex w-56 shrink-0 flex-col border-r border-slate-200 bg-white" aria-label="Main navigation">
+    <div class="h-12 flex items-center px-4 font-semibold border-b border-slate-200">Northwind Back Office</div>
+    <nav class="p-2 text-sm space-y-0.5">
+      <a href="#" class="flex h-8 items-center rounded px-3 text-slate-700 hover:bg-slate-100">Dashboard</a>
+      <a href="#" class="flex h-8 items-center rounded px-3 text-slate-700 hover:bg-slate-100">Orders</a>
+      <a href="#" class="flex h-8 items-center rounded px-3 text-slate-700 hover:bg-slate-100">Customers</a>
+      <p class="px-3 pt-4 pb-1 text-xs text-slate-600">Administration</p>
+      <a href="#" class="flex h-8 items-center rounded px-3 text-slate-700 hover:bg-slate-100">Users</a>
+      <a href="#" class="flex h-8 items-center rounded px-3 text-slate-700 hover:bg-slate-100">Roles &amp; permissions</a>
+      <a href="#" aria-current="page" class="flex h-8 items-center rounded bg-blue-50 px-3 font-medium text-blue-700">Audit log</a>
+      <a href="#" class="flex h-8 items-center rounded px-3 text-slate-700 hover:bg-slate-100">Settings</a>
+    </nav>
+  </aside>
+
+  <div class="flex-1 min-w-0 flex flex-col">
+    <header class="h-12 bg-white border-b border-slate-200 flex items-center justify-between px-4 sm:px-6">
+      <span class="text-slate-600">Production · Asia/Ho_Chi_Minh (UTC+7)</span>
+      <span class="text-slate-700">Nguyễn An · Administrator</span>
+    </header>
+
+    <main id="main" class="p-4 sm:p-6 max-w-[1400px] w-full">
+      <nav aria-label="Breadcrumb" class="text-xs text-slate-600 mb-2">Administration / <span class="text-slate-900">Audit log</span></nav>
+      <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
+        <div>
+          <h1 class="text-xl font-semibold">Audit log</h1>
+          <p class="text-slate-600 mt-1">Who changed what, and when. Entries are read-only. History is kept for 7 years.</p>
+        </div>
+        <button id="exportBtn" class="h-8 rounded bg-blue-700 px-3 font-medium text-white hover:bg-blue-800">Export CSV</button>
+      </div>
+
+      <!-- tabs -->
+      <div role="tablist" aria-label="Event type" id="tabs" class="flex flex-wrap gap-x-1 border-b border-slate-200"></div>
+
+      <!-- filter bar -->
+      <div class="mt-3 flex flex-wrap items-end gap-2" id="filterBar">
+        <label class="block">
+          <span class="sr-only">Search audit log</span>
+          <input id="q" type="search" aria-label="Search audit log" placeholder="Search record, user, summary, request ID" class="h-8 w-72 max-w-full rounded border border-slate-300 bg-white px-2 placeholder:text-slate-500">
+        </label>
+        <label class="block"><span class="block text-xs text-slate-600">User</span>
+          <select id="fUser" class="h-8 rounded border border-slate-300 bg-white px-2"></select></label>
+        <label class="block"><span class="block text-xs text-slate-600">Record type</span>
+          <select id="fEntity" class="h-8 rounded border border-slate-300 bg-white px-2"></select></label>
+        <label class="block"><span class="block text-xs text-slate-600">From</span>
+          <input id="fFrom" type="date" class="h-8 rounded border border-slate-300 bg-white px-2"></label>
+        <label class="block"><span class="block text-xs text-slate-600">To</span>
+          <input id="fTo" type="date" class="h-8 rounded border border-slate-300 bg-white px-2"></label>
+        <div class="relative">
+          <button id="moreBtn" aria-expanded="false" aria-controls="morePanel" class="h-8 rounded border border-slate-300 bg-white px-3 hover:bg-slate-50">More filters</button>
+          <div id="morePanel" hidden class="absolute left-0 top-9 z-20 w-64 rounded-lg border border-slate-200 bg-white p-3 shadow-lg">
+            <label class="block mb-3"><span class="block text-sm font-medium mb-1">Source</span>
+              <select id="mSource" class="h-8 w-full rounded border border-slate-300 bg-white px-2"></select></label>
+            <label class="block mb-3"><span class="block text-sm font-medium mb-1">Outcome</span>
+              <select id="mOutcome" class="h-8 w-full rounded border border-slate-300 bg-white px-2">
+                <option value="">Any outcome</option><option>Success</option><option>Failed</option></select></label>
+            <div class="flex justify-end gap-2">
+              <button id="mReset" class="h-8 rounded px-3 text-slate-700 hover:bg-slate-100">Reset</button>
+              <button id="mApply" class="h-8 rounded bg-blue-700 px-3 font-medium text-white hover:bg-blue-800">Apply</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="chips" class="flex flex-wrap items-center gap-2 mt-2"></div>
+
+      <p id="summary" class="mt-3 mb-2 text-slate-700" aria-hidden="true"></p>
+      <p id="live" role="status" class="sr-only"></p>
+
+      <div class="rounded-md border border-slate-200 bg-white">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm" id="tbl">
+            <caption class="sr-only">Audit log events</caption>
+            <thead class="border-b border-slate-200 bg-slate-50 text-slate-700">
+              <tr>
+                <th scope="col" class="px-3 h-10 font-medium" aria-sort="descending">
+                  <button id="sortWhen" class="inline-flex items-center gap-1 font-medium">When <span id="sortIcon" aria-hidden="true">↓</span></button></th>
+                <th scope="col" class="px-3 font-medium">User</th>
+                <th scope="col" class="px-3 font-medium">Event</th>
+                <th scope="col" class="px-3 font-medium">Record type</th>
+                <th scope="col" class="px-3 font-medium">Record</th>
+                <th scope="col" class="px-3 font-medium">Summary</th>
+                <th scope="col" class="px-3 font-medium">Source</th>
+                <th scope="col" class="px-3 font-medium"><span class="sr-only">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <div id="stateBox" hidden class="px-4 py-12 text-center"></div>
+        <div id="pager" class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 px-3 py-2 text-slate-700">
+          <span id="range"></span>
+          <div class="flex items-center gap-3">
+            <label class="flex items-center gap-2">Rows per page
+              <select id="size" class="h-8 rounded border border-slate-300 bg-white px-2"><option>10</option><option selected>25</option><option>50</option></select></label>
+            <button id="prev" class="h-8 rounded border border-slate-300 bg-white px-3 enabled:hover:bg-slate-50 disabled:text-slate-500 disabled:bg-slate-50">Previous</button>
+            <button id="next" class="h-8 rounded border border-slate-300 bg-white px-3 enabled:hover:bg-slate-50 disabled:text-slate-500 disabled:bg-slate-50">Next</button>
+          </div>
+        </div>
+      </div>
+      <p class="mt-3 text-xs text-slate-600">Times are shown as dd/MM/yyyy HH:mm in Asia/Ho_Chi_Minh. Audit entries cannot be edited or deleted from this screen. History is kept for 7 years.</p>
+    </main>
+  </div>
+</div>
+
+<!-- detail drawer -->
+<div id="drawer" hidden class="fixed inset-0 z-40">
+  <div id="scrim" class="absolute inset-0 bg-slate-900/40"></div>
+  <section role="dialog" aria-modal="true" aria-labelledby="dTitle" class="absolute right-0 top-0 h-full w-full max-w-lg overflow-y-auto bg-white shadow-xl border-l border-slate-200">
+    <div class="sticky top-0 flex items-start justify-between gap-3 border-b border-slate-200 bg-white px-5 py-4">
+      <div class="min-w-0"><h2 id="dTitle" class="text-base font-semibold truncate"></h2><p id="dSub" class="text-slate-600 text-xs mt-0.5"></p></div>
+      <button id="dClose" class="h-8 rounded border border-slate-300 px-3 hover:bg-slate-50">Close</button>
+    </div>
+    <div id="dBody" class="px-5 py-4 space-y-5"></div>
+  </section>
+</div>
+
+<div id="toast" role="status" class="fixed bottom-4 right-4 z-50 rounded-lg bg-slate-900 px-4 py-3 text-white shadow-lg" hidden></div>
+
+<script>
+(function(){
+const TZ='Asia/Ho_Chi_Minh';
+const TONES={neutral:'bg-slate-100 text-slate-700',info:'bg-blue-50 text-blue-800',success:'bg-green-50 text-green-800',warning:'bg-amber-50 text-amber-800',danger:'bg-red-50 text-red-800'};
+const ICON={neutral:'○',info:'◷',success:'✓',warning:'▲',danger:'✕'};
+const EVENTS={'Created':'success','Updated':'info','Deleted':'danger','Permission changed':'warning','Signed in':'neutral','Sign-in failed':'danger','Exported':'neutral'};
+const TABS=[['','All'],['Created','Created'],['Updated','Updated'],['Deleted','Deleted'],['Permission changed','Permissions'],['Signed in|Sign-in failed','Sign-ins'],['Exported','Exports']];
+const USERS=['Nguyễn An','Lê Hoa','Trần Minh Quân','Phạm Thu Hà','Đặng Quốc Bảo','Võ Ngọc Lan','System'];
+const ROLE={'Nguyễn An':'Administrator','Lê Hoa':'Sales staff','Trần Minh Quân':'Finance manager','Phạm Thu Hà':'HR manager','Đặng Quốc Bảo':'Warehouse lead','Võ Ngọc Lan':'Sales manager','System':'Automated'};
+const SOURCES=['Web','API','Import job','System'];
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fold=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase();
+const dtf=new Intl.DateTimeFormat('en-GB',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+const fmt=iso=>dtf.format(new Date(iso)).replace(',','');
+const dayKey=iso=>new Intl.DateTimeFormat('en-CA',{timeZone:TZ}).format(new Date(iso));
+const fmtDay=k=>k.split('-').reverse().join('/');
+const vnd=n=>new Intl.NumberFormat('vi-VN',{style:'currency',currency:'VND',maximumFractionDigits:0}).format(n);
+
+// ---- deterministic mock data ----
+let seed=20261209;const rnd=()=>{seed=(seed*1664525+1013904223)%4294967296;return seed/4294967296};
+const pick=a=>a[Math.floor(rnd()*a.length)];
+const CUST=['Công ty Minh Phát','Công ty Hưng Thịnh','Cửa hàng Đường Việt','Công ty An Khang','Tập đoàn Sao Mai','Công ty Đại Dương'];
+const PRODUCTS=['Laptop Dell 14 (SKU-1042)','Màn hình LG 27" (SKU-2210)','Bàn phím cơ (SKU-3318)','Ghế công thái học (SKU-4107)'];
+const TEMPL=[
+ ()=>({ev:'Updated',et:'Customer',rec:pick(CUST),id:'CUS-'+(1000+Math.floor(rnd()*90)),sum:'Credit limit changed',d:[['Credit limit',vnd(50e6),vnd(80e6)]],u:['Trần Minh Quân','Nguyễn An']}),
+ ()=>({ev:'Updated',et:'Product',rec:pick(PRODUCTS),id:'PRD-'+(2000+Math.floor(rnd()*60)),sum:'Price changed',d:[['Unit price',vnd(18900000),vnd(19490000)],['Price updated reason','(empty)','Supplier increase']],u:['Đặng Quốc Bảo','Nguyễn An']}),
+ ()=>({ev:'Updated',et:'Order',rec:'DH-'+(1040+Math.floor(rnd()*80)),id:'ORD-'+(5000+Math.floor(rnd()*300)),sum:'Status changed',d:[['Status',pick(['Confirmed','Packing']),pick(['Shipping','Delivered'])]],u:['Lê Hoa','Võ Ngọc Lan','Đặng Quốc Bảo']}),
+ ()=>({ev:'Updated',et:'Customer',rec:pick(CUST),id:'CUS-'+(1000+Math.floor(rnd()*90)),sum:'Contact details updated (2 fields)',d:[['Phone','0912 345 678','0987 654 321'],['Email','info@old-domain.vn','contact@new-domain.vn']],u:['Lê Hoa','Võ Ngọc Lan']}),
+ ()=>({ev:'Created',et:'Order',rec:'DH-'+(1100+Math.floor(rnd()*80)),id:'ORD-'+(5300+Math.floor(rnd()*300)),sum:'Order created',d:[['Customer','(empty)',pick(CUST)],['Total',"(empty)",vnd(Math.round((5+rnd()*80)*1e6))]],u:['Lê Hoa','Võ Ngọc Lan']}),
+ ()=>({ev:'Created',et:'User',rec:pick(['Hoàng Mai','Bùi Thanh Tùng','Đinh Phương Anh']),id:'USR-'+(300+Math.floor(rnd()*40)),sum:'User account created',d:[['Role','(empty)',pick(['Sales staff','Warehouse staff'])],['Status','(empty)','Active']],u:['Phạm Thu Hà','Nguyễn An']}),
+ ()=>({ev:'Deleted',et:'Attachment',rec:'hop-dong-minh-phat.pdf',id:'ATT-'+(800+Math.floor(rnd()*90)),sum:'Attachment removed from CUS-1004',d:[['File','hop-dong-minh-phat.pdf (1,2 MB)','(empty)']],u:['Lê Hoa','Trần Minh Quân']}),
+ ()=>({ev:'Deleted',et:'Customer',rec:'Cửa hàng Tạp hóa 24h',id:'CUS-'+(1090+Math.floor(rnd()*9)),sum:'Customer deleted (no open orders)',d:[['Status','Active','Deleted']],u:['Nguyễn An']}),
+ ()=>({ev:'Permission changed',et:'Role',rec:pick(['Sales staff','Finance manager','Warehouse staff']),id:'ROL-'+(10+Math.floor(rnd()*6)),sum:'Invoices – Approve: off → on',d:[['Invoices – Approve','Off','On'],['Invoices – View','On','On']],u:['Nguyễn An']}),
+ ()=>({ev:'Permission changed',et:'User',rec:pick(['Lê Hoa','Võ Ngọc Lan','Đặng Quốc Bảo']),id:'USR-'+(100+Math.floor(rnd()*30)),sum:'Role reassigned',d:[['Role',pick(['Sales staff','Warehouse staff']),pick(['Sales manager','Warehouse lead'])]],u:['Nguyễn An','Phạm Thu Hà']}),
+ ()=>({ev:'Signed in',et:'Session',rec:'Session',id:'SES-'+Math.floor(rnd()*9000+1000),sum:'Signed in with password and MFA',d:[],u:USERS.slice(0,6)}),
+ ()=>({ev:'Sign-in failed',et:'Session',rec:'Session',id:'SES-'+Math.floor(rnd()*9000+1000),sum:'Wrong password (attempt '+(1+Math.floor(rnd()*4))+')',d:[],u:USERS.slice(0,6),fail:true}),
+ ()=>({ev:'Exported',et:'Report',rec:pick(['Revenue · October 2026','Open invoices','Customer list']),id:'RPT-'+(40+Math.floor(rnd()*9)),sum:'Exported to CSV ('+(200+Math.floor(rnd()*3000))+' rows)',d:[],u:['Trần Minh Quân','Phạm Thu Hà','Võ Ngọc Lan']}),
+ ()=>({ev:'Updated',et:'Setting',rec:pick(['Tax rate','Payment terms','Session timeout']),id:'SET-'+(1+Math.floor(rnd()*9)),sum:'Setting changed',d:[['Value',pick(['8%','Net 30','30 minutes']),pick(['10%','Net 45','15 minutes'])]],u:['Nguyễn An']}),
+];
+const DATA=[];
+const start=new Date('2026-09-10T01:00:00Z').getTime(),end=new Date('2026-12-09T08:30:00Z').getTime();
+for(let i=0;i<260;i++){
+  const t=TEMPL[Math.floor(rnd()*TEMPL.length)]();
+  const ts=new Date(start+rnd()*(end-start));
+  const h=ts.getUTCHours();if(h<1||h>11)ts.setUTCHours(2+Math.floor(rnd()*9));
+  let user=pick(t.u);let src=pick(['Web','Web','Web','API','Import job']);
+  if(t.ev==='Signed in'||t.ev==='Sign-in failed')src='Web';
+  if(t.et==='Setting'&&false)src='Web';
+  if(rnd()<0.04){user='System';src='System';t.sum+=' (scheduled job)';}
+  DATA.push({id:'EVT-'+(90000+i),at:ts.toISOString(),user,role:ROLE[user],ev:t.ev,et:t.et,rec:t.rec,rid:t.id,sum:t.sum,diffs:t.d,src,ok:!t.fail,ip:user==='System'?'—':'10.20.'+Math.floor(rnd()*20)+'.'+Math.floor(rnd()*250+2),req:'req_'+Math.floor(rnd()*1e8).toString(36)+Math.floor(rnd()*1e5).toString(36)});
+}
+
+// ---- state ----
+const $=id=>document.getElementById(id);
+const ENT=[...new Set(DATA.map(d=>d.et))].sort();
+const DEF={q:'',type:'',user:'',ent:'',from:'',to:'',src:'',out:'',sort:'desc',page:1,size:25};
+let S={...DEF};
+const forced=new URLSearchParams(location.search).get('state');
+let status=forced==='empty'?'empty':forced==='error'?'error':'loading';
+let loaded=false;
+
+function readURL(){
+  const p=new URLSearchParams(location.hash.slice(1));
+  const g=(k)=>p.get(k)||'';
+  S={...DEF,q:g('q'),type:g('type'),user:g('user'),ent:g('ent'),from:g('from'),to:g('to'),src:g('src'),out:g('out'),sort:g('sort')==='asc'?'asc':'desc',page:Math.max(1,parseInt(g('page'))||1),size:[10,25,50].includes(+g('size'))?+g('size'):25};
+  if(!TABS.some(t=>t[0]===S.type))S.type='';
+  if(S.user&&!USERS.includes(S.user))S.user='';
+  if(S.ent&&!ENT.includes(S.ent))S.ent='';
+}
+function writeURL(push){
+  const p=new URLSearchParams();
+  for(const k of ['q','type','user','ent','from','to','src','out'])if(S[k])p.set(k,S[k]);
+  if(S.sort!=='desc')p.set('sort','asc');
+  if(S.page>1)p.set('page',S.page);
+  if(S.size!==25)p.set('size',S.size);
+  const h=p.toString();
+  history[push?'pushState':'replaceState'](null,'',location.pathname+location.search+(h?'#'+h:''));
+}
+function set(patch,push){const resetPage=!('page' in patch);Object.assign(S,patch);if(resetPage)S.page=1;writeURL(push);render();}
+
+function match(d,ignoreType){
+  if(!ignoreType&&S.type&&!S.type.split('|').includes(d.ev))return false;
+  if(S.user&&d.user!==S.user)return false;
+  if(S.ent&&d.et!==S.ent)return false;
+  if(S.src&&d.src!==S.src)return false;
+  if(S.out&&(S.out==='Success')!==d.ok)return false;
+  const k=dayKey(d.at);
+  if(S.from&&k<S.from)return false;
+  if(S.to&&k>S.to)return false;
+  if(S.q){const hay=fold([d.rec,d.rid,d.user,d.sum,d.id,d.req,d.ev,d.et,d.ip].join(' '));
+    if(!fold(S.q).split(/\s+/).every(w=>hay.includes(w)))return false;}
+  return true;
+}
+const badge=ev=>{const t=EVENTS[ev];return `<span class="inline-flex h-6 items-center gap-1 rounded-full px-2 text-xs font-medium leading-5 ${TONES[t]}"><span aria-hidden="true">${ICON[t]}</span>${esc(ev)}</span>`;};
+
+function chipsList(){
+  const c=[];
+  if(S.q)c.push(['q','Search: '+S.q]);
+  if(S.type)c.push(['type','Event: '+TABS.find(t=>t[0]===S.type)[1]]);
+  if(S.user)c.push(['user','User: '+S.user]);
+  if(S.ent)c.push(['ent','Record type: '+S.ent]);
+  if(S.from)c.push(['from','From: '+fmtDay(S.from)]);
+  if(S.to)c.push(['to','To: '+fmtDay(S.to)]);
+  if(S.src)c.push(['src','Source: '+S.src]);
+  if(S.out)c.push(['out','Outcome: '+S.out]);
+  return c;
+}
+
+function render(){
+  // controls
+  if($('q')!==document.activeElement)$('q').value=S.q;
+  $('fUser').value=S.user;$('fEntity').value=S.ent;$('fFrom').value=S.from;$('fTo').value=S.to;
+  $('mSource').value=S.src;$('mOutcome').value=S.out;$('size').value=S.size;
+  const extra=(S.src?1:0)+(S.out?1:0);
+  $('moreBtn').textContent='More filters'+(extra?` (${extra})`:'');
+  $('sortIcon').textContent=S.sort==='desc'?'↓':'↑';
+  document.querySelector('th[aria-sort]').setAttribute('aria-sort',S.sort==='desc'?'descending':'ascending');
+
+  // chips
+  const chips=chipsList();
+  $('chips').innerHTML=chips.length?chips.map(([k,l])=>`<span class="inline-flex h-6 items-center gap-1 rounded-full border border-slate-300 bg-white pl-2 pr-0.5 text-xs font-medium leading-5 text-slate-800">${esc(l)}<button type="button" data-chip="${k}" aria-label="Remove filter ${esc(l)}" class="inline-flex size-6 items-center justify-center rounded-full hover:bg-slate-100"><span aria-hidden="true">×</span></button></span>`).join('')+`<button type="button" id="clearAll" class="h-6 px-1 text-blue-700 underline-offset-2 hover:underline">Clear all</button>`:'';
+
+  // tabs with counts (respect other filters)
+  const pool=status==='ready'?DATA:[];
+  $('tabs').innerHTML=TABS.map(([v,l])=>{
+    const n=pool.filter(d=>match(d,true)&&(!v||v.split('|').includes(d.ev))).length;
+    const sel=S.type===v;
+    return `<button role="tab" aria-selected="${sel}" data-tab="${esc(v)}" class="h-9 px-3 -mb-px border-b-2 ${sel?'border-blue-700 text-blue-700 font-medium':'border-transparent text-slate-700 hover:text-slate-900'}">${l}${status==='ready'?` <span class="text-slate-600 font-normal">${n}</span>`:''}</button>`;
+  }).join('');
+
+  const rows=$('rows'),box=$('stateBox'),pager=$('pager');
+  box.hidden=true;$('tbl').hidden=false;pager.hidden=false;
+  if(status==='loading'){
+    rows.innerHTML=Array.from({length:8},()=>`<tr class="h-10 border-b border-slate-100">${'<td class="px-3"><div class="sk w-full min-w-12"></div></td>'.repeat(8)}</tr>`).join('');
+    $('summary').textContent='Loading audit events…';$('live').textContent='Loading audit events';pager.hidden=true;return;
+  }
+  if(status==='error'){
+    rows.innerHTML='';$('tbl').hidden=true;pager.hidden=true;$('summary').textContent='';
+    box.hidden=false;box.innerHTML=`<div role="alert"><p class="font-medium">Audit events could not be loaded</p><p class="text-slate-600 mt-1">The audit service did not respond. Nothing was changed.</p><button id="retry" class="mt-3 h-8 rounded bg-blue-700 px-3 font-medium text-white hover:bg-blue-800">Retry</button></div>`;return;
+  }
+  if(status==='empty'){
+    rows.innerHTML='';$('tbl').hidden=true;pager.hidden=true;$('summary').textContent='0 events';
+    box.hidden=false;box.innerHTML=`<p class="font-medium">No audit events recorded yet</p><p class="text-slate-600 mt-1">Changes made by users, imports and system jobs appear here as they happen.</p><a href="#" class="mt-3 inline-flex h-8 items-center rounded border border-slate-300 bg-white px-3 hover:bg-slate-50">Review audit settings</a>`;return;
+  }
+  const res=DATA.filter(d=>match(d)).sort((a,b)=>S.sort==='desc'?b.at.localeCompare(a.at):a.at.localeCompare(b.at));
+  const total=res.length,pages=Math.max(1,Math.ceil(total/S.size));
+  if(S.page>pages)S.page=pages;
+  const from=(S.page-1)*S.size,slice=res.slice(from,from+S.size);
+  const txt=total===1?'1 event':`${total.toLocaleString('vi-VN')} events`;
+  $('summary').textContent=txt;
+  $('live').textContent=total?`${txt} match`:'No events match';
+  if(!total){
+    rows.innerHTML='';$('tbl').hidden=true;pager.hidden=true;box.hidden=false;
+    box.innerHTML=`<p class="font-medium">${S.q?`No events match “${esc(S.q)}”`:'No events match these filters'}</p><p class="text-slate-600 mt-1">Check the spelling or widen the date range.</p><button id="clearAll" class="mt-3 h-8 rounded border border-slate-300 bg-white px-3 hover:bg-slate-50">Clear filters</button>`;return;
+  }
+  rows.innerHTML=slice.map(d=>`<tr class="h-10 border-b border-slate-100 hover:bg-slate-50 cursor-pointer" data-id="${d.id}">
+    <td class="px-3 tabular-nums">${fmt(d.at)}</td>
+    <td class="px-3">${esc(d.user)}</td>
+    <td class="px-3">${badge(d.ev)}${d.ok?'':''}</td>
+    <td class="px-3">${esc(d.et)}</td>
+    <td class="px-3"><span class="inline-block max-w-[200px] truncate align-middle" title="${esc(d.rec)}">${esc(d.rec)}</span> <span class="text-slate-600 tabular-nums">${esc(d.rid)}</span></td>
+    <td class="px-3"><span class="inline-block max-w-[300px] truncate align-middle" title="${esc(d.sum)}">${esc(d.sum)}</span></td>
+    <td class="px-3">${esc(d.src)}</td>
+    <td class="px-3 text-right"><button data-open="${d.id}" class="h-8 rounded px-2 text-blue-700 hover:bg-blue-50" aria-label="View details for event ${d.id}, ${esc(d.ev)} ${esc(d.rec)}">Details</button></td></tr>`).join('');
+  $('range').textContent=`${from+1}–${Math.min(total,from+S.size)} of ${total.toLocaleString('vi-VN')}`;
+  $('prev').disabled=S.page<=1;$('next').disabled=S.page>=pages;
+}
+
+// ---- drawer ----
+let lastFocus=null;
+function openEvent(id){
+  const d=DATA.find(x=>x.id===id);if(!d)return;lastFocus=document.activeElement;
+  $('dTitle').textContent=`${d.ev} · ${d.rec}`;
+  $('dSub').textContent=`${d.id} · ${fmt(d.at)}`;
+  const meta=[['When',fmt(d.at)],['User',`${d.user} (${d.role})`],['Event',badge(d.ev)],['Outcome',d.ok?'Success':'Failed'],['Record',`${esc(d.et)} · ${esc(d.rec)} (${esc(d.rid)})`],['Source',d.src],['IP address',d.ip],['Request ID',d.req]];
+  const diff=d.diffs.length?`<table class="w-full text-left"><thead class="border-b border-slate-200 text-slate-700"><tr><th scope="col" class="py-2 pr-3 font-medium">Field</th><th scope="col" class="py-2 pr-3 font-medium">Old value</th><th scope="col" class="py-2 font-medium">New value</th></tr></thead><tbody>${d.diffs.map(f=>`<tr class="border-b border-slate-100"><th scope="row" class="py-2 pr-3 font-normal text-slate-700 align-top">${esc(f[0])}</th><td class="py-2 pr-3 align-top text-slate-600 ${/^[\d.]+\s?₫$/.test(f[1])?'tabular-nums':''}">${esc(f[1])}</td><td class="py-2 align-top font-medium">${esc(f[2])}</td></tr>`).join('')}</tbody></table>`:'<p class="text-slate-600">No field values were changed by this event.</p>';
+  $('dBody').innerHTML=`<dl class="grid grid-cols-[110px_1fr] gap-y-2">${meta.map(([k,v])=>`<dt class="text-slate-600">${k}</dt><dd class="min-w-0 break-words">${v}</dd>`).join('')}</dl>
+    <div><h3 class="font-medium mb-2">Changes</h3>${diff}</div>
+    <div class="flex gap-2"><button id="dFilterUser" class="h-8 rounded border border-slate-300 bg-white px-3 hover:bg-slate-50">Show all by ${esc(d.user)}</button><button id="dFilterRec" class="h-8 rounded border border-slate-300 bg-white px-3 hover:bg-slate-50">Search this record</button></div>
+    <p class="text-xs text-slate-600">Audit entries are read-only and cannot be edited or deleted.</p>`;
+  $('dFilterUser').onclick=()=>{closeDrawer();set({user:d.user},true)};
+  $('dFilterRec').onclick=()=>{closeDrawer();set({q:d.rid},true)};
+  $('drawer').hidden=false;$('dClose').focus();
+}
+function closeDrawer(){$('drawer').hidden=true;if(lastFocus)lastFocus.focus();}
+
+function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,4000);}
+
+function load(){
+  status='loading';render();
+  setTimeout(()=>{status=forced==='empty'?'empty':forced==='error'?'error':'ready';render();},forced==='loading'?1e9:500);
+}
+
+// ---- init ----
+$('fUser').innerHTML='<option value="">All users</option>'+USERS.map(u=>`<option>${esc(u)}</option>`).join('');
+$('fEntity').innerHTML='<option value="">All record types</option>'+ENT.map(u=>`<option>${esc(u)}</option>`).join('');
+$('mSource').innerHTML='<option value="">Any source</option>'+SOURCES.map(u=>`<option>${u}</option>`).join('');
+readURL();
+
+let qTimer;
+$('q').addEventListener('input',e=>{clearTimeout(qTimer);const v=e.target.value.trim();qTimer=setTimeout(()=>{if(v.length===1)return;set({q:v},false)},300);});
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter'){clearTimeout(qTimer);set({q:e.target.value.trim()},false)}});
+$('fUser').onchange=e=>set({user:e.target.value});
+$('fEntity').onchange=e=>set({ent:e.target.value});
+$('fFrom').onchange=e=>set({from:e.target.value});
+$('fTo').onchange=e=>set({to:e.target.value});
+$('size').onchange=e=>set({size:+e.target.value});
+$('prev').onclick=()=>set({page:S.page-1},true);
+$('next').onclick=()=>set({page:S.page+1},true);
+$('sortWhen').onclick=()=>set({sort:S.sort==='desc'?'asc':'desc'});
+$('moreBtn').onclick=()=>{const o=$('morePanel').hidden;$('morePanel').hidden=!o;$('moreBtn').setAttribute('aria-expanded',o);if(o)$('mSource').focus();};
+$('mApply').onclick=()=>{$('morePanel').hidden=true;$('moreBtn').setAttribute('aria-expanded','false');set({src:$('mSource').value,out:$('mOutcome').value});$('moreBtn').focus();};
+$('mReset').onclick=()=>{$('mSource').value='';$('mOutcome').value='';};
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)set({type:b.dataset.tab},true);});
+$('chips').addEventListener('click',e=>{
+  if(e.target.closest('#clearAll')){set({q:'',type:'',user:'',ent:'',from:'',to:'',src:'',out:''});$('q').focus();return;}
+  const b=e.target.closest('[data-chip]');if(b){set({[b.dataset.chip]:''});(document.querySelector('#chips [data-chip]')||$('q')).focus();}
+});
+$('stateBox').addEventListener('click',e=>{
+  if(e.target.id==='clearAll'){set({q:'',type:'',user:'',ent:'',from:'',to:'',src:'',out:''});}
+  if(e.target.id==='retry'){ if(forced==='error'){status='loading';render();setTimeout(()=>{status='error';render();$('retry')&&$('retry').focus();},500);}else load(); }
+});
+$('rows').addEventListener('click',e=>{const r=e.target.closest('tr[data-id]');if(r)openEvent(r.dataset.id);});
+$('dClose').onclick=closeDrawer;$('scrim').onclick=closeDrawer;
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){if(!$('drawer').hidden)closeDrawer();else if(!$('morePanel').hidden){$('morePanel').hidden=true;$('moreBtn').focus();}}
+  if(e.key==='/'&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();$('q').focus();}
+  if(e.key==='Tab'&&!$('drawer').hidden){const f=[...$('drawer').querySelectorAll('button')];const i=f.indexOf(document.activeElement);
+    if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus();}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus();}}
+});
+window.addEventListener('hashchange',()=>{readURL();render();});
+
+$('exportBtn').onclick=()=>{
+  if(status!=='ready'){toast('Audit events are not loaded yet');return;}
+  const res=DATA.filter(d=>match(d));
+  if(!res.length){toast('Nothing to export: no events match the filters');return;}
+  const csv=['When,User,Event,Record type,Record,Record ID,Summary,Source,Outcome,IP address,Request ID'].concat(res.map(d=>[fmt(d.at),d.user,d.ev,d.et,d.rec,d.rid,d.sum,d.src,d.ok?'Success':'Failed',d.ip,d.req].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(','))).join('\n');
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'}));a.download='audit-log.csv';a.click();}catch(_){}
+  toast(`Exported ${res.length.toLocaleString('vi-VN')} audit events to audit-log.csv`);
+};
+
+load();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recruitment Pipeline</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+  .col-body{max-height:calc(100vh - 290px);min-height:200px}
+  .card.dragging{opacity:.4}
+  .col.over{background:#eef2ff;outline:2px dashed #6366f1}
+</style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen">
+<header class="bg-white border-b border-slate-200">
+  <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <p class="text-xs uppercase tracking-wide text-slate-500">Talent Acquisition</p>
+      <h1 class="text-xl font-semibold">Recruitment Pipeline</h1>
+    </div>
+    <div class="flex items-center gap-2">
+      <label for="job" class="text-sm text-slate-500">Job opening</label>
+      <select id="job" class="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+    </div>
+  </div>
+</header>
+
+<main class="max-w-[1600px] mx-auto px-4 sm:px-6 py-5">
+  <div id="jobinfo" class="mb-4 flex flex-wrap gap-x-6 gap-y-1 text-sm text-slate-600"></div>
+  <div id="stats" class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4"></div>
+
+  <div class="bg-white rounded-lg border border-slate-200 p-3 mb-4 flex flex-wrap gap-3 items-end">
+    <div class="flex-1 min-w-[200px]">
+      <label for="q" class="block text-xs font-medium text-slate-500 mb-1">Search</label>
+      <input id="q" type="search" placeholder="Name, skill, email, location…" class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+    </div>
+    <div>
+      <label for="fsrc" class="block text-xs font-medium text-slate-500 mb-1">Source</label>
+      <select id="fsrc" class="rounded-md border border-slate-300 px-3 py-2 text-sm bg-white"></select>
+    </div>
+    <div>
+      <label for="frate" class="block text-xs font-medium text-slate-500 mb-1">Min. rating</label>
+      <select id="frate" class="rounded-md border border-slate-300 px-3 py-2 text-sm bg-white">
+        <option value="0">Any</option><option value="3">3+ stars</option><option value="4">4+ stars</option><option value="5">5 stars</option>
+      </select>
+    </div>
+    <div>
+      <label for="frec" class="block text-xs font-medium text-slate-500 mb-1">Recruiter</label>
+      <select id="frec" class="rounded-md border border-slate-300 px-3 py-2 text-sm bg-white"></select>
+    </div>
+    <div>
+      <label for="fsort" class="block text-xs font-medium text-slate-500 mb-1">Sort by</label>
+      <select id="fsort" class="rounded-md border border-slate-300 px-3 py-2 text-sm bg-white">
+        <option value="recent">Most recent</option><option value="rating">Rating</option><option value="name">Name</option>
+      </select>
+    </div>
+    <button id="reset" class="rounded-md border border-slate-300 px-3 py-2 text-sm hover:bg-slate-50">Reset</button>
+    <p id="count" class="text-sm text-slate-500 ml-auto"></p>
+  </div>
+
+  <div id="board" class="flex gap-3 overflow-x-auto pb-4"></div>
+</main>
+
+<div id="modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex justify-end" role="dialog" aria-modal="true">
+  <div class="bg-white w-full max-w-md h-full overflow-y-auto shadow-xl p-6" id="panel"></div>
+</div>
+
+<script>
+const STAGES=[
+ {id:'applied',name:'Applied',dot:'bg-slate-400'},
+ {id:'screening',name:'Screening',dot:'bg-sky-500'},
+ {id:'interview',name:'Interview',dot:'bg-indigo-500'},
+ {id:'assessment',name:'Assessment',dot:'bg-amber-500'},
+ {id:'offer',name:'Offer',dot:'bg-violet-500'},
+ {id:'hired',name:'Hired',dot:'bg-emerald-500'}
+];
+const JOBS=[
+ {id:'j1',title:'Senior Frontend Engineer',dept:'Engineering',loc:'Remote (EU)',openings:2,posted:'Oct 14, 2026'},
+ {id:'j2',title:'Product Designer',dept:'Design',loc:'Berlin, DE',openings:1,posted:'Nov 2, 2026'},
+ {id:'j3',title:'Account Executive',dept:'Sales',loc:'London, UK',openings:3,posted:'Sep 28, 2026'}
+];
+const RECS=['Marta Keller','Daniel Osei','Priya Nair'];
+const SRC=['LinkedIn','Referral','Careers Page','Agency','Job Board'];
+const raw=[
+// j1
+['j1','Elena Vasquez','Senior Frontend Engineer, Stripe','Madrid, ES','LinkedIn','applied',4,['React','TypeScript','GraphQL'],2,0],
+['j1','Tomasz Nowak','Frontend Developer, Allegro','Warsaw, PL','Job Board','applied',3,['Vue','TypeScript','Jest'],1,0],
+['j1','Aisha Rahman','UI Engineer, Monzo','London, UK','Careers Page','applied',4,['React','CSS','Storybook'],3,1],
+['j1','Lukas Brandt','Web Developer, SAP','Heidelberg, DE','Agency','applied',2,['Angular','RxJS'],4,2],
+['j1','Sofia Marchetti','Staff Engineer, Satispay','Milan, IT','Referral','screening',5,['React','Node.js','Performance'],5,1],
+['j1','Jonas Eriksen','Frontend Lead, Klarna','Stockholm, SE','LinkedIn','screening',4,['React','Next.js','Testing'],6,0],
+['j1','Camille Dubois','Frontend Engineer, Doctolib','Paris, FR','Job Board','screening',3,['Vue','Nuxt','TypeScript'],7,2],
+['j1','Rui Fernandes','Senior Developer, Farfetch','Porto, PT','Careers Page','interview',5,['React','TypeScript','A11y'],9,0],
+['j1','Hannah Becker','Engineer, N26','Berlin, DE','Referral','interview',4,['React','Redux','Cypress'],10,1],
+['j1','Mateo Silva','Frontend Engineer, Glovo','Barcelona, ES','LinkedIn','interview',4,['Svelte','TypeScript'],8,0],
+['j1','Ingrid Solberg','Tech Lead, Vipps','Oslo, NO','Agency','assessment',5,['React','Design Systems','Mentoring'],12,2],
+['j1','Oleksandr Petrenko','Senior Engineer, Grammarly','Kyiv, UA','Referral','assessment',4,['React','WebAssembly','TypeScript'],13,1],
+['j1','Nina Kowalczyk','Frontend Architect, CD Projekt','Krakow, PL','LinkedIn','offer',5,['React','Micro-frontends','Leadership'],18,0],
+['j1','David Laurent','Senior Engineer, Criteo','Paris, FR','Careers Page','hired',5,['React','TypeScript','GraphQL'],26,0],
+// j2
+['j2','Freya Lindqvist','Product Designer, Spotify','Stockholm, SE','LinkedIn','applied',4,['Figma','Prototyping','Research'],1,1],
+['j2','Mehmet Yilmaz','UX Designer, Getir','Istanbul, TR','Job Board','applied',3,['Figma','UX Writing'],2,1],
+['j2','Chloe Martin','Designer, Alan','Paris, FR','Careers Page','screening',4,['Design Systems','Figma'],5,2],
+['j2','Paulo Costa','Product Designer, OutSystems','Lisbon, PT','Referral','screening',5,['Interaction','Motion','Figma'],4,0],
+['j2','Anna Bergmann','Senior Designer, Zalando','Berlin, DE','Agency','interview',5,['Design Systems','Research','Leadership'],9,1],
+['j2','Ravi Menon','UX Lead, Booking.com','Amsterdam, NL','LinkedIn','assessment',4,['UX Strategy','Figma','Workshops'],14,2],
+['j2','Isabel Moreau','Product Designer, Qonto','Paris, FR','Referral','offer',5,['Fintech','Design Systems'],19,1],
+// j3
+['j3','James Whitfield','AE, Salesforce','London, UK','LinkedIn','applied',3,['SaaS','Negotiation','CRM'],2,2],
+['j3','Priyanka Shah','Sales Exec, HubSpot','Dublin, IE','Job Board','applied',4,['Inbound','SaaS','Forecasting'],3,0],
+['j3','Callum Reid','BDR, Datadog','Manchester, UK','Careers Page','applied',2,['Outbound','Cold Calling'],1,2],
+['j3','Olivia Grant','AE, Workday','London, UK','Agency','screening',4,['Enterprise','MEDDIC'],6,1],
+['j3','Samuel Adeyemi','Senior AE, Oracle','Leeds, UK','Referral','screening',5,['Enterprise','Closing','Partnerships'],5,0],
+['j3','Beatrice Hall','Account Manager, Adobe','London, UK','LinkedIn','interview',4,['Upsell','SaaS','Retention'],11,2],
+['j3','Henry Clarke','AE, Zendesk','Bristol, UK','Job Board','interview',3,['Mid-market','CRM'],10,1],
+['j3','Zara Ahmed','Sales Lead, Revolut','London, UK','Referral','assessment',5,['Fintech','Enterprise','Coaching'],15,0],
+['j3','Liam O’Connor','AE, Stripe','Dublin, IE','LinkedIn','offer',5,['Enterprise','SaaS','Negotiation'],20,2],
+['j3','Grace Turner','Senior AE, Slack','London, UK','Agency','hired',5,['Enterprise','Closing'],30,1],
+['j3','Mohammed Khan','AE, Cisco','Birmingham, UK','Careers Page','hired',4,['Channel','Negotiation'],27,0]
+];
+const base=new Date('2026-12-09');
+const people=raw.map((r,i)=>{const d=new Date(base);d.setDate(d.getDate()-r[8]);
+ const [first,last]=r[1].split(' ');
+ return {id:i+1,job:r[0],name:r[1],role:r[2],loc:r[3],src:r[4],stage:r[5],rating:r[6],skills:r[7],date:d,rec:RECS[r[9]],
+ email:(first+'.'+last).toLowerCase().replace(/[^a-z.]/g,'')+'@example.com',
+ notes:r[6]>=5?'Strong signal from every touchpoint. Fast-track recommended.':r[6]>=4?'Solid profile with relevant experience. Good communication.':'Meets basics; gaps to probe in next conversation.'}});
+const $=id=>document.getElementById(id);
+const state={job:'j1',q:'',src:'',rate:0,rec:'',sort:'recent'};
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+const initials=n=>n.split(' ').map(x=>x[0]).join('').slice(0,2);
+const colors=['bg-indigo-100 text-indigo-700','bg-emerald-100 text-emerald-700','bg-amber-100 text-amber-700','bg-sky-100 text-sky-700','bg-rose-100 text-rose-700','bg-violet-100 text-violet-700'];
+const stars=n=>'<span class="text-amber-500 tracking-tight" aria-label="'+n+' of 5">'+'★'.repeat(n)+'<span class="text-slate-300">'+'★'.repeat(5-n)+'</span></span>';
+
+function init(){
+ $('job').innerHTML=JOBS.map(j=>`<option value="${j.id}">${j.title}</option>`).join('');
+ $('fsrc').innerHTML='<option value="">All sources</option>'+SRC.map(s=>`<option>${s}</option>`).join('');
+ $('frec').innerHTML='<option value="">All recruiters</option>'+RECS.map(s=>`<option>${s}</option>`).join('');
+ $('job').onchange=e=>{state.job=e.target.value;render()};
+ $('q').oninput=e=>{state.q=e.target.value.toLowerCase().trim();render()};
+ $('fsrc').onchange=e=>{state.src=e.target.value;render()};
+ $('frate').onchange=e=>{state.rate=+e.target.value;render()};
+ $('frec').onchange=e=>{state.rec=e.target.value;render()};
+ $('fsort').onchange=e=>{state.sort=e.target.value;render()};
+ $('reset').onclick=()=>{Object.assign(state,{q:'',src:'',rate:0,rec:'',sort:'recent'});$('q').value='';$('fsrc').value='';$('frate').value=0;$('frec').value='';$('fsort').value='recent';render()};
+ $('modal').onclick=e=>{if(e.target===$('modal'))closeM()};
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeM()});
+ render();
+}
+function visible(){
+ return people.filter(p=>p.job===state.job&&(!state.src||p.src===state.src)&&p.rating>=state.rate&&(!state.rec||p.rec===state.rec)&&
+  (!state.q||[p.name,p.role,p.email,p.loc,p.skills.join(' ')].join(' ').toLowerCase().includes(state.q)))
+  .sort((a,b)=>state.sort==='rating'?b.rating-a.rating||b.date-a.date:state.sort==='name'?a.name.localeCompare(b.name):b.date-a.date);
+}
+function render(){
+ const job=JOBS.find(j=>j.id===state.job);
+ const all=people.filter(p=>p.job===job.id), vis=visible();
+ $('jobinfo').innerHTML=`<span><b class="text-slate-800">${job.dept}</b> · ${job.loc}</span><span>${job.openings} opening${job.openings>1?'s':''}</span><span>Posted ${job.posted}</span>`;
+ const hired=all.filter(p=>p.stage==='hired').length, active=all.filter(p=>p.stage!=='hired').length;
+ const avgDays=Math.round(all.reduce((s,p)=>s+(base-p.date)/864e5,0)/all.length);
+ const st=[['Total candidates',all.length],['Active in pipeline',active],['Hired / Openings',hired+' / '+job.openings],['Avg. days in process',avgDays]];
+ $('stats').innerHTML=st.map(s=>`<div class="bg-white rounded-lg border border-slate-200 px-4 py-3"><p class="text-xs text-slate-500">${s[0]}</p><p class="text-2xl font-semibold mt-1">${s[1]}</p></div>`).join('');
+ $('count').textContent=`Showing ${vis.length} of ${all.length} candidates`;
+ $('board').innerHTML=STAGES.map(s=>{
+  const items=vis.filter(p=>p.stage===s.id);
+  return `<section class="col w-72 shrink-0 bg-slate-50 rounded-lg border border-slate-200 flex flex-col" data-stage="${s.id}">
+   <div class="px-3 py-2.5 flex items-center justify-between border-b border-slate-200">
+    <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full ${s.dot}"></span><h2 class="text-sm font-semibold">${s.name}</h2></div>
+    <span class="text-xs font-medium bg-white border border-slate-200 rounded-full px-2 py-0.5 text-slate-600">${items.length}</span></div>
+   <div class="col-body overflow-y-auto p-2 space-y-2 flex-1">
+   ${items.length?items.map(card).join(''):'<p class="text-xs text-slate-400 text-center py-8">No candidates</p>'}
+   </div></section>`}).join('');
+ document.querySelectorAll('.card').forEach(c=>{
+  c.onclick=()=>openM(+c.dataset.id);
+  c.onkeydown=e=>{if(e.key==='Enter')openM(+c.dataset.id)};
+  c.ondragstart=e=>{e.dataTransfer.setData('text/plain',c.dataset.id);c.classList.add('dragging')};
+  c.ondragend=()=>c.classList.remove('dragging');
+ });
+ document.querySelectorAll('.col').forEach(col=>{
+  col.ondragover=e=>{e.preventDefault();col.classList.add('over')};
+  col.ondragleave=()=>col.classList.remove('over');
+  col.ondrop=e=>{e.preventDefault();col.classList.remove('over');move(+e.dataTransfer.getData('text/plain'),col.dataset.stage)};
+ });
+}
+function card(p){
+ return `<article class="card bg-white rounded-md border border-slate-200 p-3 shadow-sm hover:shadow cursor-grab" draggable="true" tabindex="0" data-id="${p.id}">
+  <div class="flex items-start gap-2.5">
+   <div class="w-9 h-9 rounded-full ${colors[p.id%colors.length]} flex items-center justify-center text-xs font-semibold shrink-0">${initials(p.name)}</div>
+   <div class="min-w-0"><p class="text-sm font-semibold truncate">${esc(p.name)}</p><p class="text-xs text-slate-500 truncate">${esc(p.role)}</p></div></div>
+  <div class="mt-2 flex flex-wrap gap-1">${p.skills.slice(0,3).map(s=>`<span class="text-[11px] bg-slate-100 text-slate-600 rounded px-1.5 py-0.5">${esc(s)}</span>`).join('')}</div>
+  <div class="mt-2 flex items-center justify-between text-xs text-slate-500"><span>${stars(p.rating)}</span><span>${p.src} · ${fmt(p.date)}</span></div></article>`;
+}
+function move(id,stage){const p=people.find(x=>x.id===id);if(p&&p.stage!==stage){p.stage=stage;render()}}
+function openM(id){
+ const p=people.find(x=>x.id===id), job=JOBS.find(j=>j.id===p.job);
+ const idx=STAGES.findIndex(s=>s.id===p.stage);
+ $('panel').innerHTML=`<div class="flex justify-between items-start mb-4">
+  <div class="flex items-center gap-3"><div class="w-12 h-12 rounded-full ${colors[p.id%colors.length]} flex items-center justify-center font-semibold">${initials(p.name)}</div>
+  <div><h3 class="text-lg font-semibold">${esc(p.name)}</h3><p class="text-sm text-slate-500">${esc(p.role)}</p></div></div>
+  <button onclick="closeM()" class="text-slate-400 hover:text-slate-700 text-2xl leading-none" aria-label="Close">&times;</button></div>
+  <p class="text-sm text-slate-500 mb-4">Applied for <b class="text-slate-700">${job.title}</b></p>
+  <ol class="flex gap-1 mb-5">${STAGES.map((s,i)=>`<li class="flex-1 h-1.5 rounded ${i<=idx?'bg-indigo-500':'bg-slate-200'}" title="${s.name}"></li>`).join('')}</ol>
+  <dl class="grid grid-cols-3 gap-y-3 text-sm mb-5">
+   <dt class="text-slate-500">Email</dt><dd class="col-span-2">${esc(p.email)}</dd>
+   <dt class="text-slate-500">Location</dt><dd class="col-span-2">${esc(p.loc)}</dd>
+   <dt class="text-slate-500">Source</dt><dd class="col-span-2">${p.src}</dd>
+   <dt class="text-slate-500">Applied</dt><dd class="col-span-2">${p.date.toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})}</dd>
+   <dt class="text-slate-500">Recruiter</dt><dd class="col-span-2">${p.rec}</dd>
+   <dt class="text-slate-500">Rating</dt><dd class="col-span-2">${stars(p.rating)}</dd>
+   <dt class="text-slate-500">Skills</dt><dd class="col-span-2 flex flex-wrap gap-1">${p.skills.map(s=>`<span class="text-xs bg-slate-100 rounded px-2 py-0.5">${esc(s)}</span>`).join('')}</dd></dl>
+  <h4 class="text-sm font-semibold mb-1">Recruiter notes</h4><p class="text-sm text-slate-600 mb-5">${p.notes}</p>
+  <label class="block text-sm font-semibold mb-1" for="mv">Move to stage</label>
+  <select id="mv" class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm mb-3">${STAGES.map(s=>`<option value="${s.id}" ${s.id===p.stage?'selected':''}>${s.name}</option>`).join('')}</select>
+  <button id="mvb" class="w-full rounded-md bg-indigo-600 text-white text-sm font-medium py-2 hover:bg-indigo-700">Update stage</button>`;
+ $('mvb').onclick=()=>{move(p.id,$('mv').value);closeM()};
+ $('modal').classList.remove('hidden');
+}
+function closeM(){$('modal').classList.add('hidden')}
+init();
+</script>
+</body>
+</html>

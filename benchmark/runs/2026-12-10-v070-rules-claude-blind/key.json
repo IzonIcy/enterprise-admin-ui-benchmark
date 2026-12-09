@@ -1,0 +1,32 @@
+{
+  "P010N": {
+    "folder": "2026-12-10-v070-rules-claude-green",
+    "brief": "21r-payslip-print-rules",
+    "run": 3
+  },
+  "PPB98": {
+    "folder": "2026-12-10-v070-rules-claude-green",
+    "brief": "21r-payslip-print-rules",
+    "run": 5
+  },
+  "PH8NN": {
+    "folder": "2026-12-10-v070-rules-claude-green",
+    "brief": "20r-ar-aging-report-rules",
+    "run": 1
+  },
+  "P1EYE": {
+    "folder": "2026-12-10-v070-rules-claude-green",
+    "brief": "20r-ar-aging-report-rules",
+    "run": 3
+  },
+  "PX2Y4": {
+    "folder": "2026-12-10-v070-rules-claude-green",
+    "brief": "20r-ar-aging-report-rules",
+    "run": 5
+  },
+  "PCADE": {
+    "folder": "2026-12-10-v070-rules-claude-green",
+    "brief": "21r-payslip-print-rules",
+    "run": 1
+  }
+}

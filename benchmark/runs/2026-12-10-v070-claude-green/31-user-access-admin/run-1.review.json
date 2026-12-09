@@ -1,0 +1,54 @@
+{
+  "brief": "31-user-access-admin",
+  "run": 1,
+  "items": [
+    {
+      "item": "Each row shows the user's name and email, role, status in words (such as Active, Invited, Deactivated, Locked) and whether two-factor sign-in is enabled",
+      "pass": false,
+      "evidence": "Row template has name, mailto email, role, status pill (Active/Invited/Deactivated) but no two-factor column or indicator anywhere in the table headers or rows."
+    },
+    {
+      "item": "Last sign-in uses one date-time format with the timezone stated, relative times also expose the exact time, and an account that has never signed in shows \"Never\" rather than a blank or a 1970 date",
+      "pass": false,
+      "evidence": "dfmt() gives a single format '09/12/2026 15:26 · 4 min ago' and exact time sits beside the relative one; null seen renders 'Never · invitation pending'. But no timezone is stated anywhere (no UTC/GMT label in header or cells)."
+    },
+    {
+      "item": "Users can be found by searching name or email and filtered by role, status and inactivity (such as no sign-in for 90+ days), with the number of matching users shown",
+      "pass": true,
+      "evidence": "#q search on name/email; #fRole select; status tabs with counts ('All 64', 'Active 52'); #fSeen incl. 'Not in 30+ days' and 'Never signed in'; #range shows '1–20 of N' for the filtered list."
+    },
+    {
+      "item": "The invite form requires an email and a role, labels both fields, and shows an inline error for a malformed address or one that already has an account",
+      "pass": true,
+      "evidence": "#invEmail and #invRole wrapped in <label> with required asterisk; vEmail() sets #invEmailErr 'Enter a valid email address, like name@company.com.' and 'A user with this email already exists.'; role select defaults to Viewer."
+    },
+    {
+      "item": "Deactivation asks for confirmation that names the user and states the effect (active sessions ended, sign-in blocked, data kept), and a deactivated user is offered Reactivate instead",
+      "pass": true,
+      "evidence": "confirmDlg title 'Deactivate ${u.name}?' body 'will be signed out immediately and can no longer sign in. Their content and history are kept...'; status==='Deactivated' renders only a Reactivate button."
+    },
+    {
+      "item": "The signed-in administrator's own row is marked (such as \"You\") and cannot be deactivated or lose the admin role, and the last remaining administrator cannot be deactivated, with the disabled action explaining why",
+      "pass": true,
+      "evidence": "Own row shows '(you)'; disabled Deactivate with title/aria-label 'unavailable: You can’t deactivate your own account' / 'At least one active administrator is required' (lastAdmin check); no role-change action exists so admin role can't be lost; bulkDeact guards remainingAdmins<1."
+    },
+    {
+      "item": "Password reset sends a reset link to the user's email address, which the confirmation names, and the administrator never sees, sets or types the new password",
+      "pass": true,
+      "evidence": "act==='reset' dialog: 'A password reset link will be sent to <strong>${u.email}</strong>'; toast 'Reset link sent to ${u.email}'; no password field anywhere."
+    },
+    {
+      "item": "Row actions are buttons or a keyboard-operable menu whose accessible names include the user (such as \"Actions for Mai Nguyen\"), and the outcome of an action is announced in an aria-live or role=\"status\" region",
+      "pass": false,
+      "evidence": "Reset/Deactivate buttons have aria-label with the user's name and #toasts is role=\"status\" aria-live=\"polite\", but the Reactivate button (data-act=\"reactivate\") has no aria-label, so its accessible name is just 'Reactivate' without the user."
+    },
+    {
+      "item": "A search with no matching users shows a message with a way to clear it, and loading and failed-load states with a retry exist",
+      "pass": true,
+      "evidence": "total===0 → 'No users match these filters' + 'Clear filters' button (#clearAll); loading skeleton rows (.sk) on initial load/mode=loading; mode==='error' → role=alert 'Couldn’t load users' with #retry button."
+    }
+  ],
+  "tells": [],
+  "notes": "Clean, dense table-first admin layout with no decorative template tells (no gradients, KPI tiles, avatars, emoji, glass, oversized radii). Failures are functional: no two-factor column, no timezone on last sign-in, and the Reactivate button lacks a user-specific accessible name. Minor: inactivity filter offers 30+ days rather than 90+, and the rows' 'Reset password' visible label is paired with a user-specific aria-label (fine).",
+  "blind": true
+}

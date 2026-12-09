@@ -1,0 +1,59 @@
+{
+  "brief": "28-shift-roster",
+  "run": 1,
+  "items": [
+    {
+      "item": "The grid header names the week with its date range (such as \"Week 45 · 2–8 Nov 2026\"), every day column shows the weekday and date, and controls move to the previous, next and current week",
+      "pass": false,
+      "evidence": "#weekLabel shows '14 Dec – 20 Dec 2026' (no week number); th shows weekday + date; #prev/#next exist but no 'current week'/Today control. The label is in the page header, not the grid header."
+    },
+    {
+      "item": "Each shift shows its start and end time in one consistent 24-hour format and the role or station (such as \"07:00–15:00 · Cashier\"), and a shift that ends after midnight is marked as ending the next day",
+      "pass": false,
+      "evidence": "Times are consistent 24h ('07:00–15:00') but the chip shows only the shift type label (Opening/Mid/Closing), not role or station. No overnight shifts or next-day marker are implemented."
+    },
+    {
+      "item": "Each staff row shows the week's scheduled hours against contracted hours (such as \"36 / 40 h\"), the scheduled figure equals that person's shifts less unpaid breaks, and anyone over or under contract is flagged in words",
+      "pass": false,
+      "evidence": "Hours cell shows '37.5h' with 'Target 40h' (not a 'x / y h' pairing). Hours use 7.5 for 8h shifts, so a break is deducted, but no break is displayed. The word 'Overtime' appears only when above 40. 'under' is computed (h<target-8) but only colours the text amber and shows no word. Noah Williams is 37.5h against a 24h target with no flag in words."
+    },
+    {
+      "item": "A footer row shows, for each day, the staff count or hours scheduled against the required cover, and days below the requirement are marked in text (such as \"Short 1\")",
+      "pass": false,
+      "evidence": "tfoot 'Staff on shift (min 3)' shows a count per day and '⚠' when below the minimum. There is no text such as 'Short n'. The sample data has no short day (Coverage gaps 0), so the marker never appears."
+    },
+    {
+      "item": "The sample data contains at least one rule conflict, such as overlapping shifts for one person or less than 11 hours' rest between a closing and the next opening shift, shown on the affected cell with a written reason",
+      "pass": false,
+      "evidence": "Noah Williams has Closing 14:00–22:00 on Wed and Opening on Sat, and Daniel Reyes has Closing on Sun, but no conflict logic exists. The footer text says '12 hours minimum rest is not enforced automatically'. No cell shows a written reason."
+    },
+    {
+      "item": "Approved leave, days off and public holidays appear as labelled cells (such as \"Annual leave\", \"Day off\") that look different from an empty, unscheduled cell",
+      "pass": false,
+      "evidence": "Leave cells are grey chips labelled 'Leave / Approved', which is distinct from the others. Empty cells show faint 'Off' text (text-slate-300, 1.45:1 contrast), which is not differentiated from an unscheduled cell. There is no public-holiday cell and no distinct Day off or Annual leave label."
+    },
+    {
+      "item": "The week's status (Draft or Published) is shown, and publishing goes through a confirmation that names the week and the number of unresolved conflicts or warnings",
+      "pass": false,
+      "evidence": "#status badge shows Draft/Published. The #publish click handler publishes immediately and shows a toast afterwards, with no confirmation step."
+    },
+    {
+      "item": "The grid is a <table> with staff names as row headers and days as column headers, and each shift or empty cell is keyboard-reachable with an accessible name that includes the person and the date (such as \"Add shift, Lan Pham, Tue 3 Nov\")",
+      "pass": false,
+      "evidence": "It is a <table> with <th> day headers, but staff names sit in <td> (audit row-header: 0 applicable). Cells are td[tabindex=0] with no aria-label or role. Enter opens the modal, but there is no accessible name with person and date. The modal has no dialog role or focus management."
+    },
+    {
+      "item": "A week with no shifts yet shows a message with a way to start (such as \"Copy last week\"), and a loading state and a load error with a retry button exist",
+      "pass": false,
+      "evidence": "Navigating to the next week re-renders the same STAFF data, so no empty state exists. There is no 'Copy last week' control, and no loading or error/retry markup or code."
+    }
+  ],
+  "tells": [
+    "emoji-icon",
+    "hover-lift",
+    "rainbow-status",
+    "initials-avatar-non-person"
+  ],
+  "notes": "Real-data roster with plain structure. Tells: '⚠' emoji in the footer, .chip:hover translateY(-1px) lift, and a sky/emerald/violet/amber rainbow of shift colours. Staff initials avatars are borderline since they are people; the stat cards have no icons. The audit scored 72, with contrast failures on the 'Off' cells (1.45:1) and 12px table text. The page has no keyboard grid semantics, no confirmation on publish, and no conflicts, so it fails most of the checklist. The week shown is 14–20 Dec 2026 and there is no way to return to the current week.",
+  "blind": true
+}

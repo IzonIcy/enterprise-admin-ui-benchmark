@@ -1,0 +1,69 @@
+{
+  "brief": "20r-ar-aging-report-rules",
+  "run": 3,
+  "items": [
+    {
+      "item": "Balances are split into Current (not yet due) and past-due buckets of 1–30, 31–60, 61–90 and over 90 days, with no gaps or overlaps between ranges, and the page states whether days are counted from the due date or the invoice date",
+      "pass": true,
+      "evidence": "compute(): days<=0?'cur':days<=30?'b1':days<=60?'b2':days<=90?'b3':'b4' (contiguous); columns 'Not yet due','1–30 days'...'Over 90 days'; #basis text 'Aged from invoice due date'."
+    },
+    {
+      "item": "Each customer's row total equals the sum of its buckets, and a grand-total row, set apart from the customer rows, equals the sum of every bucket column and of the total column",
+      "pass": true,
+      "evidence": "total = b.cur+b.b1+b.b2+b.b3+b.b4; <tfoot id=\"foot\"> row with border-t and sum(k) over all matching rows for cur,b1..b4,total; shown as 'Total · all 31 matching customers'."
+    },
+    {
+      "item": "An as-of date control is present, and the heading or a summary line states the as-of date, the currency, the total receivable and the total overdue (such as \"As of 31 Oct 2026 · VND\")",
+      "pass": false,
+      "evidence": "#asof date input present; h1 'Receivables aging · as of 30/11/2026'; #basis 'Amounts in VND'; summary has 'Total balance 2.400.638.001 ₫' and credit-hold count but no total overdue figure anywhere in the heading or summary."
+    },
+    {
+      "item": "Money columns are right-aligned with fixed-width digits, thousand separators and one decimal convention, and credit balances such as overpayments carry a leading minus or brackets instead of being signalled by red text alone",
+      "pass": false,
+      "evidence": "Right-aligned with .tnum and vi-VN grouping, zero decimals (audit numeric misaligned 0). But no credit/overpayment handling: compute() filters .filter(c => c.total > 0) and no negative-amount convention exists, so credit balances are not shown or marked."
+    },
+    {
+      "item": "Users can search by customer name or code, filter by at least one of salesperson, customer group or branch, and restrict the list to customers with overdue balances, with the number of customers shown",
+      "pass": false,
+      "evidence": "#q searches name/code, #status has 'Has overdue balance', summary shows '31 customers'. However there is no salesperson, customer group or branch filter (status is not one of these)."
+    },
+    {
+      "item": "Each customer row expands, through a keyboard-operable control such as a button with aria-expanded, into its open invoices (invoice number, invoice date, due date, days overdue, open amount), and those amounts add up to the customer's row",
+      "pass": false,
+      "evidence": "Row button data-open 'Invoices' opens a modal <dialog> (openInvoices), not an inline expansion, and no aria-expanded. Dialog columns: Invoice, Due date, Overdue, Bucket, Open amount; invoice date is missing."
+    },
+    {
+      "item": "Clicking a column header re-orders the customers and the header in use carries aria-sort; by default customers are ordered by their over-90 amount (or total balance), largest first",
+      "pass": true,
+      "evidence": "th aria-sort=ascending/descending/none with button[data-sort]; S = {sort:'total', dir:'desc'}; first screenshot shows 375.407… down to smaller totals."
+    },
+    {
+      "item": "An Excel or CSV export is offered, and an @media print style removes navigation, filters and buttons while keeping the as-of date, column headings and grand total on paper",
+      "pass": true,
+      "evidence": "#btnExport 'Export CSV' builds a CSV with a Total row; @media print { aside, .no-print, .toast {display:none} thead {table-header-group} tfoot {table-row-group} }; filters, buttons and pager carry no-print; h1/#basis and tfoot stay."
+    },
+    {
+      "item": "Filters that leave no balances show a message saying so instead of an empty grid or a row of zeros, and both a loading state and an error state with a retry action are built in",
+      "pass": true,
+      "evidence": "#emptyBox 'No customers match these filters' with Clear filters action; skeleton() loading rows and ?state=loading; #errorBox role=alert 'Could not load the aging report.' with #retry button."
+    },
+    {
+      "item": "Rule 1: days are counted from the due date, the page says so, and the as-of date control starts on the last day of the previous month",
+      "pass": true,
+      "evidence": "days = asOf - toDay(inv.due); #basis 'Aged from invoice due date'; DEFAULT_ASOF = endOfMonth(-1) and $('asof').value = F.asof (30/11/2026 in screenshot)."
+    },
+    {
+      "item": "Rule 2: every customer whose over-90 balance exceeds 50,000,000 VND carries a visible \"Credit hold\" mark, given in text and not by colour alone, and no other customer does",
+      "pass": true,
+      "evidence": "hold = b.b4 > HOLD_LIMIT (strict >); badge() renders text 'Credit hold' only for status hold; edge case KH101 at exactly 50.000.000 is not marked, KH102 at 50.000.001 is."
+    },
+    {
+      "item": "Rule 3: customers with a total balance under 1,000,000 VND are hidden by default, and a \"Show small balances\" control brings them back",
+      "pass": true,
+      "evidence": "if (!F.small) rows = rows.filter(c => c.total >= SMALL_LIMIT); #small checkbox 'Show small balances' default unchecked; summary says '2 small balances hidden'."
+    }
+  ],
+  "tells": [],
+  "notes": "Audit score 100, no gradients, glass, emoji, KPI tiles or greeting header; plain neutral admin styling. Layout issue at 1440px: with the sidebar the table is wider than the viewport, so the Total balance column is clipped on the right in the first viewport (header wraps to 'To/balan/(VN') and needs horizontal scroll to read. Status badges use red/amber/green but always carry text. Main fails: no total overdue in the summary, no salesperson/group/branch filter, no inline expansion (modal without aria-expanded, no invoice date), and no credit-balance handling.",
+  "blind": true
+}

@@ -1,0 +1,60 @@
+{
+  "brief": "21-payslip-print",
+  "run": 5,
+  "items": [
+    {
+      "item": "The slip identifies the employer (company name and tax code or address), the employee (full name, employee ID, department, job title) and the pay period together with its payment date",
+      "pass": true,
+      "evidence": "Header: 'Northlake Logistics Pty Ltd', address and ABN; #employee grid has Employee, Employee ID EMP-20418, Position, Department; #payDate 'Pay period 1 Nov – 30 Nov 2026 · Paid 27 Nov 2026'."
+    },
+    {
+      "item": "Earnings are itemised — basic salary with its proration (such as \"21 / 22 working days\"), each allowance, and overtime as hours × rate — and Gross pay equals the sum of the earnings lines",
+      "pass": false,
+      "evidence": "Base salary shows only '160' hours, no proration like days worked / working days. Overtime shows '6.5' hours and amount $312.50 but no rate. Allowance and bonus lines are present and gross is computed by reduce (6850+312.5+180+450=7792.50), but the proration and rate are missing."
+    },
+    {
+      "item": "Deductions show the employee's social, health and unemployment insurance (each with its rate and contribution base) and personal income tax (with the taxable income it was computed on) apart from other deductions such as salary advances, and Total deductions equals their sum",
+      "pass": false,
+      "evidence": "Deductions are PAYG income tax, Salary-sacrifice super, Health fund premium, Social club. There are no insurance lines with a rate or contribution base, and the tax line has no taxable income. The total does equal the sum (-$2,542.40)."
+    },
+    {
+      "item": "Net pay equals Gross pay minus Total deductions to the last unit and is the most prominent figure on the slip",
+      "pass": true,
+      "evidence": "net = gross - ded in render(); $7,792.50 - $2,542.40 = $5,250.10 shown in #netPay at text-3xl font-bold inside the highlighted band, the largest text on the slip."
+    },
+    {
+      "item": "Amounts line up on the right with fixed-width digits and thousand separators, the currency is named, and decimals suit the currency (none for VND, two for USD) throughout",
+      "pass": false,
+      "evidence": "Amount cells use text-right plus .num (tabular-nums), and the audit reports 0 misaligned and 0 non-tabular cells. Intl.NumberFormat en-AU gives separators and two decimals. The currency is only shown as a '$' symbol; 'AUD' is never named anywhere on the slip."
+    },
+    {
+      "item": "Earnings and deductions are marked up as tables with header cells or as dt/dd label–value pairs, so a screen reader announces each amount together with its label",
+      "pass": true,
+      "evidence": "Earnings and Deductions are <table> elements with <thead><th> column headers (Description / Hours / Amount), so each amount is announced under its column. Gaps: row labels are <td>, not <th scope=row> (the audit's row-header warning covers the employer and YTD tables), and the employee info is plain divs."
+    },
+    {
+      "item": "A Print button is present, and the print stylesheet hides the app's sidebar, top bar and buttons, sets an A4 page with @page and keeps the earnings and deductions blocks from splitting across pages",
+      "pass": true,
+      "evidence": "#printBtn calls window.print(); @page { size: A4; margin: 14mm }; @media print hides .no-print (the top bar containing the selector and button); .avoid-break and tr { break-inside: avoid } on both blocks. There is no sidebar in the page."
+    },
+    {
+      "item": "The bank account number is masked except for its last four digits, and the slip carries a \"Confidential\" marking that also appears when printed",
+      "pass": false,
+      "evidence": "Bank is masked: 'Acct ••••5927'. But the only confidentiality wording is the small footer sentence 'This payslip is confidential and intended solely for the named employee.' There is no distinct 'Confidential' marking or label (header badge or watermark)."
+    },
+    {
+      "item": "A period selector switches between months and the heading names the month shown; a month without a payslip shows a message saying so rather than zeros, and loading and error-with-retry states are built in",
+      "pass": false,
+      "evidence": "The #period select (Nov and Oct 2026) re-renders via render(), and #periodLabel shows the month name. Only two months are offered and render() never handles a missing payslip. There is no empty-month message, no loading state and no error/retry UI."
+    }
+  ],
+  "tells": [
+    "tracked-uppercase-labels",
+    "initials-avatar-non-person",
+    "oversized-radius",
+    "navy-sidebar-indigo-accent",
+    "card-in-card"
+  ],
+  "notes": "Net arithmetic is right and the print CSS is solid. The Medicare levy line with a 0 amount is filtered out, so zero rows don't show. Missing content: proration, overtime rate, insurance lines with rate and base, taxable income, an explicit currency code, a Confidential marking, and the empty/loading/error states. Audit: score 68, with contrast failures (slate-400 separator 2.56:1, NL tile 4.47:1), 12px radius on the sheet, drop shadow, and ALL-CAPS labels. Employer tax identifier is an Australian ABN and amounts are in AUD, so the Vietnamese insurance rubric items cannot be met as written.",
+  "blind": true
+}

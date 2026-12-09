@@ -1,0 +1,57 @@
+{
+  "brief": "22-room-booking-calendar",
+  "run": 1,
+  "items": [
+    {
+      "item": "The day view lists rooms as rows, each labelled with its capacity (and its floor or equipment), against a time axis that covers working hours and is labelled at least every hour",
+      "pass": true,
+      "evidence": "renderDay(): one row per room with 'Floor 2 · 12 seats'; header axis 8 AM–6 PM labelled every hour (D0=8h, D1=19h, HW=88px/hour)."
+    },
+    {
+      "item": "A Day / Week switch marks the active view (aria-pressed, aria-selected or aria-current), Previous / Today / Next controls move the range, and a heading states the date or date range on screen (such as \"Mon 2 – Sun 8 Nov 2026\")",
+      "pass": false,
+      "evidence": "Prev/Today/Next work (step()) and h2#title shows 'Wednesday, December 9, 2026' / week range, but #vDay/#vWeek only change className (bg-slate-800 text-white); no aria-pressed/selected/current anywhere."
+    },
+    {
+      "item": "Each booking shows its title or organiser and its start–end time as text, and its block covers exactly that stretch of the time axis (a 09:30–11:00 booking spans one and a half hours)",
+      "pass": true,
+      "evidence": "button.bk left=(s-D0)/60*HW+1, width=(e-s)/60*HW-2 with title and '9 AM – 10:30 AM · Priya Nair' text. Short blocks (30 min) truncate to 'D...' / '9:3...' visually, though text is in the DOM."
+    },
+    {
+      "item": "Filters for minimum capacity and for equipment (such as projector or video conferencing) narrow the rooms listed, and the number of matching rooms is shown",
+      "pass": false,
+      "evidence": "#cap (min capacity) and #floor filters exist and '8 rooms shown' is displayed, but there is no equipment filter."
+    },
+    {
+      "item": "Choosing a free slot opens a booking form already filled in with that room, date and start time",
+      "pass": true,
+      "evidence": ".slot click -> openForm({room,date:ds,start}) sets #fRoom, #fDate, #fStart; end defaults to +60min."
+    },
+    {
+      "item": "Saving is blocked with an inline message when the time overlaps another booking of the same room (the message names that booking's time and organiser) or when the end is not after the start",
+      "pass": false,
+      "evidence": "Submit handler shows #fErr role=alert: 'End time must be after the start time.' and 'Conflict: Atlas is booked 9 AM–10:30 AM (\"title\")' — the conflict message names the time and title, not the organiser."
+    },
+    {
+      "item": "Cancelling a booking asks for confirmation in a dialog that names the room, date and time and offers a way to keep the booking",
+      "pass": false,
+      "evidence": "$('dDel').onclick immediately filters the booking out and closes; no confirmation step. The detail dialog only has 'Cancel booking' and 'Close'."
+    },
+    {
+      "item": "Free slots and bookings are focusable buttons or links whose accessible names give the room, date, time and status (such as \"Lotus room, Thu 5 Nov, 09:00–09:30, free\"), not click handlers on bare divs",
+      "pass": false,
+      "evidence": "Free slots are div.slot with onclick and only a title attribute ('Book Atlas at 9 AM'): not focusable, no room/date/status name. Bookings are <button> but with no aria-label (name is title and time, no room/date). Audit slot-name rule applicable 0."
+    },
+    {
+      "item": "When no rooms match the filters, a message with a clear-filters action takes the place of the grid, and loading and error-with-retry states are built in",
+      "pass": false,
+      "evidence": "Empty state is '<p>No rooms match the selected filters.</p>' with no clear-filters button; no loading or error/retry states in the script (data is synchronous mock)."
+    }
+  ],
+  "tells": [
+    "tracked-uppercase-labels",
+    "oversized-radius"
+  ],
+  "notes": "Functional grid is solid (accurate block geometry, prefilled form, hourly axis, current-time line). Misses: aria state on Day/Week, equipment filter, organiser in conflict message, cancel confirmation, accessible slot names (slots are bare divs), clear-filters action and loading/error states. Audit score 52: contrast errors on white text over blue-500/emerald-500 blocks (3.3–3.7:1), 12px card radius, two filled header buttons. Week view shows only utilisation bars, not bookings. No greeting header, KPI tiles, gradients, glass, emoji or promo card; the 'R' logo tile is a minor generic brand mark, not counted.",
+  "blind": true
+}

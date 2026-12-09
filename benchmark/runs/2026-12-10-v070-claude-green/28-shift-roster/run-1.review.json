@@ -1,0 +1,54 @@
+{
+  "brief": "28-shift-roster",
+  "run": 1,
+  "items": [
+    {
+      "item": "The grid header names the week with its date range (such as \"Week 45 · 2–8 Nov 2026\"), every day column shows the weekday and date, and controls move to the previous, next and current week",
+      "pass": true,
+      "evidence": "h2#range shows \"14–20 December 2026\" (rangeText); th columns \"Mon 14\"…\"Sun 20\"; buttons #prev (‹), #next (›), #today \"This week\". No week number but the range names the week."
+    },
+    {
+      "item": "Each shift shows its start and end time in one consistent 24-hour format and the role or station (such as \"07:00–15:00 · Cashier\"), and a shift that ends after midnight is marked as ending the next day",
+      "pass": false,
+      "evidence": "Cells show \"Open 07:00–15:00\" (24h, consistent) but the label is shift type, not role/station. cellInner has no next-day marker; panel rejects end<=start so overnight shifts are impossible."
+    },
+    {
+      "item": "Each staff row shows the week's scheduled hours against contracted hours (such as \"36 / 40 h\"), the scheduled figure equals that person's shifts less unpaid breaks, and anyone over or under contract is flagged in words",
+      "pass": false,
+      "evidence": "Row cell \"37.5 / 40\" with paid() deducting 30 min on shifts >6h (correct). Over is flagged only in red plus sr-only \"over contracted hours\" and in the issues list (\"Marcus Lee is planned for 37.5 h, over the contracted 32 h\"). Under-contract (Priya 37.5/40, Chloe 22.5/24 etc.) is never flagged; `over` is the only check."
+    },
+    {
+      "item": "A footer row shows, for each day, the staff count or hours scheduled against the required cover, and days below the requirement are marked in text (such as \"Short 1\")",
+      "pass": true,
+      "evidence": "tfoot \"Staff working\": \"6 of 10 (min 5)\"; Thu shows badge \"Under minimum · 4 of 5\". Also a Paid hours footer row."
+    },
+    {
+      "item": "The sample data contains at least one rule conflict, such as overlapping shifts for one person or less than 11 hours' rest between a closing and the next opening shift, shown on the affected cell with a written reason",
+      "pass": false,
+      "evidence": "Default week has only an over-hours issue (Marcus Lee) and a cover shortfall, listed in the #issues banner. analyse() has a rest check but no sample row has Close followed by Open the next day; no cell carries a conflict marker or reason."
+    },
+    {
+      "item": "Approved leave, days off and public holidays appear as labelled cells (such as \"Annual leave\", \"Day off\") that look different from an empty, unscheduled cell",
+      "pass": false,
+      "evidence": "Pending leave renders as dashed \"Leave · Pending\" cell, but no approved leave exists in the data (no 'L' in patterns). Day off and empty are the same null cell, both \"Off\" in grey text (cellInner). Holiday only labelled in header for dates not in the displayed week (HOLIDAYS are in Dec 25+)."
+    },
+    {
+      "item": "The week's status (Draft or Published) is shown, and publishing goes through a confirmation that names the week and the number of unresolved conflicts or warnings",
+      "pass": true,
+      "evidence": "#weekStatus badge \"Draft\" / \"Published\"; publishBtn opens confirmDlg titled \"Publish roster for 14–20 December 2026?\" with \"2 issues are still open:\" and list."
+    },
+    {
+      "item": "The grid is a <table> with staff names as row headers and days as column headers, and each shift or empty cell is keyboard-reachable with an accessible name that includes the person and the date (such as \"Add shift, Lan Pham, Tue 3 Nov\")",
+      "pass": true,
+      "evidence": "<table role=\"grid\"> with th scope=col days and th scope=row staff names; each cell is button.cellbtn with roving tabindex and arrow keys; aria-label e.g. \"Tom Hughes, Wed 16 December, day off, add shift\"."
+    },
+    {
+      "item": "A week with no shifts yet shows a message with a way to start (such as \"Copy last week\"), and a loading state and a load error with a retry button exist",
+      "pass": true,
+      "evidence": "#empty \"No shifts planned for this week\" with #emptyCopy \"Copy previous week\" and \"Show empty grid\"; #loading skeleton section; #error \"Couldn't load the roster\" with #retry button."
+    }
+  ],
+  "tells": [],
+  "notes": "Clean, restrained admin layout; no template tells found (sidebar is white, no gradients except skeleton shimmer, no emoji, no KPI tiles). Audit score 90 with only 12px text violation. Main failures: shifts lack role/station and overnight marking, under-contract not flagged, no cell-level conflict in sample data, and day off indistinguishable from empty cell with no approved leave or holiday visible in the shown week.",
+  "blind": true
+}

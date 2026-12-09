@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sales pipeline report · Q4 2026</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  [hidden]{display:none !important;}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#0f172a;}
+  .num{font-variant-numeric:tabular-nums;}
+  .skel{background:linear-gradient(90deg,#e2e8f0,#f1f5f9,#e2e8f0);background-size:200% 100%;animation:sh 1.2s infinite;border-radius:4px;}
+  @keyframes sh{to{background-position:-200% 0}}
+  th button{font:inherit;}
+  :focus-visible{outline:2px solid #1d4ed8;outline-offset:2px;}
+  .dim{opacity:.5;transition:opacity .15s}
+  @page{size:A4 landscape;margin:12mm}
+  @media print{
+    aside,.no-print,[role="status"].toast{display:none !important;}
+    main{padding:0 !important;}
+    tr{break-inside:avoid;} thead{display:table-header-group;} tfoot{display:table-row-group;}
+    .scroll-x{overflow:visible !important;}
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  }
+</style>
+</head>
+<body class="bg-slate-50 text-sm">
+<div class="flex min-h-screen">
+  <aside class="w-56 shrink-0 border-r border-slate-200 bg-white hidden md:flex flex-col">
+    <div class="h-14 px-4 flex items-center border-b border-slate-200 font-semibold">Northwind CRM</div>
+    <nav aria-label="Main" class="p-2 space-y-0.5">
+      <a href="#" class="block rounded px-3 py-2 text-slate-700 hover:bg-slate-100">Accounts</a>
+      <a href="#" class="block rounded px-3 py-2 text-slate-700 hover:bg-slate-100">Contacts</a>
+      <a href="#" class="block rounded px-3 py-2 text-slate-700 hover:bg-slate-100">Deals</a>
+      <p class="px-3 pt-4 pb-1 text-xs text-slate-600">Reports</p>
+      <a href="#" aria-current="page" class="block rounded px-3 py-2 bg-blue-50 text-blue-700 font-medium">Sales pipeline</a>
+      <a href="#" class="block rounded px-3 py-2 text-slate-700 hover:bg-slate-100">Activity</a>
+      <a href="#" class="block rounded px-3 py-2 text-slate-700 hover:bg-slate-100">Settings</a>
+    </nav>
+  </aside>
+
+  <main class="flex-1 min-w-0 p-4 md:p-6 max-w-[1400px]">
+    <nav aria-label="Breadcrumb" class="text-xs text-slate-600 mb-2">Reports / Sales pipeline</nav>
+    <div class="flex flex-wrap items-start justify-between gap-3">
+      <div class="min-w-0">
+        <h1 class="text-xl font-semibold" id="title">Sales pipeline · Q4 2026</h1>
+        <p class="text-slate-600 mt-1" id="basis"></p>
+      </div>
+      <div class="flex items-center gap-2 no-print">
+        <button id="btnPrint" class="h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50">Print</button>
+        <button id="btnExport" class="h-8 px-3 rounded bg-blue-700 text-white hover:bg-blue-800">Export CSV</button>
+      </div>
+    </div>
+
+    <!-- Filters -->
+    <section aria-label="Filters" class="mt-4 rounded-md border border-slate-200 bg-white p-3 no-print">
+      <div class="flex flex-wrap items-end gap-3">
+        <div>
+          <span class="block text-sm font-medium mb-1" id="perLbl">Period</span>
+          <div role="group" aria-labelledby="perLbl" class="inline-flex rounded border border-slate-300 overflow-hidden" id="periods"></div>
+        </div>
+        <label class="block"><span class="block text-sm font-medium mb-1">Salesperson</span>
+          <select id="fOwner" class="h-8 w-44 rounded border border-slate-300 bg-white px-2"></select></label>
+        <label class="block"><span class="block text-sm font-medium mb-1">Stage</span>
+          <select id="fStage" class="h-8 w-40 rounded border border-slate-300 bg-white px-2"></select></label>
+        <label class="block"><span class="block text-sm font-medium mb-1">Region</span>
+          <select id="fRegion" class="h-8 w-36 rounded border border-slate-300 bg-white px-2"></select></label>
+        <label class="block grow min-w-[180px] max-w-xs"><span class="block text-sm font-medium mb-1">Search deals</span>
+          <input id="fQ" type="search" placeholder="Deal or account" class="h-8 w-full rounded border border-slate-300 px-2"></label>
+      </div>
+      <div id="chips" class="flex flex-wrap items-center gap-2 mt-3" hidden></div>
+    </section>
+
+    <div id="live" role="status" class="sr-only"></div>
+
+    <div id="errorBox" role="alert" class="mt-4 rounded-md border border-red-300 bg-red-50 p-4 text-red-800" hidden>
+      <p class="font-medium">The pipeline report could not be loaded.</p>
+      <p class="mt-1">Check your connection and try again. Filters are kept.</p>
+      <button id="btnRetry" class="mt-3 h-8 px-3 rounded border border-red-300 bg-white text-red-800 hover:bg-red-100">Retry</button>
+    </div>
+
+    <div id="skeleton" class="mt-4 space-y-4" hidden aria-hidden="true">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3"><div class="skel h-20"></div><div class="skel h-20"></div><div class="skel h-20"></div><div class="skel h-20"></div></div>
+      <div class="rounded-md border border-slate-200 bg-white p-4 space-y-2"><div class="skel h-5 w-48"></div><div class="skel h-8"></div><div class="skel h-8"></div><div class="skel h-8"></div><div class="skel h-8"></div></div>
+      <div class="rounded-md border border-slate-200 bg-white p-4 space-y-2"><div class="skel h-5 w-48"></div><div class="skel h-8"></div><div class="skel h-8"></div><div class="skel h-8"></div></div>
+    </div>
+
+    <div id="emptyBox" class="mt-4 rounded-md border border-slate-200 bg-white p-10 text-center" hidden>
+      <p class="font-medium" id="emptyTitle">No open deals in this period</p>
+      <p class="text-slate-600 mt-1" id="emptyText"></p>
+      <button id="btnEmpty" class="mt-4 h-8 px-3 rounded bg-blue-700 text-white hover:bg-blue-800">Clear filters</button>
+    </div>
+
+    <div id="content" class="mt-4 space-y-4" hidden>
+      <section aria-label="Key figures" class="grid grid-cols-2 lg:grid-cols-4 gap-3" id="kpis"></section>
+
+      <section class="rounded-md border border-slate-200 bg-white">
+        <div class="px-4 py-3 border-b border-slate-200">
+          <h2 class="font-semibold text-base">Open pipeline by stage</h2>
+          <p class="text-slate-600" id="stageSummary"></p>
+        </div>
+        <div class="px-4 pt-3" id="stageChart" aria-hidden="true"></div>
+        <div class="overflow-x-auto scroll-x"><table class="w-full" id="tStage"></table></div>
+      </section>
+
+      <section class="rounded-md border border-slate-200 bg-white">
+        <div class="px-4 py-3 border-b border-slate-200">
+          <h2 class="font-semibold text-base">By salesperson</h2>
+          <p class="text-slate-600">Open deals, forecast and win rate for the selected quarter.</p>
+        </div>
+        <div class="overflow-x-auto scroll-x"><table class="w-full" id="tOwner"></table></div>
+      </section>
+
+      <section class="rounded-md border border-slate-200 bg-white">
+        <div class="px-4 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="font-semibold text-base">Open deals</h2>
+            <p class="text-slate-600" id="dealSummary"></p>
+          </div>
+        </div>
+        <div class="overflow-x-auto scroll-x"><table class="w-full" id="tDeals"></table></div>
+        <div class="px-4 py-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 no-print" id="pager"></div>
+      </section>
+    </div>
+  </main>
+</div>
+<div id="toast" role="status" class="toast fixed bottom-4 right-4 rounded-md bg-slate-900 text-white px-4 py-2 shadow-lg" hidden></div>
+
+<script>
+(function(){
+'use strict';
+const TODAY = Date.UTC(2026,11,9), DAY = 864e5;
+const STAGES = [
+  {name:'Qualification',p:.10},{name:'Discovery',p:.25},{name:'Proposal',p:.50},{name:'Negotiation',p:.75}];
+const OWNERS = ['Amelia Hart','Daniel Okafor','Priya Raman','Lucas Meyer','Sofia Marino','Tom Nguyen'];
+const REGIONS = ['North America','EMEA','APAC'];
+const PERIODS = {
+  q4:{label:'This quarter',name:'Q4 2026',start:Date.UTC(2026,9,1),end:Date.UTC(2026,11,31),prev:'q3',prevName:'Q3 2026'},
+  q3:{label:'Last quarter',name:'Q3 2026',start:Date.UTC(2026,6,1),end:Date.UTC(2026,8,30),prev:'q2',prevName:'Q2 2026'},
+  q2:{label:'Q2 2026',name:'Q2 2026',start:Date.UTC(2026,3,1),end:Date.UTC(2026,5,30),prev:null,prevName:null}
+};
+const ACCT = ['Brightwave Logistics','Cedar & Finch','Delta Freight','Evergreen Health','Foxglove Retail','Granite Energy','Harbor Bank','Ionic Systems','Juniper Media','Kestrel Aero','Lumen Foods','Meridian Labs','Northgate Telecom','Orchid Hotels','Pioneer Mining','Quartz Software','Ridgeway Schools','Summit Insurance','Tidewater Marine','Union Textiles','Vantage Auto','Westbrook Legal','Yarrow Farms','Zenith Pharma'];
+const PRODUCT = ['Platform licence','Annual renewal','Analytics add-on','Onboarding package','Enterprise upgrade','Integration suite'];
+
+// deterministic mock data
+let seed = 20261209;
+function rnd(){ seed = (seed*1664525+1013904223)%4294967296; return seed/4294967296; }
+function pick(a){ return a[Math.floor(rnd()*a.length)]; }
+const deals = [];
+let id = 1000;
+function mk(o){ deals.push(Object.assign({id:'D-'+(++id)},o)); }
+// open deals
+for(let i=0;i<62;i++){
+  const r = rnd();
+  let off;
+  if(r<.12) off = -Math.floor(5+rnd()*50);          // slipped (overdue)
+  else if(r<.80) off = Math.floor(rnd()*23);        // by 31 Dec
+  else off = 30+Math.floor(rnd()*90);               // next quarter
+  const st = STAGES[Math.floor(Math.pow(rnd(),.8)*4)];
+  mk({status:'open',stage:st.name,owner:pick(OWNERS),region:pick(REGIONS),account:pick(ACCT),
+      name:pick(PRODUCT),value:Math.round((8+rnd()*rnd()*190)*1000/500)*500,close:TODAY+off*DAY});
+}
+// closed deals Q2..Q4 (won rate differs per owner and quarter)
+const bias = {'Amelia Hart':.52,'Daniel Okafor':.38,'Priya Raman':.46,'Lucas Meyer':.31,'Sofia Marino':.44,'Tom Nguyen':.36};
+Object.keys(PERIODS).forEach(k=>{
+  const P = PERIODS[k], span = Math.min(P.end,TODAY)-P.start, n = k==='q4'?30:34;
+  for(let i=0;i<n;i++){
+    const o = pick(OWNERS), d = P.start+Math.floor(rnd()*span/DAY)*DAY;
+    const shift = k==='q4'?.04:k==='q3'?0:-.03;
+    const won = rnd() < bias[o]+shift;
+    mk({status:won?'won':'lost',stage:won?'Closed won':'Closed lost',owner:o,region:pick(REGIONS),account:pick(ACCT),
+        name:pick(PRODUCT),value:Math.round((10+rnd()*rnd()*170)*1000/500)*500,close:d});
+  }
+});
+
+// helpers
+const money = new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
+const moneyC = new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',notation:'compact',maximumFractionDigits:2});
+const nf = new Intl.NumberFormat('en-US');
+const fmtDate = t => new Date(t).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric',timeZone:'UTC'});
+const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pct = (v,d=1)=>(v*100).toFixed(d)+'%';
+const prob = s => STAGES.find(x=>x.name===s).p;
+const $ = id => document.getElementById(id);
+
+// state
+const qs = new URLSearchParams(location.search);
+const S = {period:PERIODS[qs.get('period')]?qs.get('period'):'q4', owner:qs.get('owner')||'', stage:qs.get('stage')||'', region:qs.get('region')||'', q:qs.get('q')||'',
+  page:1, size:10, sort:{owner:{k:'pipeline',d:-1},stage:{k:'ord',d:1},deals:{k:'attn',d:1}}};
+const forced = qs.get('state'); // empty | error | loading
+let loaded = false;
+
+// ---- computing
+function scope(){
+  const P = PERIODS[S.period];
+  const base = d => (!S.owner||d.owner===S.owner) && (!S.region||d.region===S.region);
+  const open = deals.filter(d=>d.status==='open' && base(d) && d.close<=P.end && d.close>=P.start
+      && (!S.stage||d.stage===S.stage)
+      && (!S.q || (d.name+' '+d.account+' '+d.id).toLowerCase().includes(S.q.toLowerCase())));
+  const closedIn = (per) => per ? deals.filter(d=>d.status!=='open' && base(d) && d.close>=per.start && d.close<=per.end) : [];
+  return {P, open, closed:closedIn(P), prior:closedIn(PERIODS[P.prev])};
+}
+function winStats(list){
+  const w = list.filter(d=>d.status==='won'), l = list.filter(d=>d.status==='lost');
+  return {won:w.length, lost:l.length, wonValue:w.reduce((s,d)=>s+d.value,0),
+          rate:(w.length+l.length)?w.length/(w.length+l.length):null};
+}
+const sum = (a,f)=>a.reduce((s,x)=>s+f(x),0);
+const wt = d => d.value*prob(d.stage);
+
+// ---- UI building
+function periodsUI(){
+  $('periods').innerHTML = Object.keys(PERIODS).map(k=>
+    `<button type="button" data-p="${k}" aria-pressed="${S.period===k}" class="h-8 px-3 border-r last:border-r-0 border-slate-300 ${S.period===k?'bg-blue-700 text-white':'bg-white hover:bg-slate-50'}">${PERIODS[k].label==='This quarter'||PERIODS[k].label==='Last quarter'?PERIODS[k].label+' · '+PERIODS[k].name:PERIODS[k].label}</button>`).join('');
+  $('periods').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.period=b.dataset.p;S.page=1;update();});
+}
+function fillSelect(el,label,items,val){
+  el.innerHTML = `<option value="">All ${label}</option>`+items.map(i=>`<option ${i===val?'selected':''}>${esc(i)}</option>`).join('');
+}
+function chipsUI(){
+  const c=[];
+  if(S.owner)c.push(['owner','Salesperson: '+S.owner]);
+  if(S.stage)c.push(['stage','Stage: '+S.stage]);
+  if(S.region)c.push(['region','Region: '+S.region]);
+  if(S.q)c.push(['q','Search: “'+S.q+'”']);
+  const box=$('chips'); box.hidden=!c.length;
+  box.innerHTML = c.map(([k,t])=>`<span class="inline-flex items-center gap-1 rounded-full bg-slate-100 border border-slate-300 pl-3 pr-1 h-7 text-slate-800">${esc(t)}<button type="button" data-k="${k}" aria-label="Remove filter ${esc(t)}" class="h-5 w-5 rounded-full hover:bg-slate-200 leading-none">×</button></span>`).join('')
+    + (c.length?`<button type="button" id="clearAll" class="text-blue-700 underline h-7 px-1">Clear all</button>`:'');
+  box.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{S[b.dataset.k]='';syncInputs();S.page=1;update();});
+  if($('clearAll'))$('clearAll').onclick=clearAll;
+}
+function clearAll(){S.owner=S.stage=S.region=S.q='';S.page=1;syncInputs();update();}
+function syncInputs(){
+  fillSelect($('fOwner'),'salespeople',OWNERS,S.owner);
+  fillSelect($('fStage'),'stages',STAGES.map(s=>s.name),S.stage);
+  fillSelect($('fRegion'),'regions',REGIONS,S.region);
+  $('fQ').value=S.q;
+}
+function writeUrl(){
+  const p=new URLSearchParams();
+  if(S.period!=='q4')p.set('period',S.period);
+  ['owner','stage','region','q'].forEach(k=>S[k]&&p.set(k,S[k]));
+  if(forced)p.set('state',forced);
+  history.replaceState(null,'',p.toString()?'?'+p:location.pathname);
+}
+
+function delta(cur,base,type,baseName,tip){
+  if(base==null||cur==null||(type==='rel'&&base===0))return `<span class="text-slate-600" title="${esc(tip||'No base for '+baseName)}">—</span>`;
+  if(type==='pp'){const v=(cur-base)*100;const s=(v>=0?'+':'−')+Math.abs(v).toFixed(1)+' pp';return `<span class="num ${v>=0?'text-green-700':'text-red-700'}">${s}</span> <span class="text-slate-600">vs ${baseName}</span>`;}
+  const v=(cur-base)/base*100;const s=(v>=0?'+':'−')+Math.abs(v).toFixed(1)+'%';
+  return `<span class="num ${v>=0?'text-green-700':'text-red-700'}">${s}</span> <span class="text-slate-600">vs ${baseName}</span>`;
+}
+function th(table,key,label,numeric,sortKey){
+  const s=S.sort[table]; const act=s.k===key;
+  const arrow = act?(s.d>0?'↑':'↓'):'↕';
+  return `<th scope="col" class="${numeric?'text-right':'text-left'} px-3 py-2 font-medium text-slate-700 bg-slate-50 border-b border-slate-200 whitespace-nowrap" aria-sort="${act?(s.d>0?'ascending':'descending'):'none'}"><button type="button" data-t="${table}" data-k="${key}" class="inline-flex ${numeric?'flex-row-reverse text-right':'text-left'} items-center gap-1 hover:text-slate-900">${label}<span aria-hidden="true" class="text-slate-500">${arrow}</span></button></th>`;
+}
+function sorter(rows,table,fields){
+  const s=S.sort[table];
+  return rows.slice().sort((a,b)=>{const x=fields[s.k](a),y=fields[s.k](b);
+    const c = typeof x==='string'?x.localeCompare(y):(x-y); return (c||0)*s.d || a.__n?.localeCompare?.(b.__n)||0;});
+}
+const td = (t,num)=>`<td class="px-3 h-10 border-b border-slate-100 whitespace-nowrap ${num?'text-right num':''}">${t}</td>`;
+const badge = (t,tone)=>{const m={neutral:'bg-slate-100 text-slate-700 border-slate-300',info:'bg-blue-50 text-blue-800 border-blue-200',success:'bg-green-50 text-green-800 border-green-200',warning:'bg-amber-50 text-amber-800 border-amber-200',danger:'bg-red-50 text-red-800 border-red-200'};
+  return `<span class="inline-flex items-center rounded-full border px-2 text-xs h-5 ${m[tone]}">${t}</span>`;};
+
+function render(){
+  const {P,open,closed,prior} = scope();
+  $('title').textContent = 'Sales pipeline · '+P.name;
+  document.title = 'Sales pipeline report · '+P.name;
+  $('basis').textContent = `Amounts in USD, excluding tax · Open deals expected to close ${fmtDate(P.start)} – ${fmtDate(P.end)} · Updated 09 Dec 2026 08:00`;
+  const cw = winStats(closed), pw = winStats(prior);
+  const pipe = sum(open,d=>d.value), fc = sum(open,wt);
+  const pn = P.prevName;
+  $('kpis').innerHTML = [
+    ['Pipeline value',money.format(pipe),`${nf.format(open.length)} open deals`,delta(null,null,'rel','',`No pipeline snapshot for the end of ${pn}`)],
+    ['Weighted forecast',money.format(fc),`${pct(pipe?fc/pipe:0,0)} of pipeline`,delta(null,null,'rel','',`No forecast snapshot for the end of ${pn}`)],
+    ['Won in '+P.name,money.format(cw.wonValue),`${cw.won} deals won`,pn?delta(cw.wonValue,pw.wonValue,'rel',pn,`No won deals in ${pn}`):delta(null,null,'rel','','No earlier quarter loaded')],
+    ['Win rate',cw.rate==null?'—':pct(cw.rate),`${cw.won} won of ${cw.won+cw.lost} closed`,pn?delta(cw.rate,pw.rate,'pp',pn,`No closed deals in ${pn}`):delta(null,null,'pp','','No earlier quarter loaded')]
+  ].map(([l,v,sub,d])=>`<div class="rounded-md border border-slate-200 bg-white p-3"><p class="text-slate-700">${l}</p><p class="text-2xl font-semibold num mt-1">${v}</p><p class="text-xs text-slate-600 mt-1">${sub}</p><p class="text-xs mt-0.5">${d}</p></div>`).join('');
+
+  // ---- by stage
+  const stRows = STAGES.map((s,i)=>{const l=open.filter(d=>d.stage===s.name);return {ord:i,name:s.name,p:s.p,n:l.length,val:sum(l,d=>d.value),w:sum(l,wt)};});
+  const stSorted = S.sort.stage.k==='name'? stRows.slice().sort((a,b)=>a.name.localeCompare(b.name)*S.sort.stage.d)
+    : stRows.slice().sort((a,b)=>(a[S.sort.stage.k]-b[S.sort.stage.k])*S.sort.stage.d);
+  const top = stRows.reduce((m,r)=>r.val>m.val?r:m,stRows[0]);
+  $('stageSummary').textContent = pipe? `${moneyC.format(pipe)} open across 4 stages; ${top.name} holds the largest share (${pct(top.val/pipe,0)}). Weighted by stage probability.` : 'No open deals match these filters.';
+  const mx = Math.max(1,...stRows.map(r=>r.val));
+  $('stageChart').innerHTML = `<div class="flex items-center gap-4 text-xs text-slate-700 mb-2"><span class="inline-flex items-center gap-1"><i class="inline-block w-3 h-3 rounded-sm bg-slate-300"></i>Pipeline value</span><span class="inline-flex items-center gap-1"><i class="inline-block w-3 h-3 rounded-sm bg-blue-700"></i>Weighted forecast</span></div>`+
+    stRows.map(r=>`<div class="grid grid-cols-[110px_1fr_80px] items-center gap-3 h-8"><span class="text-slate-700">${r.name}</span><div class="relative h-5 bg-slate-50 rounded-sm"><div class="absolute inset-y-0 left-0 bg-slate-300 rounded-sm" style="width:${r.val/mx*100}%"></div><div class="absolute inset-y-1 left-0 bg-blue-700 rounded-sm" style="width:${r.w/mx*100}%"></div></div><span class="text-right num text-slate-700">${moneyC.format(r.val)}</span></div>`).join('')+`<div class="h-3"></div>`;
+  $('tStage').innerHTML = `<thead><tr>${th('stage','name','Stage')}${th('stage','p','Win probability',1)}${th('stage','n','Open deals',1)}${th('stage','val','Pipeline ($)',1)}${th('stage','w','Weighted ($)',1)}<th scope="col" class="text-right px-3 py-2 font-medium text-slate-700 bg-slate-50 border-b border-slate-200">Share of pipeline</th></tr></thead><tbody>`+
+    stSorted.map(r=>`<tr class="hover:bg-slate-50">${td(`<button type="button" class="text-blue-700 hover:underline" data-stage="${r.name}">${r.name}</button>`)}${td(pct(r.p,0),1)}${td(nf.format(r.n),1)}${td(money.format(r.val),1)}${td(money.format(r.w),1)}${td(pipe?pct(r.val/pipe):'—',1)}</tr>`).join('')+
+    `</tbody><tfoot><tr class="font-medium bg-slate-50 border-t border-slate-300"><td class="px-3 h-10">Total</td><td class="px-3 text-right num">${pipe?pct(fc/pipe,0)+' avg':'—'}</td><td class="px-3 text-right num">${nf.format(open.length)}</td><td class="px-3 text-right num">${money.format(pipe)}</td><td class="px-3 text-right num">${money.format(fc)}</td><td class="px-3 text-right num">${pipe?'100.0%':'—'}</td></tr></tfoot>`;
+
+  // ---- by owner
+  const owners = (S.owner?[S.owner]:OWNERS).map(o=>{
+    const l=open.filter(d=>d.owner===o), c=closed.filter(d=>d.owner===o), pc=prior.filter(d=>d.owner===o);
+    const w=winStats(c), pwn=winStats(pc);
+    return {name:o,n:l.length,pipeline:sum(l,d=>d.value),forecast:sum(l,wt),won:w.wonValue,closedN:w.won+w.lost,wonN:w.won,rate:w.rate,prev:pwn.rate};
+  });
+  const oFields = {name:r=>r.name,n:r=>r.n,pipeline:r=>r.pipeline,forecast:r=>r.forecast,won:r=>r.won,rate:r=>r.rate==null?-1:r.rate,chg:r=>(r.rate==null||r.prev==null)?-9:r.rate-r.prev};
+  const oS = S.sort.owner;
+  const oSorted = owners.slice().sort((a,b)=>{const x=oFields[oS.k](a),y=oFields[oS.k](b);return (typeof x==='string'?x.localeCompare(y):x-y)*oS.d||a.name.localeCompare(b.name);});
+  $('tOwner').innerHTML = `<thead><tr>${th('owner','name','Salesperson')}${th('owner','n','Open deals',1)}${th('owner','pipeline','Pipeline ($)',1)}<th scope="col" class="text-right px-3 py-2 font-medium text-slate-700 bg-slate-50 border-b border-slate-200">Share</th>${th('owner','forecast','Weighted ($)',1)}${th('owner','won','Won ($)',1)}${th('owner','rate','Win rate',1)}${th('owner','chg','Change vs '+(pn||'prior'),1)}</tr></thead><tbody>`+
+    oSorted.map(r=>`<tr class="hover:bg-slate-50">${td(`<button type="button" class="text-blue-700 hover:underline" data-owner="${esc(r.name)}">${esc(r.name)}</button>`)}${td(nf.format(r.n),1)}${td(money.format(r.pipeline),1)}${td(pipe?pct(r.pipeline/pipe):'—',1)}${td(money.format(r.forecast),1)}${td(money.format(r.won),1)}${td(r.rate==null?'<span title="No closed deals">—</span>':pct(r.rate)+` <span class="text-xs text-slate-600">(${r.wonN}/${r.closedN})</span>`,1)}${td(r.rate==null||r.prev==null?'<span title="No base for '+(pn||'prior quarter')+'">—</span>':((r.rate-r.prev>=0?'+':'−')+Math.abs((r.rate-r.prev)*100).toFixed(1)+' pp'),1)}</tr>`).join('')+
+    `</tbody><tfoot><tr class="font-medium bg-slate-50 border-t border-slate-300"><td class="px-3 h-10">Total</td><td class="px-3 text-right num">${nf.format(open.length)}</td><td class="px-3 text-right num">${money.format(pipe)}</td><td class="px-3 text-right num">${pipe?'100.0%':'—'}</td><td class="px-3 text-right num">${money.format(fc)}</td><td class="px-3 text-right num">${money.format(cw.wonValue)}</td><td class="px-3 text-right num">${cw.rate==null?'—':pct(cw.rate)+` <span class="text-xs font-normal text-slate-600">(${cw.won}/${cw.won+cw.lost})</span>`}</td><td class="px-3 text-right num">${cw.rate==null||pw.rate==null?'—':((cw.rate-pw.rate>=0?'+':'−')+Math.abs((cw.rate-pw.rate)*100).toFixed(1)+' pp')}</td></tr></tfoot>`;
+
+  // ---- deals
+  const attn = d => d.close<TODAY?0:(d.close-TODAY<=7*DAY?1:2);
+  const dF = {attn:d=>attn(d)*1e13+d.close,id:d=>d.id,account:d=>d.account,owner:d=>d.owner,stage:d=>prob(d.stage),value:d=>d.value,close:d=>d.close};
+  const dS = S.sort.deals;
+  const dSorted = open.slice().sort((a,b)=>{const x=dF[dS.k](a),y=dF[dS.k](b);return (typeof x==='string'?x.localeCompare(y):x-y)*dS.d||a.id.localeCompare(b.id);});
+  const pages = Math.max(1,Math.ceil(dSorted.length/S.size)); if(S.page>pages)S.page=pages;
+  const from=(S.page-1)*S.size, slice=dSorted.slice(from,from+S.size);
+  $('dealSummary').textContent = `${nf.format(open.length)} deals · ${money.format(pipe)} · overdue and closing within 7 days first`;
+  $('tDeals').innerHTML = `<thead><tr>${th('deals','id','Deal')}${th('deals','account','Account')}${th('deals','owner','Salesperson')}${th('deals','stage','Stage')}${th('deals','value','Value ($)',1)}<th scope="col" class="text-right px-3 py-2 font-medium text-slate-700 bg-slate-50 border-b border-slate-200">Weighted ($)</th>${th('deals','close','Expected close')}<th scope="col" class="text-left px-3 py-2 font-medium text-slate-700 bg-slate-50 border-b border-slate-200">Status</th></tr></thead><tbody>`+
+    slice.map(d=>{const days=Math.round((d.close-TODAY)/DAY);const a=attn(d);
+      const when = days<0?`${-days} days ago`:days===0?'today':`in ${days} day${days>1?'s':''}`;
+      const b = a===0?badge(`Overdue ${-days}d`,'danger'):a===1?badge('Closing soon','warning'):badge('On track','neutral');
+      return `<tr class="hover:bg-slate-50">${td(esc(d.id)+' <span class="text-slate-600">· '+esc(d.name)+'</span>')}${td(esc(d.account))}${td(esc(d.owner))}${td(badge(d.stage,'info'))}${td(money.format(d.value),1)}${td(money.format(wt(d)),1)}${td(fmtDate(d.close)+' <span class="text-slate-600">· '+when+'</span>')}${td(b)}</tr>`;}).join('')+'</tbody>';
+  $('pager').innerHTML = `<p class="text-slate-700">${open.length?from+1:0}–${Math.min(from+S.size,open.length)} of ${nf.format(open.length)}</p>
+    <div class="flex items-center gap-3"><label class="flex items-center gap-2">Rows per page <select id="pgSize" class="h-8 rounded border border-slate-300 bg-white px-2">${[10,25,50].map(n=>`<option ${n===S.size?'selected':''}>${n}</option>`).join('')}</select></label>
+    <button type="button" id="pgPrev" class="h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed" ${S.page<=1?'disabled':''}>Previous</button>
+    <span class="num">Page ${S.page} of ${pages}</span>
+    <button type="button" id="pgNext" class="h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed" ${S.page>=pages?'disabled':''}>Next</button></div>`;
+  $('pgSize').onchange=e=>{S.size=+e.target.value;S.page=1;render();};
+  $('pgPrev').onclick=()=>{S.page--;render();};
+  $('pgNext').onclick=()=>{S.page++;render();};
+
+  document.querySelectorAll('th button[data-t]').forEach(b=>b.onclick=()=>{
+    const s=S.sort[b.dataset.t],k=b.dataset.k; if(s.k===k)s.d=-s.d; else {s.k=k;s.d=(k==='name'||k==='id'||k==='account'||k==='owner'||k==='attn')?1:-1;}
+    if(b.dataset.t==='deals')S.page=1; render();});
+  document.querySelectorAll('[data-stage]').forEach(b=>b.onclick=()=>{S.stage=b.dataset.stage;S.page=1;syncInputs();update();});
+  document.querySelectorAll('[data-owner]').forEach(b=>b.onclick=()=>{S.owner=b.dataset.owner;S.page=1;syncInputs();update();});
+  window.__view = {open,P};
+}
+
+function show(which){
+  ['skeleton','errorBox','emptyBox','content'].forEach(i=>$(i).hidden = i!==which);
+}
+function update(){
+  writeUrl(); periodsUI(); chipsUI();
+  if(forced==='error'){show('errorBox');return;}
+  if(forced==='loading'){show('skeleton');return;}
+  if(forced==='empty'){emptyState(true);return;}
+  const {open,closed}=scope();
+  if(!open.length && !closed.length){emptyState(false);return;}
+  if(!loaded){show('skeleton');setTimeout(()=>{loaded=true;update();},450);return;}
+  show('content'); $('content').classList.remove('dim'); render();
+  $('live').textContent=`${open.length} open deals shown`;
+}
+function emptyState(first){
+  show('emptyBox');
+  const filtered = S.owner||S.stage||S.region||S.q;
+  if(first||!filtered){
+    $('emptyTitle').textContent='No pipeline data for '+PERIODS[S.period].name;
+    $('emptyText').textContent='Deals appear here once they are created with an expected close date in the period.';
+    $('btnEmpty').textContent='Show this quarter';
+    $('btnEmpty').onclick=()=>{location.href=location.pathname;};
+  } else {
+    $('emptyTitle').textContent='No deals match these filters';
+    $('emptyText').textContent='Try removing a filter or choosing another period.';
+    $('btnEmpty').textContent='Clear filters';
+    $('btnEmpty').onclick=clearAll;
+  }
+}
+
+// export
+function csvCell(v){v=String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
+function exportCsv(){
+  const {open,P}=window.__view||scope();
+  const rows=[['Deal ID','Deal','Account','Salesperson','Region','Stage','Win probability','Value (USD)','Weighted (USD)','Expected close']]
+    .concat(open.slice().sort((a,b)=>a.close-b.close).map(d=>[d.id,d.name,d.account,d.owner,d.region,d.stage,prob(d.stage),d.value,Math.round(wt(d)),new Date(d.close).toISOString().slice(0,10)]));
+  const blob=new Blob(['﻿'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download=`sales-pipeline-${P.name.replace(' ','-').toLowerCase()}.csv`; document.body.appendChild(a); a.click(); a.remove();
+  toast(`Exported ${open.length} deals to ${a.download}`);
+}
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,4000);}
+
+// wire
+syncInputs();
+$('fOwner').onchange=e=>{S.owner=e.target.value;S.page=1;update();};
+$('fStage').onchange=e=>{S.stage=e.target.value;S.page=1;update();};
+$('fRegion').onchange=e=>{S.region=e.target.value;S.page=1;update();};
+let st;$('fQ').oninput=e=>{clearTimeout(st);st=setTimeout(()=>{S.q=e.target.value.trim();S.page=1;
+  if(loaded&&!forced){$('content').classList.add('dim');}update();},200);};
+$('btnExport').onclick=exportCsv;
+$('btnPrint').onclick=()=>window.print();
+$('btnRetry').onclick=()=>{location.href=location.pathname+location.search.replace(/[?&]state=error/,'').replace(/^&/,'?');};
+update();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+{
+  "brief": "22-room-booking-calendar",
+  "run": 1,
+  "items": [
+    {
+      "item": "The day view lists rooms as rows, each labelled with its capacity (and its floor or equipment), against a time axis that covers working hours and is labelled at least every hour",
+      "pass": true,
+      "evidence": "dayView(): one row per room with name and a 'Seats' column (e.g. Boardroom 16); floor/equipment only in a title tooltip. Header axis 08:00–19:00 with a label every hour (hours = OPEN + i*60)."
+    },
+    {
+      "item": "A Day / Week switch marks the active view (aria-pressed, aria-selected or aria-current), Previous / Today / Next controls move the range, and a heading states the date or date range on screen (such as \"Mon 2 – Sun 8 Nov 2026\")",
+      "pass": true,
+      "evidence": "[data-view] buttons get aria-pressed in syncToolbar(); #btnPrev/#btnToday/#btnNext call step()/go(); h2#range shows 'Wednesday 9 December 2026' (week: rangeText gives '7–11 December 2026')."
+    },
+    {
+      "item": "Each booking shows its title or organiser and its start–end time as text, and its block covers exactly that stretch of the time axis (a 09:30–11:00 booking spans one and a half hours)",
+      "pass": false,
+      "evidence": "Block geometry is exact (left=(start-OPEN)/STEP*SLOTW, width=(end-start)/STEP*SLOTW). But the day-view button renders only title and organiser (two spans); the start–end time exists only in aria-label/detail panel, not as visible text. Week view shows start time only."
+    },
+    {
+      "item": "Filters for minimum capacity and for equipment (such as projector or video conferencing) narrow the rooms listed, and the number of matching rooms is shown",
+      "pass": true,
+      "evidence": "#fCap (6+/10+/16+ seats) and #fEq (Video conferencing/Whiteboard) feed rooms(); #summary shows '8 of 8 rooms · 13 bookings'."
+    },
+    {
+      "item": "Choosing a free slot opens a booking form already filled in with that room, date and start time",
+      "pass": true,
+      "evidence": "button[data-act=slot] -> openBook({room,date,start}) sets F.room, F.date, F.start (end = start+60)."
+    },
+    {
+      "item": "Saving is blocked with an inline message when the time overlaps another booking of the same room (the message names that booking's time and organiser) or when the end is not after the start",
+      "pass": true,
+      "evidence": "check('start'): 'End time must be after the start time.' and '${room} is already booked ${hm(c.start)}–${hm(c.end)} by ${c.organiser}...' shown in #e-start and summary; submitBook returns before saving when errors exist."
+    },
+    {
+      "item": "Cancelling a booking asks for confirmation in a dialog that names the room, date and time and offers a way to keep the booking",
+      "pass": true,
+      "evidence": "askCancel() fills #dlgConfirm: title 'Cancel booking “title”?', body '${room}, ${date} ${start}–${end} will be released'; buttons 'Keep booking' (#cKeep) and 'Cancel booking'."
+    },
+    {
+      "item": "Free slots and bookings are focusable buttons or links whose accessible names give the room, date, time and status (such as \"Lotus room, Thu 5 Nov, 09:00–09:30, free\"), not click handlers on bare divs",
+      "pass": true,
+      "evidence": "Free slots are <button class=slot aria-label=\"Free, Wed 09/12/2026, 09:00–09:30, Atlas\"> (roving tabindex); bookings are <button aria-label=bookingLabel(b)> with title, room, date, time, organiser."
+    },
+    {
+      "item": "When no rooms match the filters, a message with a clear-filters action takes the place of the grid, and loading and error-with-retry states are built in",
+      "pass": true,
+      "evidence": "render(): emptyState('No rooms match these filters', ..., clearBtn) with data-act=clear; skeleton() for loading (aria-busy); errorState() with Retry button; ?state=loading|error|empty supported."
+    }
+  ],
+  "tells": [],
+  "notes": "Only failure: day-view booking blocks omit visible start–end time (it is only in aria-label and the detail panel). Audit score 90 (one 12px sidebar section label). Free-slot labels use dd/mm/yyyy date format rather than a spelled-out date, which is acceptable. Floor/equipment are only a hover title in the day view (capacity is visible). Cosmetic: slot hover uses background colour only; no template tells observed (plain slate/blue, no gradients, emoji, KPI tiles, greeting header).",
+  "blind": true
+}

@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Delivery note GH-2026-04418</title>
+
+<style>
+  [hidden] { display: none !important; }
+  body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #0f172a; }
+  .tnum { font-variant-numeric: tabular-nums; }
+  .print-foot { display: none; }
+  @page { size: A4; margin: 14mm 12mm 16mm; }
+  @media print {
+    html, body { background: #fff !important; }
+    nav, aside, header.app-header, .page-actions, .no-print, [role="status"], .toast { display: none !important; }
+    main { margin: 0 !important; padding: 0 !important; max-width: none !important; }
+    .sheet { margin: 0 !important; padding: 0 !important; max-width: none !important; border: 0 !important; box-shadow: none !important; }
+    table { border-collapse: collapse; width: 100%; }
+    thead { display: table-header-group; }
+    tfoot { display: table-row-group; }
+    tr, .totals, .parties, .signatures { break-inside: avoid; }
+    h1, h2 { break-after: avoid; }
+    a { color: inherit; text-decoration: none; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .print-foot { display: block; position: fixed; bottom: 0; left: 0; right: 0; font-size: 10px; color: #475569; border-top: 1px solid #94a3b8; padding-top: 3px; }
+    .print-foot .pg::after { content: counter(page) " / " counter(pages); }
+  }
+</style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.fixed{position:fixed}.inset-0{inset:0px}.z-20{z-index:20}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:0.25rem}.mb-2{margin-bottom:0.5rem}.mb-3{margin-bottom:0.75rem}.mb-4{margin-bottom:1rem}.mt-1{margin-top:0.25rem}.mt-2{margin-top:0.5rem}.mt-4{margin-top:1rem}.mt-6{margin-top:1.5rem}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-12{height:3rem}.h-24{height:6rem}.h-6{height:1.5rem}.h-8{height:2rem}.h-20{height:5rem}.h-9{height:2.25rem}.w-1\/2{width:50%}.w-56{width:14rem}.w-8{width:2rem}.w-full{width:100%}.max-w-\[1100px\]{max-width:1100px}.max-w-\[210mm\]{max-width:210mm}.max-w-md{max-width:28rem}.border-collapse{border-collapse:collapse}@keyframes pulse{50%{opacity:.5}}.animate-pulse{animation:pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.grid-cols-\[auto_1fr\]{grid-template-columns:auto 1fr}.grid-cols-\[auto_auto\]{grid-template-columns:auto auto}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-2{gap:0.5rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.gap-x-3{column-gap:0.75rem}.gap-y-0\.5{row-gap:0.125rem}.space-y-0\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.125rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.125rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.overflow-x-auto{overflow-x:auto}.whitespace-nowrap{white-space:nowrap}.rounded{border-radius:0.25rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.border{border-width:1px}.border-y{border-top-width:1px;border-bottom-width:1px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-blue-200{--tw-border-opacity:1;border-color:rgb(191 219 254 / var(--tw-border-opacity, 1))}.border-green-300{--tw-border-opacity:1;border-color:rgb(134 239 172 / var(--tw-border-opacity, 1))}.border-red-300{--tw-border-opacity:1;border-color:rgb(252 165 165 / var(--tw-border-opacity, 1))}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240 / var(--tw-border-opacity, 1))}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225 / var(--tw-border-opacity, 1))}.border-slate-400{--tw-border-opacity:1;border-color:rgb(148 163 184 / var(--tw-border-opacity, 1))}.border-slate-500{--tw-border-opacity:1;border-color:rgb(100 116 139 / var(--tw-border-opacity, 1))}.border-slate-600{--tw-border-opacity:1;border-color:rgb(71 85 105 / var(--tw-border-opacity, 1))}.bg-blue-50{--tw-bg-opacity:1;background-color:rgb(239 246 255 / var(--tw-bg-opacity, 1))}.bg-blue-700{--tw-bg-opacity:1;background-color:rgb(29 78 216 / var(--tw-bg-opacity, 1))}.bg-green-50{--tw-bg-opacity:1;background-color:rgb(240 253 244 / var(--tw-bg-opacity, 1))}.bg-red-50{--tw-bg-opacity:1;background-color:rgb(254 242 242 / var(--tw-bg-opacity, 1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.bg-slate-200{--tw-bg-opacity:1;background-color:rgb(226 232 240 / var(--tw-bg-opacity, 1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.bg-slate-900\/40{background-color:rgb(15 23 42 / 0.4)}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.p-1{padding:0.25rem}.p-3{padding:0.75rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-8{padding:2rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-4{padding-left:1rem;padding-right:1rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.pb-4{padding-bottom:1rem}.text-left{text-align:left}.text-center{text-align:center}.text-right{text-align:right}.text-base{font-size:1rem;line-height:1.5rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-medium{font-weight:500}.font-normal{font-weight:400}.font-semibold{font-weight:600}.text-blue-700{--tw-text-opacity:1;color:rgb(29 78 216 / var(--tw-text-opacity, 1))}.text-blue-800{--tw-text-opacity:1;color:rgb(30 64 175 / var(--tw-text-opacity, 1))}.text-green-800{--tw-text-opacity:1;color:rgb(22 101 52 / var(--tw-text-opacity, 1))}.text-red-700{--tw-text-opacity:1;color:rgb(185 28 28 / var(--tw-text-opacity, 1))}.text-red-800{--tw-text-opacity:1;color:rgb(153 27 27 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59 / var(--tw-text-opacity, 1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-amber-900{--tw-text-opacity:1;color:rgb(120 53 15 / var(--tw-text-opacity, 1))}.underline{-webkit-text-decoration-line:underline;text-decoration-line:underline}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.hover\:bg-blue-800:hover{--tw-bg-opacity:1;background-color:rgb(30 64 175 / var(--tw-bg-opacity, 1))}.hover\:bg-red-50:hover{--tw-bg-opacity:1;background-color:rgb(254 242 242 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-50:hover{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.hover\:underline:hover{-webkit-text-decoration-line:underline;text-decoration-line:underline}.focus\:outline:focus{outline-style:solid}.focus\:outline-2:focus{outline-width:2px}.focus\:outline-offset-2:focus{outline-offset:2px}.focus\:outline-blue-700:focus{outline-color:#1d4ed8}@media (min-width: 640px){.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}}@media print{.print\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.print\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}}</style></head>
+<body class="bg-slate-50 text-sm">
+
+<header class="app-header border-b border-slate-200 bg-white">
+  <div class="mx-auto flex h-12 max-w-[1100px] items-center justify-between px-4">
+    <div class="font-semibold">Northgate Warehouse <span class="font-normal text-slate-600">· WMS</span></div>
+    <div class="text-xs text-slate-600">Signed in: Phạm Quang Huy · Dispatcher</div>
+  </div>
+</header>
+
+<main class="mx-auto max-w-[1100px] px-4 py-6">
+  <div class="no-print mb-4">
+    <nav aria-label="Breadcrumb" class="text-xs text-slate-600">
+      <a href="#" class="text-blue-700 hover:underline">Outbound</a> /
+      <a href="#" class="text-blue-700 hover:underline">Delivery notes</a> /
+      <span aria-current="page">GH-2026-04418</span>
+    </nav>
+    <div class="mt-2 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <h2 class="text-xl font-semibold">Delivery note GH-2026-04418</h2>
+        <span id="statusBadge" class="inline-flex items-center rounded-full border border-blue-200 bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-800">Ready to dispatch</span>
+      </div>
+      <div class="page-actions flex flex-wrap items-center gap-2">
+        <button id="btnMore" class="h-8 rounded border border-slate-300 bg-white px-3 hover:bg-slate-50" aria-haspopup="true" aria-expanded="false" aria-label="Actions for delivery note GH-2026-04418">⋯</button>
+        <button id="btnPdf" class="h-8 rounded border border-slate-300 bg-white px-3 hover:bg-slate-50">Download PDF</button>
+        <button id="btnPrint" class="h-8 rounded border border-slate-300 bg-white px-3 hover:bg-slate-50">Print</button>
+        <button id="btnDispatch" class="h-8 rounded bg-blue-700 px-3 font-medium text-white hover:bg-blue-800 focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-blue-700">Confirm dispatch</button>
+      </div>
+    </div>
+    <div id="menu" hidden="" class="mt-1 w-56 rounded-md border border-slate-200 bg-white p-1 shadow-md">
+      <button class="block h-8 w-full rounded px-2 text-left hover:bg-slate-50" data-act="copy">Copy note number</button>
+      <button class="block h-8 w-full rounded px-2 text-left text-red-700 hover:bg-red-50" data-act="cancel">Cancel delivery note…</button>
+    </div>
+    <p class="mt-2 text-xs text-slate-600">Last changed by Phạm Quang Huy on 09/12/2026 16:42 · <a href="#" class="text-blue-700 underline">View history</a></p>
+  </div>
+
+  <div id="toast" role="status" class="toast mb-3 hidden rounded border border-green-300 bg-green-50 px-3 py-2 text-green-800"></div>
+  <div id="err" role="alert" hidden="" class="no-print mb-3 rounded border border-red-300 bg-red-50 px-3 py-2 text-red-800">
+    Could not load delivery note GH-2026-04418. <button class="underline font-medium" onclick="location.search=''">Retry</button>
+  </div>
+
+  <article id="sheet" class="sheet mx-auto max-w-[210mm] border border-slate-300 bg-white p-8" aria-labelledby="docTitle">
+    <!-- loading skeleton -->
+    <div id="skeleton" class="no-print animate-pulse space-y-3" hidden="">
+      <div class="h-6 w-1/2 rounded bg-slate-200"></div><div class="h-24 rounded bg-slate-200"></div>
+      <div class="h-8 rounded bg-slate-200"></div><div class="h-8 rounded bg-slate-200"></div><div class="h-8 rounded bg-slate-200"></div>
+    </div>
+    <div id="doc">
+      <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-400 pb-4">
+        <div>
+          <div class="text-base font-semibold" id="sellerName">Northgate Warehouse JSC</div>
+          <div class="text-xs text-slate-700" id="sellerAddr">Lot C4, Tan Thuan Export Processing Zone, District 7, Ho Chi Minh City<br>Tax code (MST): <span class="tnum">0312 456 789</span> · Tel 028 3770 1234</div>
+        </div>
+        <div class="text-right">
+          <h1 id="docTitle" class="text-xl font-semibold">DELIVERY NOTE <span class="tnum" id="docNo">GH-2026-04418</span></h1>
+          <dl class="mt-2 grid grid-cols-[auto_auto] justify-end gap-x-3 gap-y-0.5 text-xs" id="meta"><dt class="text-right text-slate-700">Issue date</dt><dd class="tnum text-left font-medium">09/12/2026</dd><dt class="text-right text-slate-700">Planned delivery</dt><dd class="tnum text-left font-medium">10/12/2026 · 08:00–11:00</dd><dt class="text-right text-slate-700">Sales order</dt><dd class="tnum text-left font-medium">DH-2026-10377</dd><dt class="text-right text-slate-700">Customer PO</dt><dd class="tnum text-left font-medium">PO-MP-55821</dd></dl>
+        </div>
+      </div>
+
+      <div class="parties mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3 print:grid-cols-3">
+        <section aria-labelledby="h-sender" class="rounded border border-slate-400 p-3">
+          <h2 id="h-sender" class="mb-1 text-sm font-semibold">Sender</h2>
+          <div id="sender" class="space-y-0.5 text-xs text-slate-800"><div class="font-medium">Northgate Warehouse JSC</div><div>Warehouse HCM-02 (dispatch dock 3)</div><div>Lot C4, Tan Thuan Export Processing Zone, District 7, Ho Chi Minh City</div><div>MST: <span class="tnum">0312 456 789</span></div></div>
+        </section>
+        <section aria-labelledby="h-cust" class="rounded border border-slate-400 p-3">
+          <h2 id="h-cust" class="mb-1 text-sm font-semibold">Customer</h2>
+          <div id="customer" class="space-y-0.5 text-xs text-slate-800"><div class="font-medium">Công ty TNHH Thương mại Minh Phát</div><div>MST: <span class="tnum">0106 889 214</span></div><div>Contact: Nguyễn Thị Lan</div><div>Tel: <a class="tnum text-blue-700" href="tel:02438227788">024 3822 7788</a></div><div>kho@minhphat.example</div></div>
+        </section>
+        <section aria-labelledby="h-ship" class="rounded border border-slate-400 p-3">
+          <h2 id="h-ship" class="mb-1 text-sm font-semibold">Deliver to</h2>
+          <div id="ship" class="space-y-0.5 text-xs text-slate-800"><div class="font-medium">Minh Phát Distribution Center</div><div>125 Nguyễn Văn Linh, Phường Long Biên, Hà Nội</div><div>Receiver: Trần Văn Hùng (receiving)</div><div>Tel: <span class="tnum">0903 552 118</span></div><div>Receiving hours 07:30–16:30</div></div>
+        </section>
+      </div>
+
+      <section class="mt-4" aria-labelledby="h-lines">
+        <h2 id="h-lines" class="mb-2 text-sm font-semibold">Goods shipped</h2>
+        <div class="overflow-x-auto">
+        <table class="w-full border-collapse text-xs" id="lines">
+          <thead>
+            <tr class="border-y border-slate-500 bg-slate-100 text-slate-900">
+              <th scope="col" class="w-8 px-2 py-2 text-left font-semibold">No.</th>
+              <th scope="col" class="px-2 py-2 text-left font-semibold">SKU</th>
+              <th scope="col" class="px-2 py-2 text-left font-semibold">Description</th>
+              <th scope="col" class="px-2 py-2 text-left font-semibold">Unit</th>
+              <th scope="col" class="px-2 py-2 text-right font-semibold">Ordered</th>
+              <th scope="col" class="px-2 py-2 text-right font-semibold">Shipped</th>
+              <th scope="col" class="px-2 py-2 text-right font-semibold">Weight (kg)</th>
+              <th scope="col" class="px-2 py-2 text-left font-semibold">Remark</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"><tr class="h-9 border-b border-slate-300">
+      <td class="tnum px-2 py-1.5">1</td>
+      <td class="tnum px-2 py-1.5 whitespace-nowrap">VT-10021</td>
+      <td class="px-2 py-1.5">Copper pipe 15 mm, 3 m length</td>
+      <td class="px-2 py-1.5">pcs</td>
+      <td class="tnum px-2 py-1.5 text-right">200</td>
+      <td class="tnum px-2 py-1.5 text-right font-medium">200</td>
+      <td class="tnum px-2 py-1.5 text-right">184,0</td>
+      <td class="px-2 py-1.5 "></td></tr><tr class="h-9 border-b border-slate-300">
+      <td class="tnum px-2 py-1.5">2</td>
+      <td class="tnum px-2 py-1.5 whitespace-nowrap">VT-10022</td>
+      <td class="px-2 py-1.5">Copper pipe 22 mm, 3 m length</td>
+      <td class="px-2 py-1.5">pcs</td>
+      <td class="tnum px-2 py-1.5 text-right">120</td>
+      <td class="tnum px-2 py-1.5 text-right font-medium">120</td>
+      <td class="tnum px-2 py-1.5 text-right">165,6</td>
+      <td class="px-2 py-1.5 "></td></tr><tr class="h-9 border-b border-slate-300">
+      <td class="tnum px-2 py-1.5">3</td>
+      <td class="tnum px-2 py-1.5 whitespace-nowrap">VT-20310</td>
+      <td class="px-2 py-1.5">Elbow fitting 15 mm 90°</td>
+      <td class="px-2 py-1.5">box</td>
+      <td class="tnum px-2 py-1.5 text-right">60</td>
+      <td class="tnum px-2 py-1.5 text-right font-medium">60</td>
+      <td class="tnum px-2 py-1.5 text-right">27,0</td>
+      <td class="px-2 py-1.5 ">Box of 50</td></tr><tr class="h-9 border-b border-slate-300">
+      <td class="tnum px-2 py-1.5">4</td>
+      <td class="tnum px-2 py-1.5 whitespace-nowrap">VT-20311</td>
+      <td class="px-2 py-1.5">Tee fitting 15 mm</td>
+      <td class="px-2 py-1.5">box</td>
+      <td class="tnum px-2 py-1.5 text-right">40</td>
+      <td class="tnum px-2 py-1.5 text-right font-medium">40</td>
+      <td class="tnum px-2 py-1.5 text-right">20,8</td>
+      <td class="px-2 py-1.5 ">Box of 50</td></tr><tr class="h-9 border-b border-slate-300">
+      <td class="tnum px-2 py-1.5">5</td>
+      <td class="tnum px-2 py-1.5 whitespace-nowrap">VT-30105</td>
+      <td class="px-2 py-1.5">PPR pipe 25 mm, 4 m length</td>
+      <td class="px-2 py-1.5">pcs</td>
+      <td class="tnum px-2 py-1.5 text-right">300</td>
+      <td class="tnum px-2 py-1.5 text-right font-medium">300</td>
+      <td class="tnum px-2 py-1.5 text-right">234,0</td>
+      <td class="px-2 py-1.5 "></td></tr><tr class="h-9 border-b border-slate-300">
+      <td class="tnum px-2 py-1.5">6</td>
+      <td class="tnum px-2 py-1.5 whitespace-nowrap">VT-40220</td>
+      <td class="px-2 py-1.5">Ceramic wash basin 550 mm</td>
+      <td class="px-2 py-1.5">pcs</td>
+      <td class="tnum px-2 py-1.5 text-right">24</td>
+      <td class="tnum px-2 py-1.5 text-right font-medium">24</td>
+      <td class="tnum px-2 py-1.5 text-right">300,0</td>
+      <td class="px-2 py-1.5 ">Fragile</td></tr><tr class="h-9 border-b border-slate-300">
+      <td class="tnum px-2 py-1.5">7</td>
+      <td class="tnum px-2 py-1.5 whitespace-nowrap">VT-40221</td>
+      <td class="px-2 py-1.5">Basin mixer tap, chrome</td>
+      <td class="px-2 py-1.5">pcs</td>
+      <td class="tnum px-2 py-1.5 text-right">48</td>
+      <td class="tnum px-2 py-1.5 text-right font-medium">48</td>
+      <td class="tnum px-2 py-1.5 text-right">52,8</td>
+      <td class="px-2 py-1.5 "></td></tr><tr class="h-9 border-b border-slate-300">
+      <td class="tnum px-2 py-1.5">8</td>
+      <td class="tnum px-2 py-1.5 whitespace-nowrap">VT-40500</td>
+      <td class="px-2 py-1.5">Flexible hose 50 cm</td>
+      <td class="px-2 py-1.5">pcs</td>
+      <td class="tnum px-2 py-1.5 text-right">150</td>
+      <td class="tnum px-2 py-1.5 text-right font-medium">150</td>
+      <td class="tnum px-2 py-1.5 text-right">27,0</td>
+      <td class="px-2 py-1.5 "></td></tr><tr class="h-9 border-b border-slate-300">
+      <td class="tnum px-2 py-1.5">9</td>
+      <td class="tnum px-2 py-1.5 whitespace-nowrap">VT-50012</td>
+      <td class="px-2 py-1.5">Water heater 30 L</td>
+      <td class="px-2 py-1.5">pcs</td>
+      <td class="tnum px-2 py-1.5 text-right">60</td>
+      <td class="tnum px-2 py-1.5 text-right font-medium">20</td>
+      <td class="tnum px-2 py-1.5 text-right">284,0</td>
+      <td class="px-2 py-1.5 font-semibold text-amber-900">Short 40, backorder</td></tr><tr class="h-9 border-b border-slate-300">
+      <td class="tnum px-2 py-1.5">10</td>
+      <td class="tnum px-2 py-1.5 whitespace-nowrap">VT-50108</td>
+      <td class="px-2 py-1.5">Pressure valve 1/2"</td>
+      <td class="px-2 py-1.5">pcs</td>
+      <td class="tnum px-2 py-1.5 text-right">80</td>
+      <td class="tnum px-2 py-1.5 text-right font-medium">80</td>
+      <td class="tnum px-2 py-1.5 text-right">28,0</td>
+      <td class="px-2 py-1.5 "></td></tr><tr class="h-9 border-b border-slate-300">
+      <td class="tnum px-2 py-1.5">11</td>
+      <td class="tnum px-2 py-1.5 whitespace-nowrap">VT-60007</td>
+      <td class="px-2 py-1.5">Glass shower screen 900 mm</td>
+      <td class="px-2 py-1.5">pcs</td>
+      <td class="tnum px-2 py-1.5 text-right">12</td>
+      <td class="tnum px-2 py-1.5 text-right font-medium">12</td>
+      <td class="tnum px-2 py-1.5 text-right">264,0</td>
+      <td class="px-2 py-1.5 ">Fragile</td></tr><tr class="h-9 border-b border-slate-300">
+      <td class="tnum px-2 py-1.5">12</td>
+      <td class="tnum px-2 py-1.5 whitespace-nowrap">VT-70014</td>
+      <td class="px-2 py-1.5">PTFE thread tape</td>
+      <td class="px-2 py-1.5">roll</td>
+      <td class="tnum px-2 py-1.5 text-right">500</td>
+      <td class="tnum px-2 py-1.5 text-right font-medium">500</td>
+      <td class="tnum px-2 py-1.5 text-right">10,0</td>
+      <td class="px-2 py-1.5 "></td></tr><tr class="h-9 border-b border-slate-300">
+      <td class="tnum px-2 py-1.5">13</td>
+      <td class="tnum px-2 py-1.5 whitespace-nowrap">VT-70020</td>
+      <td class="px-2 py-1.5">Silicone sealant 300 ml</td>
+      <td class="px-2 py-1.5">tube</td>
+      <td class="tnum px-2 py-1.5 text-right">144</td>
+      <td class="tnum px-2 py-1.5 text-right font-medium">144</td>
+      <td class="tnum px-2 py-1.5 text-right">57,6</td>
+      <td class="px-2 py-1.5 ">Carton of 24</td></tr><tr class="h-9 border-b border-slate-300">
+      <td class="tnum px-2 py-1.5">14</td>
+      <td class="tnum px-2 py-1.5 whitespace-nowrap">VT-80003</td>
+      <td class="px-2 py-1.5">Mounting bracket set</td>
+      <td class="px-2 py-1.5">set</td>
+      <td class="tnum px-2 py-1.5 text-right">90</td>
+      <td class="tnum px-2 py-1.5 text-right font-medium">90</td>
+      <td class="tnum px-2 py-1.5 text-right">54,0</td>
+      <td class="px-2 py-1.5 "></td></tr></tbody>
+          <tfoot>
+            <tr class="border-t border-slate-600 font-semibold">
+              <td colspan="4" class="px-2 py-2">Total</td>
+              <td class="tnum px-2 py-2 text-right" id="tOrd">1.828</td>
+              <td class="tnum px-2 py-2 text-right" id="tShip">1.788</td>
+              <td class="tnum px-2 py-2 text-right" id="tKg">1.708,8</td>
+              <td class="px-2 py-2"></td>
+            </tr>
+          </tfoot>
+        </table>
+        </div>
+        <p class="mt-2 text-xs text-slate-700" id="summaryLine">14 lines · 1.788 units shipped of 1.828 ordered · 1 line short-shipped · gross weight 1.708,8 kg</p>
+      </section>
+
+      <section class="totals mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 print:grid-cols-2" aria-labelledby="h-trans">
+        <div class="rounded border border-slate-400 p-3">
+          <h2 id="h-trans" class="mb-1 text-sm font-semibold">Transport</h2>
+          <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-xs" id="transport"><dt class="text-slate-700">Carrier</dt><dd class="font-medium">Vận tải Bắc Nam Express</dd><dt class="text-slate-700">Vehicle</dt><dd class="font-medium">51D-482.17 · 5-tonne truck</dd><dt class="text-slate-700">Driver</dt><dd class="font-medium">Lê Văn Tài · 0977 310 442</dd><dt class="text-slate-700">Packages</dt><dd class="font-medium">18 pallets/cartons (see lines)</dd><dt class="text-slate-700">Payment terms</dt><dd class="font-medium">Prepaid freight, customer account</dd></dl>
+        </div>
+        <div class="rounded border border-slate-400 p-3">
+          <h2 class="mb-1 text-sm font-semibold">Notes</h2>
+          <p class="text-xs text-slate-800" id="notes">Deliver to dock 2 and call the receiving contact 30 minutes before arrival. Lines 6 and 11 are fragile: keep upright, do not stack. Line 9 is shipped short; the balance of 40 units follows on delivery note GH-2026-04431.</p>
+        </div>
+      </section>
+
+      <section class="signatures mt-6" aria-labelledby="h-sign">
+        <h2 id="h-sign" class="mb-2 text-sm font-semibold">Signatures</h2>
+        <p class="mb-3 text-xs text-slate-700">The receiver confirms the goods listed above were received in good condition and in the quantities shown, except for the remarks written below.</p>
+        <div class="grid grid-cols-3 gap-4" id="signs"><div class="text-center text-xs">
+    <div class="font-semibold">Prepared by</div><div class="text-slate-700">Warehouse dispatcher</div><div class="text-slate-700">(Signature, full name, date)</div>
+    <div class="mt-1 h-20 border-b border-slate-500"></div><div class="mt-1">Phạm Quang Huy</div></div><div class="text-center text-xs">
+    <div class="font-semibold">Carrier / driver</div><div class="text-slate-700">Vận tải Bắc Nam Express</div><div class="text-slate-700">(Signature, full name, date)</div>
+    <div class="mt-1 h-20 border-b border-slate-500"></div><div class="mt-1">Lê Văn Tài</div></div><div class="text-center text-xs">
+    <div class="font-semibold">Received by</div><div class="text-slate-700">Customer receiver</div><div class="text-slate-700">(Signature, full name, date)</div>
+    <div class="mt-1 h-20 border-b border-slate-500"></div><div class="mt-1">Trần Văn Hùng</div></div></div>
+        <div class="mt-4 rounded border border-slate-400 p-3 text-xs">
+          <div class="font-medium">Remarks on receipt (damage, shortage)</div>
+          <div class="mt-6 border-b border-slate-500"></div>
+          <div class="mt-6 border-b border-slate-500"></div>
+        </div>
+      </section>
+      <p class="mt-4 text-xs text-slate-700">Issued in 3 copies: 1 for the warehouse, 1 for the carrier, 1 for the customer. Printed <span id="printed" class="tnum">9/12/2026 23:11</span>.</p>
+    </div>
+  </article>
+</main>
+
+<div class="print-foot"><span id="footNo">Delivery note GH-2026-04418</span> · Northgate Warehouse JSC · Page <span class="pg"></span></div>
+
+<!-- confirm dialog -->
+<div id="dlg" hidden="" class="no-print fixed inset-0 z-20 flex items-center justify-center bg-slate-900/40 p-4" role="dialog" aria-modal="true" aria-labelledby="dlgT">
+  <div class="w-full max-w-md rounded-lg border border-slate-200 bg-white p-5 shadow-lg">
+    <h2 id="dlgT" class="text-base font-semibold"></h2>
+    <p id="dlgB" class="mt-2 text-slate-700"></p>
+    <div class="mt-4 flex justify-end gap-2">
+      <button id="dlgCancel" class="h-8 rounded border border-slate-300 bg-white px-3 hover:bg-slate-50">Cancel</button>
+      <button id="dlgOk" class="h-8 rounded px-3 font-medium text-white"></button>
+    </div>
+  </div>
+</div>
+
+
+
+
+</body></html>

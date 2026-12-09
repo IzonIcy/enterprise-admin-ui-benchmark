@@ -1,0 +1,116 @@
+{
+  "tool": "enterprise-admin-ui-audit",
+  "version": "0.7.0",
+  "url": "benchmark/runs/2026-12-10-v070-claude-green/28-shift-roster/run-5.html",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "options": {
+    "pageType": "list"
+  },
+  "score": 90,
+  "metrics": {
+    "dominantFontSize": 12,
+    "tableFontSize": 12,
+    "fontSizeShare": {
+      "12": 0.64,
+      "14": 0.34,
+      "16": 0.01,
+      "20": 0.01
+    },
+    "fontSizes": [
+      12,
+      14,
+      16,
+      20
+    ],
+    "fontFamilies": [
+      "ui-sans-serif"
+    ],
+    "radii": [
+      2,
+      4,
+      6
+    ],
+    "rows": {
+      "single": 12,
+      "double": 0,
+      "multi": 0,
+      "medianHeight": 40,
+      "minHeight": 40,
+      "maxHeight": 40
+    },
+    "numericCells": {
+      "total": 0,
+      "misaligned": 0,
+      "nonTabular": 0
+    },
+    "firstTableTop": 294,
+    "smallTargets": 0,
+    "contrast": {
+      "checked": 180,
+      "unknown": 0
+    },
+    "hardStopGradients": 0,
+    "pageHeader": "div.flex.min-h-screen:nth-of-type(1) > main.min-w-0.flex-1 > div.border-b.border-slate-200:nth-of-type(1) > div.mt-1.flex",
+    "headerPrimaryActions": 1,
+    "applicable": {
+      "font-size-base": 1,
+      "type-scale": 1,
+      "radius-scale": 1,
+      "table-row-height": 12,
+      "table-row-two-line": 12,
+      "numeric-align": 0,
+      "tabular-nums": 0,
+      "table-above-fold": 1,
+      "row-header": 0,
+      "pagination": 0,
+      "icon-button-name": 98,
+      "slot-name": 0,
+      "target-size": 99,
+      "text-contrast": 180,
+      "no-gradient": 1,
+      "no-backdrop-blur": 1,
+      "surface-shadow": 1,
+      "uppercase-text": 1,
+      "emoji-icon": 100,
+      "single-primary-action": 1,
+      "hidden-overridden": 3,
+      "sticky-inert": 0,
+      "label-beside-field": 0,
+      "input-type": 0,
+      "contact-link": 0
+    }
+  },
+  "violations": [
+    {
+      "rule": "font-size-base",
+      "severity": "error",
+      "count": 2,
+      "message": "Body and table text is 13–14px (14px default); 12px only for labels and captions",
+      "examples": [
+        {
+          "selector": "div.flex.min-h-screen:nth-of-type(1) > aside.hidden.w-56 > nav.p-2.text-sm > p.px-2.pb-1:nth-of-type(1)",
+          "actual": "12px body text",
+          "expected": "13–14px"
+        },
+        {
+          "selector": "tbody > tr:nth-of-type(1) > td.px-1.py-1:nth-of-type(2) > button.flex.h-7",
+          "actual": "12px table text",
+          "expected": "13–14px"
+        }
+      ]
+    }
+  ],
+  "summary": "Score 90/100 — 1 rule(s) violated:\n✗ font-size-base ×2: Body and table text is 13–14px (14px default); 12px only for labels and captions — e.g. div.flex.min-h-screen:nth-of-type(1) > aside.hidden.w-56 > nav.p-2.text-sm > p.px-2.pb-1:nth-of-type(1): 12px body text (expected 13–14px)",
+  "env": {
+    "tailwindLoaded": true,
+    "networkIdle": true,
+    "loadEvent": "load",
+    "pageErrors": [],
+    "failedRequests": [],
+    "settleMs": 939,
+    "loadingPlaceholders": 0
+  }
+}

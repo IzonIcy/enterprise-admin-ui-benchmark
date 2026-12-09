@@ -1,0 +1,58 @@
+{
+  "brief": "29-support-ticket-board",
+  "run": 1,
+  "items": [
+    {
+      "item": "Every status column heading shows the status name and its ticket count, and the count equals the cards shown or the column states how many are not shown (such as \"Showing 20 of 134\")",
+      "pass": false,
+      "evidence": "Headings show name + count (renderBoard countEl), but In progress shows 'Over limit' instead of a number (7 tickets; status.limit 6), and the count is filter-aware only in that it equals cards shown; no number for the over-limit column. Collapsed Closed strip shows 6 but cards are hidden. In progress is the one heading without a count."
+    },
+    {
+      "item": "Each card shows the ticket number (such as #4821), subject, customer, priority as a word or code (such as \"P1 · Urgent\") and the assignee, or an explicit \"Unassigned\"",
+      "pass": true,
+      "evidence": "makeCard: ticket.id (TK-1050), subject, 'Maria Gomez · Acme Logistics', priorityLabel word 'Urgent', assignee name or 'Unassigned'."
+    },
+    {
+      "item": "Open tickets show the time left to the next SLA target and which target it is (such as \"Resolution due in 2h 15m\"), and breached tickets show how long they are overdue (such as \"Breached 40m ago\") in text or with an icon, not by colour alone",
+      "pass": false,
+      "evidence": "dueInfo gives 'Due 07/11 · in 4h' with no target name (resolution vs first response), rounded to hours; overdue shown as text 'Overdue 16h' badge (text, not colour only) but not 'breached' and target unnamed."
+    },
+    {
+      "item": "Tickets in a waiting status (such as \"Waiting on customer\") show their SLA timer as paused instead of counting down",
+      "pass": false,
+      "evidence": "dueInfo has no waiting branch; TK-1034 in Waiting on customer shows 'Due 08/11 · in 1 day' as a live countdown."
+    },
+    {
+      "item": "Within each column the cards are ordered by SLA due time or by priority, and the board states which ordering is used",
+      "pass": false,
+      "evidence": "renderBoard sorts by sortRank (dueAt) ascending, but no text on the board states the ordering."
+    },
+    {
+      "item": "Search finds tickets by number, subject or customer, and filters cover assignee (including \"Me\" and \"Unassigned\"), priority and SLA state (such as breached or due within 1 hour)",
+      "pass": false,
+      "evidence": "applyFilters search checks only t.id and t.subject, not customer; no SLA-state filter exists; 'Assigned to me' checkbox and 'Unassigned' option exist, priority select exists."
+    },
+    {
+      "item": "Each card has keyboard-reachable actions to assign the ticket (including \"Assign to me\") and to change its status without dragging, with accessible names that include the ticket number",
+      "pass": false,
+      "evidence": "Kebab button aria-label 'Actions for TK-1050' offers Move to… and View details (status change OK) but no assign or 'Assign to me' action in the card menu; assignment only via select in the detail panel."
+    },
+    {
+      "item": "An empty column shows a short message instead of blank space, a search or filter with no matches offers to clear it, and loading and failed-load (with retry) states exist",
+      "pass": true,
+      "evidence": "'No tickets in <status>' li; #state-no-results with 'Clear filters' button; renderSkeleton loading (aria-busy); #state-error 'Couldn't load tickets' with #btn-retry (reachable via ?state=error)."
+    },
+    {
+      "item": "Every relative time (such as \"Updated 3h ago\") also exposes the exact date, time and timezone, in a <time datetime> element or a title attribute",
+      "pass": false,
+      "evidence": "Relative text like 'Due 07/11 · in 4h' and 'overdue 16h' rendered in plain spans; no <time> element and no title with date/time/timezone (only card title is id — subject). Activity times fmtDateTime lack timezone."
+    }
+  ],
+  "tells": [
+    "tracked-uppercase-labels (detail panel h3 'uppercase tracking-wide' Customer/Description/SLA labels)",
+    "initials-avatar-non-person (small initials avatars beside assignee names; these are real people so minor)",
+    "rainbow-status (blue/amber/red/emerald tone badges and priority dots)"
+  ],
+  "notes": "Clean, restrained Tailwind UI without gradients, glass or KPI tiles. Main gaps are SLA semantics (no target name, no paused state, no breached wording, no SLA filter), missing assign action on cards, no ordering statement, no exact timestamps, and customer not searchable. Fixed NOW is 2026-11-07 while real date differs, so countdowns are static. Audit: 5 contrast failures (text-slate-400 'Unassigned' 2.56:1) and 12px summary line. In progress column shows 'Over limit' without a count.",
+  "blind": true
+}

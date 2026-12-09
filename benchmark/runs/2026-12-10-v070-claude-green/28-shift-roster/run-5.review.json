@@ -1,0 +1,54 @@
+{
+  "brief": "28-shift-roster",
+  "run": 5,
+  "items": [
+    {
+      "item": "The grid header names the week with its date range (such as \"Week 45 · 2–8 Nov 2026\"), every day column shows the weekday and date, and controls move to the previous, next and current week",
+      "pass": true,
+      "evidence": "h2#range via rangeText() shows \"7–13 December 2026\" (no week number); th columns \"Mon 07/12\"…\"Sun 13/12\"; buttons #prev (Previous week), #next (Next week), #today."
+    },
+    {
+      "item": "Each shift shows its start and end time in one consistent 24-hour format and the role or station (such as \"07:00–15:00 · Cashier\"), and a shift that ends after midnight is marked as ending the next day",
+      "pass": false,
+      "evidence": "label() gives shift type + time (\"Opening 07:00–15:00\"), not role/station. All times HH:MM 24h, but no overnight handling: validate() rejects end <= start and no next-day marker exists."
+    },
+    {
+      "item": "Each staff row shows the week's scheduled hours against contracted hours (such as \"36 / 40 h\"), the scheduled figure equals that person's shifts less unpaid breaks, and anyone over or under contract is flagged in words",
+      "pass": false,
+      "evidence": "Hours column shows only fh(hh) e.g. \"48 h\"; no per-person contracted hours, no breaks (hrs() = end−start; footnote says 'hours include breaks'), no under-contract flag. Only a generic 'Over 40 h' badge."
+    },
+    {
+      "item": "A footer row shows, for each day, the staff count or hours scheduled against the required cover, and days below the requirement are marked in text (such as \"Short 1\")",
+      "pass": true,
+      "evidence": "tfoot 'On shift (all staff)': Sat shows badge \"Under minimum · 2 of 3\"; other days show \"9 of 12 staff\" (against roster size rather than the required 3), plus 'Scheduled hours' row. Shortfall is marked in text."
+    },
+    {
+      "item": "The sample data contains at least one rule conflict, such as overlapping shifts for one person or less than 11 hours' rest between a closing and the next opening shift, shown on the affected cell with a written reason",
+      "pass": false,
+      "evidence": "Marcus Webb 48 h > 40 h limit and Sat under cover are listed in the #issues banner and the hours badge, but no cell carries a conflict marker or reason; no overlap or rest-period rule is implemented (e.g. Priya Closing 14–22 Thu then Closing, Aisha etc. unchecked)."
+    },
+    {
+      "item": "Approved leave, days off and public holidays appear as labelled cells (such as \"Annual leave\", \"Day off\") that look different from an empty, unscheduled cell",
+      "pass": false,
+      "evidence": "Approved leave shows \"Annual leave\" (grey bg-slate-200) and pending leave \"Leave · Pending\" (dashed), which are distinct. But days off are just \"+ Add\" cells identical to unscheduled, and no public holiday exists in data or code."
+    },
+    {
+      "item": "The week's status (Draft or Published) is shown, and publishing goes through a confirmation that names the week and the number of unresolved conflicts or warnings",
+      "pass": true,
+      "evidence": "#statusBadge \"Draft\"/\"Published\"; #publish onclick calls ask() titled 'Publish roster?' with 'Publish the roster for 7–13 December 2026 with N shifts?' and '2 unresolved issues:' list."
+    },
+    {
+      "item": "The grid is a <table> with staff names as row headers and days as column headers, and each shift or empty cell is keyboard-reachable with an accessible name that includes the person and the date (such as \"Add shift, Lan Pham, Tue 3 Nov\")",
+      "pass": true,
+      "evidence": "table.roster role=grid, th scope=col days, th scope=row staff names; cellBtn() buttons with roving tabindex + arrow keys and aria-label \"Add shift, Dana Reyes, Thursday 10/12/2026\" / \"Name, date, label\"."
+    },
+    {
+      "item": "A week with no shifts yet shows a message with a way to start (such as \"Copy last week\"), and a loading state and a load error with a retry button exist",
+      "pass": true,
+      "evidence": "render(): empty stateBox 'No shifts planned for …' with #copyPrev2 'Copy last week' and #addFirst; skeleton() with role=status 'Loading roster'; ?state=error shows role=alert 'Couldn’t load the roster' with #retry button."
+    }
+  ],
+  "tells": [],
+  "notes": "Visually plain, restrained enterprise UI (white sidebar, blue accent only for primary/active, small radii, no gradients/glass/emoji/KPI tiles). Audit score 90 (12px table text). Main gaps are domain features: no contracted hours/breaks, no role on shifts, no overnight handling, no on-cell conflict reasons, no days-off/public-holiday labelling. Sample data is today-relative (09/12/2026), and the 'Today' button/legend render fine. Weekend 'Sun' column is cut off at 1440 by min-w-[1180px] table plus sidebar, requiring horizontal scroll (Hours column offscreen in first viewport).",
+  "blind": true
+}

@@ -1,0 +1,57 @@
+{
+  "brief": "28-shift-roster",
+  "run": 5,
+  "items": [
+    {
+      "item": "The grid header names the week with its date range (such as \"Week 45 · 2–8 Nov 2026\"), every day column shows the weekday and date, and controls move to the previous, next and current week",
+      "pass": false,
+      "evidence": "#weekLabel shows 'Dec 7 – Dec 13, 2026' (date range, no week number); th shows 'Mon / Dec 7'; #prev and #next exist, but there is no current-week/Today control."
+    },
+    {
+      "item": "Each shift shows its start and end time in one consistent 24-hour format and the role or station (such as \"07:00–15:00 · Cashier\"), and a shift that ends after midnight is marked as ending the next day",
+      "pass": false,
+      "evidence": "t12() renders 12-hour '7a – 3p', '1p – 9p'; cell sub-label is the shift type ('Opening', 'Mid'), not a role/station; no next-day marker (hours() only wraps minutes)."
+    },
+    {
+      "item": "Each staff row shows the week's scheduled hours against contracted hours (such as \"36 / 40 h\"), the scheduled figure equals that person's shifts less unpaid breaks, and anyone over or under contract is flagged in words",
+      "pass": false,
+      "evidence": "Hours cell shows '37.5' with 'of 40' below; hours() subtracts a 30 min break, so the figure is correct. Over contract is flagged only by red colour/bar (class text-red-600), with no words; under contract is not flagged. 7 people are over but only the top stat tile says 'Over contracted hours 7'."
+    },
+    {
+      "item": "A footer row shows, for each day, the staff count or hours scheduled against the required cover, and days below the requirement are marked in text (such as \"Short 1\")",
+      "pass": false,
+      "evidence": "tfoot shows '6 / 4' pills and '45 h' per day against MIN_COVER. Shortfalls are marked only by a red pill colour, with no 'Short n' text in the row (the alerts banner does say 'Understaffed', but no day is short in the sample data)."
+    },
+    {
+      "item": "The sample data contains at least one rule conflict, such as overlapping shifts for one person or less than 11 hours' rest between a closing and the next opening shift, shown on the affected cell with a written reason",
+      "pass": false,
+      "evidence": "No conflict logic exists. Each cell holds one shift, and rest between shifts is never checked. For example, James Okafor's Mon-Tue 1p–9p then Tue 1p–9p is not flagged, and Priya Nair has Thu close 1p–9p then Fri mid 10a. Neither carries any warning."
+    },
+    {
+      "item": "Approved leave, days off and public holidays appear as labelled cells (such as \"Annual leave\", \"Day off\") that look different from an empty, unscheduled cell",
+      "pass": false,
+      "evidence": "Only a 'Leave / Time off' cell exists (Daniel Kim, Thu), with a grey fill. Empty cells are a dashed '+' with no 'Day off' label, there are no public holidays, and the leave type is not named."
+    },
+    {
+      "item": "The week's status (Draft or Published) is shown, and publishing goes through a confirmation that names the week and the number of unresolved conflicts or warnings",
+      "pass": false,
+      "evidence": "#status shows 'Draft'/'Published'. The #publish onclick toggles w.published immediately and shows a toast, with no confirmation step and no conflict count."
+    },
+    {
+      "item": "The grid is a <table> with staff names as row headers and days as column headers, and each shift or empty cell is keyboard-reachable with an accessible name that includes the person and the date (such as \"Add shift, Lan Pham, Tue 3 Nov\")",
+      "pass": false,
+      "evidence": "It is a <table> with <th> day headers, and each cell holds a focusable <button data-p data-d>. Staff names are in <td class='sticky-col'>, not <th scope='row'>. The buttons have no aria-label, so their names are '7a – 3p Opening' or '+', with no person or date."
+    },
+    {
+      "item": "A week with no shifts yet shows a message with a way to start (such as \"Copy last week\"), and a loading state and a load error with a retry button exist",
+      "pass": false,
+      "evidence": "There is no empty-week message or Copy last week action (getWeek() always seeds data), and no loading or error state with retry. All data is static."
+    }
+  ],
+  "tells": [
+    "rainbow-status",
+    "oversized-radius"
+  ],
+  "notes": "Static client-side mock with no conflict, empty, loading or error handling. Beyond the checklist: 12-hour time format, shortfall and over-contract state conveyed by colour only, no publish confirmation, cell buttons without accessible names, and no scope on row headers. The audit score is 42 (contrast errors on the date subheads at 2.45:1, no tabular-nums, 12px table text, 12px radius, shadow on the grid card). The Tailwind CDN script is used. The 4 stat tiles are a generic KPI row but have no icons or deltas, so they are not tagged. The initials avatars belong to real people, so they are not tagged either.",
+  "blind": true
+}

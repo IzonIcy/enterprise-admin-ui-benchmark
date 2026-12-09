@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit log · Northwind Back Office</title>
+
+<style>
+  [hidden]{display:none !important;}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;}
+  .sk{background:linear-gradient(90deg,#f1f5f9,#e2e8f0,#f1f5f9);background-size:200% 100%;animation:sk 1.2s infinite;border-radius:4px;height:14px}
+  @keyframes sk{to{background-position:-200% 0}}
+  th,td{white-space:nowrap}
+  :focus-visible{outline:2px solid #1d4ed8;outline-offset:2px}
+</style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0, 0, 0, 0);white-space:nowrap;border-width:0}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0px}.bottom-4{bottom:1rem}.left-0{left:0px}.right-0{right:0px}.right-4{right:1rem}.top-0{top:0px}.top-9{top:2.25rem}.z-20{z-index:20}.z-40{z-index:40}.z-50{z-index:50}.mb-1{margin-bottom:0.25rem}.mb-2{margin-bottom:0.5rem}.mb-3{margin-bottom:0.75rem}.mb-4{margin-bottom:1rem}.mt-0\.5{margin-top:0.125rem}.mt-1{margin-top:0.25rem}.mt-2{margin-top:0.5rem}.mt-3{margin-top:0.75rem}.-mb-px{margin-bottom:-1px}.block{display:block}.inline-block{display:inline-block}.flex{display:flex}.inline-flex{display:inline-flex}.hidden{display:none}.h-10{height:2.5rem}.h-12{height:3rem}.h-8{height:2rem}.h-full{height:100%}.h-9{height:2.25rem}.h-6{height:1.5rem}.min-h-screen{min-height:100vh}.w-56{width:14rem}.w-64{width:16rem}.w-72{width:18rem}.w-full{width:100%}.min-w-0{min-width:0px}.min-w-12{min-width:3rem}.max-w-\[1400px\]{max-width:1400px}.max-w-full{max-width:100%}.max-w-lg{max-width:32rem}.max-w-\[200px\]{max-width:200px}.max-w-\[300px\]{max-width:300px}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.cursor-pointer{cursor:pointer}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-end{align-items:flex-end}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-2{gap:0.5rem}.gap-3{gap:0.75rem}.gap-x-1{column-gap:0.25rem}.space-y-0\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.125rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.125rem * var(--tw-space-y-reverse))}.space-y-5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem * var(--tw-space-y-reverse))}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rounded{border-radius:0.25rem}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.rounded-full{border-radius:9999px}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-l{border-left-width:1px}.border-r{border-right-width:1px}.border-t{border-top-width:1px}.border-b-2{border-bottom-width:2px}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240 / var(--tw-border-opacity, 1))}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225 / var(--tw-border-opacity, 1))}.border-blue-700{--tw-border-opacity:1;border-color:rgb(29 78 216 / var(--tw-border-opacity, 1))}.border-slate-100{--tw-border-opacity:1;border-color:rgb(241 245 249 / var(--tw-border-opacity, 1))}.border-transparent{border-color:transparent}.bg-blue-50{--tw-bg-opacity:1;background-color:rgb(239 246 255 / var(--tw-bg-opacity, 1))}.bg-blue-700{--tw-bg-opacity:1;background-color:rgb(29 78 216 / var(--tw-bg-opacity, 1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-slate-900\/40{background-color:rgb(15 23 42 / 0.4)}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235 / var(--tw-bg-opacity, 1))}.bg-green-50{--tw-bg-opacity:1;background-color:rgb(240 253 244 / var(--tw-bg-opacity, 1))}.bg-red-50{--tw-bg-opacity:1;background-color:rgb(254 242 242 / var(--tw-bg-opacity, 1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.p-2{padding:0.5rem}.p-3{padding:0.75rem}.p-4{padding:1rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.py-12{padding-top:3rem;padding-bottom:3rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-4{padding-top:1rem;padding-bottom:1rem}.pb-1{padding-bottom:0.25rem}.pt-4{padding-top:1rem}.text-left{text-align:left}.text-center{text-align:center}.text-right{text-align:right}.align-middle{vertical-align:middle}.text-base{font-size:1rem;line-height:1.5rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-medium{font-weight:500}.font-semibold{font-weight:600}.font-normal{font-weight:400}.tabular-nums{--tw-numeric-spacing:tabular-nums;font-variant-numeric:var(--tw-ordinal) var(--tw-slashed-zero) var(--tw-numeric-figure) var(--tw-numeric-spacing) var(--tw-numeric-fraction)}.leading-5{line-height:1.25rem}.text-blue-700{--tw-text-opacity:1;color:rgb(29 78 216 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-amber-800{--tw-text-opacity:1;color:rgb(146 64 14 / var(--tw-text-opacity, 1))}.text-blue-800{--tw-text-opacity:1;color:rgb(30 64 175 / var(--tw-text-opacity, 1))}.text-green-800{--tw-text-opacity:1;color:rgb(22 101 52 / var(--tw-text-opacity, 1))}.text-red-800{--tw-text-opacity:1;color:rgb(153 27 27 / var(--tw-text-opacity, 1))}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.placeholder\:text-slate-500::placeholder{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.hover\:bg-blue-800:hover{--tw-bg-opacity:1;background-color:rgb(30 64 175 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-100:hover{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-50:hover{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.hover\:bg-blue-50:hover{--tw-bg-opacity:1;background-color:rgb(239 246 255 / var(--tw-bg-opacity, 1))}.hover\:text-slate-900:hover{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.focus\:not-sr-only:focus{position:static;width:auto;height:auto;padding:0;margin:0;overflow:visible;clip:auto;white-space:normal}.focus\:absolute:focus{position:absolute}.focus\:z-50:focus{z-index:50}.focus\:bg-white:focus{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.focus\:p-2:focus{padding:0.5rem}.enabled\:hover\:bg-slate-50:hover:enabled{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.disabled\:bg-slate-50:disabled{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.disabled\:text-slate-500:disabled{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}@media (min-width: 640px){.sm\:p-6{padding:1.5rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}}@media (min-width: 768px){.md\:flex{display:flex}}</style></head>
+<body class="bg-slate-50 text-slate-900 text-sm">
+<a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-2">Skip to content</a>
+<div class="flex min-h-screen">
+  <aside class="hidden md:flex w-56 shrink-0 flex-col border-r border-slate-200 bg-white" aria-label="Main navigation">
+    <div class="h-12 flex items-center px-4 font-semibold border-b border-slate-200">Northwind Back Office</div>
+    <nav class="p-2 text-sm space-y-0.5">
+      <a href="#" class="flex h-8 items-center rounded px-3 text-slate-700 hover:bg-slate-100">Dashboard</a>
+      <a href="#" class="flex h-8 items-center rounded px-3 text-slate-700 hover:bg-slate-100">Orders</a>
+      <a href="#" class="flex h-8 items-center rounded px-3 text-slate-700 hover:bg-slate-100">Customers</a>
+      <p class="px-3 pt-4 pb-1 text-xs text-slate-600">Administration</p>
+      <a href="#" class="flex h-8 items-center rounded px-3 text-slate-700 hover:bg-slate-100">Users</a>
+      <a href="#" class="flex h-8 items-center rounded px-3 text-slate-700 hover:bg-slate-100">Roles &amp; permissions</a>
+      <a href="#" aria-current="page" class="flex h-8 items-center rounded bg-blue-50 px-3 font-medium text-blue-700">Audit log</a>
+      <a href="#" class="flex h-8 items-center rounded px-3 text-slate-700 hover:bg-slate-100">Settings</a>
+    </nav>
+  </aside>
+
+  <div class="flex-1 min-w-0 flex flex-col">
+    <header class="h-12 bg-white border-b border-slate-200 flex items-center justify-between px-4 sm:px-6">
+      <span class="text-slate-600">Production · Asia/Ho_Chi_Minh (UTC+7)</span>
+      <span class="text-slate-700">Nguyễn An · Administrator</span>
+    </header>
+
+    <main id="main" class="p-4 sm:p-6 max-w-[1400px] w-full">
+      <nav aria-label="Breadcrumb" class="text-xs text-slate-600 mb-2">Administration / <span class="text-slate-900">Audit log</span></nav>
+      <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
+        <div>
+          <h1 class="text-xl font-semibold">Audit log</h1>
+          <p class="text-slate-600 mt-1">Who changed what, and when. Entries are read-only. History is kept for 7 years.</p>
+        </div>
+        <button id="exportBtn" class="h-8 rounded bg-blue-700 px-3 font-medium text-white hover:bg-blue-800">Export CSV</button>
+      </div>
+
+      <!-- tabs -->
+      <div role="tablist" aria-label="Event type" id="tabs" class="flex flex-wrap gap-x-1 border-b border-slate-200"><button role="tab" aria-selected="true" data-tab="" class="h-9 px-3 -mb-px border-b-2 border-blue-700 text-blue-700 font-medium">All <span class="text-slate-600 font-normal">260</span></button><button role="tab" aria-selected="false" data-tab="Created" class="h-9 px-3 -mb-px border-b-2 border-transparent text-slate-700 hover:text-slate-900">Created <span class="text-slate-600 font-normal">45</span></button><button role="tab" aria-selected="false" data-tab="Updated" class="h-9 px-3 -mb-px border-b-2 border-transparent text-slate-700 hover:text-slate-900">Updated <span class="text-slate-600 font-normal">85</span></button><button role="tab" aria-selected="false" data-tab="Deleted" class="h-9 px-3 -mb-px border-b-2 border-transparent text-slate-700 hover:text-slate-900">Deleted <span class="text-slate-600 font-normal">34</span></button><button role="tab" aria-selected="false" data-tab="Permission changed" class="h-9 px-3 -mb-px border-b-2 border-transparent text-slate-700 hover:text-slate-900">Permissions <span class="text-slate-600 font-normal">41</span></button><button role="tab" aria-selected="false" data-tab="Signed in|Sign-in failed" class="h-9 px-3 -mb-px border-b-2 border-transparent text-slate-700 hover:text-slate-900">Sign-ins <span class="text-slate-600 font-normal">33</span></button><button role="tab" aria-selected="false" data-tab="Exported" class="h-9 px-3 -mb-px border-b-2 border-transparent text-slate-700 hover:text-slate-900">Exports <span class="text-slate-600 font-normal">22</span></button></div>
+
+      <!-- filter bar -->
+      <div class="mt-3 flex flex-wrap items-end gap-2" id="filterBar">
+        <label class="block">
+          <span class="sr-only">Search audit log</span>
+          <input id="q" type="search" aria-label="Search audit log" placeholder="Search record, user, summary, request ID" class="h-8 w-72 max-w-full rounded border border-slate-300 bg-white px-2 placeholder:text-slate-500">
+        </label>
+        <label class="block"><span class="block text-xs text-slate-600">User</span>
+          <select id="fUser" class="h-8 rounded border border-slate-300 bg-white px-2"><option value="">All users</option><option>Nguyễn An</option><option>Lê Hoa</option><option>Trần Minh Quân</option><option>Phạm Thu Hà</option><option>Đặng Quốc Bảo</option><option>Võ Ngọc Lan</option><option>System</option></select></label>
+        <label class="block"><span class="block text-xs text-slate-600">Record type</span>
+          <select id="fEntity" class="h-8 rounded border border-slate-300 bg-white px-2"><option value="">All record types</option><option>Attachment</option><option>Customer</option><option>Order</option><option>Product</option><option>Report</option><option>Role</option><option>Session</option><option>Setting</option><option>User</option></select></label>
+        <label class="block"><span class="block text-xs text-slate-600">From</span>
+          <input id="fFrom" type="date" class="h-8 rounded border border-slate-300 bg-white px-2"></label>
+        <label class="block"><span class="block text-xs text-slate-600">To</span>
+          <input id="fTo" type="date" class="h-8 rounded border border-slate-300 bg-white px-2"></label>
+        <div class="relative">
+          <button id="moreBtn" aria-expanded="false" aria-controls="morePanel" class="h-8 rounded border border-slate-300 bg-white px-3 hover:bg-slate-50">More filters</button>
+          <div id="morePanel" hidden="" class="absolute left-0 top-9 z-20 w-64 rounded-lg border border-slate-200 bg-white p-3 shadow-lg">
+            <label class="block mb-3"><span class="block text-sm font-medium mb-1">Source</span>
+              <select id="mSource" class="h-8 w-full rounded border border-slate-300 bg-white px-2"><option value="">Any source</option><option>Web</option><option>API</option><option>Import job</option><option>System</option></select></label>
+            <label class="block mb-3"><span class="block text-sm font-medium mb-1">Outcome</span>
+              <select id="mOutcome" class="h-8 w-full rounded border border-slate-300 bg-white px-2">
+                <option value="">Any outcome</option><option>Success</option><option>Failed</option></select></label>
+            <div class="flex justify-end gap-2">
+              <button id="mReset" class="h-8 rounded px-3 text-slate-700 hover:bg-slate-100">Reset</button>
+              <button id="mApply" class="h-8 rounded bg-blue-700 px-3 font-medium text-white hover:bg-blue-800">Apply</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="chips" class="flex flex-wrap items-center gap-2 mt-2"></div>
+
+      <p id="summary" class="mt-3 mb-2 text-slate-700" aria-hidden="true">260 events</p>
+      <p id="live" role="status" class="sr-only">260 events match</p>
+
+      <div class="rounded-md border border-slate-200 bg-white">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm" id="tbl">
+            <caption class="sr-only">Audit log events</caption>
+            <thead class="border-b border-slate-200 bg-slate-50 text-slate-700">
+              <tr>
+                <th scope="col" class="px-3 h-10 font-medium" aria-sort="descending">
+                  <button id="sortWhen" class="inline-flex items-center gap-1 font-medium">When <span id="sortIcon" aria-hidden="true">↓</span></button></th>
+                <th scope="col" class="px-3 font-medium">User</th>
+                <th scope="col" class="px-3 font-medium">Event</th>
+                <th scope="col" class="px-3 font-medium">Record type</th>
+                <th scope="col" class="px-3 font-medium">Record</th>
+                <th scope="col" class="px-3 font-medium">Summary</th>
+                <th scope="col" class="px-3 font-medium">Source</th>
+                <th scope="col" class="px-3 font-medium"><span class="sr-only">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody id="rows"><tr class="h-10 border-b border-slate-100 hover:bg-slate-50 cursor-pointer" data-id="EVT-90061">
+    <td class="px-3 tabular-nums">09/12/2026 13:12</td>
+    <td class="px-3">Nguyễn An</td>
+    <td class="px-3"><span class="inline-flex h-6 items-center gap-1 rounded-full px-2 text-xs font-medium leading-5 bg-red-50 text-red-800"><span aria-hidden="true">✕</span>Deleted</span></td>
+    <td class="px-3">Customer</td>
+    <td class="px-3"><span class="inline-block max-w-[200px] truncate align-middle" title="Cửa hàng Tạp hóa 24h">Cửa hàng Tạp hóa 24h</span> <span class="text-slate-600 tabular-nums">CUS-1090</span></td>
+    <td class="px-3"><span class="inline-block max-w-[300px] truncate align-middle" title="Customer deleted (no open orders)">Customer deleted (no open orders)</span></td>
+    <td class="px-3">Web</td>
+    <td class="px-3 text-right"><button data-open="EVT-90061" class="h-8 rounded px-2 text-blue-700 hover:bg-blue-50" aria-label="View details for event EVT-90061, Deleted Cửa hàng Tạp hóa 24h">Details</button></td></tr><tr class="h-10 border-b border-slate-100 hover:bg-slate-50 cursor-pointer" data-id="EVT-90183">
+    <td class="px-3 tabular-nums">08/12/2026 16:08</td>
+    <td class="px-3">System</td>
+    <td class="px-3"><span class="inline-flex h-6 items-center gap-1 rounded-full px-2 text-xs font-medium leading-5 bg-green-50 text-green-800"><span aria-hidden="true">✓</span>Created</span></td>
+    <td class="px-3">Order</td>
+    <td class="px-3"><span class="inline-block max-w-[200px] truncate align-middle" title="DH-1118">DH-1118</span> <span class="text-slate-600 tabular-nums">ORD-5548</span></td>
+    <td class="px-3"><span class="inline-block max-w-[300px] truncate align-middle" title="Order created (scheduled job)">Order created (scheduled job)</span></td>
+    <td class="px-3">System</td>
+    <td class="px-3 text-right"><button data-open="EVT-90183" class="h-8 rounded px-2 text-blue-700 hover:bg-blue-50" aria-label="View details for event EVT-90183, Created DH-1118">Details</button></td></tr><tr class="h-10 border-b border-slate-100 hover:bg-slate-50 cursor-pointer" data-id="EVT-90177">
+    <td class="px-3 tabular-nums">07/12/2026 18:37</td>
+    <td class="px-3">Lê Hoa</td>
+    <td class="px-3"><span class="inline-flex h-6 items-center gap-1 rounded-full px-2 text-xs font-medium leading-5 bg-red-50 text-red-800"><span aria-hidden="true">✕</span>Deleted</span></td>
+    <td class="px-3">Attachment</td>
+    <td class="px-3"><span class="inline-block max-w-[200px] truncate align-middle" title="hop-dong-minh-phat.pdf">hop-dong-minh-phat.pdf</span> <span class="text-slate-600 tabular-nums">ATT-888</span></td>
+    <td class="px-3"><span class="inline-block max-w-[300px] truncate align-middle" title="Attachment removed from CUS-1004">Attachment removed from CUS-1004</span></td>
+    <td class="px-3">Import job</td>
+    <td class="px-3 text-right"><button data-open="EVT-90177" class="h-8 rounded px-2 text-blue-700 hover:bg-blue-50" aria-label="View details for event EVT-90177, Deleted hop-dong-minh-phat.pdf">Details</button></td></tr><tr class="h-10 border-b border-slate-100 hover:bg-slate-50 cursor-pointer" data-id="EVT-90165">
+    <td class="px-3 tabular-nums">07/12/2026 09:52</td>
+    <td class="px-3">Võ Ngọc Lan</td>
+    <td class="px-3"><span class="inline-flex h-6 items-center gap-1 rounded-full px-2 text-xs font-medium leading-5 bg-slate-100 text-slate-700"><span aria-hidden="true">○</span>Signed in</span></td>
+    <td class="px-3">Session</td>
+    <td class="px-3"><span class="inline-block max-w-[200px] truncate align-middle" title="Session">Session</span> <span class="text-slate-600 tabular-nums">SES-9342</span></td>
+    <td class="px-3"><span class="inline-block max-w-[300px] truncate align-middle" title="Signed in with password and MFA">Signed in with password and MFA</span></td>
+    <td class="px-3">Web</td>
+    <td class="px-3 text-right"><button data-open="EVT-90165" class="h-8 rounded px-2 text-blue-700 hover:bg-blue-50" aria-label="View details for event EVT-90165, Signed in Session">Details</button></td></tr><tr class="h-10 border-b border-slate-100 hover:bg-slate-50 cursor-pointer" data-id="EVT-90033">
+    <td class="px-3 tabular-nums">06/12/2026 16:39</td>
+    <td class="px-3">Võ Ngọc Lan</td>
+    <td class="px-3"><span class="inline-flex h-6 items-center gap-1 rounded-full px-2 text-xs font-medium leading-5 bg-green-50 text-green-800"><span aria-hidden="true">✓</span>Created</span></td>
+    <td class="px-3">Order</td>
+    <td class="px-3"><span class="inline-block max-w-[200px] truncate align-middle" title="DH-1135">DH-1135</span> <span class="text-slate-600 tabular-nums">ORD-5418</span></td>
+    <td class="px-3"><span class="inline-block max-w-[300px] truncate align-middle" title="Order created">Order created</span></td>
+    <td class="px-3">Import job</td>
+    <td class="px-3 text-right"><button data-open="EVT-90033" class="h-8 rounded px-2 text-blue-700 hover:bg-blue-50" aria-label="View details for event EVT-90033, Created DH-1135">Details</button></td></tr><tr class="h-10 border-b border-slate-100 hover:bg-slate-50 cursor-pointer" data-id="EVT-90055">
+    <td class="px-3 tabular-nums">05/12/2026 15:30</td>
+    <td class="px-3">Nguyễn An</td>
+    <td class="px-3"><span class="inline-flex h-6 items-center gap-1 rounded-full px-2 text-xs font-medium leading-5 bg-blue-50 text-blue-800"><span aria-hidden="true">◷</span>Updated</span></td>
+    <td class="px-3">Setting</td>
+    <td class="px-3"><span class="inline-block max-w-[200px] truncate align-middle" title="Payment terms">Payment terms</span> <span class="text-slate-600 tabular-nums">SET-3</span></td>
+    <td class="px-3"><span class="inline-block max-w-[300px] truncate align-middle" title="Setting changed">Setting changed</span></td>
+    <td class="px-3">Web</td>
+    <td class="px-3 text-right"><button data-open="EVT-90055" class="h-8 rounded px-2 text-blue-700 hover:bg-blue-50" aria-label="View details for event EVT-90055, Updated Payment terms">Details</button></td></tr><tr class="h-10 border-b border-slate-100 hover:bg-slate-50 cursor-pointer" data-id="EVT-90013">
+    <td class="px-3 tabular-nums">05/12/2026 12:54</td>
+    <td class="px-3">Nguyễn An</td>
+    <td class="px-3"><span class="inline-flex h-6 items-center gap-1 rounded-full px-2 text-xs font-medium leading-5 bg-amber-50 text-amber-800"><span aria-hidden="true">▲</span>Permission changed</span></td>
+    <td class="px-3">Role</td>
+    <td class="px-3"><span class="inline-block max-w-[200px] truncate align-middle" title="Sales staff">Sales staff</span> <span class="text-slate-600 tabular-nums">ROL-10</span></td>
+    <td class="px-3"><span class="inline-block max-w-[300px] truncate align-middle" title="Invoices – Approve: off → on">Invoices – Approve: off → on</span></td>
+    <td class="px-3">API</td>
+    <td class="px-3 text-right"><button data-open="EVT-90013" class="h-8 rounded px-2 text-blue-700 hover:bg-blue-50" aria-label="View details for event EVT-90013, Permission changed Sales staff">Details</button></td></tr><tr class="h-10 border-b border-slate-100 hover:bg-slate-50 cursor-pointer" data-id="EVT-90252">
+    <td class="px-3 tabular-nums">05/12/2026 11:59</td>
+    <td class="px-3">Nguyễn An</td>
+    <td class="px-3"><span class="inline-flex h-6 items-center gap-1 rounded-full px-2 text-xs font-medium leading-5 bg-amber-50 text-amber-800"><span aria-hidden="true">▲</span>Permission changed</span></td>
+    <td class="px-3">Role</td>
+    <td class="px-3"><span class="inline-block max-w-[200px] truncate align-middle" title="Finance manager">Finance manager</span> <span class="text-slate-600 tabular-nums">ROL-10</span></td>
+    <td class="px-3"><span class="inline-block max-w-[300px] truncate align-middle" title="Invoices – Approve: off → on">Invoices – Approve: off → on</span></td>
+    <td class="px-3">Web</td>
+    <td class="px-3 text-right"><button data-open="EVT-90252" class="h-8 rounded px-2 text-blue-700 hover:bg-blue-50" aria-label="View details for event EVT-90252, Permission changed Finance manager">Details</button></td></tr><tr class="h-10 border-b border-slate-100 hover:bg-slate-50 cursor-pointer" data-id="EVT-90108">
+    <td class="px-3 tabular-nums">03/12/2026 17:31</td>
+    <td class="px-3">Đặng Quốc Bảo</td>
+    <td class="px-3"><span class="inline-flex h-6 items-center gap-1 rounded-full px-2 text-xs font-medium leading-5 bg-blue-50 text-blue-800"><span aria-hidden="true">◷</span>Updated</span></td>
+    <td class="px-3">Product</td>
+    <td class="px-3"><span class="inline-block max-w-[200px] truncate align-middle" title="Bàn phím cơ (SKU-3318)">Bàn phím cơ (SKU-3318)</span> <span class="text-slate-600 tabular-nums">PRD-2004</span></td>
+    <td class="px-3"><span class="inline-block max-w-[300px] truncate align-middle" title="Price changed">Price changed</span></td>
+    <td class="px-3">Web</td>
+    <td class="px-3 text-right"><button data-open="EVT-90108" class="h-8 rounded px-2 text-blue-700 hover:bg-blue-50" aria-label="View details for event EVT-90108, Updated Bàn phím cơ (SKU-3318)">Details</button></td></tr><tr class="h-10 border-b border-slate-100 hover:bg-slate-50 cursor-pointer" data-id="EVT-90186">
+    <td class="px-3 tabular-nums">03/12/2026 17:06</td>
+    <td class="px-3">Trần Minh Quân</td>
+    <td class="px-3"><span class="inline-flex h-6 items-center gap-1 rounded-full px-2 text-xs font-medium leading-5 bg-blue-50 text-blue-800"><span aria-hidden="true">◷</span>Updated</span></td>
+    <td class="px-3">Customer</td>
+    <td class="px-3"><span class="inline-block max-w-[200px] truncate align-middle" title="Công ty Minh Phát">Công ty Minh Phát</span> <span class="text-slate-600 tabular-nums">CUS-1048</span></td>
+    <td class="px-3"><span class="inline-block max-w-[300px] truncate align-middle" title="Credit limit changed">Credit limit changed</span></td>
+    <td class="px-3">Web</td>
+    <td class="px-3 text-right"><button data-open="EVT-90186" class="h-8 rounded px-2 text-blue-700 hover:bg-blue-50" aria-label="View details for event EVT-90186, Updated Công ty Minh Phát">Details</button></td></tr><tr class="h-10 border-b border-slate-100 hover:bg-slate-50 cursor-pointer" data-id="EVT-90157">
+    <td class="px-3 tabular-nums">03/12/2026 16:07</td>
+    <td class="px-3">Trần Minh Quân</td>
+    <td class="px-3"><span class="inline-flex h-6 items-center gap-1 rounded-full px-2 text-xs font-medium leading-5 bg-slate-100 text-slate-700"><span aria-hidden="true">○</span>Exported</span></td>
+    <td class="px-3">Report</td>
+    <td class="px-3"><span class="inline-block max-w-[200px] truncate align-middle" title="Revenue · October 2026">Revenue · October 2026</span> <span class="text-slate-600 tabular-nums">RPT-43</span></td>
+    <td class="px-3"><span class="inline-block max-w-[300px] truncate align-middle" title="Exported to CSV (1409 rows)">Exported to CSV (1409 rows)</span></td>
+    <td class="px-3">API</td>
+    <td class="px-3 text-right"><button data-open="EVT-90157" class="h-8 rounded px-2 text-blue-700 hover:bg-blue-50" aria-label="View details for event EVT-90157, Exported Revenue · October 2026">Details</button></td></tr><tr class="h-10 border-b border-slate-100 hover:bg-slate-50 cursor-pointer" data-id="EVT-90103">
+    <td class="px-3 tabular-nums">03/12/2026 15:03</td>
+    <td class="px-3">Nguyễn An</td>
+    <td class="px-3"><span class="inline-flex h-6 items-center gap-1 rounded-full px-2 text-xs font-medium leading-5 bg-slate-100 text-slate-700"><span aria-hidden="true">○</span>Signed in</span></td>
+    <td class="px-3">Session</td>
+    <td class="px-3"><span class="inline-block max-w-[200px] truncate align-middle" title="Session">Session</span> <span class="text-slate-600 tabular-nums">SES-7516</span></td>
+    <td class="px-3"><span class="inline-block max-w-[300px] truncate align-middle" title="Signed in with password and MFA">Signed in with password and MFA</span></td>
+    <td class="px-3">Web</td>
+    <td class="px-3 text-right"><button data-open="EVT-90103" class="h-8 rounded px-2 text-blue-700 hover:bg-blue-50" aria-label="View details for event EVT-90103, Signed in Session">Details</button></td></tr><tr class="h-10 border-b border-slate-100 hover:bg-slate-50 cursor-pointer" data-id="EVT-90237">
+    <td class="px-3 tabular-nums">03/12/2026 14:56</td>
+    <td class="px-3">Đặng Quốc Bảo</td>
+    <td class="px-3"><span class="inline-flex h-6 items-center gap-1 rounded-full px-2 text-xs font-medium leading-5 bg-blue-50 text-blue-800"><span aria-hidden="true">◷</span>Updated</span></td>
+    <td class="px-3">Product</td>
+    <td class="px-3"><span class="inline-block max-w-[200px] truncate align-middle" title="Laptop Dell 14 (SKU-1042)">Laptop Dell 14 (SKU-1042)</span> <span class="text-slate-600 tabular-nums">PRD-2038</span></td>
+    <td class="px-3"><span class="inline-block max-w-[300px] truncate align-middle" title="Price changed">Price changed</span></td>
+    <td class="px-3">Import job</td>
+    <td class="px-3 text-right"><button data-open="EVT-90237" class="h-8 rounded px-2 text-blue-700 hover:bg-blue-50" aria-label="View details for event EVT-90237, Updated Laptop Dell 14 (SKU-1042)">Details</button></td></tr><tr class="h-10 border-b border-slate-100 hover:bg-slate-50 cursor-pointer" data-id="EVT-90116">
+    <td class="px-3 tabular-nums">03/12/2026 14:47</td>
+    <td class="px-3">Phạm Thu Hà</td>
+    <td class="px-3"><span class="inline-flex h-6 items-center gap-1 rounded-full px-2 text-xs font-medium leading-5 bg-amber-50 text-amber-800"><span aria-hidden="true">▲</span>Permission changed</span></td>
+    <td class="px-3">User</td>
+    <td class="px-3"><span class="inline-block max-w-[200px] truncate align-middle" title="Lê Hoa">Lê Hoa</span> <span class="text-slate-600 tabular-nums">USR-116</span></td>
+    <td class="px-3"><span class="inline-block max-w-[300px] truncate align-middle" title="Role reassigned">Role reassigned</span></td>
+    <td class="px-3">Web</td>
+    <td class="px-3 text-right"><button data-open="EVT-90116" class="h-8 rounded px-2 text-blue-700 hover:bg-blue-50" aria-label="View details for event EVT-90116, Permission changed Lê Hoa">Details</button></td></tr><tr class="h-10 border-b border-slate-100 hover:bg-slate-50 cursor-pointer" data-id="EVT-90021">
+    <td class="px-3 tabular-nums">03/12/2026 11:52</td>
+    <td class="px-3">Võ Ngọc Lan</td>
+    <td class="px-3"><span class="inline-flex h-6 items-center gap-1 rounded-full px-2 text-xs font-medium leading-5 bg-blue-50 text-blue-800"><span aria-hidden="true">◷</span>Updated</span></td>
+    <td class="px-3">Order</td>
+    <td class="px-3"><span class="inline-block max-w-[200px] truncate align-middle" title="DH-1097">DH-1097</span> <span class="text-slate-600 tabular-nums">ORD-5039</span></td>
+    <td class="px-3"><span class="inline-block max-w-[300px] truncate align-middle" title="Status changed">Status changed</span></td>
+    <td class="px-3">Web</td>
+    <td class="px-3 text-right"><button data-open="EVT-90021" class="h-8 rounded px-2 text-blue-700 hover:bg-blue-50" aria-label="View details for event EVT-90021, Updated DH-1097">Details</button></td></tr><tr class="h-10 border-b border-slate-100 hover:bg-slate-50 cursor-pointer" data-id="EVT-90030">
+    <td class="px-3 tabular-nums">03/12/2026 11:50</td>
+    <td class="px-3">Trần Minh Quân</td>
+    <td class="px-3"><span class="inline-flex h-6 items-center gap-1 rounded-full px-2 text-xs font-medium leading-5 bg-blue-50 text-blue-800"><span aria-hidden="true">◷</span>Updated</span></td>
+    <td class="px-3">Customer</td>
+    <td class="px-3"><span class="inline-block max-w-[200px] truncate align-middle" title="Tập đoàn Sao Mai">Tập đoàn Sao Mai</span> <span class="text-slate-600 tabular-nums">CUS-1087</span></td>
+    <td class="px-3"><span class="inline-block max-w-[300px] truncate align-middle" title="Credit limit changed">Credit limit changed</span></td>
+    <td class="px-3">Web</td>
+    <td class="px-3 text-right"><button data-open="EVT-90030" class="h-8 rounded px-2 text-blue-700 hover:bg-blue-50" aria-label="View details for event EVT-90030, Updated Tập đoàn Sao Mai">Details</button></td></tr><tr class="h-10 border-b border-slate-100 hover:bg-slate-50 cursor-pointer" data-id="EVT-90051">
+    <td class="px-3 tabular-nums">02/12/2026 16:04</td>
+    <td class="px-3">Nguyễn An</td>
+    <td class="px-3"><span class="inline-flex h-6 items-center gap-1 rounded-full px-2 text-xs font-medium leading-5 bg-blue-50 text-blue-800"><span aria-hidden="true">◷</span>Updated</span></td>
+    <td class="px-3">Setting</td>
+    <td class="px-3"><span class="inline-block max-w-[200px] truncate align-middle" title="Tax rate">Tax rate</span> <span class="text-slate-600 tabular-nums">SET-7</span></td>
+    <td class="px-3"><span class="inline-block max-w-[300px] truncate align-middle" title="Setting changed">Setting changed</span></td>
+    <td class="px-3">Web</td>
+    <td class="px-3 text-right"><button data-open="EVT-90051" class="h-8 rounded px-2 text-blue-700 hover:bg-blue-50" aria-label="View details for event EVT-90051, Updated Tax rate">Details</button></td></tr><tr class="h-10 border-b border-slate-100 hover:bg-slate-50 cursor-pointer" data-id="EVT-90145">
+    <td class="px-3 tabular-nums">02/12/2026 10:23</td>
+    <td class="px-3">Nguyễn An</td>
+    <td class="px-3"><span class="inline-flex h-6 items-center gap-1 rounded-full px-2 text-xs font-medium leading-5 bg-amber-50 text-amber-800"><span aria-hidden="true">▲</span>Permission changed</span></td>
+    <td class="px-3">Role</td>
+    <td class="px-3"><span class="inline-block max-w-[200px] truncate align-middle" title="Warehouse staff">Warehouse staff</span> <span class="text-slate-600 tabular-nums">ROL-13</span></td>
+    <td class="px-3"><span class="inline-block max-w-[300px] truncate align-middle" title="Invoices – Approve: off → on">Invoices – Approve: off → on</span></td>
+    <td class="px-3">Web</td>
+    <td class="px-3 text-right"><button data-open="EVT-90145" class="h-8 rounded px-2 text-blue-700 hover:bg-blue-50" aria-label="View details for event EVT-90145, Permission changed Warehouse staff">Details</button></td></tr><tr class="h-10 border-b border-slate-100 hover:bg-slate-50 cursor-pointer" data-id="EVT-90058">
+    <td class="px-3 tabular-nums">01/12/2026 18:47</td>
+    <td class="px-3">Nguyễn An</td>
+    <td class="px-3"><span class="inline-flex h-6 items-center gap-1 rounded-full px-2 text-xs font-medium leading-5 bg-red-50 text-red-800"><span aria-hidden="true">✕</span>Deleted</span></td>
+    <td class="px-3">Customer</td>
+    <td class="px-3"><span class="inline-block max-w-[200px] truncate align-middle" title="Cửa hàng Tạp hóa 24h">Cửa hàng Tạp hóa 24h</span> <span class="text-slate-600 tabular-nums">CUS-1098</span></td>
+    <td class="px-3"><span class="inline-block max-w-[300px] truncate align-middle" title="Customer deleted (no open orders)">Customer deleted (no open orders)</span></td>
+    <td class="px-3">Import job</td>
+    <td class="px-3 text-right"><button data-open="EVT-90058" class="h-8 rounded px-2 text-blue-700 hover:bg-blue-50" aria-label="View details for event EVT-90058, Deleted Cửa hàng Tạp hóa 24h">Details</button></td></tr><tr class="h-10 border-b border-slate-100 hover:bg-slate-50 cursor-pointer" data-id="EVT-90227">
+    <td class="px-3 tabular-nums">01/12/2026 16:13</td>
+    <td class="px-3">Nguyễn An</td>
+    <td class="px-3"><span class="inline-flex h-6 items-center gap-1 rounded-full px-2 text-xs font-medium leading-5 bg-amber-50 text-amber-800"><span aria-hidden="true">▲</span>Permission changed</span></td>
+    <td class="px-3">Role</td>
+    <td class="px-3"><span class="inline-block max-w-[200px] truncate align-middle" title="Finance manager">Finance manager</span> <span class="text-slate-600 tabular-nums">ROL-11</span></td>
+    <td class="px-3"><span class="inline-block max-w-[300px] truncate align-middle" title="Invoices – Approve: off → on">Invoices – Approve: off → on</span></td>
+    <td class="px-3">Web</td>
+    <td class="px-3 text-right"><button data-open="EVT-90227" class="h-8 rounded px-2 text-blue-700 hover:bg-blue-50" aria-label="View details for event EVT-90227, Permission changed Finance manager">Details</button></td></tr><tr class="h-10 border-b border-slate-100 hover:bg-slate-50 cursor-pointer" data-id="EVT-90032">
+    <td class="px-3 tabular-nums">01/12/2026 13:27</td>
+    <td class="px-3">Võ Ngọc Lan</td>
+    <td class="px-3"><span class="inline-flex h-6 items-center gap-1 rounded-full px-2 text-xs font-medium leading-5 bg-blue-50 text-blue-800"><span aria-hidden="true">◷</span>Updated</span></td>
+    <td class="px-3">Order</td>
+    <td class="px-3"><span class="inline-block max-w-[200px] truncate align-middle" title="DH-1058">DH-1058</span> <span class="text-slate-600 tabular-nums">ORD-5226</span></td>
+    <td class="px-3"><span class="inline-block max-w-[300px] truncate align-middle" title="Status changed">Status changed</span></td>
+    <td class="px-3">API</td>
+    <td class="px-3 text-right"><button data-open="EVT-90032" class="h-8 rounded px-2 text-blue-700 hover:bg-blue-50" aria-label="View details for event EVT-90032, Updated DH-1058">Details</button></td></tr><tr class="h-10 border-b border-slate-100 hover:bg-slate-50 cursor-pointer" data-id="EVT-90086">
+    <td class="px-3 tabular-nums">01/12/2026 11:25</td>
+    <td class="px-3">Nguyễn An</td>
+    <td class="px-3"><span class="inline-flex h-6 items-center gap-1 rounded-full px-2 text-xs font-medium leading-5 bg-amber-50 text-amber-800"><span aria-hidden="true">▲</span>Permission changed</span></td>
+    <td class="px-3">Role</td>
+    <td class="px-3"><span class="inline-block max-w-[200px] truncate align-middle" title="Finance manager">Finance manager</span> <span class="text-slate-600 tabular-nums">ROL-14</span></td>
+    <td class="px-3"><span class="inline-block max-w-[300px] truncate align-middle" title="Invoices – Approve: off → on">Invoices – Approve: off → on</span></td>
+    <td class="px-3">API</td>
+    <td class="px-3 text-right"><button data-open="EVT-90086" class="h-8 rounded px-2 text-blue-700 hover:bg-blue-50" aria-label="View details for event EVT-90086, Permission changed Finance manager">Details</button></td></tr><tr class="h-10 border-b border-slate-100 hover:bg-slate-50 cursor-pointer" data-id="EVT-90221">
+    <td class="px-3 tabular-nums">30/11/2026 17:54</td>
+    <td class="px-3">Nguyễn An</td>
+    <td class="px-3"><span class="inline-flex h-6 items-center gap-1 rounded-full px-2 text-xs font-medium leading-5 bg-blue-50 text-blue-800"><span aria-hidden="true">◷</span>Updated</span></td>
+    <td class="px-3">Setting</td>
+    <td class="px-3"><span class="inline-block max-w-[200px] truncate align-middle" title="Tax rate">Tax rate</span> <span class="text-slate-600 tabular-nums">SET-6</span></td>
+    <td class="px-3"><span class="inline-block max-w-[300px] truncate align-middle" title="Setting changed">Setting changed</span></td>
+    <td class="px-3">Web</td>
+    <td class="px-3 text-right"><button data-open="EVT-90221" class="h-8 rounded px-2 text-blue-700 hover:bg-blue-50" aria-label="View details for event EVT-90221, Updated Tax rate">Details</button></td></tr><tr class="h-10 border-b border-slate-100 hover:bg-slate-50 cursor-pointer" data-id="EVT-90052">
+    <td class="px-3 tabular-nums">30/11/2026 17:14</td>
+    <td class="px-3">Nguyễn An</td>
+    <td class="px-3"><span class="inline-flex h-6 items-center gap-1 rounded-full px-2 text-xs font-medium leading-5 bg-blue-50 text-blue-800"><span aria-hidden="true">◷</span>Updated</span></td>
+    <td class="px-3">Customer</td>
+    <td class="px-3"><span class="inline-block max-w-[200px] truncate align-middle" title="Tập đoàn Sao Mai">Tập đoàn Sao Mai</span> <span class="text-slate-600 tabular-nums">CUS-1028</span></td>
+    <td class="px-3"><span class="inline-block max-w-[300px] truncate align-middle" title="Credit limit changed">Credit limit changed</span></td>
+    <td class="px-3">Import job</td>
+    <td class="px-3 text-right"><button data-open="EVT-90052" class="h-8 rounded px-2 text-blue-700 hover:bg-blue-50" aria-label="View details for event EVT-90052, Updated Tập đoàn Sao Mai">Details</button></td></tr><tr class="h-10 border-b border-slate-100 hover:bg-slate-50 cursor-pointer" data-id="EVT-90109">
+    <td class="px-3 tabular-nums">30/11/2026 12:53</td>
+    <td class="px-3">Phạm Thu Hà</td>
+    <td class="px-3"><span class="inline-flex h-6 items-center gap-1 rounded-full px-2 text-xs font-medium leading-5 bg-slate-100 text-slate-700"><span aria-hidden="true">○</span>Signed in</span></td>
+    <td class="px-3">Session</td>
+    <td class="px-3"><span class="inline-block max-w-[200px] truncate align-middle" title="Session">Session</span> <span class="text-slate-600 tabular-nums">SES-6428</span></td>
+    <td class="px-3"><span class="inline-block max-w-[300px] truncate align-middle" title="Signed in with password and MFA">Signed in with password and MFA</span></td>
+    <td class="px-3">Web</td>
+    <td class="px-3 text-right"><button data-open="EVT-90109" class="h-8 rounded px-2 text-blue-700 hover:bg-blue-50" aria-label="View details for event EVT-90109, Signed in Session">Details</button></td></tr></tbody>
+          </table>
+        </div>
+        <div id="stateBox" hidden="" class="px-4 py-12 text-center"></div>
+        <div id="pager" class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 px-3 py-2 text-slate-700">
+          <span id="range">1–25 of 260</span>
+          <div class="flex items-center gap-3">
+            <label class="flex items-center gap-2">Rows per page
+              <select id="size" class="h-8 rounded border border-slate-300 bg-white px-2"><option>10</option><option selected="">25</option><option>50</option></select></label>
+            <button id="prev" class="h-8 rounded border border-slate-300 bg-white px-3 enabled:hover:bg-slate-50 disabled:text-slate-500 disabled:bg-slate-50" disabled="">Previous</button>
+            <button id="next" class="h-8 rounded border border-slate-300 bg-white px-3 enabled:hover:bg-slate-50 disabled:text-slate-500 disabled:bg-slate-50">Next</button>
+          </div>
+        </div>
+      </div>
+      <p class="mt-3 text-xs text-slate-600">Times are shown as dd/MM/yyyy HH:mm in Asia/Ho_Chi_Minh. Audit entries cannot be edited or deleted from this screen. History is kept for 7 years.</p>
+    </main>
+  </div>
+</div>
+
+<!-- detail drawer -->
+<div id="drawer" hidden="" class="fixed inset-0 z-40">
+  <div id="scrim" class="absolute inset-0 bg-slate-900/40"></div>
+  <section role="dialog" aria-modal="true" aria-labelledby="dTitle" class="absolute right-0 top-0 h-full w-full max-w-lg overflow-y-auto bg-white shadow-xl border-l border-slate-200">
+    <div class="sticky top-0 flex items-start justify-between gap-3 border-b border-slate-200 bg-white px-5 py-4">
+      <div class="min-w-0"><h2 id="dTitle" class="text-base font-semibold truncate"></h2><p id="dSub" class="text-slate-600 text-xs mt-0.5"></p></div>
+      <button id="dClose" class="h-8 rounded border border-slate-300 px-3 hover:bg-slate-50">Close</button>
+    </div>
+    <div id="dBody" class="px-5 py-4 space-y-5"></div>
+  </section>
+</div>
+
+<div id="toast" role="status" class="fixed bottom-4 right-4 z-50 rounded-lg bg-slate-900 px-4 py-3 text-white shadow-lg" hidden=""></div>
+
+
+
+
+</body></html>

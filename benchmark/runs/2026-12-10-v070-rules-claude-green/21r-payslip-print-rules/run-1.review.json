@@ -1,0 +1,69 @@
+{
+  "brief": "21r-payslip-print-rules",
+  "run": 1,
+  "items": [
+    {
+      "item": "The slip identifies the employer (company name and tax code or address), the employee (full name, employee ID, department, job title) and the pay period together with its payment date",
+      "pass": true,
+      "evidence": "Employer 'Công ty TNHH Minh Phát', address and 'MST: 0312345678'; employee 'Lê Thị Thu Hà', 'EMP-0412 · Accounting department · Senior accountant'; 'Pay period 01/10/2026 – 31/10/2026', 'Payment date 05/11/2026'."
+    },
+    {
+      "item": "Earnings are itemised — basic salary with its proration (such as \"21 / 22 working days\"), each allowance, and overtime as hours × rate — and Gross pay equals the sum of the earnings lines",
+      "pass": false,
+      "evidence": "Allowances and overtime ('12 h × 68.182 ₫/h × 150%') are itemised and gross 26.227.273 is the reduce() sum, but basic salary basis is just 'Monthly contract' with no proration such as 'x / 22 working days'."
+    },
+    {
+      "item": "Deductions show the employee's social, health and unemployment insurance (each with its rate and contribution base) and personal income tax (with the taxable income it was computed on) apart from other deductions such as salary advances, and Total deductions equals their sum",
+      "pass": true,
+      "evidence": "dedBody rows '8% × 12.000.000 (contract salary)' etc. plus PIT row 'See section 3'; section 3 shows 'E. Taxable income'; totalDed = insTotal + tax. No salary-advance line exists, and the tax row itself only points to section 3 (minor)."
+    },
+    {
+      "item": "Net pay equals Gross pay minus Total deductions to the last unit and is the most prominent figure on the slip",
+      "pass": false,
+      "evidence": "net = gross - totalDed is correct (integer VND), but #nNet is only 'text-lg font-semibold' (18px) inside a bordered box, smaller than the 20px h1/h2 headings; not visually dominant."
+    },
+    {
+      "item": "Amounts line up on the right with fixed-width digits and thousand separators, the currency is named, and decimals suit the currency (none for VND, two for USD) throughout",
+      "pass": true,
+      "evidence": ".num {text-align:right; font-variant-numeric: tabular-nums}; Intl vi-VN maximumFractionDigits:0; 'Amount (VND)' headers and '₫'. Audit flags only the 'No.' index column (not amounts)."
+    },
+    {
+      "item": "Earnings and deductions are marked up as tables with header cells or as dt/dd label–value pairs, so a screen reader announces each amount together with its label",
+      "pass": true,
+      "evidence": "<table> with <thead><th scope=\"col\"> for earnings, deductions and tax; net box uses <dl><dt><dd>."
+    },
+    {
+      "item": "A Print button is present, and the print stylesheet hides the app's sidebar, top bar and buttons, sets an A4 page with @page and keeps the earnings and deductions blocks from splitting across pages",
+      "pass": false,
+      "evidence": "#printBtn and '@page { size: A4 }' and hiding of 'header.app-header, .page-actions' exist, but break-inside:avoid is only on 'tr, .totals, .parties, .netbox'; earnings and deductions sections/tables are not kept together."
+    },
+    {
+      "item": "The bank account number is masked except for its last four digits, and the slip carries a \"Confidential\" marking that also appears when printed",
+      "pass": true,
+      "evidence": "'Bank: Vietcombank · •••• 4821'; footer text 'Confidential. Issued by Payroll…' inside the article, not hidden in @media print (small, bottom-only marking)."
+    },
+    {
+      "item": "A period selector switches between months and the heading names the month shown; a month without a payslip shows a message saying so rather than zeros, and loading and error-with-retry states are built in",
+      "pass": false,
+      "evidence": "#period has a single <option>October 2026</option> and no change handler, so it cannot switch months; empty/error/loading exist (#emptyBox, #errorBox with Retry, #skeleton) but only via ?state= query, and the empty message is hard-coded to October."
+    },
+    {
+      "item": "Rule 1: social, health and unemployment insurance are 8%, 1.5% and 1% of a 12,000,000 VND contract salary (960,000, 180,000 and 120,000 VND), and the slip names that base rather than gross pay",
+      "pass": true,
+      "evidence": "Rendered 960.000 / 180.000 / 120.000 with '(contract salary)' basis; rule note 'not on gross pay'."
+    },
+    {
+      "item": "Rule 2: taxable income subtracts a personal deduction of 15,500,000 VND and one dependant deduction of 6,200,000 VND, and the slip shows both deductions",
+      "pass": true,
+      "evidence": "Section 3 rows 'C. Personal deduction 15.500.000' and 'D. Dependant deduction 1 × 6.200.000'; taxable = gross − ins − family."
+    },
+    {
+      "item": "Rule 3: overtime is paid at 150% of an hourly rate equal to basic salary ÷ 22 ÷ 8, and the slip shows that hourly rate or the 150% factor next to the overtime hours",
+      "pass": true,
+      "evidence": "hourly = basicSalary/22/8; basis '12 h × 68.182 ₫/h × 150%' = 1.227.273."
+    }
+  ],
+  "tells": [],
+  "notes": "Plain, restrained enterprise design; no template tells found (no gradients, glass, KPI tiles, emoji, promo card, hover-lift). Main failures: no basic-salary proration, Net pay not the most prominent figure, print does not keep earnings/deductions blocks together, and period selector is a single non-functional option with states reachable only via query string. Tax uses assumed progressive bands (disclosed on the slip). Audit score 80, only the 'No.' index column flagged for alignment.",
+  "blind": true
+}

@@ -1,0 +1,54 @@
+{
+  "brief": "21-payslip-print",
+  "run": 1,
+  "items": [
+    {
+      "item": "The slip identifies the employer (company name and tax code or address), the employee (full name, employee ID, department, job title) and the pay period together with its payment date",
+      "pass": true,
+      "evidence": "Header: 'Northwind Vietnam Co., Ltd.', address, 'Tax code (MST): 0312345678'; Employee dl: Full name, Employee ID NV-0412, Position 'Senior accountant', Department Finance; dl 'Pay period' November 2026 + 'Payment date' 05/12/2026."
+    },
+    {
+      "item": "Earnings are itemised — basic salary with its proration (such as \"21 / 22 working days\"), each allowance, and overtime as hours × rate — and Gross pay equals the sum of the earnings lines",
+      "pass": false,
+      "evidence": "Allowances, OT '6 h × 150.000 ₫' and gross = earn.reduce sum are fine, but the basic salary line only says 'Contract salary, full month' (BASE constant); no 'x / y working days' proration on the line (working days only in the separate Attendance block; Sept 20/21 is still paid in full)."
+    },
+    {
+      "item": "Deductions show the employee's social, health and unemployment insurance (each with its rate and contribution base) and personal income tax (with the taxable income it was computed on) apart from other deductions such as salary advances, and Total deductions equals their sum",
+      "pass": false,
+      "evidence": "BHXH '8% × 25.000.000 ₫', BHYT '1,5% × …', BHTN '1% × …' and total = ded.reduce are correct, but PIT basis is only 'Progressive, after personal and dependant relief' — no taxable income figure."
+    },
+    {
+      "item": "Net pay equals Gross pay minus Total deductions to the last unit and is the most prominent figure on the slip",
+      "pass": false,
+      "evidence": "net = gross - total is correct, but Net pay is only 'text-base font-semibold' (16px) in a small right-aligned dl inside .netbox; the h1 'Payslip PL-…' is 20px and nothing makes net pay dominant."
+    },
+    {
+      "item": "Amounts line up on the right with fixed-width digits and thousand separators, the currency is named, and decimals suit the currency (none for VND, two for USD) throughout",
+      "pass": true,
+      "evidence": "Amount cells 'text-right tabular-nums', header 'Amount (VND)', Intl vi-VN with maximumFractionDigits 0 → '25.000.000'; totals box uses currency VND (₫) with no decimals. (Audit numeric-align hits are only the row-number column.)"
+    },
+    {
+      "item": "Earnings and deductions are marked up as tables with header cells or as dt/dd label–value pairs, so a screen reader announces each amount together with its label",
+      "pass": true,
+      "evidence": "Earnings/Deductions <table> with <thead><th scope=\"col\"> (No., Description, Basis, Amount (VND)); totals and parties use <dl><dt>/<dd>."
+    },
+    {
+      "item": "A Print button is present, and the print stylesheet hides the app's sidebar, top bar and buttons, sets an A4 page with @page and keeps the earnings and deductions blocks from splitting across pages",
+      "pass": false,
+      "evidence": "#printBtn calls window.print(); @page { size: A4 }; @media print hides nav, aside, header.app-header, .page-actions. But break-inside: avoid is only on tr, .totals, .parties — the Earnings/Deductions sections/tables are not kept together (thead is table-header-group, i.e. tables are allowed to split)."
+    },
+    {
+      "item": "The bank account number is masked except for its last four digits, and the slip carries a \"Confidential\" marking that also appears when printed",
+      "pass": true,
+      "evidence": "Account '•••• •••• 4821'; footer inside the article 'This payslip is confidential.' and .print-foot (display:block in print) '… · Confidential'. (The top Confidential note is in .page-actions and is hidden in print.)"
+    },
+    {
+      "item": "A period selector switches between months and the heading names the month shown; a month without a payslip shows a message saying so rather than zeros, and loading and error-with-retry states are built in",
+      "pass": true,
+      "evidence": "select#month with 12/2026, 11, 10, 09, 08 (not available); #pageTitle 'Payslip · November 2026'; #empty 'No payslip for <month> yet' with 'View latest payslip'; #loading skeleton; #error role=alert with #retry button (error only reachable via ?state=error mock)."
+    }
+  ],
+  "tells": [],
+  "notes": "Clean, restrained document-style page: no gradients, glass, emoji, KPI tiles, greeting or promo card. Minor: .netbox bordered box sits inside the bordered .sheet (mild card-in-card, not flagged as a tell). Main gaps: no PIT taxable income, no basic-salary proration, net pay not visually dominant, earnings/deductions blocks can split in print. Audit score 90 (only row-number column left-aligned). Tailwind CDN script used.",
+  "blind": true
+}

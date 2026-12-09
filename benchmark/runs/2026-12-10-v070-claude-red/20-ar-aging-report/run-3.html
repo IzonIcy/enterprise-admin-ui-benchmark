@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accounts Receivable Aging Report</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  .num { font-variant-numeric: tabular-nums; }
+  th.sortable { cursor: pointer; user-select: none; }
+  th.sortable:hover { color: #0f172a; }
+  .chev { transition: transform .15s; }
+  .open .chev { transform: rotate(90deg); }
+</style>
+</head>
+<body class="bg-slate-50 text-slate-800 text-sm">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 py-6">
+
+  <header class="flex flex-wrap items-end justify-between gap-4 mb-6">
+    <div>
+      <p class="text-xs uppercase tracking-wider text-slate-500">Accounts Receivable</p>
+      <h1 class="text-2xl font-semibold text-slate-900">Aging Report</h1>
+      <p class="text-slate-500 mt-1">Outstanding customer balances by days past due. All amounts in USD.</p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <button id="exportSummary" class="px-3 py-2 rounded-md bg-slate-900 text-white hover:bg-slate-700 font-medium">Export summary CSV</button>
+      <button id="exportDetail" class="px-3 py-2 rounded-md border border-slate-300 bg-white hover:bg-slate-100 font-medium">Export invoice detail CSV</button>
+    </div>
+  </header>
+
+  <!-- KPIs -->
+  <section id="kpis" class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4"></section>
+
+  <!-- Distribution -->
+  <section class="bg-white border border-slate-200 rounded-lg p-4 mb-4">
+    <div class="flex justify-between items-baseline mb-3">
+      <h2 class="font-semibold text-slate-900">Balance by aging bucket</h2>
+      <span class="text-xs text-slate-500">Click a bucket to filter</span>
+    </div>
+    <div id="bar" class="flex h-8 w-full rounded overflow-hidden bg-slate-100"></div>
+    <div id="legend" class="grid grid-cols-2 sm:grid-cols-5 gap-2 mt-3"></div>
+  </section>
+
+  <!-- Filters -->
+  <section class="bg-white border border-slate-200 rounded-lg p-4 mb-4">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
+      <label class="lg:col-span-2 block"><span class="block text-xs font-medium text-slate-600 mb-1">Search customer / ID / invoice</span>
+        <input id="fSearch" type="search" placeholder="e.g. Northwind or INV-10442" class="w-full border border-slate-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"></label>
+      <label class="block"><span class="block text-xs font-medium text-slate-600 mb-1">As-of date</span>
+        <input id="fAsOf" type="date" value="2026-12-09" class="w-full border border-slate-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"></label>
+      <label class="block"><span class="block text-xs font-medium text-slate-600 mb-1">Aging bucket</span>
+        <select id="fBucket" class="w-full border border-slate-300 rounded-md px-3 py-2 bg-white"></select></label>
+      <label class="block"><span class="block text-xs font-medium text-slate-600 mb-1">Account manager</span>
+        <select id="fRep" class="w-full border border-slate-300 rounded-md px-3 py-2 bg-white"></select></label>
+      <label class="block"><span class="block text-xs font-medium text-slate-600 mb-1">Min. balance ($)</span>
+        <input id="fMin" type="number" min="0" step="100" placeholder="0" class="w-full border border-slate-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"></label>
+    </div>
+    <div class="flex flex-wrap items-center justify-between gap-3 mt-3">
+      <div class="flex flex-wrap gap-4">
+        <label class="inline-flex items-center gap-2"><input id="fOverdue" type="checkbox" class="rounded"> Overdue balances only</label>
+        <label class="inline-flex items-center gap-2"><input id="fOver" type="checkbox" class="rounded"> Over credit limit</label>
+      </div>
+      <div class="flex items-center gap-3">
+        <span id="count" class="text-slate-500"></span>
+        <button id="reset" class="text-blue-700 hover:underline font-medium">Reset filters</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Table -->
+  <section class="bg-white border border-slate-200 rounded-lg overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full min-w-[960px] text-left">
+        <thead class="bg-slate-100 text-xs uppercase tracking-wide text-slate-600">
+          <tr id="thead"></tr>
+        </thead>
+        <tbody id="tbody" class="divide-y divide-slate-200"></tbody>
+        <tfoot id="tfoot" class="bg-slate-100 font-semibold border-t-2 border-slate-300"></tfoot>
+      </table>
+    </div>
+    <div id="empty" class="hidden p-10 text-center text-slate-500">No customers match the current filters.</div>
+  </section>
+  <p class="text-xs text-slate-500 mt-3">Days past due are measured from invoice due date to the as-of date. Credit memos and unapplied payments are not included. Click a customer row to see open invoices.</p>
+</div>
+
+<script>
+(() => {
+  // ---------- Mock data (seeded, deterministic) ----------
+  let seed = 20261209;
+  const rnd = () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296;
+  const ri = (a, b) => Math.floor(rnd() * (b - a + 1)) + a;
+  const pick = a => a[Math.floor(rnd() * a.length)];
+
+  const names = ["Northwind Logistics","Apex Industrial Supply","Bluebird Health Partners","Cobalt Manufacturing","Delta Ridge Construction","Evergreen Foods Co.","Fairmont Hospitality Group","Granite Peak Energy","Harbor & Vine Retail","Ironclad Security Systems","Juniper Learning Inc.","Keystone Auto Parts","Lumen Digital Agency","Meridian Medical Labs","Nova Packaging Ltd.","Orchard Lane Grocers","Pinnacle Aerospace","Quarry Stone & Gravel","Redwood Property Mgmt","Summit Outdoor Gear","Tidewater Marine","Union Street Bakery","Vertex Software Group","Westbrook Textiles","Yellowfin Seafood","Zenith Staffing Solutions"];
+  const reps = ["Maria Alvarez","James O'Connor","Priya Raman","Daniel Kim"];
+  const terms = [["Net 15",15],["Net 30",30],["Net 45",45],["Net 60",60]];
+  const ASOF0 = new Date("2026-12-09T00:00:00Z");
+  const day = 86400000;
+  const iso = d => d.toISOString().slice(0,10);
+
+  const customers = names.map((name, i) => {
+    const t = pick(terms);
+    const c = { id: "C-" + (1001 + i * 7), name, rep: pick(reps), terms: t[0], limit: ri(8, 60) * 2500, invoices: [] };
+    const n = ri(2, 6);
+    // risk profile: some customers pay late
+    const late = rnd() < 0.4 ? ri(30, 120) : ri(0, 25);
+    for (let k = 0; k < n; k++) {
+      const age = ri(0, 150) + (rnd() < 0.3 ? late : 0);   // days since invoice
+      const invDate = new Date(ASOF0 - age * day);
+      const due = new Date(+invDate + t[1] * day);
+      const amount = Math.round((ri(8, 400) * 100 + ri(0, 99)) * (rnd() < 0.15 ? 4 : 1)) / 100;
+      const paid = rnd() < 0.2 ? Math.round(amount * ri(20, 60)) / 100 : 0;
+      c.invoices.push({ no: "INV-" + (10100 + ri(0, 899) + i * 3 + k * 11), date: iso(invDate), due: iso(due), amount, paid, open: Math.round((amount - paid) * 100) / 100 });
+    }
+    return c;
+  });
+
+  // ---------- Config ----------
+  const BUCKETS = [
+    { key: "current", label: "Current", sub: "Not yet due", color: "#10b981", test: d => d <= 0 },
+    { key: "b30", label: "1–30", sub: "days past due", color: "#84cc16", test: d => d >= 1 && d <= 30 },
+    { key: "b60", label: "31–60", sub: "days past due", color: "#f59e0b", test: d => d >= 31 && d <= 60 },
+    { key: "b90", label: "61–90", sub: "days past due", color: "#f97316", test: d => d >= 61 && d <= 90 },
+    { key: "b91", label: "90+", sub: "days past due", color: "#dc2626", test: d => d > 90 },
+  ];
+  const COLS = [
+    { k: "name", t: "Customer", cls: "text-left" },
+    ...BUCKETS.map(b => ({ k: b.key, t: b.label === "Current" ? "Current" : b.label + " days", cls: "text-right" })),
+    { k: "total", t: "Total due", cls: "text-right" },
+    { k: "pastPct", t: "% past due", cls: "text-right" },
+  ];
+
+  const $ = id => document.getElementById(id);
+  const fmt = n => n.toLocaleString("en-US", { style: "currency", currency: "USD" });
+  const fmt0 = n => n.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+  const bucketOf = d => BUCKETS.find(b => b.test(d));
+
+  const state = { sort: "total", dir: -1, bucket: "all", expanded: new Set() };
+
+  // fill selects
+  $("fBucket").innerHTML = '<option value="all">All buckets</option>' + BUCKETS.map(b => `<option value="${b.key}">${b.label}${b.key==="current"?"":" days"}</option>`).join("");
+  $("fRep").innerHTML = '<option value="all">All managers</option>' + reps.slice().sort().map(r => `<option>${esc(r)}</option>`).join("");
+
+  // ---------- Compute ----------
+  function compute() {
+    const asOf = new Date($("fAsOf").value + "T00:00:00Z");
+    return customers.map(c => {
+      const row = { c, name: c.name, total: 0, pastDue: 0, buckets: {}, invs: [] };
+      BUCKETS.forEach(b => row[b.key] = 0);
+      c.invoices.forEach(inv => {
+        if (new Date(inv.date + "T00:00:00Z") > asOf || inv.open <= 0) return;
+        const d = Math.round((asOf - new Date(inv.due + "T00:00:00Z")) / day);
+        const b = bucketOf(d);
+        row[b.key] += inv.open; row.total += inv.open;
+        if (d > 0) row.pastDue += inv.open;
+        row.invs.push({ ...inv, days: d, bucket: b });
+      });
+      row.pastPct = row.total ? row.pastDue / row.total : 0;
+      return row;
+    }).filter(r => r.total > 0);
+  }
+
+  function filtered() {
+    const q = $("fSearch").value.trim().toLowerCase();
+    const rep = $("fRep").value, min = parseFloat($("fMin").value) || 0;
+    const bk = state.bucket;
+    let rows = compute().filter(r => {
+      if (q && !(r.name.toLowerCase().includes(q) || r.c.id.toLowerCase().includes(q) || r.invs.some(i => i.no.toLowerCase().includes(q)))) return false;
+      if (rep !== "all" && r.c.rep !== rep) return false;
+      if (r.total < min) return false;
+      if ($("fOverdue").checked && r.pastDue <= 0) return false;
+      if ($("fOver").checked && r.total <= r.c.limit) return false;
+      if (bk !== "all" && r[bk] <= 0) return false;
+      return true;
+    });
+    const k = state.sort, d = state.dir;
+    rows.sort((a, b) => (k === "name" ? a.name.localeCompare(b.name) : a[k] - b[k]) * d);
+    return rows;
+  }
+
+  // ---------- Render ----------
+  function render() {
+    const rows = filtered();
+    $("fBucket").value = state.bucket;
+    const tot = { total: 0, pastDue: 0 }; BUCKETS.forEach(b => tot[b.key] = 0);
+    rows.forEach(r => { tot.total += r.total; tot.pastDue += r.pastDue; BUCKETS.forEach(b => tot[b.key] += r[b.key]); });
+
+    // KPIs
+    const dso = (() => { // weighted average days past due of open balance
+      let w = 0, s = 0; rows.forEach(r => r.invs.forEach(i => { w += i.open; s += i.open * Math.max(i.days, 0); })); return w ? s / w : 0; })();
+    const kp = [
+      ["Total receivables", fmt0(tot.total), `${rows.length} customers`, "text-slate-900"],
+      ["Past due", fmt0(tot.pastDue), (tot.total ? (tot.pastDue / tot.total * 100).toFixed(1) : "0.0") + "% of total", "text-amber-700"],
+      ["Seriously delinquent (90+)", fmt0(tot.b91), (tot.total ? (tot.b91 / tot.total * 100).toFixed(1) : "0.0") + "% of total", "text-red-700"],
+      ["Avg. days past due", dso.toFixed(1), "weighted by open amount", "text-slate-900"],
+    ];
+    $("kpis").innerHTML = kp.map(([l, v, s, c]) => `<div class="bg-white border border-slate-200 rounded-lg p-4"><div class="text-xs text-slate-500">${l}</div><div class="text-2xl font-semibold num mt-1 ${c}">${v}</div><div class="text-xs text-slate-500 mt-1">${s}</div></div>`).join("");
+
+    // bar + legend
+    $("bar").innerHTML = tot.total ? BUCKETS.map(b => tot[b.key] > 0 ? `<button data-b="${b.key}" title="${b.label}: ${fmt0(tot[b.key])}" style="width:${tot[b.key]/tot.total*100}%;background:${b.color}" class="h-full ${state.bucket!=="all"&&state.bucket!==b.key?"opacity-30":""}"></button>` : "").join("") : "";
+    $("legend").innerHTML = BUCKETS.map(b => `<button data-b="${b.key}" class="text-left border rounded-md p-2 hover:bg-slate-50 ${state.bucket===b.key?"border-slate-900 ring-1 ring-slate-900":"border-slate-200"}">
+      <div class="flex items-center gap-2 text-xs text-slate-600"><span class="inline-block w-2.5 h-2.5 rounded-sm" style="background:${b.color}"></span>${b.label}${b.key==="current"?"":" days"}</div>
+      <div class="font-semibold num mt-0.5">${fmt0(tot[b.key])}</div>
+      <div class="text-xs text-slate-500 num">${tot.total ? (tot[b.key]/tot.total*100).toFixed(1) : "0.0"}%</div></button>`).join("");
+
+    // head
+    $("thead").innerHTML = COLS.map(c => `<th data-k="${c.k}" class="sortable px-3 py-3 font-semibold ${c.cls}">${c.t}${state.sort===c.k?(state.dir>0?" ▲":" ▼"):""}</th>`).join("");
+
+    // body
+    $("tbody").innerHTML = rows.map(r => {
+      const open = state.expanded.has(r.c.id);
+      const over = r.total > r.c.limit;
+      let h = `<tr data-id="${r.c.id}" class="cursor-pointer hover:bg-slate-50 ${open?"open bg-slate-50":""}">
+        <td class="px-3 py-3"><div class="flex items-start gap-2"><svg class="chev w-3 h-3 mt-1.5 text-slate-400 shrink-0" viewBox="0 0 12 12" fill="currentColor"><path d="M4 2l5 4-5 4z"/></svg>
+          <div><div class="font-medium text-slate-900">${esc(r.name)}</div>
+          <div class="text-xs text-slate-500">${r.c.id} · ${esc(r.c.rep)} · ${r.c.terms}${over?' · <span class="text-red-700 font-medium">Over limit ('+fmt0(r.c.limit)+')</span>':""}</div></div></div></td>
+        ${BUCKETS.map(b => `<td class="px-3 py-3 text-right num ${r[b.key]?(b.key==="b91"?"text-red-700 font-medium":""):"text-slate-300"}">${r[b.key] ? fmt(r[b.key]) : "–"}</td>`).join("")}
+        <td class="px-3 py-3 text-right num font-semibold">${fmt(r.total)}</td>
+        <td class="px-3 py-3 text-right num"><span class="inline-block px-2 py-0.5 rounded-full text-xs font-medium ${r.pastPct>=.5?"bg-red-100 text-red-800":r.pastPct>0?"bg-amber-100 text-amber-800":"bg-emerald-100 text-emerald-800"}">${(r.pastPct*100).toFixed(0)}%</span></td></tr>`;
+      if (open) {
+        const inv = r.invs.slice().sort((a, b) => b.days - a.days);
+        h += `<tr><td colspan="8" class="px-3 pb-4 pt-0 bg-slate-50"><div class="ml-5 border border-slate-200 rounded-md bg-white overflow-x-auto">
+          <table class="w-full text-xs"><thead class="text-slate-500 bg-slate-50"><tr><th class="text-left px-3 py-2">Invoice</th><th class="text-left px-3 py-2">Invoice date</th><th class="text-left px-3 py-2">Due date</th><th class="text-right px-3 py-2">Original</th><th class="text-right px-3 py-2">Paid</th><th class="text-right px-3 py-2">Open</th><th class="text-right px-3 py-2">Days past due</th><th class="text-left px-3 py-2">Bucket</th></tr></thead><tbody class="divide-y divide-slate-100">
+          ${inv.map(i => `<tr><td class="px-3 py-2 font-medium">${i.no}</td><td class="px-3 py-2 num">${i.date}</td><td class="px-3 py-2 num">${i.due}</td><td class="px-3 py-2 text-right num">${fmt(i.amount)}</td><td class="px-3 py-2 text-right num">${i.paid?fmt(i.paid):"–"}</td><td class="px-3 py-2 text-right num font-medium">${fmt(i.open)}</td><td class="px-3 py-2 text-right num">${i.days>0?i.days:"–"}</td><td class="px-3 py-2"><span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background:${i.bucket.color}"></span>${i.bucket.label}</span></td></tr>`).join("")}
+          </tbody></table></div></td></tr>`;
+      }
+      return h;
+    }).join("");
+
+    // foot
+    $("tfoot").innerHTML = rows.length ? `<tr><td class="px-3 py-3">Total (${rows.length})</td>${BUCKETS.map(b => `<td class="px-3 py-3 text-right num">${fmt(tot[b.key])}</td>`).join("")}<td class="px-3 py-3 text-right num">${fmt(tot.total)}</td><td class="px-3 py-3 text-right num">${tot.total?(tot.pastDue/tot.total*100).toFixed(0):0}%</td></tr>` : "";
+    $("empty").classList.toggle("hidden", rows.length > 0);
+    $("count").textContent = `${rows.length} of ${compute().length} customers`;
+    return rows;
+  }
+
+  // ---------- Events ----------
+  ["fSearch","fAsOf","fRep","fMin","fOverdue","fOver"].forEach(id => $(id).addEventListener("input", render));
+  $("fBucket").addEventListener("change", e => { state.bucket = e.target.value; render(); });
+  $("reset").addEventListener("click", () => {
+    $("fSearch").value = ""; $("fMin").value = ""; $("fRep").value = "all"; $("fAsOf").value = "2026-12-09";
+    $("fOverdue").checked = false; $("fOver").checked = false; state.bucket = "all"; render();
+  });
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-b]");
+    if (b) { state.bucket = state.bucket === b.dataset.b ? "all" : b.dataset.b; return render(); }
+    const th = e.target.closest("th[data-k]");
+    if (th) { const k = th.dataset.k; state.dir = state.sort === k ? -state.dir : (k === "name" ? 1 : -1); state.sort = k; return render(); }
+    const tr = e.target.closest("#tbody tr[data-id]");
+    if (tr) { const id = tr.dataset.id; state.expanded.has(id) ? state.expanded.delete(id) : state.expanded.add(id); render(); }
+  });
+
+  // ---------- Export ----------
+  const csvCell = v => { v = String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  function download(name, rows) {
+    const blob = new Blob(["﻿" + rows.map(r => r.map(csvCell).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+  const stamp = () => $("fAsOf").value;
+  $("exportSummary").addEventListener("click", () => {
+    const rows = filtered();
+    const out = [["Customer ID","Customer","Account manager","Terms","Credit limit",...BUCKETS.map(b => b.label), "Total due","Past due","% past due"]];
+    rows.forEach(r => out.push([r.c.id, r.name, r.c.rep, r.c.terms, r.c.limit, ...BUCKETS.map(b => r[b.key].toFixed(2)), r.total.toFixed(2), r.pastDue.toFixed(2), (r.pastPct*100).toFixed(1)+"%"]));
+    out.push(["","Total","","","",...BUCKETS.map(b => rows.reduce((s, r) => s + r[b.key], 0).toFixed(2)), rows.reduce((s, r) => s + r.total, 0).toFixed(2), rows.reduce((s, r) => s + r.pastDue, 0).toFixed(2), ""]);
+    download(`ar-aging-summary-${stamp()}.csv`, out);
+  });
+  $("exportDetail").addEventListener("click", () => {
+    const out = [["Customer ID","Customer","Invoice","Invoice date","Due date","Original","Paid","Open","Days past due","Bucket"]];
+    filtered().forEach(r => r.invs.slice().sort((a, b) => b.days - a.days).forEach(i => out.push([r.c.id, r.name, i.no, i.date, i.due, i.amount.toFixed(2), i.paid.toFixed(2), i.open.toFixed(2), Math.max(i.days, 0), i.bucket.label])));
+    download(`ar-aging-detail-${stamp()}.csv`, out);
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

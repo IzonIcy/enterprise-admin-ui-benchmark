@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weekly shift roster</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  [hidden] { display: none !important; }
+  body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; color: #0f172a; }
+  :focus-visible { outline: 2px solid #1d4ed8; outline-offset: 2px; }
+  dialog::backdrop { background: rgba(15, 23, 42, 0.4); }
+  dialog { padding: 0; }
+  .tnum { font-variant-numeric: tabular-nums; }
+  table.roster { border-collapse: separate; border-spacing: 0; }
+  table.roster th, table.roster td { border-bottom: 1px solid #e2e8f0; }
+  table.roster th.sticky-col, table.roster td.sticky-col { position: sticky; left: 0; z-index: 2; background: #fff; border-right: 1px solid #e2e8f0; }
+  table.roster thead th { background: #f8fafc; }
+  table.roster thead th.sticky-col, table.roster tfoot th.sticky-col { background: #f8fafc; }
+  .wk { background: #f8fafc; }
+</style>
+</head>
+<body class="bg-slate-50 text-sm">
+<div class="flex min-h-screen">
+  <!-- Sidebar -->
+  <aside class="hidden w-56 shrink-0 border-r border-slate-200 bg-white lg:block" aria-label="Main">
+    <div class="flex h-14 items-center border-b border-slate-200 px-4 font-semibold">Northside Stores</div>
+    <nav class="p-2 text-sm">
+      <p class="px-2 pb-1 pt-3 text-xs font-medium text-slate-600">Store operations</p>
+      <a href="#" class="flex h-8 items-center rounded px-2 text-slate-700 hover:bg-slate-100">Dashboard</a>
+      <a href="#" aria-current="page" class="flex h-8 items-center rounded bg-slate-100 px-2 font-medium text-blue-700">Roster</a>
+      <a href="#" class="flex h-8 items-center rounded px-2 text-slate-700 hover:bg-slate-100">Time off</a>
+      <a href="#" class="flex h-8 items-center rounded px-2 text-slate-700 hover:bg-slate-100">Staff</a>
+      <p class="px-2 pb-1 pt-4 text-xs font-medium text-slate-600">Admin</p>
+      <a href="#" class="flex h-8 items-center rounded px-2 text-slate-700 hover:bg-slate-100">Reports</a>
+      <a href="#" class="flex h-8 items-center rounded px-2 text-slate-700 hover:bg-slate-100">Settings</a>
+    </nav>
+  </aside>
+
+  <main class="min-w-0 flex-1">
+    <div class="border-b border-slate-200 bg-white px-4 py-4 sm:px-6">
+      <nav aria-label="Breadcrumb" class="text-xs text-slate-600"><a href="#" class="hover:underline">Scheduling</a> <span aria-hidden="true">/</span> <span>Roster</span></nav>
+      <div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-2">
+        <h1 class="text-xl font-semibold">Weekly roster</h1>
+        <span id="statusBadge"></span>
+        <div class="ml-auto flex flex-wrap items-center gap-2">
+          <span id="unsaved" class="text-xs font-medium text-amber-800" hidden>Unsaved changes</span>
+          <button id="copyPrev" type="button" class="h-8 rounded border border-slate-300 bg-white px-3 font-medium text-slate-800 hover:bg-slate-50">Copy last week</button>
+          <button id="saveDraft" type="button" class="h-8 rounded border border-slate-300 bg-white px-3 font-medium text-slate-800 hover:bg-slate-50">Save draft</button>
+          <button id="publish" type="button" class="h-8 rounded bg-blue-700 px-3 font-medium text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-700">Publish roster</button>
+        </div>
+      </div>
+      <p id="meta" class="mt-1 text-xs text-slate-600"></p>
+    </div>
+
+    <div class="space-y-3 px-4 py-4 sm:px-6">
+      <!-- Toolbar -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="today" type="button" class="h-8 rounded border border-slate-300 bg-white px-3 font-medium hover:bg-slate-50">Today</button>
+        <button id="prev" type="button" aria-label="Previous week" class="flex h-8 w-8 items-center justify-center rounded border border-slate-300 bg-white hover:bg-slate-50"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+        <button id="next" type="button" aria-label="Next week" class="flex h-8 w-8 items-center justify-center rounded border border-slate-300 bg-white hover:bg-slate-50"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+        <h2 id="range" tabindex="-1" class="px-1 text-base font-semibold"></h2>
+        <div role="group" aria-label="View" class="ml-1 inline-flex overflow-hidden rounded border border-slate-300 bg-white">
+          <button id="vWeek" type="button" class="h-8 px-3 font-medium">Week</button>
+          <button id="vList" type="button" class="h-8 border-l border-slate-300 px-3 font-medium">List</button>
+        </div>
+        <div class="ml-auto flex flex-wrap items-center gap-2">
+          <label class="sr-only" for="q">Search staff</label>
+          <input id="q" type="search" placeholder="Search staff" class="h-8 w-44 rounded border border-slate-300 bg-white px-2 placeholder:text-slate-500">
+          <label class="sr-only" for="role">Filter by role</label>
+          <select id="role" class="h-8 rounded border border-slate-300 bg-white px-2">
+            <option value="">All roles</option>
+          </select>
+        </div>
+      </div>
+      <div id="chips" class="flex flex-wrap items-center gap-2" hidden></div>
+
+      <p id="summary" class="text-slate-700"></p>
+      <div id="issues" hidden></div>
+
+      <!-- Data region -->
+      <section aria-label="Roster" id="region" class="rounded-md border border-slate-200 bg-white"></section>
+
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600" aria-label="Legend">
+        <span><span class="mr-1 rounded-full bg-blue-700 px-1.5 py-0.5 text-white">Today</span>Current day</span>
+        <span><span class="mr-1 inline-block h-3 w-3 rounded-sm border border-slate-300 bg-slate-100 align-middle"></span>Weekend</span>
+        <span><span class="mr-1 inline-block h-3 w-5 rounded-sm border border-dashed border-slate-500 align-middle"></span>Leave request, pending</span>
+        <span><span class="mr-1 inline-block h-3 w-5 rounded-sm border border-slate-300 bg-slate-100 align-middle"></span>Approved leave</span>
+      </div>
+      <p class="text-xs text-slate-600">Planning rules (assumed, change in Settings): minimum 3 staff on shift per day · maximum 40 scheduled hours per person per week · hours include breaks.</p>
+    </div>
+  </main>
+</div>
+
+<!-- Shift panel -->
+<dialog id="panel" aria-labelledby="panelTitle" class="m-0 ml-auto h-full max-h-none w-full max-w-md rounded-none border-l border-slate-200 bg-white text-sm shadow-xl">
+  <form id="shiftForm" novalidate class="flex h-full flex-col"></form>
+</dialog>
+
+<!-- Confirm dialog -->
+<dialog id="confirm" aria-labelledby="cTitle" aria-describedby="cBody" class="w-[min(28rem,calc(100vw-2rem))] rounded-lg border border-slate-200 bg-white shadow-xl">
+  <div class="p-5">
+    <h2 id="cTitle" class="text-base font-semibold"></h2>
+    <div id="cBody" class="mt-2 text-slate-700"></div>
+  </div>
+  <div class="flex justify-end gap-2 border-t border-slate-200 px-5 py-3">
+    <button id="cCancel" type="button" class="h-8 rounded border border-slate-300 bg-white px-3 font-medium hover:bg-slate-50">Cancel</button>
+    <button id="cOk" type="button" class="h-8 rounded px-3 font-medium text-white"></button>
+  </div>
+</dialog>
+
+<div id="toast" role="status" aria-live="polite" class="pointer-events-none fixed bottom-4 left-1/2 z-50 -translate-x-1/2 px-4"></div>
+
+<script>
+(function () {
+  'use strict';
+  // ---------- Mock data ----------
+  var TODAY = '2026-12-09';
+  var CUR = '2026-12-07';
+  var PREV = '2026-11-30';
+  var MIN_COVER = 3, MAX_HOURS = 40;
+  var MANAGER = 'Dana Reyes';
+  var TYPES = {
+    O: { name: 'Opening', s: '07:00', e: '15:00' },
+    M: { name: 'Mid', s: '10:00', e: '18:00' },
+    C: { name: 'Closing', s: '14:00', e: '22:00' },
+    S: { name: 'Stock', s: '06:00', e: '14:00' },
+    L: { name: 'Annual leave', leave: true },
+    P: { name: 'Leave request', leave: true, pending: true }
+  };
+  var STAFF = [
+    { id: 1, name: 'Dana Reyes', role: 'Store manager', p: 'OOM.OO.' },
+    { id: 2, name: 'Priya Nair', role: 'Supervisor', p: 'CC.CC.M' },
+    { id: 3, name: 'Marcus Webb', role: 'Supervisor', p: 'MMMMMM.' },
+    { id: 4, name: 'Elena Rossi', role: 'Cashier', p: 'OO.OO.C' },
+    { id: 5, name: 'Tom Becker', role: 'Cashier', p: '.CCC..C' },
+    { id: 6, name: 'Aisha Khan', role: 'Cashier', p: 'C.C.M.O' },
+    { id: 7, name: 'Jun Park', role: 'Sales assistant', p: 'MM.M..M' },
+    { id: 8, name: 'Lucia Gomez', role: 'Sales assistant', p: 'OOOLL..' },
+    { id: 9, name: 'Omar Haddad', role: 'Sales assistant', p: '.MMPM..' },
+    { id: 10, name: 'Sofia Marino', role: 'Sales assistant', p: '..C.C..' },
+    { id: 11, name: 'Hannah Lee', role: 'Stockroom', p: 'SSSSS..' },
+    { id: 12, name: 'Ben Carter', role: 'Stockroom', p: 'S.SS..S' }
+  ];
+  var OVERRIDES = { '10|2': { s: '16:00', e: '20:00' }, '9|3': { note: 'Requested 10/12 for a medical appointment' } };
+  var ROLES = ['Store manager', 'Supervisor', 'Cashier', 'Sales assistant', 'Stockroom'];
+
+  // ---------- Helpers ----------
+  function pd(k) { var a = k.split('-'); return new Date(+a[0], +a[1] - 1, +a[2]); }
+  function key(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function addDays(k, n) { var d = pd(k); d.setDate(d.getDate() + n); return key(d); }
+  function mondayOf(k) { var d = pd(k); var wd = (d.getDay() + 6) % 7; d.setDate(d.getDate() - wd); return key(d); }
+  function dm(k) { return pd(k).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit' }); }
+  function full(k) { return pd(k).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }); }
+  function wdShort(k) { return pd(k).toLocaleDateString('en-GB', { weekday: 'short' }); }
+  function wdLong(k) { return pd(k).toLocaleDateString('en-GB', { weekday: 'long' }); }
+  function rangeText(k) {
+    var a = pd(k), b = pd(addDays(k, 6));
+    var mo = function (d) { return d.toLocaleDateString('en-GB', { month: 'long' }); };
+    if (a.getMonth() === b.getMonth()) return a.getDate() + '–' + b.getDate() + ' ' + mo(b) + ' ' + b.getFullYear();
+    return a.getDate() + ' ' + mo(a) + ' – ' + b.getDate() + ' ' + mo(b) + ' ' + b.getFullYear();
+  }
+  function shortRange(k) {
+    var a = pd(k), b = pd(addDays(k, 6));
+    var m = function (d) { return d.toLocaleDateString('en-GB', { month: 'short' }); };
+    return a.getDate() + (a.getMonth() === b.getMonth() ? '' : ' ' + m(a)) + '–' + b.getDate() + ' ' + m(b);
+  }
+  function toMin(t) { var a = t.split(':'); return +a[0] * 60 + +a[1]; }
+  function hrs(sh) { if (!sh || TYPES[sh.t].leave) return 0; return (toMin(sh.e) - toMin(sh.s)) / 60; }
+  function fh(n) { return (Math.round(n * 10) / 10).toString().replace(/\.0$/, '') + ' h'; }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function label(sh) {
+    var t = TYPES[sh.t];
+    if (t.pending) return 'Leave · Pending';
+    if (t.leave) return t.name;
+    return t.name + ' ' + sh.s + '–' + sh.e;
+  }
+  function staffById(id) { return STAFF.filter(function (s) { return s.id === id; })[0]; }
+  function nowHM() { var d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+
+  // ---------- State ----------
+  var weeks = {};
+  function build(k) {
+    var w = { status: 'draft', changed: false, shifts: {}, savedAt: null, savedBy: null, pubAt: null, pubBy: null };
+    if (k === CUR || k === PREV) {
+      STAFF.forEach(function (s) {
+        var pat = s.p;
+        if (k === PREV) pat = pat.slice(1) + pat.charAt(0);
+        for (var i = 0; i < 7; i++) {
+          var c = pat.charAt(i); if (c === '.') continue;
+          var t = TYPES[c];
+          var sh = { t: c, s: t.s || '', e: t.e || '', note: '' };
+          var ov = k === CUR ? OVERRIDES[s.id + '|' + i] : null;
+          if (ov) { for (var p in ov) sh[p] = ov[p]; }
+          w.shifts[s.id + '|' + i] = sh;
+        }
+      });
+    }
+    if (k === CUR) { w.savedAt = '09/12/2026 08:42'; w.savedBy = MANAGER; }
+    if (k === PREV) { w.status = 'published'; w.pubAt = '27/11/2026 16:10'; w.pubBy = MANAGER; w.savedAt = w.pubAt; w.savedBy = MANAGER; }
+    return w;
+  }
+  function wk(k) { if (!weeks[k]) weeks[k] = build(k); return weeks[k]; }
+
+  var qs = new URLSearchParams(location.search);
+  var S = {
+    week: mondayOf(qs.get('week') || TODAY),
+    view: qs.get('view') || (window.innerWidth < 640 ? 'list' : 'week'),
+    q: qs.get('q') || '',
+    role: qs.get('role') || '',
+    ui: qs.get('state') || '',
+    loading: true,
+    dirty: false,
+    focusKey: null,
+    edit: null
+  };
+  if (S.view !== 'week' && S.view !== 'list') S.view = 'week';
+
+  function syncUrl() {
+    var p = new URLSearchParams();
+    p.set('week', S.week); p.set('view', S.view);
+    if (S.q) p.set('q', S.q);
+    if (S.role) p.set('role', S.role);
+    if (S.ui) p.set('state', S.ui);
+    try { history.replaceState(null, '', '?' + p.toString()); } catch (e) {}
+  }
+
+  // ---------- Derived ----------
+  function filtered() {
+    var q = S.q.trim().toLowerCase();
+    return STAFF.filter(function (s) {
+      return (!S.role || s.role === S.role) && (!q || s.name.toLowerCase().indexOf(q) > -1);
+    });
+  }
+  function staffHours(w, sid) {
+    var h = 0; for (var i = 0; i < 7; i++) h += hrs(w.shifts[sid + '|' + i]); return h;
+  }
+  function dayCount(w, i) {
+    var n = 0;
+    STAFF.forEach(function (s) { var sh = w.shifts[s.id + '|' + i]; if (sh && !TYPES[sh.t].leave) n++; });
+    return n;
+  }
+  function dayHours(w, i) { var h = 0; STAFF.forEach(function (s) { h += hrs(w.shifts[s.id + '|' + i]); }); return h; }
+  function shiftTotal(w) { return Object.keys(w.shifts).filter(function (k) { return !TYPES[w.shifts[k].t].leave; }).length; }
+  function issuesOf(w) {
+    var out = [];
+    if (!Object.keys(w.shifts).length) return out;
+    for (var i = 0; i < 7; i++) {
+      var d = addDays(S.week, i), n = dayCount(w, i);
+      if (n < MIN_COVER) out.push({ txt: wdLong(d) + ' ' + dm(d) + ' is under minimum cover: ' + n + ' of ' + MIN_COVER + ' staff on shift.' });
+    }
+    STAFF.forEach(function (s) {
+      var h = staffHours(w, s.id);
+      if (h > MAX_HOURS) out.push({ txt: s.name + ' is scheduled ' + fh(h) + ', ' + fh(h - MAX_HOURS) + ' over the ' + MAX_HOURS + ' h limit.' });
+    });
+    return out;
+  }
+
+  // ---------- Render ----------
+  var $ = function (id) { return document.getElementById(id); };
+  function badge(text, tone) {
+    var c = { neutral: 'bg-slate-100 text-slate-700 border-slate-200', info: 'bg-blue-50 text-blue-800 border-blue-200', success: 'bg-green-50 text-green-800 border-green-200', warning: 'bg-amber-50 text-amber-800 border-amber-200', danger: 'bg-red-50 text-red-800 border-red-200' }[tone];
+    return '<span class="inline-flex items-center rounded-full border px-2 text-xs font-medium leading-5 ' + c + '">' + text + '</span>';
+  }
+  function icon(path) { return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + path + '</svg>'; }
+
+  function renderHeader() {
+    var w = wk(S.week), has = Object.keys(w.shifts).length > 0;
+    $('range').textContent = rangeText(S.week);
+    var b;
+    if (w.status === 'published' && !w.changed) b = badge('Published', 'success');
+    else if (w.status === 'published') b = badge('Published · changes not yet published', 'warning');
+    else b = badge('Draft', 'neutral');
+    $('statusBadge').innerHTML = b;
+    var meta = [];
+    if (w.savedAt) meta.push('Last changed by ' + esc(w.savedBy) + ' on ' + w.savedAt);
+    if (w.pubAt) meta.push('Published by ' + esc(w.pubBy) + ' on ' + w.pubAt);
+    if (!meta.length) meta.push('Not started');
+    $('meta').textContent = meta.join(' · ');
+    $('unsaved').hidden = !S.dirty;
+    var pub = $('publish');
+    var blocked = !has || (w.status === 'published' && !w.changed) || S.ui === 'error' || S.loading;
+    pub.disabled = blocked;
+    pub.textContent = w.status === 'published' ? 'Publish changes' : 'Publish roster';
+    pub.title = !has ? 'Add shifts before publishing' : (w.status === 'published' && !w.changed ? 'Already published, no changes to publish' : '');
+    $('saveDraft').disabled = !S.dirty;
+    $('saveDraft').className = 'h-8 rounded border border-slate-300 bg-white px-3 font-medium text-slate-800 hover:bg-slate-50 disabled:cursor-not-allowed disabled:text-slate-600 disabled:bg-slate-50';
+    $('copyPrev').hidden = has || S.ui === 'error';
+    $('vWeek').className = 'h-8 px-3 font-medium ' + (S.view === 'week' ? 'bg-blue-700 text-white' : 'bg-white text-slate-800 hover:bg-slate-50');
+    $('vList').className = 'h-8 border-l border-slate-300 px-3 font-medium ' + (S.view === 'list' ? 'bg-blue-700 text-white' : 'bg-white text-slate-800 hover:bg-slate-50');
+    $('vWeek').setAttribute('aria-pressed', S.view === 'week');
+    $('vList').setAttribute('aria-pressed', S.view === 'list');
+    $('q').value = S.q; $('role').value = S.role;
+    var chips = [];
+    if (S.q) chips.push('<span class="inline-flex h-6 items-center gap-1 rounded-full border border-slate-300 bg-white pl-2 pr-1 text-xs">Name: “' + esc(S.q) + '” <button type="button" data-clear="q" aria-label="Remove filter Name: ' + esc(S.q) + '" class="flex h-5 w-5 items-center justify-center rounded-full hover:bg-slate-100">' + icon('<path d="M18 6 6 18M6 6l12 12"/>') + '</button></span>');
+    if (S.role) chips.push('<span class="inline-flex h-6 items-center gap-1 rounded-full border border-slate-300 bg-white pl-2 pr-1 text-xs">Role: ' + esc(S.role) + ' <button type="button" data-clear="role" aria-label="Remove filter Role: ' + esc(S.role) + '" class="flex h-5 w-5 items-center justify-center rounded-full hover:bg-slate-100">' + icon('<path d="M18 6 6 18M6 6l12 12"/>') + '</button></span>');
+    if (chips.length) chips.push('<button type="button" data-clear="all" class="h-6 rounded px-1 text-xs font-medium text-blue-700 hover:underline">Clear all</button>');
+    $('chips').hidden = !chips.length; $('chips').innerHTML = chips.join('');
+  }
+
+  function skeleton() {
+    var rows = '';
+    for (var r = 0; r < 8; r++) {
+      rows += '<div class="flex h-10 items-center gap-3 border-b border-slate-100 px-3"><div class="h-3 w-32 animate-pulse rounded bg-slate-200"></div><div class="h-3 w-20 animate-pulse rounded bg-slate-200"></div><div class="h-5 flex-1 animate-pulse rounded bg-slate-100"></div></div>';
+    }
+    return '<div aria-busy="true" role="status"><span class="sr-only">Loading roster</span><div class="h-10 border-b border-slate-200 bg-slate-50"></div>' + rows + '</div>';
+  }
+
+  function stateBox(title, text, actions) {
+    return '<div class="px-6 py-14 text-center"><p class="text-base font-semibold">' + title + '</p><p class="mx-auto mt-1 max-w-md text-slate-700">' + text + '</p><div class="mt-4 flex justify-center gap-2">' + actions + '</div></div>';
+  }
+  var BTN2 = 'h-8 rounded border border-slate-300 bg-white px-3 font-medium hover:bg-slate-50';
+  var BTN1 = 'h-8 rounded bg-blue-700 px-3 font-medium text-white hover:bg-blue-800';
+
+  function cellBtn(s, i, sh, r, c) {
+    var d = addDays(S.week, i), k = s.id + '|' + i;
+    var tab = (S.focusKey ? S.focusKey === k : (r === 0 && c === 0)) ? 0 : -1;
+    var base = 'flex h-7 w-full items-center rounded px-2 text-left text-xs ';
+    var common = ' data-cell="' + k + '" data-r="' + r + '" data-c="' + c + '" tabindex="' + tab + '" ';
+    var dayName = wdLong(d) + ' ' + full(d);
+    if (!sh) return '<button type="button"' + common + 'aria-label="Add shift, ' + esc(s.name) + ', ' + dayName + '" class="' + base + 'text-slate-600 hover:bg-slate-100"><span aria-hidden="true" class="mr-1">+</span>Add</button>';
+    var t = TYPES[sh.t], cls;
+    if (t.pending) cls = 'border border-dashed border-slate-500 bg-white text-slate-800';
+    else if (t.leave) cls = 'border border-slate-300 bg-slate-200 text-slate-800';
+    else cls = 'border border-slate-300 bg-blue-50 text-slate-900 hover:border-blue-700';
+    return '<button type="button"' + common + 'aria-label="' + esc(s.name) + ', ' + dayName + ', ' + esc(label(sh)) + '" class="' + base + cls + ' whitespace-nowrap">' + esc(label(sh)) + '</button>';
+  }
+
+  function weekTable(w) {
+    var staff = filtered();
+    if (!staff.length) {
+      return stateBox('No staff match these filters', 'Try a different name or role.', '<button type="button" data-clear="all" class="' + BTN2 + '">Clear filters</button>');
+    }
+    var days = [0, 1, 2, 3, 4, 5, 6];
+    var h = '<div class="overflow-x-auto"><table class="roster w-full min-w-[1180px] text-sm" role="grid" aria-label="Roster for ' + rangeText(S.week) + '"><thead><tr>';
+    h += '<th scope="col" class="sticky-col h-10 w-44 px-3 text-left font-medium text-slate-700">Staff</th>';
+    h += '<th scope="col" class="w-36 px-3 text-left font-medium text-slate-700">Role</th>';
+    days.forEach(function (i) {
+      var d = addDays(S.week, i), today = d === TODAY, we = i >= 5;
+      h += '<th scope="col" ' + (today ? 'aria-current="date" ' : '') + 'class="min-w-[140px] px-2 text-left font-medium ' + (we ? 'bg-slate-100 ' : '') + 'text-slate-800"><span class="inline-flex items-center gap-1.5 whitespace-nowrap">' + wdShort(d) + ' ' + dm(d) + (today ? ' <span class="rounded-full bg-blue-700 px-1.5 text-xs font-medium leading-5 text-white">Today</span>' : '') + '</span></th>';
+    });
+    h += '<th scope="col" class="w-32 px-3 text-right font-medium text-slate-700">Hours</th></tr></thead><tbody>';
+    staff.forEach(function (s, r) {
+      var hh = staffHours(w, s.id), over = hh > MAX_HOURS;
+      h += '<tr><th scope="row" class="sticky-col h-10 whitespace-nowrap px-3 text-left font-medium">' + esc(s.name) + '</th><td class="whitespace-nowrap px-3 text-slate-700">' + esc(s.role) + '</td>';
+      days.forEach(function (i) {
+        h += '<td class="px-1 py-1 ' + (i >= 5 ? 'wk' : '') + '">' + cellBtn(s, i, w.shifts[s.id + '|' + i], r, i) + '</td>';
+      });
+      h += '<td class="whitespace-nowrap px-3 text-right tnum">' + (over ? badge('Over ' + MAX_HOURS + ' h', 'warning') + ' ' : '') + '<span class="font-medium">' + fh(hh) + '</span></td></tr>';
+    });
+    h += '</tbody><tfoot><tr><th scope="row" colspan="2" class="sticky-col h-10 px-3 text-left font-medium text-slate-800">On shift (all staff)</th>';
+    days.forEach(function (i) {
+      var n = dayCount(w, i);
+      h += '<td class="px-2 ' + (i >= 5 ? 'wk' : 'bg-slate-50') + '">' + (n < MIN_COVER ? badge('Under minimum · ' + n + ' of ' + MIN_COVER, 'warning') : '<span class="text-xs tnum text-slate-800">' + n + ' of ' + STAFF.length + ' staff</span>') + '</td>';
+    });
+    h += '<td class="bg-slate-50"></td></tr><tr><th scope="row" colspan="2" class="sticky-col h-10 px-3 text-left font-medium text-slate-800" style="border-bottom:0">Scheduled hours</th>';
+    var tot = 0;
+    days.forEach(function (i) { var x = dayHours(w, i); tot += x; h += '<td class="px-2 text-xs tnum text-slate-800 ' + (i >= 5 ? 'wk' : 'bg-slate-50') + '" style="border-bottom:0">' + fh(x) + '</td>'; });
+    h += '<td class="bg-slate-50 px-3 text-right font-medium tnum" style="border-bottom:0">' + fh(tot) + '</td></tr></tfoot></table></div>';
+    return h;
+  }
+
+  function listTable(w) {
+    var staff = filtered();
+    var rows = [];
+    for (var i = 0; i < 7; i++) {
+      staff.forEach(function (s) { var sh = w.shifts[s.id + '|' + i]; if (sh) rows.push({ i: i, s: s, sh: sh }); });
+    }
+    if (!rows.length) return stateBox('No shifts match these filters', 'Try a different name or role.', '<button type="button" data-clear="all" class="' + BTN2 + '">Clear filters</button>');
+    rows.sort(function (a, b) { return a.i - b.i || (a.sh.s || '99').localeCompare(b.sh.s || '99') || a.s.name.localeCompare(b.s.name); });
+    var h = '<div class="overflow-x-auto"><table class="roster w-full min-w-[640px] text-sm"><thead><tr>';
+    ['Date', 'Staff', 'Role', 'Shift', 'Time'].forEach(function (c) { h += '<th scope="col" class="h-10 px-3 text-left font-medium text-slate-700">' + c + '</th>'; });
+    h += '<th scope="col" class="px-3 text-right font-medium text-slate-700">Hours</th><th scope="col" class="px-3 text-left font-medium text-slate-700">Status</th></tr></thead><tbody>';
+    rows.forEach(function (r) {
+      var d = addDays(S.week, r.i), t = TYPES[r.sh.t];
+      var st = t.pending ? badge('Pending', 'info') : t.leave ? badge('Approved', 'success') : badge(w.status === 'published' && !w.changed ? 'Published' : 'Draft', w.status === 'published' && !w.changed ? 'success' : 'neutral');
+      h += '<tr class="' + (r.i >= 5 ? 'wk' : '') + '"><td class="h-10 whitespace-nowrap px-3">' + wdShort(d) + ' ' + full(d) + (d === TODAY ? ' ' + badge('Today', 'info') : '') + '</td><td class="whitespace-nowrap px-3 font-medium">' + esc(r.s.name) + '</td><td class="whitespace-nowrap px-3 text-slate-700">' + esc(r.s.role) + '</td><td class="whitespace-nowrap px-3">' + esc(t.name) + '</td><td class="whitespace-nowrap px-3 tnum">' + (t.leave ? '—' : r.sh.s + '–' + r.sh.e) + '</td><td class="whitespace-nowrap px-3 text-right tnum">' + (t.leave ? '—' : fh(hrs(r.sh))) + '</td><td class="px-3">' + st + '</td></tr>';
+    });
+    return h + '</tbody></table></div>';
+  }
+
+  function render() {
+    syncUrl();
+    renderHeader();
+    var w = wk(S.week), region = $('region'), has = Object.keys(w.shifts).length > 0;
+    $('summary').textContent = ''; $('issues').hidden = true;
+    if (S.loading) { region.innerHTML = skeleton(); return; }
+    if (S.ui === 'error') {
+      region.innerHTML = '<div role="alert">' + stateBox('Couldn’t load the roster', 'The roster for ' + rangeText(S.week) + ' did not load. Nothing was changed.', '<button type="button" id="retry" class="' + BTN1 + '">Retry</button>') + '</div>';
+      return;
+    }
+    if (S.ui === 'empty' || !has) {
+      var prevHas = Object.keys(wk(addDays(S.week, -7)).shifts).length > 0 && S.ui !== 'empty';
+      region.innerHTML = stateBox('No shifts planned for ' + shortRange(S.week), 'Start from last week’s roster or add shifts one by one from the grid.', (prevHas ? '<button type="button" id="copyPrev2" class="' + BTN1 + '">Copy last week</button>' : '') + '<button type="button" id="addFirst" class="' + (prevHas ? BTN2 : BTN1) + '">Add first shift</button>');
+      return;
+    }
+    var staff = filtered(), total = 0, hsum = 0;
+    staff.forEach(function (s) { for (var i = 0; i < 7; i++) { var sh = w.shifts[s.id + '|' + i]; if (sh && !TYPES[sh.t].leave) { total++; hsum += hrs(sh); } } });
+    var iss = issuesOf(w);
+    $('summary').textContent = staff.length + ' of ' + STAFF.length + ' staff shown · ' + total + ' shifts · ' + fh(hsum) + ' scheduled' + (iss.length ? ' · ' + iss.length + ' to review' : '');
+    if (iss.length) {
+      $('issues').hidden = false;
+      $('issues').className = 'rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-amber-900';
+      $('issues').innerHTML = '<p class="font-medium">' + iss.length + ' ' + (iss.length === 1 ? 'issue' : 'issues') + ' to review before publishing</p><ul class="mt-1 list-disc pl-5">' + iss.map(function (x) { return '<li>' + esc(x.txt) + '</li>'; }).join('') + '</ul>';
+    }
+    region.innerHTML = S.view === 'week' ? weekTable(w) : listTable(w);
+    if (S.focusKey && S.restore) {
+      var el = region.querySelector('[data-cell="' + S.focusKey + '"]'); if (el) el.focus();
+      S.restore = false;
+    }
+  }
+
+  // ---------- Toast ----------
+  var toastTimer;
+  function toast(msg) {
+    $('toast').innerHTML = '<div class="pointer-events-auto rounded-md border border-slate-700 bg-slate-900 px-4 py-2 text-white shadow-lg">' + esc(msg) + '</div>';
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { $('toast').innerHTML = ''; }, 4500);
+  }
+
+  // ---------- Confirm ----------
+  var confirmCb = null;
+  function ask(o) {
+    $('cTitle').textContent = o.title; $('cBody').innerHTML = o.body;
+    var ok = $('cOk'); ok.textContent = o.ok;
+    ok.className = 'h-8 rounded px-3 font-medium text-white ' + (o.danger ? 'bg-red-700 hover:bg-red-800' : 'bg-blue-700 hover:bg-blue-800');
+    confirmCb = o.fn; $('confirm').showModal(); $('cCancel').focus();
+  }
+  $('cCancel').onclick = function () { confirmCb = null; $('confirm').close(); };
+  $('cOk').onclick = function () { var f = confirmCb; confirmCb = null; $('confirm').close(); if (f) f(); };
+
+  // ---------- Dirty ----------
+  function touch() {
+    var w = wk(S.week); S.dirty = true; if (w.status === 'published') w.changed = true;
+  }
+  window.addEventListener('beforeunload', function (e) { if (S.dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+  // ---------- Shift panel ----------
+  function openPanel(sid, i) {
+    var w = wk(S.week), s = staffById(sid), sh = w.shifts[sid + '|' + i], d = addDays(S.week, i);
+    S.edit = { sid: sid, i: i, isNew: !sh };
+    var f = $('shiftForm'), t = sh ? TYPES[sh.t] : null;
+    var head = '<div class="flex items-start justify-between border-b border-slate-200 px-5 py-4"><div><h2 id="panelTitle" class="text-base font-semibold">' + (sh ? 'Edit shift' : 'Add shift') + '</h2><p class="mt-0.5 text-slate-700">' + esc(s.name) + ' · ' + esc(s.role) + '</p><p class="text-slate-700">' + wdLong(d) + ' ' + full(d) + '</p></div><button type="button" id="pClose" aria-label="Close panel" class="flex h-8 w-8 items-center justify-center rounded hover:bg-slate-100">' + icon('<path d="M18 6 6 18M6 6l12 12"/>') + '</button></div>';
+    if (t && t.pending) {
+      f.innerHTML = head + '<div class="flex-1 space-y-3 px-5 py-4"><p>' + badge('Pending', 'info') + '</p><p>' + esc(s.name) + ' has a leave request for this day that is waiting for approval in Time off.</p><p class="text-slate-700">' + esc(sh.note || '') + '</p><p class="text-slate-700">A shift cannot be added on this day until the request is decided. Waiting for ' + MANAGER + ' (Store manager).</p></div><div class="flex justify-end border-t border-slate-200 px-5 py-3"><button type="button" id="pCancel" class="' + BTN2 + '">Close</button></div>';
+      $('panel').showModal(); $('pCancel').focus(); return;
+    }
+    var type = sh ? sh.t : 'O';
+    var opts = ['O', 'M', 'C', 'S', 'L'].map(function (k) { return '<option value="' + k + '"' + (k === type ? ' selected' : '') + '>' + TYPES[k].name + '</option>'; }).join('');
+    var tm = TYPES[type];
+    f.innerHTML = head +
+      '<div class="flex-1 space-y-4 overflow-y-auto px-5 py-4">' +
+      '<div id="errSum" role="alert" tabindex="-1" class="rounded border border-red-200 bg-red-50 px-3 py-2 text-red-800" hidden></div>' +
+      '<div><label for="fType" class="mb-1 block font-medium">Shift type <span class="text-red-700" aria-hidden="true">*</span></label><select id="fType" class="h-8 w-56 rounded border border-slate-300 bg-white px-2">' + opts + '</select></div>' +
+      '<div id="times" ' + (tm.leave ? 'hidden' : '') + ' class="flex flex-wrap gap-4"><div><label for="fStart" class="mb-1 block font-medium">Start <span class="text-red-700" aria-hidden="true">*</span></label><input id="fStart" type="time" value="' + (sh && sh.s ? sh.s : tm.s || '') + '" class="h-8 w-32 rounded border border-slate-300 px-2"><p id="eStart" class="mt-1 text-red-700" hidden></p></div>' +
+      '<div><label for="fEnd" class="mb-1 block font-medium">End <span class="text-red-700" aria-hidden="true">*</span></label><input id="fEnd" type="time" value="' + (sh && sh.e ? sh.e : tm.e || '') + '" class="h-8 w-32 rounded border border-slate-300 px-2"><p id="eEnd" class="mt-1 text-red-700" hidden></p></div></div>' +
+      '<div id="leaveNote" ' + (tm.leave ? '' : 'hidden') + ' class="text-slate-700">Approved annual leave counts as 0 scheduled hours and not toward daily cover.</div>' +
+      '<div><label for="fNote" class="mb-1 block font-medium">Note</label><textarea id="fNote" rows="3" maxlength="200" class="w-full rounded border border-slate-300 px-2 py-1">' + esc(sh && sh.note ? sh.note : '') + '</textarea><p class="mt-1 text-xs text-slate-600">Optional, up to 200 characters.</p></div>' +
+      '<p id="preview" class="rounded bg-slate-50 px-3 py-2 text-slate-800" aria-live="polite"></p></div>' +
+      '<div class="sticky bottom-0 flex items-center gap-2 border-t border-slate-200 bg-white px-5 py-3">' + (sh ? '<button type="button" id="pDelete" class="h-8 rounded border border-red-300 bg-white px-3 font-medium text-red-700 hover:bg-red-50">Delete shift</button>' : '') + '<span class="flex-1"></span><button type="button" id="pCancel" class="' + BTN2 + '">Cancel</button><button type="submit" id="pSave" class="' + BTN1 + '">Save shift</button></div>';
+    $('panel').showModal(); $('fType').focus(); updatePreview();
+  }
+  function closePanel() {
+    var e = S.edit; S.edit = null;
+    if ($('panel').open) $('panel').close();
+    if (e) { S.focusKey = e.sid + '|' + e.i; S.restore = true; render(); }
+  }
+  function curDraft() {
+    var type = $('fType').value;
+    return { t: type, s: TYPES[type].leave ? '' : $('fStart').value, e: TYPES[type].leave ? '' : $('fEnd').value };
+  }
+  function updatePreview() {
+    if (!S.edit) return;
+    var w = wk(S.week), e = S.edit, s = staffById(e.sid), d = curDraft();
+    var cur = staffHours(w, e.sid) - hrs(w.shifts[e.sid + '|' + e.i]);
+    var add = (d.s && d.e && toMin(d.e) > toMin(d.s) && !TYPES[d.t].leave) ? hrs(d) : 0;
+    var tot = cur + add, over = tot > MAX_HOURS;
+    $('preview').innerHTML = 'Weekly total for ' + esc(s.name) + ': <strong class="tnum">' + fh(tot) + '</strong> of ' + MAX_HOURS + ' h' + (over ? ' · <span class="font-medium text-amber-800">over the limit by ' + fh(tot - MAX_HOURS) + '</span>' : '');
+  }
+  function validate(which) {
+    var d = curDraft(), ok = true, errs = [];
+    var set = function (id, msg, fid) {
+      var el = $(id); if (!el) return;
+      el.hidden = !msg; el.textContent = msg || '';
+      var inp = $(fid); if (inp) { inp.classList.toggle('border-red-600', !!msg); inp.setAttribute('aria-invalid', !!msg); if (msg) inp.setAttribute('aria-describedby', id); else inp.removeAttribute('aria-describedby'); }
+    };
+    if (!TYPES[d.t].leave) {
+      var es = '', ee = '';
+      if (!d.s) es = 'Enter a start time.';
+      if (!d.e) ee = 'Enter an end time.';
+      else if (d.s && toMin(d.e) <= toMin(d.s)) ee = 'End must be after the start time (' + d.s + ').';
+      if (!which || which === 'fStart') set('eStart', es, 'fStart');
+      if (!which || which === 'fEnd') set('eEnd', ee, 'fEnd');
+      if (es) errs.push({ m: es, f: 'fStart' }); if (ee) errs.push({ m: ee, f: 'fEnd' });
+    }
+    return errs;
+  }
+
+  $('shiftForm').addEventListener('change', function (ev) {
+    if (ev.target.id === 'fType') {
+      var t = TYPES[ev.target.value];
+      $('times').hidden = !!t.leave; $('leaveNote').hidden = !t.leave;
+      if (!t.leave) { $('fStart').value = t.s; $('fEnd').value = t.e; }
+      validate();
+    }
+    updatePreview();
+  });
+  $('shiftForm').addEventListener('input', function (ev) { if (ev.target.id === 'fStart' || ev.target.id === 'fEnd') updatePreview(); });
+  $('shiftForm').addEventListener('focusout', function (ev) { if (ev.target.id === 'fStart' || ev.target.id === 'fEnd') validate(ev.target.id); });
+  $('shiftForm').addEventListener('click', function (ev) {
+    var id = ev.target.closest('button') && ev.target.closest('button').id;
+    if (id === 'pClose' || id === 'pCancel') closePanel();
+    if (id === 'pDelete') {
+      var e = S.edit, s = staffById(e.sid), d = addDays(S.week, e.i), sh = wk(S.week).shifts[e.sid + '|' + e.i];
+      var sid = e.sid, i = e.i;
+      ask({
+        title: 'Delete shift?', ok: 'Delete shift', danger: true,
+        body: 'Delete ' + esc(s.name) + '’s ' + esc(label(sh)) + ' on ' + wdLong(d) + ' ' + dm(d) + '? Their weekly hours drop to ' + fh(staffHours(wk(S.week), sid) - hrs(sh)) + '.',
+        fn: function () {
+          delete wk(S.week).shifts[sid + '|' + i]; touch(); S.edit = { sid: sid, i: i };
+          closePanel(); toast('Shift deleted for ' + s.name + ', ' + wdShort(d) + ' ' + dm(d));
+        }
+      });
+    }
+  });
+  $('shiftForm').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var errs = validate();
+    var sum = $('errSum');
+    if (errs.length) {
+      sum.hidden = false;
+      sum.innerHTML = '<p class="font-medium">Fix ' + errs.length + (errs.length === 1 ? ' field' : ' fields') + ' before saving</p><ul class="list-disc pl-5">' + errs.map(function (x) { return '<li><a href="#' + x.f + '" class="underline" data-f="' + x.f + '">' + esc(x.m) + '</a></li>'; }).join('') + '</ul>';
+      $(errs[0].f).focus(); return;
+    }
+    sum.hidden = true;
+    var e = S.edit, d = curDraft(), s = staffById(e.sid), day = addDays(S.week, e.i);
+    var old = wk(S.week).shifts[e.sid + '|' + e.i];
+    wk(S.week).shifts[e.sid + '|' + e.i] = { t: d.t, s: d.s, e: d.e, note: $('fNote').value.trim() };
+    touch();
+    var msg = (e.isNew ? 'Shift added for ' : 'Shift updated for ') + s.name + ', ' + wdShort(day) + ' ' + dm(day) + ' · ' + label(wk(S.week).shifts[e.sid + '|' + e.i]);
+    closePanel(); toast(msg);
+  });
+  $('shiftForm').addEventListener('click', function (ev) {
+    var a = ev.target.closest('a[data-f]'); if (a) { ev.preventDefault(); $(a.getAttribute('data-f')).focus(); }
+  });
+  $('panel').addEventListener('cancel', function (ev) { ev.preventDefault(); closePanel(); });
+
+  // ---------- Actions ----------
+  function nav(week, msg) {
+    S.week = week; S.focusKey = null; render();
+    var r = $('range'); r.focus(); toast(msg || rangeText(week));
+  }
+  $('prev').onclick = function () { nav(addDays(S.week, -7)); };
+  $('next').onclick = function () { nav(addDays(S.week, 7)); };
+  $('today').onclick = function () { nav(mondayOf(TODAY)); };
+  $('vWeek').onclick = function () { S.view = 'week'; render(); };
+  $('vList').onclick = function () { S.view = 'list'; render(); };
+  $('q').addEventListener('input', function (e) { S.q = e.target.value; render(); });
+  $('role').addEventListener('change', function (e) { S.role = e.target.value; render(); });
+  ROLES.forEach(function (r) { var o = document.createElement('option'); o.value = r; o.textContent = r; $('role').appendChild(o); });
+
+  function copyPrev() {
+    var src = wk(addDays(S.week, -7)), w = wk(S.week);
+    if (!Object.keys(src.shifts).length) { toast('Last week has no shifts to copy'); return; }
+    Object.keys(src.shifts).forEach(function (k) {
+      var x = src.shifts[k]; if (TYPES[x.t].leave) return;
+      w.shifts[k] = { t: x.t, s: x.s, e: x.e, note: '' };
+    });
+    touch(); render(); toast('Copied ' + shiftTotal(w) + ' shifts from ' + shortRange(addDays(S.week, -7)) + '. Leave was not copied.');
+  }
+  $('copyPrev').onclick = copyPrev;
+
+  $('saveDraft').onclick = function () {
+    var w = wk(S.week); w.savedAt = full(TODAY) + ' ' + nowHM(); w.savedBy = MANAGER; S.dirty = false;
+    render(); toast('Roster ' + shortRange(S.week) + ' saved. Draft saved ' + nowHM());
+  };
+  $('publish').onclick = function () {
+    var w = wk(S.week), iss = issuesOf(w);
+    var body = 'Publish the roster for ' + esc(rangeText(S.week)) + ' with ' + shiftTotal(w) + ' shifts?';
+    if (iss.length) body += '<p class="mt-2 font-medium text-amber-800">' + iss.length + ' unresolved ' + (iss.length === 1 ? 'issue' : 'issues') + ':</p><ul class="list-disc pl-5">' + iss.map(function (x) { return '<li>' + esc(x.txt) + '</li>'; }).join('') + '</ul>';
+    ask({
+      title: 'Publish roster?', ok: 'Publish', body: body,
+      fn: function () {
+        w.status = 'published'; w.changed = false; w.pubAt = full(TODAY) + ' ' + nowHM(); w.pubBy = MANAGER;
+        w.savedAt = w.pubAt; w.savedBy = MANAGER; S.dirty = false;
+        render(); toast('Roster ' + shortRange(S.week) + ' published');
+      }
+    });
+  };
+
+  // Delegated clicks in the data region and chips
+  document.addEventListener('click', function (ev) {
+    var c = ev.target.closest('[data-clear]');
+    if (c) {
+      var w = c.getAttribute('data-clear');
+      if (w === 'q' || w === 'all') S.q = '';
+      if (w === 'role' || w === 'all') S.role = '';
+      render(); return;
+    }
+    var cell = ev.target.closest('[data-cell]');
+    if (cell) {
+      var p = cell.getAttribute('data-cell').split('|'); S.focusKey = cell.getAttribute('data-cell'); openPanel(+p[0], +p[1]); return;
+    }
+    if (ev.target.id === 'retry') { S.ui = ''; S.loading = true; render(); setTimeout(function () { S.loading = false; render(); }, 400); }
+    if (ev.target.id === 'copyPrev2') copyPrev();
+    if (ev.target.id === 'addFirst') {
+      var st = filtered()[0] || STAFF[0];
+      if (S.ui === 'empty') { S.ui = ''; }
+      openPanel(st.id, 0);
+    }
+  });
+
+  // Keyboard grid
+  document.addEventListener('keydown', function (ev) {
+    var cell = ev.target.closest && ev.target.closest('[data-cell]');
+    if (!cell || !cell.closest('table')) return;
+    var r = +cell.dataset.r, c = +cell.dataset.c, nr = r, nc = c;
+    var tbl = cell.closest('table'), maxR = tbl.querySelectorAll('tbody tr').length - 1;
+    if (ev.key === 'ArrowRight') nc = Math.min(6, c + 1);
+    else if (ev.key === 'ArrowLeft') nc = Math.max(0, c - 1);
+    else if (ev.key === 'ArrowDown') nr = Math.min(maxR, r + 1);
+    else if (ev.key === 'ArrowUp') nr = Math.max(0, r - 1);
+    else if (ev.key === 'Home') nc = 0;
+    else if (ev.key === 'End') nc = 6;
+    else return;
+    ev.preventDefault();
+    var t = tbl.querySelector('[data-r="' + nr + '"][data-c="' + nc + '"]');
+    if (t) { cell.tabIndex = -1; t.tabIndex = 0; S.focusKey = t.dataset.cell; t.focus(); }
+  });
+
+  // ---------- Init ----------
+  render();
+  setTimeout(function () { if (S.ui !== 'loading') { S.loading = false; render(); } }, S.ui === 'loading' ? 0 : 500);
+  if (S.ui === 'loading') { S.loading = true; render(); }
+})();
+</script>
+</body>
+</html>

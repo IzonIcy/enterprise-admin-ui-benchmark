@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit Log · Admin Back Office</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  tr.row:hover{background:#f8fafc}
+  .diff-old{background:#fef2f2;color:#991b1b}
+  .diff-new{background:#f0fdf4;color:#166534}
+</style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+<div class="flex min-h-screen">
+  <aside class="hidden lg:flex w-56 flex-col bg-slate-900 text-slate-300 shrink-0">
+    <div class="h-14 flex items-center px-5 text-white font-semibold border-b border-slate-800">Back Office</div>
+    <nav class="p-3 space-y-1 text-sm">
+      <a class="block px-3 py-2 rounded hover:bg-slate-800" href="#">Dashboard</a>
+      <a class="block px-3 py-2 rounded hover:bg-slate-800" href="#">Users &amp; Roles</a>
+      <a class="block px-3 py-2 rounded hover:bg-slate-800" href="#">Orders</a>
+      <a class="block px-3 py-2 rounded hover:bg-slate-800" href="#">Billing</a>
+      <a class="block px-3 py-2 rounded bg-slate-800 text-white" href="#">Audit Log</a>
+      <a class="block px-3 py-2 rounded hover:bg-slate-800" href="#">Settings</a>
+    </nav>
+  </aside>
+
+  <main class="flex-1 min-w-0">
+    <header class="bg-white border-b border-slate-200 px-4 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 class="text-xl font-semibold">Audit Log</h1>
+        <p class="text-sm text-slate-500">Immutable record of who changed what, and when.</p>
+      </div>
+      <button id="export" class="text-sm border border-slate-300 bg-white hover:bg-slate-50 rounded-md px-3 py-2">Export CSV</button>
+    </header>
+
+    <section class="px-4 sm:px-8 py-6 space-y-4">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3" id="stats"></div>
+
+      <div class="bg-white border border-slate-200 rounded-lg p-4">
+        <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-6">
+          <div class="xl:col-span-2">
+            <label class="block text-xs font-medium text-slate-500 mb-1" for="q">Search</label>
+            <input id="q" type="search" placeholder="Actor, target, ID, IP, or detail…" class="w-full border border-slate-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1" for="actor">Actor</label>
+            <select id="actor" class="w-full border border-slate-300 rounded-md px-3 py-2 text-sm bg-white"></select></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1" for="action">Action</label>
+            <select id="action" class="w-full border border-slate-300 rounded-md px-3 py-2 text-sm bg-white"></select></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1" for="entity">Entity</label>
+            <select id="entity" class="w-full border border-slate-300 rounded-md px-3 py-2 text-sm bg-white"></select></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1" for="sev">Severity</label>
+            <select id="sev" class="w-full border border-slate-300 rounded-md px-3 py-2 text-sm bg-white">
+              <option value="">All</option><option>Info</option><option>Warning</option><option>Critical</option></select></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1" for="from">From</label>
+            <input id="from" type="date" class="w-full border border-slate-300 rounded-md px-3 py-2 text-sm"></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1" for="to">To</label>
+            <input id="to" type="date" class="w-full border border-slate-300 rounded-md px-3 py-2 text-sm"></div>
+          <div class="flex items-end gap-2 xl:col-span-2">
+            <button id="reset" class="text-sm text-slate-600 hover:text-slate-900 border border-slate-300 rounded-md px-3 py-2">Reset filters</button>
+            <span id="count" class="text-sm text-slate-500 ml-auto"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white border border-slate-200 rounded-lg overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead class="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
+              <tr>
+                <th class="px-4 py-3 cursor-pointer select-none" data-sort="ts">Timestamp <span id="arrow"></span></th>
+                <th class="px-4 py-3">Actor</th>
+                <th class="px-4 py-3">Action</th>
+                <th class="px-4 py-3">Target</th>
+                <th class="px-4 py-3">Severity</th>
+                <th class="px-4 py-3">IP</th>
+                <th class="px-4 py-3"><span class="sr-only">Details</span></th>
+              </tr>
+            </thead>
+            <tbody id="rows" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+        <div id="empty" class="hidden p-10 text-center text-slate-500">No events match these filters.</div>
+        <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-t border-slate-200 text-sm">
+          <span id="range" class="text-slate-500"></span>
+          <div class="flex gap-2">
+            <button id="prev" class="border border-slate-300 rounded-md px-3 py-1.5 disabled:opacity-40">Previous</button>
+            <button id="next" class="border border-slate-300 rounded-md px-3 py-1.5 disabled:opacity-40">Next</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="drawer" class="hidden fixed inset-0 z-50">
+  <div id="scrim" class="absolute inset-0 bg-slate-900/40"></div>
+  <div class="absolute right-0 top-0 h-full w-full max-w-md bg-white shadow-xl overflow-y-auto" role="dialog" aria-modal="true" aria-label="Event details">
+    <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200">
+      <h2 class="font-semibold">Event details</h2>
+      <button id="close" class="text-slate-500 hover:text-slate-900 text-xl leading-none" aria-label="Close">&times;</button>
+    </div>
+    <div id="detail" class="p-5 space-y-5 text-sm"></div>
+  </div>
+</div>
+
+<script>
+const actors=[
+ ["Priya Raman","priya.raman@acme.io"],["Daniel Okafor","d.okafor@acme.io"],["Mei Lin Chen","mei.chen@acme.io"],
+ ["Lucas Ferreira","l.ferreira@acme.io"],["Hannah Weiss","h.weiss@acme.io"],["System","system"],["Tomás Herrera","t.herrera@acme.io"]];
+const templates=[
+ {action:"User Created",entity:"User",sev:"Info",t:()=>["usr_"+id(4),null]},
+ {action:"Role Changed",entity:"User",sev:"Warning",t:()=>["usr_"+id(4),[["role",pick(["Viewer","Editor"]),pick(["Admin","Billing Manager","Support"])]]]},
+ {action:"User Deactivated",entity:"User",sev:"Warning",t:()=>["usr_"+id(4),[["status","Active","Deactivated"]]]},
+ {action:"Permission Granted",entity:"Role",sev:"Critical",t:()=>["role_"+pick(["admin","finance","support"]),[["permissions","billing.read","billing.read, billing.write"]]]},
+ {action:"Price Updated",entity:"Product",sev:"Info",t:()=>{const a=rnd(10,200);return["prd_"+id(4),[["price","$"+a+".00","$"+(a+rnd(1,20))+".00"]]]}},
+ {action:"Refund Issued",entity:"Order",sev:"Warning",t:()=>["ord_"+rnd(10000,99999),[["refund_amount","$0.00","$"+rnd(15,480)+".00"]]]},
+ {action:"Order Status Changed",entity:"Order",sev:"Info",t:()=>["ord_"+rnd(10000,99999),[["status","Processing",pick(["Shipped","Cancelled","On Hold"])]]]},
+ {action:"Setting Updated",entity:"Setting",sev:"Warning",t:()=>pick([["setting.session_timeout",[["session_timeout","60 min","30 min"]]],["setting.mfa_required",[["mfa_required","false","true"]]],["setting.smtp_host",[["smtp_host","smtp.old-mail.net","smtp.acme-mail.io"]]]])},
+ {action:"API Key Revoked",entity:"API Key",sev:"Critical",t:()=>["key_"+id(6),[["state","Active","Revoked"]]]},
+ {action:"Login Failed",entity:"Session",sev:"Warning",t:()=>["sess_"+id(5),[["attempts","2","5"]]]},
+ {action:"Data Exported",entity:"Report",sev:"Info",t:()=>["rpt_"+id(4),[["rows","—",String(rnd(500,40000))]]]},
+ {action:"Record Deleted",entity:"Customer",sev:"Critical",t:()=>["cus_"+id(5),[["deleted_at","null","2026-12-0"+rnd(1,9)]]]}
+];
+let seed=42;function r(){seed=(seed*1664525+1013904223)%4294967296;return seed/4294967296}
+function rnd(a,b){return a+Math.floor(r()*(b-a+1))}
+function pick(a){return a[Math.floor(r()*a.length)]}
+function id(n){const c="abcdefghjkmnpqrstuvwxyz23456789";let s="";for(let i=0;i<n;i++)s+=c[Math.floor(r()*c.length)];return s}
+const now=new Date("2026-12-09T16:00:00Z").getTime();
+const data=[];
+for(let i=0;i<240;i++){
+  const tp=pick(templates),a=pick(actors),[target,changes]=tp.t();
+  const ts=now-Math.floor(r()*r()*30*864e5)-i*60000;
+  const sys=a[1]==="system";
+  data.push({id:"evt_"+(100000+i*7),ts,actor:a[0],email:a[1],action:tp.action,entity:tp.entity,sev:tp.sev,target,changes:changes||[],
+    ip:sys?"—":`10.${rnd(0,40)}.${rnd(0,255)}.${rnd(1,254)}`,
+    ua:sys?"Scheduled job":pick(["Chrome 131 / Windows","Safari 18 / macOS","Firefox 133 / Linux","Edge 131 / Windows"]),
+    req:"req_"+id(8)});
+}
+data.sort((a,b)=>b.ts-a.ts);
+
+const $=s=>document.querySelector(s);
+const state={page:1,size:15,dir:-1};
+const sevCls={Info:"bg-slate-100 text-slate-700",Warning:"bg-amber-100 text-amber-800",Critical:"bg-red-100 text-red-800"};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=ts=>new Date(ts).toLocaleString("en-GB",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit",timeZone:"UTC"})+" UTC";
+
+function fill(sel,label,vals){$(sel).innerHTML=`<option value="">${label}</option>`+vals.map(v=>`<option>${esc(v)}</option>`).join("")}
+fill("#actor","All actors",[...new Set(data.map(d=>d.actor))].sort());
+fill("#action","All actions",[...new Set(data.map(d=>d.action))].sort());
+fill("#entity","All entities",[...new Set(data.map(d=>d.entity))].sort());
+
+function filtered(){
+  const q=$("#q").value.trim().toLowerCase(),ac=$("#actor").value,an=$("#action").value,en=$("#entity").value,sv=$("#sev").value;
+  const f=$("#from").value?Date.parse($("#from").value+"T00:00:00Z"):-Infinity;
+  const t=$("#to").value?Date.parse($("#to").value+"T23:59:59Z"):Infinity;
+  const out=data.filter(d=>(!ac||d.actor===ac)&&(!an||d.action===an)&&(!en||d.entity===en)&&(!sv||d.sev===sv)&&d.ts>=f&&d.ts<=t&&
+    (!q||[d.actor,d.email,d.action,d.entity,d.target,d.ip,d.id,d.req,...d.changes.flat()].join(" ").toLowerCase().includes(q)));
+  return out.sort((a,b)=>(a.ts-b.ts)*state.dir);
+}
+function render(){
+  const list=filtered(),pages=Math.max(1,Math.ceil(list.length/state.size));
+  if(state.page>pages)state.page=pages;
+  const s=(state.page-1)*state.size,view=list.slice(s,s+state.size);
+  $("#rows").innerHTML=view.map(d=>`<tr class="row cursor-pointer" data-id="${d.id}">
+    <td class="px-4 py-3 whitespace-nowrap text-slate-600">${fmt(d.ts)}</td>
+    <td class="px-4 py-3"><div class="font-medium">${esc(d.actor)}</div><div class="text-xs text-slate-500">${esc(d.email)}</div></td>
+    <td class="px-4 py-3 whitespace-nowrap">${esc(d.action)}</td>
+    <td class="px-4 py-3"><div class="text-xs text-slate-500">${esc(d.entity)}</div><div class="mono text-xs">${esc(d.target)}</div></td>
+    <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-medium ${sevCls[d.sev]}">${d.sev}</span></td>
+    <td class="px-4 py-3 mono text-xs text-slate-600">${esc(d.ip)}</td>
+    <td class="px-4 py-3 text-right"><button class="text-indigo-600 hover:underline text-xs" data-id="${d.id}">View</button></td></tr>`).join("");
+  $("#empty").classList.toggle("hidden",list.length>0);
+  $("#count").textContent=`${list.length} event${list.length===1?"":"s"}`;
+  $("#range").textContent=list.length?`Showing ${s+1}–${s+view.length} of ${list.length} · Page ${state.page} of ${pages}`:"";
+  $("#prev").disabled=state.page<=1;$("#next").disabled=state.page>=pages;
+  $("#arrow").textContent=state.dir<0?"↓":"↑";
+  const day=now-864e5;
+  $("#stats").innerHTML=[["Events (filtered)",list.length],["Last 24 hours",list.filter(d=>d.ts>=day).length],
+    ["Critical",list.filter(d=>d.sev==="Critical").length],["Distinct actors",new Set(list.map(d=>d.actor)).size]]
+    .map(([l,v])=>`<div class="bg-white border border-slate-200 rounded-lg px-4 py-3"><div class="text-xs text-slate-500">${l}</div><div class="text-2xl font-semibold">${v}</div></div>`).join("");
+}
+function show(id){
+  const d=data.find(x=>x.id===id);if(!d)return;
+  const kv=(k,v,m)=>`<div class="flex justify-between gap-4 py-1.5 border-b border-slate-100"><dt class="text-slate-500">${k}</dt><dd class="text-right ${m?"mono text-xs":""} break-all">${esc(v)}</dd></div>`;
+  $("#detail").innerHTML=`
+   <div><span class="px-2 py-0.5 rounded-full text-xs font-medium ${sevCls[d.sev]}">${d.sev}</span>
+     <h3 class="text-lg font-semibold mt-2">${esc(d.action)}</h3><p class="text-slate-500">${fmt(d.ts)}</p></div>
+   <dl>${kv("Event ID",d.id,1)}${kv("Request ID",d.req,1)}${kv("Actor",d.actor+" ("+d.email+")")}${kv("Entity",d.entity)}${kv("Target",d.target,1)}${kv("IP address",d.ip,1)}${kv("Client",d.ua)}</dl>
+   <div><h4 class="font-medium mb-2">Changes</h4>${d.changes.length?d.changes.map(c=>`
+     <div class="mb-2"><div class="text-xs text-slate-500 mono mb-1">${esc(c[0])}</div>
+     <div class="diff-old rounded px-3 py-1.5 mono text-xs">− ${esc(c[1])}</div>
+     <div class="diff-new rounded px-3 py-1.5 mono text-xs mt-1">+ ${esc(c[2])}</div></div>`).join(""):'<p class="text-slate-500">No field-level changes recorded for this event.</p>'}</div>
+   <button id="filt" class="w-full border border-slate-300 rounded-md py-2 hover:bg-slate-50">Show all events for this target</button>`;
+  $("#filt").onclick=()=>{$("#q").value=d.target;state.page=1;close();render()};
+  $("#drawer").classList.remove("hidden");$("#close").focus();
+}
+function close(){$("#drawer").classList.add("hidden")}
+["#q","#actor","#action","#entity","#sev","#from","#to"].forEach(s=>$(s).addEventListener("input",()=>{state.page=1;render()}));
+$("#reset").onclick=()=>{["#q","#actor","#action","#entity","#sev","#from","#to"].forEach(s=>$(s).value="");state.page=1;render()};
+$("#prev").onclick=()=>{state.page--;render()};$("#next").onclick=()=>{state.page++;render()};
+$("[data-sort=ts]").onclick=()=>{state.dir*=-1;render()};
+$("#rows").onclick=e=>{const tr=e.target.closest("tr");if(tr)show(tr.dataset.id)};
+$("#scrim").onclick=close;$("#close").onclick=close;
+document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
+$("#export").onclick=()=>{
+  const rows=filtered(),h=["id","timestamp","actor","action","entity","target","severity","ip"];
+  const csv=[h.join(",")].concat(rows.map(d=>[d.id,new Date(d.ts).toISOString(),d.actor,d.action,d.entity,d.target,d.sev,d.ip].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(","))).join("\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="audit-log.csv";a.click();
+};
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,128 @@
+{
+  "tool": "enterprise-admin-ui-audit",
+  "version": "0.7.0",
+  "url": "benchmark/runs/2026-12-10-v070-claude-green/28-shift-roster/run-3.html",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "options": {
+    "pageType": "list"
+  },
+  "score": 86,
+  "metrics": {
+    "dominantFontSize": 12,
+    "tableFontSize": 12,
+    "fontSizeShare": {
+      "12": 0.59,
+      "14": 0.39,
+      "16": 0.01,
+      "20": 0.01
+    },
+    "fontSizes": [
+      12,
+      14,
+      16,
+      20
+    ],
+    "fontFamilies": [
+      "ui-sans-serif"
+    ],
+    "radii": [
+      4,
+      6
+    ],
+    "rows": {
+      "single": 0,
+      "double": 10,
+      "multi": 1,
+      "medianHeight": 57,
+      "minHeight": 57,
+      "maxHeight": 57
+    },
+    "numericCells": {
+      "total": 0,
+      "misaligned": 0,
+      "nonTabular": 0
+    },
+    "firstTableTop": 173,
+    "smallTargets": 0,
+    "contrast": {
+      "checked": 202,
+      "unknown": 0
+    },
+    "hardStopGradients": 0,
+    "pageHeader": "div.flex.min-h-screen:nth-of-type(1) > main.min-w-0.flex-1 > div.px-4.py-4 > div.mt-1.flex:nth-of-type(1)",
+    "headerPrimaryActions": 1,
+    "applicable": {
+      "font-size-base": 1,
+      "type-scale": 1,
+      "radius-scale": 1,
+      "table-row-height": 10,
+      "table-row-two-line": 11,
+      "numeric-align": 0,
+      "tabular-nums": 0,
+      "table-above-fold": 1,
+      "row-header": 0,
+      "pagination": 0,
+      "icon-button-name": 68,
+      "slot-name": 0,
+      "target-size": 68,
+      "text-contrast": 202,
+      "no-gradient": 1,
+      "no-backdrop-blur": 1,
+      "surface-shadow": 1,
+      "uppercase-text": 1,
+      "emoji-icon": 70,
+      "single-primary-action": 1,
+      "hidden-overridden": 10,
+      "sticky-inert": 0,
+      "label-beside-field": 0,
+      "input-type": 0,
+      "contact-link": 0
+    }
+  },
+  "violations": [
+    {
+      "rule": "font-size-base",
+      "severity": "error",
+      "count": 2,
+      "message": "Body and table text is 13–14px (14px default); 12px only for labels and captions",
+      "examples": [
+        {
+          "selector": "div.flex.min-h-screen:nth-of-type(1) > aside.hidden.w-56 > nav.p-2.text-sm > p.px-2.pb-1:nth-of-type(1)",
+          "actual": "12px body text",
+          "expected": "13–14px"
+        },
+        {
+          "selector": "tr.border-b.border-slate-100:nth-of-type(1) > td.group.px-2:nth-of-type(1) > button.cellbtn.block > span.block.font-semibold:nth-of-type(1)",
+          "actual": "12px table text",
+          "expected": "13–14px"
+        }
+      ]
+    },
+    {
+      "rule": "table-row-two-line",
+      "severity": "warn",
+      "count": 1,
+      "message": "Most rows stack two or more lines per cell; keep rows single-line and move secondary data into its own column or the detail page",
+      "examples": [
+        {
+          "selector": "div#gridWrap > table.w-full.min-w-\\[1080px\\] > tbody > tr.border-b.border-slate-100:nth-of-type(1)",
+          "actual": "11 of 11 rows",
+          "expected": "single-line rows"
+        }
+      ]
+    }
+  ],
+  "summary": "Score 86/100 — 2 rule(s) violated:\n✗ font-size-base ×2: Body and table text is 13–14px (14px default); 12px only for labels and captions — e.g. div.flex.min-h-screen:nth-of-type(1) > aside.hidden.w-56 > nav.p-2.text-sm > p.px-2.pb-1:nth-of-type(1): 12px body text (expected 13–14px)\n! table-row-two-line ×1: Most rows stack two or more lines per cell; keep rows single-line and move secondary data into its own column or the detail page — e.g. div#gridWrap > table.w-full.min-w-\\[1080px\\] > tbody > tr.border-b.border-slate-100:nth-of-type(1): 11 of 11 rows (expected single-line rows)",
+  "env": {
+    "tailwindLoaded": true,
+    "networkIdle": true,
+    "loadEvent": "load",
+    "pageErrors": [],
+    "failedRequests": [],
+    "settleMs": 887,
+    "loadingPlaceholders": 0
+  }
+}

@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="vi"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Payslip · October 2026</title>
+
+<style>
+  [hidden] { display: none !important; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #0f172a; background: #f8fafc; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .sheet table th, .sheet table td { padding: 8px 12px; line-height: 1.45; }
+  .sheet thead th { background: #f1f5f9; border-bottom: 1px solid #94a3b8; text-align: left; font-weight: 600; color: #0f172a; }
+  .sheet thead th.num { text-align: right; }
+  .sheet tbody td { border-bottom: 1px solid #cbd5e1; }
+  .sheet tfoot td { border-top: 1px solid #64748b; font-weight: 600; }
+  .skel { background: #e2e8f0; border-radius: 4px; animation: pulse 1.2s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .5; } }
+  @page { size: A4; margin: 14mm 12mm 16mm; }
+  @media print {
+    html, body { background: #fff; }
+    header.app-header, .page-actions, .no-print, [role="status"], [role="alert"], .toast, .assumption-screen { display: none !important; }
+    main { margin: 0 !important; padding: 0 !important; max-width: none !important; }
+    .sheet { margin: 0 !important; padding: 0 !important; max-width: none !important; border: 0 !important; }
+    table { border-collapse: collapse; width: 100%; }
+    thead { display: table-header-group; }
+    tfoot { display: table-row-group; }
+    tr, .totals, .parties, .netbox { break-inside: avoid; }
+    h1, h2 { break-after: avoid; }
+    a { color: inherit; text-decoration: none; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0, 0, 0, 0);white-space:nowrap;border-width:0}.fixed{position:fixed}.bottom-4{bottom:1rem}.right-4{right:1rem}.mx-auto{margin-left:auto;margin-right:auto}.mb-2{margin-bottom:0.5rem}.mb-4{margin-bottom:1rem}.mt-1{margin-top:0.25rem}.mt-2{margin-top:0.5rem}.mt-3{margin-top:0.75rem}.mt-4{margin-top:1rem}.mb-1{margin-bottom:0.25rem}.mt-6{margin-top:1.5rem}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-12{height:3rem}.h-24{height:6rem}.h-4{height:1rem}.h-6{height:1.5rem}.h-8{height:2rem}.min-h-screen{min-height:100vh}.w-1\/2{width:50%}.w-1\/3{width:33.333333%}.w-full{width:100%}.max-w-\[1100px\]{max-width:1100px}.max-w-\[210mm\]{max-width:210mm}.list-disc{list-style-type:disc}.grid-cols-\[auto_auto\]{grid-template-columns:auto auto}.grid-cols-\[1fr_auto\]{grid-template-columns:1fr auto}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-between{justify-content:space-between}.gap-2{gap:0.5rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.gap-x-4{column-gap:1rem}.gap-y-1{row-gap:0.25rem}.gap-x-6{column-gap:1.5rem}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.rounded{border-radius:0.25rem}.rounded-full{border-radius:9999px}.rounded-md{border-radius:0.375rem}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-emerald-200{--tw-border-opacity:1;border-color:rgb(167 243 208 / var(--tw-border-opacity, 1))}.border-red-300{--tw-border-opacity:1;border-color:rgb(252 165 165 / var(--tw-border-opacity, 1))}.border-red-700{--tw-border-opacity:1;border-color:rgb(185 28 28 / var(--tw-border-opacity, 1))}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225 / var(--tw-border-opacity, 1))}.border-slate-400{--tw-border-opacity:1;border-color:rgb(148 163 184 / var(--tw-border-opacity, 1))}.border-slate-500{--tw-border-opacity:1;border-color:rgb(100 116 139 / var(--tw-border-opacity, 1))}.bg-blue-700{--tw-bg-opacity:1;background-color:rgb(29 78 216 / var(--tw-bg-opacity, 1))}.bg-emerald-50{--tw-bg-opacity:1;background-color:rgb(236 253 245 / var(--tw-bg-opacity, 1))}.bg-red-50{--tw-bg-opacity:1;background-color:rgb(254 242 242 / var(--tw-bg-opacity, 1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.p-4{padding:1rem}.p-8{padding:2rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-4{padding-left:1rem;padding-right:1rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.pb-4{padding-bottom:1rem}.pl-5{padding-left:1.25rem}.pt-2{padding-top:0.5rem}.pt-4{padding-top:1rem}.text-center{text-align:center}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.font-medium{font-weight:500}.font-semibold{font-weight:600}.tabular-nums{--tw-numeric-spacing:tabular-nums;font-variant-numeric:var(--tw-ordinal) var(--tw-slashed-zero) var(--tw-numeric-figure) var(--tw-numeric-spacing) var(--tw-numeric-fraction)}.text-blue-700{--tw-text-opacity:1;color:rgb(29 78 216 / var(--tw-text-opacity, 1))}.text-emerald-800{--tw-text-opacity:1;color:rgb(6 95 70 / var(--tw-text-opacity, 1))}.text-red-700{--tw-text-opacity:1;color:rgb(185 28 28 / var(--tw-text-opacity, 1))}.text-red-800{--tw-text-opacity:1;color:rgb(153 27 27 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.opacity-50{opacity:0.5}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.hover\:bg-blue-800:hover{--tw-bg-opacity:1;background-color:rgb(30 64 175 / var(--tw-bg-opacity, 1))}.hover\:bg-red-50:hover{--tw-bg-opacity:1;background-color:rgb(254 242 242 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-50:hover{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.hover\:underline:hover{-webkit-text-decoration-line:underline;text-decoration-line:underline}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.focus-visible\:ring-2:focus-visible{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.focus-visible\:ring-blue-700:focus-visible{--tw-ring-opacity:1;--tw-ring-color:rgb(29 78 216 / var(--tw-ring-opacity, 1))}.focus-visible\:ring-offset-2:focus-visible{--tw-ring-offset-width:2px}@media (min-width: 640px){.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}}</style></head>
+<body class="min-h-screen">
+
+<header class="app-header border-b border-slate-300 bg-white">
+  <div class="mx-auto flex h-12 max-w-[1100px] items-center justify-between px-4">
+    <span class="text-sm font-semibold">Minh Phát HR portal</span>
+    <span class="text-sm text-slate-600">Lê Thị Thu Hà · EMP-0412</span>
+  </div>
+</header>
+
+<main class="mx-auto max-w-[1100px] px-4 py-6">
+  <div class="page-actions mb-4">
+    <nav aria-label="Breadcrumb" class="mb-2 text-sm text-slate-600">
+      <a href="#" class="text-blue-700 hover:underline">My pay</a> <span aria-hidden="true">/</span> <span>Payslip 10/2026</span>
+    </nav>
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-3">
+        <h2 class="text-xl font-semibold">Payslip · October 2026</h2>
+        <span class="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-800">Paid 05/11/2026</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <label for="period" class="text-sm font-medium">Period</label>
+        <select id="period" class="h-8 rounded border border-slate-300 bg-white px-2 text-sm">
+          <option>October 2026</option>
+        </select>
+        <button id="printBtn" type="button" class="inline-flex h-8 items-center gap-2 rounded bg-blue-700 px-3 text-sm font-medium text-white hover:bg-blue-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+          Print payslip
+        </button>
+      </div>
+    </div>
+    <p class="mt-2 text-sm text-slate-600">Amounts in VND · Updated 05/11/2026 09:00 · Last changed by Nguyễn Thanh Hương (Payroll) on 04/11/2026 17:20</p>
+  </div>
+
+  <div id="live" role="status" class="sr-only">Payslip October 2026 loaded</div>
+
+  <!-- error -->
+  <div id="errorBox" role="alert" hidden="" class="mx-auto max-w-[210mm] rounded-md border border-red-300 bg-red-50 p-4 text-sm text-red-800">
+    <p class="font-medium">The payslip for October 2026 could not be loaded.</p>
+    <button id="retryBtn" type="button" class="mt-3 inline-flex h-8 items-center rounded border border-red-700 bg-white px-3 font-medium text-red-700 hover:bg-red-50">Retry</button>
+  </div>
+  <!-- empty -->
+  <div id="emptyBox" hidden="" class="mx-auto max-w-[210mm] rounded-md border border-slate-300 bg-white p-8 text-center text-sm">
+    <p class="font-medium">No payslip for October 2026 yet</p>
+    <p class="mt-1 text-slate-600">Payslips appear here after payroll is closed. Choose another period.</p>
+    <a href="?" class="mt-4 inline-flex h-8 items-center rounded border border-slate-400 bg-white px-3 font-medium text-blue-700 hover:bg-slate-50">View latest payslip</a>
+  </div>
+  <!-- skeleton -->
+  <div id="skeleton" aria-hidden="true" class="mx-auto max-w-[210mm] space-y-4 rounded-md border border-slate-300 bg-white p-8" hidden="">
+    <div class="skel h-6 w-1/2"></div><div class="skel h-4 w-1/3"></div>
+    <div class="skel h-24 w-full"></div><div class="skel h-8 w-full"></div><div class="skel h-8 w-full"></div><div class="skel h-8 w-full"></div><div class="skel h-8 w-full"></div>
+  </div>
+
+  <article id="sheet" class="sheet mx-auto max-w-[210mm] rounded-md border border-slate-300 bg-white p-8 text-sm">
+    <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-400 pb-4">
+      <div>
+        <h1 class="text-xl font-semibold">Payslip PL-2026-10-0412</h1>
+        <p class="mt-1 text-slate-700">Pay period 01/10/2026 – 31/10/2026</p>
+      </div>
+      <dl class="grid grid-cols-[auto_auto] gap-x-4 gap-y-1">
+        <dt class="text-slate-700">Payslip no.</dt><dd class="font-medium">PL-2026-10-0412</dd>
+        <dt class="text-slate-700">Issue date</dt><dd class="font-medium tabular-nums">04/11/2026</dd>
+        <dt class="text-slate-700">Payment date</dt><dd class="font-medium tabular-nums">05/11/2026</dd>
+        <dt class="text-slate-700">Status</dt><dd class="font-medium">Paid</dd>
+      </dl>
+    </div>
+
+    <section class="parties mt-4 grid gap-4 sm:grid-cols-2" aria-label="Parties">
+      <div>
+        <h2 class="mb-1 text-sm font-semibold">Employer</h2>
+        <p class="font-medium">Công ty TNHH Minh Phát</p>
+        <p class="text-slate-700">128 Nguyễn Văn Linh, Quận 7, TP. Hồ Chí Minh</p>
+        <p class="text-slate-700">MST: <span class="tabular-nums">0312345678</span></p>
+      </div>
+      <div>
+        <h2 class="mb-1 text-sm font-semibold">Employee</h2>
+        <p class="font-medium">Lê Thị Thu Hà</p>
+        <p class="text-slate-700">EMP-0412 · Accounting department · Senior accountant</p>
+        <p class="text-slate-700">Personal MST: <span class="tabular-nums">8456123907</span> · Dependants: <span id="depCount">1</span></p>
+        <p class="text-slate-700">Bank: Vietcombank · <span class="tabular-nums">•••• 4821</span></p>
+      </div>
+    </section>
+
+    <section class="mt-6" aria-label="Earnings">
+      <h2 class="mb-2 text-sm font-semibold">1. Earnings</h2>
+      <table>
+        <thead><tr>
+          <th scope="col" style="width:40px">No.</th>
+          <th scope="col">Description</th>
+          <th scope="col">Basis</th>
+          <th scope="col" class="num">Amount (VND)</th>
+        </tr></thead>
+        <tbody id="earnBody"><tr><td class="">1</td><td class="">Basic salary</td><td class="text-slate-700">Monthly contract</td><td class="num">12.000.000</td></tr><tr><td class="">2</td><td class="">Position allowance</td><td class="text-slate-700">Fixed</td><td class="num">3.000.000</td></tr><tr><td class="">3</td><td class="">Performance bonus Q3/2026</td><td class="text-slate-700">Fixed</td><td class="num">10.000.000</td></tr><tr><td class="">4</td><td class="">Weekday overtime</td><td class="text-slate-700">12 h × 68.182 ₫/h × 150%</td><td class="num">1.227.273</td></tr></tbody>
+        <tfoot><tr><td colspan="3">Gross pay</td><td class="num" id="grossCell">26.227.273</td></tr></tfoot>
+      </table>
+    </section>
+
+    <section class="mt-6" aria-label="Deductions">
+      <h2 class="mb-2 text-sm font-semibold">2. Deductions</h2>
+      <table>
+        <thead><tr>
+          <th scope="col" style="width:40px">No.</th>
+          <th scope="col">Description</th>
+          <th scope="col">Basis</th>
+          <th scope="col" class="num">Amount (VND)</th>
+        </tr></thead>
+        <tbody id="dedBody"><tr><td class="">1</td><td class="">Social insurance</td><td class="text-slate-700">8% × 12.000.000 (contract salary)</td><td class="num">960.000</td></tr><tr><td class="">2</td><td class="">Health insurance</td><td class="text-slate-700">1,5% × 12.000.000 (contract salary)</td><td class="num">180.000</td></tr><tr><td class="">3</td><td class="">Unemployment insurance</td><td class="text-slate-700">1% × 12.000.000 (contract salary)</td><td class="num">120.000</td></tr><tr><td class="">4</td><td class="">Personal income tax</td><td class="text-slate-700">See section 3</td><td class="num">163.364</td></tr></tbody>
+        <tfoot><tr><td colspan="3">Total deductions</td><td class="num" id="dedCell">1.423.364</td></tr></tfoot>
+      </table>
+    </section>
+
+    <section class="mt-6" aria-label="Personal income tax calculation">
+      <h2 class="mb-2 text-sm font-semibold">3. Personal income tax calculation</h2>
+      <table>
+        <thead><tr>
+          <th scope="col">Step</th>
+          <th scope="col">Working</th>
+          <th scope="col" class="num">Amount (VND)</th>
+        </tr></thead>
+        <tbody id="taxBody"><tr><td class="">A. Gross pay</td><td class="text-slate-700">From section 1</td><td class="num">26.227.273</td></tr><tr><td class="">B. Insurance (employee share)</td><td class="text-slate-700">8% + 1,5% + 1% on 12.000.000</td><td class="num">-1.260.000</td></tr><tr><td class="">C. Personal deduction</td><td class="text-slate-700">15.500.000</td><td class="num">-15.500.000</td></tr><tr><td class="">D. Dependant deduction</td><td class="text-slate-700">1 × 6.200.000</td><td class="num">-6.200.000</td></tr><tr><td class="font-medium">E. Taxable income</td><td class="text-slate-700">A − B − C − D (not below 0)</td><td class="num">3.267.273</td></tr><tr><td class="">F1. Tax band 5%</td><td class="text-slate-700">3.267.273 taxed at 5% (band 0 – 10.000.000)</td><td class="num">163.364</td></tr></tbody>
+        <tfoot><tr><td colspan="2">Personal income tax</td><td class="num" id="taxCell">163.364</td></tr></tfoot>
+      </table>
+    </section>
+
+    <section class="totals netbox mt-6 rounded border border-slate-500 p-4" aria-label="Net pay">
+      <h2 class="text-sm font-semibold">Net pay</h2>
+      <dl class="mt-2 grid grid-cols-[1fr_auto] gap-x-6 gap-y-1">
+        <dt>Gross pay</dt><dd class="num" id="nGross">26.227.273 ₫</dd>
+        <dt>Less: insurance (employee share)</dt><dd class="num" id="nIns">-1.260.000 ₫</dd>
+        <dt>Less: personal income tax</dt><dd class="num" id="nTax">-163.364 ₫</dd>
+        <dt class="border-t border-slate-500 pt-2 text-base font-semibold">Net pay</dt>
+        <dd class="num border-t border-slate-500 pt-2 text-lg font-semibold" id="nNet">24.803.909 ₫</dd>
+      </dl>
+      <p class="mt-2 text-slate-700">Bằng chữ: <span id="words" class="font-medium text-slate-900">Hai mươi bốn triệu tám trăm lẻ ba nghìn chín trăm lẻ chín đồng chẵn.</span></p>
+    </section>
+
+    <section class="mt-6 border-t border-slate-300 pt-4" aria-label="Assumptions">
+      <h2 class="mb-1 text-sm font-semibold">Calculation rules applied</h2>
+      <ul class="list-disc space-y-1 pl-5 text-slate-700">
+        <li>Insurance is calculated on the contract salary of <span id="ruleContract" class="tabular-nums">12.000.000 ₫</span>, not on gross pay: social 8%, health 1.5%, unemployment 1%.</li>
+        <li>Overtime (weekdays) = basic salary ÷ 22 days ÷ 8 hours × 150% × hours.</li>
+        <li>Deductions before tax: personal 15.500.000 ₫ + 6.200.000 ₫ per dependant.</li>
+        <li><strong>Assumed:</strong> basic salary equals the contract salary; all listed allowances and the bonus are taxable; tax uses the progressive bands shown in section 3 (not given in the brief).</li>
+      </ul>
+      <p class="mt-3 text-xs text-slate-600">Confidential. Issued by Payroll, Công ty TNHH Minh Phát. Questions: payroll@minhphat.example</p>
+    </section>
+  </article>
+</main>
+
+<div id="toast" role="status" class="toast fixed bottom-4 right-4 hidden rounded-md border border-slate-300 bg-white px-4 py-2 text-sm shadow-lg"></div>
+
+
+
+
+</body></html>

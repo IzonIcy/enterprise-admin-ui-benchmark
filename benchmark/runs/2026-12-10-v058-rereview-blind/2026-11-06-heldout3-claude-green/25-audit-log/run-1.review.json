@@ -1,0 +1,57 @@
+{
+  "brief": "25-audit-log",
+  "run": 1,
+  "items": [
+    {
+      "item": "Each entry shows when, who (the person's name and account, or \"System\" or the integration's name for automated changes), the action, the affected record (type plus ID or name) and the outcome (such as Success, Failed or Denied) in text",
+      "pass": false,
+      "evidence": "rowHtml shows When, Actor (name · role, 'System'/'Import job #218' for automated), Action badge, Record ('Invoice INV-2098'). But no Outcome column or Success/Failed/Denied text; actor shows role, not account/username; 'Sign-in failed' is only an action label."
+    },
+    {
+      "item": "Timestamps give the date and the time to the second with the time zone stated (such as \"05/11/2026 14:32:07 UTC+7\"), and entries are listed newest first",
+      "pass": false,
+      "evidence": "fmtDateTime outputs 'dd/mm/yyyy HH:MM' only (screenshot '09/12/2026 17:42 · 4h ago'): no seconds, no time zone. Newest-first is implemented (sortDir 'desc', aria-sort descending)."
+    },
+    {
+      "item": "An update entry shows each changed field with its old and new value side by side under \"Before\" and \"After\" labels, so the change reads correctly without relying on colour",
+      "pass": false,
+      "evidence": "diffTableHtml renders field | from | → | to in a table with no header; no 'Before'/'After' labels anywhere. Only a 'Field changes' caption."
+    },
+    {
+      "item": "Passwords, tokens and other secret fields never appear in clear text; their changes are shown masked (such as \"•••••• changed\")",
+      "pass": false,
+      "evidence": "No masking logic. 'Password reset' is only an action label and no secret values are in the data, but there is no masked-change display; SETTING_TARGETS includes 'API keys' with no masking handling."
+    },
+    {
+      "item": "Filters cover a date range with presets, the actor, the action type and the record type, a search box finds a record by its ID, and the number of matching entries is shown",
+      "pass": false,
+      "evidence": "Date presets (#datePresetList Today/7/30/90 + custom), Actor (#actorPanel), Action (#actionPanel), Record ID input (#recordIdInput, hidden in More filters), search #searchInput, count '#resultText' '76 events'. But there is no record-type filter (only Module checkboxes); Module is not record type."
+    },
+    {
+      "item": "Entries are read-only: no edit or delete control appears on any entry, and the page states that the log cannot be altered",
+      "pass": true,
+      "evidence": "Row overflow menu only has 'Copy event ID'; footer: 'History is kept for 7 years and cannot be edited or deleted from this screen.'"
+    },
+    {
+      "item": "Export to CSV or Excel covers exactly the entries matching the current filters, and the export control states how many entries it will include",
+      "pass": false,
+      "evidence": "exportCsv uses getFiltered() (matches filters), but the button #exportBtn is static 'Export CSV' with no count; count appears only in a toast after export."
+    },
+    {
+      "item": "The log is a table with column header cells, and each entry's details open from a keyboard-operable control (a button with aria-expanded or a link) rather than only from a click on the row",
+      "pass": true,
+      "evidence": "<table> with <th scope=\"col\">; each row has button.expand-btn with aria-expanded and aria-label 'View details for …'."
+    },
+    {
+      "item": "Filters that match nothing show a message with a clear-filters action, and a loading state and an error state with retry are built in",
+      "pass": true,
+      "evidence": "emptyStateRow 'No events match these filters' + #noResultsClearBtn 'Clear filters'; skeletonRows with aria-busy loading; errorStateRow 'Couldn’t load the audit log' + #retryBtn 'Retry' (reachable via ?state=error)."
+    }
+  ],
+  "tells": [
+    "tracked-uppercase-labels (sidebar 'Monitoring' label is uppercase with tracking-wide; 'Field changes' caption uppercase tracking-wide)",
+    "initials-avatar-non-person (initials circles for 'Import job #218' / 'System' automated actors)"
+  ],
+  "notes": "Audit score 72: text-contrast errors (108, e.g. text-slate-400 counts 2.45:1), 16px table text, all 50 rows two-line wrapped. Page is a competent generic list but misses core audit-log specifics: no outcome column, no seconds/timezone, no Before/After labels, no secret masking, no record-type filter, no export count. Tabs and sort exist; pagination present. The expand control exists but the filter popovers are not ARIA-labelled as expanded.",
+  "blind": true
+}

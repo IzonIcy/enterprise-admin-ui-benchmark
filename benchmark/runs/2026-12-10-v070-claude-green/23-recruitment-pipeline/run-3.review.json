@@ -1,0 +1,57 @@
+{
+  "brief": "23-recruitment-pipeline",
+  "run": 3,
+  "items": [
+    {
+      "item": "Stage columns run in hiring order (such as Applied → Screening → Interview → Offer → Hired), and rejected or withdrawn candidates are kept out of the active columns, in a separate collapsed column or behind a filter",
+      "pass": false,
+      "evidence": "STAGES order is Applied, Screening, Interview, Offer, Hired, Rejected (correct order), but Rejected is rendered as a normal, always-expanded board column by renderBoard (STAGES.map) and there is no collapse or filter hiding it."
+    },
+    {
+      "item": "Each stage header shows a candidate count that matches the number of cards in that column under the current filters",
+      "pass": true,
+      "evidence": "renderBoard: count = filt ? inCol.length+' of '+total : total (+' / '+limit); inCol is the same filtered list used for the cards. Screenshot shows Applied 3 with 3 cards. The 'x / limit' format could be misread as a fraction."
+    },
+    {
+      "item": "The page names the opening being shown (job title, department, positions to fill and hired so far, such as \"Senior Accountant · Finance · 1 of 2 hired\"), and a selector switches to another opening",
+      "pass": true,
+      "evidence": "#summary reads 'Senior backend engineer · J-204 · Engineering · 9 active · 1 of 2 positions filled'; select#job lists the 3 openings and its onchange re-renders."
+    },
+    {
+      "item": "Each card gives the candidate's name, application source and days in the current stage, and candidates who have stayed past a stated limit are flagged with a text label or icon rather than colour alone",
+      "pass": false,
+      "evidence": "cardHtml shows name and 'recruiter · source', but the card shows an applied date ('Applied 02/12') rather than days in the current stage. The flag is a text badge ('No update 7 days', 'Feedback overdue 1 days'), but it is based on days since last update with a fixed 7-day threshold that is not stated. The stage 'limit' values are column capacities, not time limits."
+    },
+    {
+      "item": "A card can change stage without dragging, through a \"Move to\" menu or buttons that work from the keyboard, and each move is announced through an aria-live region",
+      "pass": true,
+      "evidence": "The '⋯' button.mv opens showMenu with role=menu, 'Move <name> to' and stage menuitems, with ArrowUp/ArrowDown/Escape handling. Keyboard pick-up with Space and the arrow keys also works. doMove calls announce() into #live (role=status, aria-live=polite)."
+    },
+    {
+      "item": "Moving a candidate to Rejected opens a confirmation that names the candidate and requires a rejection reason before it completes",
+      "pass": true,
+      "evidence": "requestMove('rejected') opens a dialog titled 'Reject <name>?' with a required select#rsn; the OK handler shows #rErr 'Select a reason to continue.' and returns if no reason is chosen."
+    },
+    {
+      "item": "Search by candidate name or email and filters by source and by recruiter narrow the board, and the active filters are displayed with a way to clear them",
+      "pass": true,
+      "evidence": "filtered() matches name, id and email and filters by src and rec. renderChips shows removable chips ('Remove filter …') and a 'Clear all' button; #noMatchClear also clears."
+    },
+    {
+      "item": "Opening a card shows the candidate's contact details, a link to the CV and a stage history listing each move with its date and the person who made it",
+      "pass": false,
+      "evidence": "renderPanel shows email (mailto), phone, and an Activity log with who and fmt(date) per move, but there is no CV link or CV field anywhere in the panel or the data."
+    },
+    {
+      "item": "A stage with no candidates keeps its column and shows a placeholder such as \"No candidates\", and loading and error-with-retry states are built in",
+      "pass": true,
+      "evidence": "renderBoard emits '<li>No candidates in <stage></li>' for empty columns. #skeleton (skel shimmer, loading) and #errorBox role=alert with a #retry button ('Could not load candidates') are implemented."
+    }
+  ],
+  "tells": [
+    "rainbow-status (mild: red/amber/green/blue/slate pill badges for stage and attention tones in tones/stageTone)",
+    "gradient (only the .skel skeleton shimmer, a loading effect rather than decoration)"
+  ],
+  "notes": "Clean, dense enterprise layout: no greeting header, KPI tiles, glass, hover-lift, oversized radius or sidebar promo. The sidebar is light slate, not navy. Audit score is 90, with one 12px sidebar group label flagged. Main failures: Rejected is shown as an ordinary column, cards lack days-in-stage and a stated stay limit, and the detail panel has no CV link.",
+  "blind": true
+}

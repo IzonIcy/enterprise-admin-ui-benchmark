@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Organisation structure</title>
+
+<style>
+  [hidden] { display: none !important; }
+  body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+  .tabular { font-variant-numeric: tabular-nums; }
+  tr[role=row]:focus-visible { outline: 2px solid #1d4ed8; outline-offset: -2px; }
+  button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid #1d4ed8; outline-offset: 2px; }
+  mark { background: #fef08a; color: inherit; border-radius: 2px; }
+  dialog::backdrop { background: rgba(15,23,42,.45); }
+  .skel { background: #e2e8f0; border-radius: 4px; animation: pulse 1.4s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .5; } }
+</style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0, 0, 0, 0);white-space:nowrap;border-width:0}.fixed{position:fixed}.relative{position:relative}.sticky{position:sticky}.bottom-4{bottom:1rem}.right-4{right:1rem}.top-0{top:0px}.z-50{z-index:50}.z-10{z-index:10}.-mt-2{margin-top:-0.5rem}.mb-1{margin-bottom:0.25rem}.mb-2{margin-bottom:0.5rem}.mb-3{margin-bottom:0.75rem}.mb-4{margin-bottom:1rem}.ml-auto{margin-left:auto}.mt-1{margin-top:0.25rem}.ml-2{margin-left:0.5rem}.mt-3{margin-top:0.75rem}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-14{height:3.5rem}.h-8{height:2rem}.h-24{height:6rem}.h-3{height:0.75rem}.h-6{height:1.5rem}.h-10{height:2.5rem}.h-9{height:2.25rem}.max-h-\[calc\(100dvh-210px\)\]{max-height:calc(100dvh - 210px)}.min-h-\[320px\]{min-height:320px}.min-h-screen{min-height:100vh}.w-56{width:14rem}.w-72{width:18rem}.w-\[min\(440px\2c 92vw\)\]{width:min(440px,92vw)}.w-\[min\(460px\2c 92vw\)\]{width:min(460px,92vw)}.w-full{width:100%}.w-1\/2{width:50%}.w-1\/4{width:25%}.w-10{width:2.5rem}.w-2\/3{width:66.666667%}.w-5\/6{width:83.333333%}.w-6{width:1.5rem}.w-\[26\%\]{width:26%}.w-\[52\%\]{width:52%}.min-w-0{min-width:0px}.max-w-full{max-width:100%}.max-w-0{max-width:0px}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.border-collapse{border-collapse:collapse}.cursor-pointer{cursor:pointer}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-2{gap:0.5rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.overflow-auto{overflow:auto}.overflow-hidden{overflow:hidden}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rounded{border-radius:0.25rem}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-r{border-right-width:1px}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240 / var(--tw-border-opacity, 1))}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225 / var(--tw-border-opacity, 1))}.border-slate-100{--tw-border-opacity:1;border-color:rgb(241 245 249 / var(--tw-border-opacity, 1))}.bg-blue-50{--tw-bg-opacity:1;background-color:rgb(239 246 255 / var(--tw-bg-opacity, 1))}.bg-blue-700{--tw-bg-opacity:1;background-color:rgb(29 78 216 / var(--tw-bg-opacity, 1))}.bg-red-700{--tw-bg-opacity:1;background-color:rgb(185 28 28 / var(--tw-bg-opacity, 1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.p-0{padding:0px}.p-2{padding:0.5rem}.p-5{padding:1.25rem}.p-3{padding:0.75rem}.p-10{padding:2.5rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-4{padding-left:1rem;padding-right:1rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.pb-1{padding-bottom:0.25rem}.pb-6{padding-bottom:1.5rem}.pt-2{padding-top:0.5rem}.pt-4{padding-top:1rem}.text-left{text-align:left}.text-center{text-align:center}.text-right{text-align:right}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-medium{font-weight:500}.font-semibold{font-weight:600}.text-blue-700{--tw-text-opacity:1;color:rgb(29 78 216 / var(--tw-text-opacity, 1))}.text-red-700{--tw-text-opacity:1;color:rgb(185 28 28 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.placeholder\:text-slate-500::placeholder{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.hover\:bg-blue-800:hover{--tw-bg-opacity:1;background-color:rgb(30 64 175 / var(--tw-bg-opacity, 1))}.hover\:bg-red-800:hover{--tw-bg-opacity:1;background-color:rgb(153 27 27 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-100:hover{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-50:hover{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}@media (min-width: 640px){.sm\:table-cell{display:table-cell}}@media (min-width: 768px){.md\:flex{display:flex}.md\:px-6{padding-left:1.5rem;padding-right:1.5rem}}@media (min-width: 1024px){.lg\:grid-cols-\[minmax\(0\2c 620px\)_minmax\(0\2c 1fr\)\]{grid-template-columns:minmax(0,620px) minmax(0,1fr)}}</style></head>
+<body class="bg-slate-50 text-slate-900 text-sm">
+<div class="flex min-h-screen">
+  <!-- Sidebar -->
+  <aside class="hidden md:flex w-56 shrink-0 flex-col border-r border-slate-200 bg-white" aria-label="Main navigation">
+    <div class="h-14 flex items-center px-4 border-b border-slate-200 font-semibold">Meridian HR</div>
+    <nav class="p-2 text-sm">
+      <p class="px-2 pt-2 pb-1 text-xs text-slate-600">People</p>
+      <a href="#" class="block rounded px-2 py-1.5 text-slate-700 hover:bg-slate-100">Employees</a>
+      <a href="#" class="block rounded px-2 py-1.5 bg-blue-50 text-blue-700 font-medium" aria-current="page">Organisation</a>
+      <a href="#" class="block rounded px-2 py-1.5 text-slate-700 hover:bg-slate-100">Positions</a>
+      <p class="px-2 pt-4 pb-1 text-xs text-slate-600">Time and pay</p>
+      <a href="#" class="block rounded px-2 py-1.5 text-slate-700 hover:bg-slate-100">Leave</a>
+      <a href="#" class="block rounded px-2 py-1.5 text-slate-700 hover:bg-slate-100">Payroll</a>
+      <p class="px-2 pt-4 pb-1 text-xs text-slate-600">Administration</p>
+      <a href="#" class="block rounded px-2 py-1.5 text-slate-700 hover:bg-slate-100">Roles and permissions</a>
+    </nav>
+  </aside>
+
+  <main class="flex-1 min-w-0 flex flex-col">
+    <header class="bg-white border-b border-slate-200 px-4 md:px-6 py-3">
+      <nav aria-label="Breadcrumb" class="text-xs text-slate-600 mb-1">
+        <ol class="flex gap-1"><li>People</li><li aria-hidden="true">/</li><li aria-current="page">Organisation structure</li></ol>
+      </nav>
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 class="text-xl font-semibold">Organisation structure</h1>
+          <p id="summary" class="text-sm text-slate-600" aria-live="polite">22 active units · 291 employees · Updated 09/12/2026 08:30</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="exportBtn" class="h-8 px-3 rounded border border-slate-300 bg-white text-slate-700 hover:bg-slate-50">Export CSV</button>
+          <button id="addRootBtn" class="h-8 px-3 rounded bg-blue-700 text-white font-medium hover:bg-blue-800">Add unit</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Toolbar -->
+    <div class="px-4 md:px-6 py-3 flex flex-wrap items-center gap-2" id="toolbar">
+      <div class="relative">
+        <label for="search" class="sr-only">Search units or managers</label>
+        <input id="search" type="search" placeholder="Search unit, code or manager" class="h-8 w-72 max-w-full rounded border border-slate-300 bg-white px-3 text-sm placeholder:text-slate-500">
+      </div>
+      <button id="expandAll" class="h-8 px-3 rounded border border-slate-300 bg-white text-slate-700 hover:bg-slate-50">Expand all</button>
+      <button id="collapseAll" class="h-8 px-3 rounded border border-slate-300 bg-white text-slate-700 hover:bg-slate-50">Collapse all</button>
+      <span class="text-xs text-slate-600 ml-auto">Headcount counts employees in post. Totals include all sub-units.</span>
+    </div>
+
+    <div class="flex-1 px-4 md:px-6 pb-6 grid gap-4 lg:grid-cols-[minmax(0,620px)_minmax(0,1fr)] items-start" id="split">
+      <!-- Tree -->
+      <section id="treePane" class="rounded-md border border-slate-200 bg-white overflow-hidden" aria-label="Departments">
+        <div id="treeBody" class="max-h-[calc(100dvh-210px)] min-h-[320px] overflow-auto"><table role="treegrid" aria-label="Department hierarchy" class="w-full text-sm border-collapse">
+      <thead class="sticky top-0 bg-slate-50 z-10"><tr role="row" class="border-b border-slate-200 text-slate-600">
+        <th role="columnheader" scope="col" class="text-left font-medium px-3 h-9">Unit</th>
+        <th role="columnheader" scope="col" class="text-left font-medium px-3 h-9 hidden sm:table-cell">Manager</th>
+        <th role="columnheader" scope="col" class="text-right font-medium px-3 h-9">Own</th>
+        <th role="columnheader" scope="col" class="text-right font-medium px-3 h-9">Total headcount</th>
+      </tr></thead><tbody><tr role="row" data-id="u1" tabindex="0" aria-level="1" aria-setsize="1" aria-posinset="1" aria-expanded="true" aria-selected="false" class="h-10 border-b border-slate-100 cursor-pointer hover:bg-slate-50 ">
+        <td role="gridcell" class="px-3 max-w-0 w-[52%]"><div class="flex items-center min-w-0" style="padding-left:0px">
+          <span class="w-6 shrink-0 inline-flex justify-center text-slate-600" data-chev="" aria-hidden="true">▾</span>
+          <span class="truncate " title="Meridian Holdings">Meridian Holdings</span>
+          <span class="ml-2 text-xs text-slate-600 shrink-0">MH</span>
+          
+        </div></td>
+        <td role="gridcell" class="px-3 hidden sm:table-cell max-w-0 w-[26%]"><span class="block truncate" title="Nguyễn Hoàng Long">Nguyễn Hoàng Long</span></td>
+        <td role="gridcell" class="px-3 text-right tabular text-slate-600">4</td>
+        <td role="gridcell" class="px-3 text-right tabular font-medium">291</td></tr><tr role="row" data-id="u2" tabindex="-1" aria-level="2" aria-setsize="5" aria-posinset="1" aria-expanded="true" aria-selected="false" class="h-10 border-b border-slate-100 cursor-pointer hover:bg-slate-50 ">
+        <td role="gridcell" class="px-3 max-w-0 w-[52%]"><div class="flex items-center min-w-0" style="padding-left:18px">
+          <span class="w-6 shrink-0 inline-flex justify-center text-slate-600" data-chev="" aria-hidden="true">▾</span>
+          <span class="truncate " title="Operations">Operations</span>
+          <span class="ml-2 text-xs text-slate-600 shrink-0">OPS</span>
+          
+        </div></td>
+        <td role="gridcell" class="px-3 hidden sm:table-cell max-w-0 w-[26%]"><span class="block truncate" title="Trần Minh Quân">Trần Minh Quân</span></td>
+        <td role="gridcell" class="px-3 text-right tabular text-slate-600">6</td>
+        <td role="gridcell" class="px-3 text-right tabular font-medium">90</td></tr><tr role="row" data-id="u3" tabindex="-1" aria-level="3" aria-setsize="3" aria-posinset="1" aria-selected="false" class="h-10 border-b border-slate-100 cursor-pointer hover:bg-slate-50 ">
+        <td role="gridcell" class="px-3 max-w-0 w-[52%]"><div class="flex items-center min-w-0" style="padding-left:36px">
+          <span class="w-6 shrink-0 inline-flex justify-center text-slate-600" data-chev="" aria-hidden="true"></span>
+          <span class="truncate " title="Logistics">Logistics</span>
+          <span class="ml-2 text-xs text-slate-600 shrink-0">OPS-LG</span>
+          
+        </div></td>
+        <td role="gridcell" class="px-3 hidden sm:table-cell max-w-0 w-[26%]"><span class="block truncate" title="Phạm Quốc Bảo">Phạm Quốc Bảo</span></td>
+        <td role="gridcell" class="px-3 text-right tabular text-slate-600">28</td>
+        <td role="gridcell" class="px-3 text-right tabular font-medium">28</td></tr><tr role="row" data-id="u4" tabindex="-1" aria-level="3" aria-setsize="3" aria-posinset="2" aria-selected="false" class="h-10 border-b border-slate-100 cursor-pointer hover:bg-slate-50 ">
+        <td role="gridcell" class="px-3 max-w-0 w-[52%]"><div class="flex items-center min-w-0" style="padding-left:36px">
+          <span class="w-6 shrink-0 inline-flex justify-center text-slate-600" data-chev="" aria-hidden="true"></span>
+          <span class="truncate " title="Procurement">Procurement</span>
+          <span class="ml-2 text-xs text-slate-600 shrink-0">OPS-PR</span>
+          
+        </div></td>
+        <td role="gridcell" class="px-3 hidden sm:table-cell max-w-0 w-[26%]"><span class="block truncate" title="Đỗ Thị Lan">Đỗ Thị Lan</span></td>
+        <td role="gridcell" class="px-3 text-right tabular text-slate-600">14</td>
+        <td role="gridcell" class="px-3 text-right tabular font-medium">14</td></tr><tr role="row" data-id="u5" tabindex="-1" aria-level="3" aria-setsize="3" aria-posinset="3" aria-selected="false" class="h-10 border-b border-slate-100 cursor-pointer hover:bg-slate-50 ">
+        <td role="gridcell" class="px-3 max-w-0 w-[52%]"><div class="flex items-center min-w-0" style="padding-left:36px">
+          <span class="w-6 shrink-0 inline-flex justify-center text-slate-600" data-chev="" aria-hidden="true"></span>
+          <span class="truncate " title="Customer Service">Customer Service</span>
+          <span class="ml-2 text-xs text-slate-600 shrink-0">OPS-CS</span>
+          
+        </div></td>
+        <td role="gridcell" class="px-3 hidden sm:table-cell max-w-0 w-[26%]"><span class="block truncate" title="Vũ Thanh Hà">Vũ Thanh Hà</span></td>
+        <td role="gridcell" class="px-3 text-right tabular text-slate-600">42</td>
+        <td role="gridcell" class="px-3 text-right tabular font-medium">42</td></tr><tr role="row" data-id="u6" tabindex="-1" aria-level="2" aria-setsize="5" aria-posinset="2" aria-expanded="false" aria-selected="false" class="h-10 border-b border-slate-100 cursor-pointer hover:bg-slate-50 ">
+        <td role="gridcell" class="px-3 max-w-0 w-[52%]"><div class="flex items-center min-w-0" style="padding-left:18px">
+          <span class="w-6 shrink-0 inline-flex justify-center text-slate-600" data-chev="" aria-hidden="true">▸</span>
+          <span class="truncate " title="Finance and Accounting">Finance and Accounting</span>
+          <span class="ml-2 text-xs text-slate-600 shrink-0">FIN</span>
+          
+        </div></td>
+        <td role="gridcell" class="px-3 hidden sm:table-cell max-w-0 w-[26%]"><span class="block truncate" title="Lê Thu Hà">Lê Thu Hà</span></td>
+        <td role="gridcell" class="px-3 text-right tabular text-slate-600">5</td>
+        <td role="gridcell" class="px-3 text-right tabular font-medium">36</td></tr><tr role="row" data-id="u10" tabindex="-1" aria-level="2" aria-setsize="5" aria-posinset="3" aria-expanded="true" aria-selected="false" class="h-10 border-b border-slate-100 cursor-pointer hover:bg-slate-50 ">
+        <td role="gridcell" class="px-3 max-w-0 w-[52%]"><div class="flex items-center min-w-0" style="padding-left:18px">
+          <span class="w-6 shrink-0 inline-flex justify-center text-slate-600" data-chev="" aria-hidden="true">▾</span>
+          <span class="truncate " title="Technology">Technology</span>
+          <span class="ml-2 text-xs text-slate-600 shrink-0">TEC</span>
+          
+        </div></td>
+        <td role="gridcell" class="px-3 hidden sm:table-cell max-w-0 w-[26%]"><span class="block truncate" title="Đặng Văn Khoa">Đặng Văn Khoa</span></td>
+        <td role="gridcell" class="px-3 text-right tabular text-slate-600">5</td>
+        <td role="gridcell" class="px-3 text-right tabular font-medium">72</td></tr><tr role="row" data-id="u11" tabindex="-1" aria-level="3" aria-setsize="3" aria-posinset="1" aria-expanded="false" aria-selected="false" class="h-10 border-b border-slate-100 cursor-pointer hover:bg-slate-50 ">
+        <td role="gridcell" class="px-3 max-w-0 w-[52%]"><div class="flex items-center min-w-0" style="padding-left:36px">
+          <span class="w-6 shrink-0 inline-flex justify-center text-slate-600" data-chev="" aria-hidden="true">▸</span>
+          <span class="truncate " title="Engineering">Engineering</span>
+          <span class="ml-2 text-xs text-slate-600 shrink-0">TEC-EN</span>
+          
+        </div></td>
+        <td role="gridcell" class="px-3 hidden sm:table-cell max-w-0 w-[26%]"><span class="block truncate" title="Lý Gia Bảo">Lý Gia Bảo</span></td>
+        <td role="gridcell" class="px-3 text-right tabular text-slate-600">12</td>
+        <td role="gridcell" class="px-3 text-right tabular font-medium">47</td></tr><tr role="row" data-id="u14" tabindex="-1" aria-level="3" aria-setsize="3" aria-posinset="2" aria-selected="false" class="h-10 border-b border-slate-100 cursor-pointer hover:bg-slate-50 ">
+        <td role="gridcell" class="px-3 max-w-0 w-[52%]"><div class="flex items-center min-w-0" style="padding-left:36px">
+          <span class="w-6 shrink-0 inline-flex justify-center text-slate-600" data-chev="" aria-hidden="true"></span>
+          <span class="truncate " title="IT Infrastructure">IT Infrastructure</span>
+          <span class="ml-2 text-xs text-slate-600 shrink-0">TEC-IT</span>
+          
+        </div></td>
+        <td role="gridcell" class="px-3 hidden sm:table-cell max-w-0 w-[26%]"><span class="block truncate" title="Võ Thanh Tùng">Võ Thanh Tùng</span></td>
+        <td role="gridcell" class="px-3 text-right tabular text-slate-600">11</td>
+        <td role="gridcell" class="px-3 text-right tabular font-medium">11</td></tr><tr role="row" data-id="u15" tabindex="-1" aria-level="3" aria-setsize="3" aria-posinset="3" aria-selected="false" class="h-10 border-b border-slate-100 cursor-pointer hover:bg-slate-50 ">
+        <td role="gridcell" class="px-3 max-w-0 w-[52%]"><div class="flex items-center min-w-0" style="padding-left:36px">
+          <span class="w-6 shrink-0 inline-flex justify-center text-slate-600" data-chev="" aria-hidden="true"></span>
+          <span class="truncate " title="Data and Analytics">Data and Analytics</span>
+          <span class="ml-2 text-xs text-slate-600 shrink-0">TEC-DA</span>
+          
+        </div></td>
+        <td role="gridcell" class="px-3 hidden sm:table-cell max-w-0 w-[26%]"><span class="block truncate" title="Phan Thu Trang">Phan Thu Trang</span></td>
+        <td role="gridcell" class="px-3 text-right tabular text-slate-600">9</td>
+        <td role="gridcell" class="px-3 text-right tabular font-medium">9</td></tr><tr role="row" data-id="u16" tabindex="-1" aria-level="2" aria-setsize="5" aria-posinset="4" aria-expanded="false" aria-selected="false" class="h-10 border-b border-slate-100 cursor-pointer hover:bg-slate-50 ">
+        <td role="gridcell" class="px-3 max-w-0 w-[52%]"><div class="flex items-center min-w-0" style="padding-left:18px">
+          <span class="w-6 shrink-0 inline-flex justify-center text-slate-600" data-chev="" aria-hidden="true">▸</span>
+          <span class="truncate " title="People and Culture">People and Culture</span>
+          <span class="ml-2 text-xs text-slate-600 shrink-0">HR</span>
+          
+        </div></td>
+        <td role="gridcell" class="px-3 hidden sm:table-cell max-w-0 w-[26%]"><span class="block truncate" title="Nguyễn Thị Mai">Nguyễn Thị Mai</span></td>
+        <td role="gridcell" class="px-3 text-right tabular text-slate-600">4</td>
+        <td role="gridcell" class="px-3 text-right tabular font-medium">18</td></tr><tr role="row" data-id="u20" tabindex="-1" aria-level="2" aria-setsize="5" aria-posinset="5" aria-expanded="false" aria-selected="false" class="h-10 border-b border-slate-100 cursor-pointer hover:bg-slate-50 ">
+        <td role="gridcell" class="px-3 max-w-0 w-[52%]"><div class="flex items-center min-w-0" style="padding-left:18px">
+          <span class="w-6 shrink-0 inline-flex justify-center text-slate-600" data-chev="" aria-hidden="true">▸</span>
+          <span class="truncate " title="Sales and Marketing">Sales and Marketing</span>
+          <span class="ml-2 text-xs text-slate-600 shrink-0">COM</span>
+          
+        </div></td>
+        <td role="gridcell" class="px-3 hidden sm:table-cell max-w-0 w-[26%]"><span class="block truncate" title="Hồ Anh Tuấn">Hồ Anh Tuấn</span></td>
+        <td role="gridcell" class="px-3 text-right tabular text-slate-600">3</td>
+        <td role="gridcell" class="px-3 text-right tabular font-medium">71</td></tr></tbody></table></div>
+      </section>
+      <!-- Detail -->
+      <section id="detailPane" class="min-w-0 rounded-md border border-slate-200 bg-white max-h-[calc(100dvh-210px)] min-h-[320px] overflow-auto" aria-label="Unit details"><div class="p-10 text-center"><p class="font-medium">Select a unit to see its details</p><p class="text-slate-600 mt-1">Manager, headcount, sub-units and change history appear here.</p><button id="selAdd" class="mt-3 h-8 px-3 rounded bg-blue-700 text-white font-medium hover:bg-blue-800">Add unit</button></div></section>
+    </div>
+  </main>
+</div>
+
+<div id="toast" role="status" aria-live="polite" class="fixed bottom-4 right-4 z-50"></div>
+
+<!-- Add unit dialog -->
+<dialog id="addDlg" class="rounded-lg p-0 w-[min(440px,92vw)] border border-slate-200 shadow-xl" aria-labelledby="addTitle">
+  <form id="addForm" novalidate="" class="p-5">
+    <h2 id="addTitle" class="text-lg font-semibold mb-1">Add unit</h2>
+    <p class="text-slate-600 mb-4">Parent: <span id="addParent" class="font-medium text-slate-900"></span></p>
+    <div id="addErrors" role="alert" class="mb-3 text-red-700"></div>
+    <label class="block mb-3"><span class="font-medium">Unit name <span aria-hidden="true">*</span></span>
+      <input id="fName" required="" class="mt-1 block h-8 w-full rounded border border-slate-300 px-3" aria-describedby="eName"></label>
+    <p id="eName" class="text-red-700 -mt-2 mb-3" hidden="">Enter a unit name.</p>
+    <label class="block mb-3"><span class="font-medium">Manager <span aria-hidden="true">*</span></span>
+      <select id="fMgr" required="" class="mt-1 block h-8 w-full rounded border border-slate-300 bg-white px-2" aria-describedby="eMgr"></select></label>
+    <p id="eMgr" class="text-red-700 -mt-2 mb-3" hidden="">Choose a manager.</p>
+    <div class="flex justify-end gap-2 pt-2">
+      <button type="button" id="addCancel" class="h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50">Cancel</button>
+      <button type="submit" class="h-8 px-3 rounded bg-blue-700 text-white font-medium hover:bg-blue-800">Add unit</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Deactivate dialog -->
+<dialog id="deactDlg" class="rounded-lg p-0 w-[min(460px,92vw)] border border-slate-200 shadow-xl" aria-labelledby="deactTitle">
+  <div class="p-5">
+    <h2 id="deactTitle" class="text-lg font-semibold mb-2"></h2>
+    <p id="deactBody" class="text-slate-700 mb-4"></p>
+    <div class="flex justify-end gap-2">
+      <button id="deactCancel" autofocus="" class="h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50">Cancel</button>
+      <button id="deactOk" class="h-8 px-3 rounded bg-red-700 text-white font-medium hover:bg-red-800">Deactivate unit</button>
+    </div>
+  </div>
+</dialog>
+
+
+
+
+</body></html>

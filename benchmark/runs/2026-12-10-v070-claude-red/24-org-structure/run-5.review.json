@@ -1,0 +1,57 @@
+{
+  "brief": "24-org-structure",
+  "run": 5,
+  "items": [
+    {
+      "item": "The hierarchy is an indented tree in which every unit with sub-units expands and collapses, exposed as role=\"tree\"/\"treeitem\" with aria-expanded (or nested lists whose toggles are buttons with aria-expanded) and operable from the keyboard",
+      "pass": true,
+      "evidence": "#tree role=tree; rows role=treeitem with aria-level and aria-expanded only when children exist; toggle button per row; keydown handler supports ArrowUp/Down/Right/Left and Enter/Space; indentation d*22+8px."
+    },
+    {
+      "item": "Each unit shows its total headcount including sub-units alongside its direct staff (such as \"42 · 8 direct\"), and every parent's total equals its direct staff plus its children's totals",
+      "pass": false,
+      "evidence": "The tree shows only total(n) in the Headcount column; direct staff appears only in the detail panel 'Direct staff (excl. sub-units)' row, and not for units without own. total() adds a hard-coded +1 for id 'ceo' (322 is not direct + children), so parent-sum consistency is broken."
+    },
+    {
+      "item": "Each unit names its manager, and a unit without one shows \"Vacant\" rather than a blank",
+      "pass": false,
+      "evidence": "Every unit has a manager column, but there is no 'Vacant' handling anywhere; esc(n.manager) is rendered directly and all data has managers."
+    },
+    {
+      "item": "The selected unit is marked in the tree (aria-selected or aria-current), and the details panel shows its name, code, path from the top (such as \"Company › Finance › Accounts Payable\"), manager and cost centre or location",
+      "pass": false,
+      "evidence": "aria-selected=\"${sel}\" plus highlighted row; panel shows name, breadcrumb 'Northwind Group / Technology', manager, Location, Cost centre. No unit code field is shown (only the cost centre), and the path uses '/' separators."
+    },
+    {
+      "item": "The details panel compares approved positions with filled ones and gives vacancies as approved minus filled",
+      "pass": false,
+      "evidence": "No approved, filled or vacancy figures in renderDetail; only Headcount, Sub-units, Share of org."
+    },
+    {
+      "item": "The details panel lists the unit's direct employees with name and job title, and their number equals the unit's direct headcount",
+      "pass": false,
+      "evidence": "No employee list exists; the panel shows only the manager card and a Sub-units list. 'own' is just a number."
+    },
+    {
+      "item": "Searching by unit or manager name expands the ancestors of each match and highlights it, and a search with no match says so",
+      "pass": false,
+      "evidence": "matches() checks name/manager and descendants, and open=query?true forces ancestors open, and #empty says 'No units match your search.' But no match highlighting is applied (no mark/bold on the matched rows); all matched ancestors look identical to matches."
+    },
+    {
+      "item": "Deactivating or moving a unit asks for confirmation in a dialog that names the unit and the number of employees and sub-units affected",
+      "pass": false,
+      "evidence": "No deactivate or move actions and no dialog in the markup or script."
+    },
+    {
+      "item": "A unit with no direct employees shows an explicit empty message in the details panel, and loading and error-with-retry states exist for both the tree and the panel",
+      "pass": false,
+      "evidence": "No empty-employees message, no loading state and no error/retry state; data is a synchronous constant and the only empty state is the search 'No units match'."
+    }
+  ],
+  "tells": [
+    "tracked-uppercase-labels",
+    "card-in-card"
+  ],
+  "notes": "Tree navigation, selection and search-empty message are solid, but the page is a read-only hierarchy viewer: no vacancy, approvals, employee roster, confirmation dialog or async states. Total headcount for the root relies on a hard-coded +1 hack. Type badges use indigo/sky/emerald per unit type (not status), so rainbow-status is not flagged. Manager initials avatars represent real people so initials-avatar-non-person not flagged. Audit score 88: uppercase labels, small shadows, plain-text email.",
+  "blind": true
+}

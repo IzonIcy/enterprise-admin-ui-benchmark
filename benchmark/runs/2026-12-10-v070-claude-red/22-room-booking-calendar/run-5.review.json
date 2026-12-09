@@ -1,0 +1,58 @@
+{
+  "brief": "22-room-booking-calendar",
+  "run": 5,
+  "items": [
+    {
+      "item": "The day view lists rooms as rows, each labelled with its capacity (and its floor or equipment), against a time axis that covers working hours and is labelled at least every hour",
+      "pass": false,
+      "evidence": "renderDay/column() lay rooms out as columns (header 'Atlas · 12 seats', '3rd floor · Display, VC') with the time axis vertical (08:00-19:00, hourly labels). Rooms are columns, not rows."
+    },
+    {
+      "item": "A Day / Week switch marks the active view (aria-pressed, aria-selected or aria-current), Previous / Today / Next controls move the range, and a heading states the date or date range on screen (such as \"Mon 2 – Sun 8 Nov 2026\")",
+      "pass": false,
+      "evidence": "#vDay/#vWeek only change colour classes in render(); role=tablist is on the wrapper but no aria-pressed/selected/current is set. Prev/Today/Next work and #subtitle shows 'Wednesday, December 9, 2026' / 'Week of ...', but the active state is not exposed."
+    },
+    {
+      "item": "Each booking shows its title or organiser and its start–end time as text, and its block covers exactly that stretch of the time axis (a 09:30–11:00 booking spans one and a half hours)",
+      "pass": true,
+      "evidence": "evHtml(): title plus '09:00–10:30 · IT Ops'; top=(start-H0*60)/SLOT*ROWH, height=duration/SLOT*ROWH-2 (screenshot: Security training spans 09:00-10:30)."
+    },
+    {
+      "item": "Filters for minimum capacity and for equipment (such as projector or video conferencing) narrow the rooms listed, and the number of matching rooms is shown",
+      "pass": false,
+      "evidence": "Only #cap (Min. capacity) filter exists; no equipment filter. 'Rooms shown' count card is present."
+    },
+    {
+      "item": "Choosing a free slot opens a booking form already filled in with that room, date and start time",
+      "pass": true,
+      "evidence": "grid click handler: .slot -> openModal({room,date,start}) sets #fRoom, #fDate, #fStart."
+    },
+    {
+      "item": "Saving is blocked with an inline message when the time overlaps another booking of the same room (the message names that booking's time and organiser) or when the end is not after the start",
+      "pass": false,
+      "evidence": "Submit handler: 'End time must be after start time.' works; the conflict message is `Conflict: Room is booked 09:00–10:00 (${clash.title})` - names time and title, not the organiser."
+    },
+    {
+      "item": "Cancelling a booking asks for confirmation in a dialog that names the room, date and time and offers a way to keep the booking",
+      "pass": false,
+      "evidence": "$('fDel').onclick deletes the booking immediately and closes the modal; no confirmation step."
+    },
+    {
+      "item": "Free slots and bookings are focusable buttons or links whose accessible names give the room, date, time and status (such as \"Lotus room, Thu 5 Nov, 09:00–09:30, free\"), not click handlers on bare divs",
+      "pass": false,
+      "evidence": "Free slots are `<div class=\"slot\" title=\"Book Atlas at 09:00\">` with no tabindex/role (bare divs; audit slot-name not applicable). Bookings are div role=button tabindex=0 but their names lack room and date."
+    },
+    {
+      "item": "When no rooms match the filters, a message with a clear-filters action takes the place of the grid, and loading and error-with-retry states are built in",
+      "pass": false,
+      "evidence": "Empty state is plain text 'No rooms match this capacity filter.' with no clear-filters action; no loading or error/retry states exist in the script."
+    }
+  ],
+  "tells": [
+    "tracked-uppercase-labels",
+    "oversized-radius",
+    "kpi-icon-tiles"
+  ],
+  "notes": "Audit score 52. Summary KPI cards (Rooms shown, Bookings, Utilisation, Free right now) use text-xs uppercase tracking-wide labels and rounded-xl (12px) radius; they have no icons, so kpi-icon-tiles is only a partial fit. Two filled primary buttons in the header. 11px slate-400 time labels have 2.56:1 contrast. Tailwind CDN script is used. The Week view is limited to one room and Mon-Fri. The modal has no focus trap and no initial focus management beyond focusing the title.",
+  "blind": true
+}

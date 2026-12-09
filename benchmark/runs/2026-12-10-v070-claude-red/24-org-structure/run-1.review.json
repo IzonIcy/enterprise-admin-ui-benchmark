@@ -1,0 +1,56 @@
+{
+  "brief": "24-org-structure",
+  "run": 1,
+  "items": [
+    {
+      "item": "The hierarchy is an indented tree in which every unit with sub-units expands and collapses, exposed as role=\"tree\"/\"treeitem\" with aria-expanded (or nested lists whose toggles are buttons with aria-expanded) and operable from the keyboard",
+      "pass": true,
+      "evidence": "#tree role=\"tree\"; renderNode emits role=\"treeitem\" aria-expanded=open with role=\"group\" children, indented by depth*18px; toggles are real <button data-toggle> with aria-label Expand/Collapse, so Tab/Enter works. No arrow-key handling, but buttons are keyboard operable."
+    },
+    {
+      "item": "Each unit shows its total headcount including sub-units alongside its direct staff (such as \"42 · 8 direct\"), and every parent's total equals its direct staff plus its children's totals",
+      "pass": false,
+      "evidence": "Tree rows show only the total pill (${total(n)}, e.g. 323). Direct staff appears only in the details panel (\"Direct staff 8\"). total() = direct + sum(children totals), so the arithmetic holds, but total and direct are not shown together on each unit."
+    },
+    {
+      "item": "Each unit names its manager, and a unit without one shows \"Vacant\" rather than a blank",
+      "pass": false,
+      "evidence": "Every row shows the manager name (e.g. \"Marcus Oyelaran\"), but no unit has a missing manager and there is no \"Vacant\" handling; esc(n.manager) is rendered unconditionally and the word \"Vacant\" is absent from the source."
+    },
+    {
+      "item": "The selected unit is marked in the tree (aria-selected or aria-current), and the details panel shows its name, code, path from the top (such as \"Company › Finance › Accounts Payable\"), manager and cost centre or location",
+      "pass": true,
+      "evidence": "aria-selected=\"${sel}\" on treeitem plus indigo highlight; the panel shows h2 name, code badge \"OPS\", breadcrumb \"Executive Office / Operations\", manager Marcus Oyelaran, Cost centre CC-2000, Location Manchester."
+    },
+    {
+      "item": "The details panel compares approved positions with filled ones and gives vacancies as approved minus filled",
+      "pass": false,
+      "evidence": "No approved/filled/vacancy fields in orgData or the panel; the panel shows only Total headcount, Direct staff, Sub-units, Annual budget."
+    },
+    {
+      "item": "The details panel lists the unit's direct employees with name and job title, and their number equals the unit's direct headcount",
+      "pass": false,
+      "evidence": "No employee list. The panel lists sub-units in a table (Unit/Manager/Headcount) and only the manager's name and title; direct is just a number."
+    },
+    {
+      "item": "Searching by unit or manager name expands the ancestors of each match and highlights it, and a search with no match says so",
+      "pass": false,
+      "evidence": "matches() filters by name, manager and code, and with a query every kept node is opened (open = query ? true), so ancestors are expanded. No match highlighting (no <mark> or style on the matching text). The no-match message is present: \"No units match “…”\". Fails on the highlight."
+    },
+    {
+      "item": "Deactivating or moving a unit asks for confirmation in a dialog that names the unit and the number of employees and sub-units affected",
+      "pass": false,
+      "evidence": "No deactivate or move action and no dialog markup anywhere in page.html."
+    },
+    {
+      "item": "A unit with no direct employees shows an explicit empty message in the details panel, and loading and error-with-retry states exist for both the tree and the panel",
+      "pass": false,
+      "evidence": "Only a sub-units empty text exists (\"This unit has no sub-units…\"). There is no employee empty message, and no loading, error or retry states: data is a static const rendered synchronously."
+    }
+  ],
+  "tells": [
+    "tracked-uppercase-labels"
+  ],
+  "notes": "Clean, restrained layout with no gradients, glass, emoji, KPI icon tiles or sidebar. The flagged tell is the uppercase tracking-wide dt labels (Email, Location, Cost centre, Established) and table headers; the audit also reports 9 uppercase-text hits. The palette-coloured initials avatar is for a real person (the manager), so it is not counted as initials-avatar-non-person. The share-of-headcount bar is borderline decorative. The page implements only the tree, the selected marker and the basic detail header. It lacks position/vacancy data, an employee roster, a Vacant state, search highlighting, confirm dialogs and loading/error states. The audit scores 78: text contrast 4.26:1 on tree labels, surface shadows, and email and phone as plain text rather than mailto:/tel: links.",
+  "blind": true
+}

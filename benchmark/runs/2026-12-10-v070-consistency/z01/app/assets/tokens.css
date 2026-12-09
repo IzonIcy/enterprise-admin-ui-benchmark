@@ -1,0 +1,66 @@
+/*
+ * enterprise-admin-ui tokens — MIT License
+ * Variable names follow shadcn/ui, so this file can replace the colour block of a shadcn globals.css.
+ * Plain CSS: the :root/.dark variables work everywhere; the @theme block is read only by Tailwind v4.
+ * Change the accent in DESIGN.md, then update --primary, --ring and --sidebar-primary together and re-check their contrast (references/tokens.md).
+ */
+:root {
+  --font-sans: system-ui, "Segoe UI", -apple-system, "SF Pro Text", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --radius: 6px;
+  --control-height: 32px;
+  --row-height: 40px;
+  --row-height-compact: 32px;
+
+  --background: #ffffff;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
+  --primary: #1d4ed8;
+  --primary-foreground: #ffffff;
+  --secondary: #f1f5f9;
+  --secondary-foreground: #0f172a;
+  --muted: #f8fafc;
+  --muted-foreground: #475569;
+  --accent: #eff6ff;
+  --accent-foreground: #1e3a8a;
+  --destructive: #b91c1c;
+  --destructive-foreground: #ffffff;
+  --border: #e2e8f0;
+  --input: #8592a6;
+  --ring: #1d4ed8;
+
+  --success: #15803d;
+  --success-foreground: #ffffff;
+  --warning: #b45309;
+  --warning-foreground: #ffffff;
+  --info: #1d4ed8;
+  --info-foreground: #ffffff;
+  --neutral-subtle: #f1f5f9;
+  --neutral-subtle-foreground: #334155;
+  --info-subtle: #eff6ff;
+  --info-subtle-foreground: #1e40af;
+  --success-subtle: #f0fdf4;
+  --success-subtle-foreground: #166534;
+  --warning-subtle: #fffbeb;
+  --warning-subtle-foreground: #92400e;
+  --danger-subtle: #fef2f2;
+  --danger-subtle-foreground: #991b1b;
+
+  --chart-1: #1d4ed8;
+  --chart-2: #0f766e;
+  --chart-3: #b45309;
+  --chart-4: #7c3aed;
+  --chart-5: #64748b;
+
+  --sidebar: #f8fafc;
+  --sidebar-foreground: #0f172a;
+  --sidebar-primary: #1d4ed8;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e2e8f0;
+  --sidebar-accent-foreground: #0f172a;
+  --sidebar-border: #e2e8f0;
+  --sidebar-ring: #1d4ed8;
+}
+

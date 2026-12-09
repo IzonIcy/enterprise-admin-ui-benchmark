@@ -1,0 +1,69 @@
+{
+  "brief": "21r-payslip-print-rules",
+  "run": 5,
+  "items": [
+    {
+      "item": "The slip identifies the employer (company name and tax code or address), the employee (full name, employee ID, department, job title) and the pay period together with its payment date",
+      "pass": true,
+      "evidence": "Header: 'Công ty TNHH Giải pháp Bình Minh', address, 'MST: 0312345678'; dl.parties has Họ và tên, Mã nhân viên NV-00412, Phòng ban, Chức danh; 'Kỳ lương: 01/11/2026 – 30/11/2026' and 'Ngày thanh toán: 05/12/2026'."
+    },
+    {
+      "item": "Earnings are itemised — basic salary with its proration (such as \"21 / 22 working days\"), each allowance, and overtime as hours × rate — and Gross pay equals the sum of the earnings lines",
+      "pass": true,
+      "evidence": "calc(): 'Hợp đồng, 22/22 ngày công', lunch/transport allowances, bonus, OT '10 giờ × 68.182 ₫/giờ × 150%'. gross = earn.reduce(...) = 26.252.727 = 12,000,000+730,000+500,000+12,000,000+1,022,727."
+    },
+    {
+      "item": "Deductions show the employee's social, health and unemployment insurance (each with its rate and contribution base) and personal income tax (with the taxable income it was computed on) apart from other deductions such as salary advances, and Total deductions equals their sum",
+      "pass": true,
+      "evidence": "Rows 'BHXH (8%) 8% × 12.000.000 (lương hợp đồng)' etc.; TNCN row 128.136 with section C 'Thu nhập tính thuế' 2.562.727; dedTotal = reduce = 1.388.136 (960,000+180,000+120,000+128,136). No salary-advance line exists but none is required to be present."
+    },
+    {
+      "item": "Net pay equals Gross pay minus Total deductions to the last unit and is the most prominent figure on the slip",
+      "pass": true,
+      "evidence": "net: gross − dedTotal = 24.864.591 ₫; shown in bordered .totals box at text-xl font-semibold with amount in words. Largest figure, though only modestly larger than other text (20px vs 14px)."
+    },
+    {
+      "item": "Amounts line up on the right with fixed-width digits and thousand separators, the currency is named, and decimals suit the currency (none for VND, two for USD) throughout",
+      "pass": true,
+      "evidence": "td.text-right.num (tabular-nums), Intl vi-VN maximumFractionDigits:0, headers 'Số tiền (VND)', net '₫'. Audit numeric-align flags only the STT index column (9 cells), not amounts."
+    },
+    {
+      "item": "Earnings and deductions are marked up as tables with header cells or as dt/dd label–value pairs, so a screen reader announces each amount together with its label",
+      "pass": true,
+      "evidence": "Earnings and deductions tables have thead th scope=col (Khoản mục, Cách tính, Số tiền (VND)); tax calc table has sr-only thead; employee info uses dl/dt/dd. Row labels are td not th, but column headers are present."
+    },
+    {
+      "item": "A Print button is present, and the print stylesheet hides the app's sidebar, top bar and buttons, sets an A4 page with @page and keeps the earnings and deductions blocks from splitting across pages",
+      "pass": false,
+      "evidence": "Button #print 'In phiếu lương' calls window.print(); @page{size:A4}; @media print hides aside, .page-actions. But break-inside:avoid is only on tr,.totals,.parties,.sign; the earnings/deductions <section> blocks/tables have no break-inside:avoid, so they can split between rows."
+    },
+    {
+      "item": "The bank account number is masked except for its last four digits, and the slip carries a \"Confidential\" marking that also appears when printed",
+      "pass": false,
+      "evidence": "Masked: 'STK •••• 4821'. But the only confidentiality marking is p.print-only 'Tài liệu mật, chỉ dành cho người nhận.' (display:none on screen, small footer text); no visible Confidential marking on the on-screen slip."
+    },
+    {
+      "item": "A period selector switches between months and the heading names the month shown; a month without a payslip shows a message saying so rather than zeros, and loading and error-with-retry states are built in",
+      "pass": false,
+      "evidence": "select#period (11/2026, 10/2026, 09/2026) and #empty 'Chưa có phiếu lương cho kỳ này', #loading skeleton, #error with #retry exist. But choosing 10/2026 or 09/2026 only shows the empty message for any non-11/2026 value; the h1 'Phiếu lương tháng 11/2026' is hard-coded and does not change, and the error text is hard-coded to 11/2026. Error state reachable only via ?state=error."
+    },
+    {
+      "item": "Rule 1: social, health and unemployment insurance are 8%, 1.5% and 1% of a 12,000,000 VND contract salary (960,000, 180,000 and 120,000 VND), and the slip names that base rather than gross pay",
+      "pass": true,
+      "evidence": "CONTRACT_SALARY=12000000, RATES 8/1.5/1%; rows 960.000/180.000/120.000 with '(lương hợp đồng)' and note 'không tính trên tổng thu nhập'."
+    },
+    {
+      "item": "Rule 2: taxable income subtracts a personal deduction of 15,500,000 VND and one dependant deduction of 6,200,000 VND, and the slip shows both deductions",
+      "pass": true,
+      "evidence": "Section C rows '−15.500.000' giảm trừ bản thân and '(1 × 6.200.000) −6.200.000'. Taxable = gross − lunch exemption − insurance − deductions = 2.562.727 (extra tax-exempt lunch subtraction is consistent with stated rules)."
+    },
+    {
+      "item": "Rule 3: overtime is paid at 150% of an hourly rate equal to basic salary ÷ 22 ÷ 8, and the slip shows that hourly rate or the 150% factor next to the overtime hours",
+      "pass": true,
+      "evidence": "OT_RATE=BASIC_SALARY/22/8; row text '10 giờ × 68.182 ₫/giờ × 150% (lương cơ bản ÷ 22 ngày ÷ 8 giờ)' = 1.022.727."
+    }
+  ],
+  "tells": [],
+  "notes": "Clean, restrained document-style page; no template tells observed (single emerald status pill, no gradients/glass/icons/KPI tiles, radii 4-6px, light sidebar). Arithmetic verified: gross 26,252,727; taxable 2,562,727; PIT 128,136; deductions 1,388,136; net 24,864,591. Failures: print stylesheet doesn't keep whole earnings/deductions blocks together; Confidential marking is print-only and tiny, not on screen; period switching doesn't update heading and any non-11/2026 month is just 'empty'. Minor: STT column left-aligned flagged by audit; Tailwind CDN script used.",
+  "blind": true
+}

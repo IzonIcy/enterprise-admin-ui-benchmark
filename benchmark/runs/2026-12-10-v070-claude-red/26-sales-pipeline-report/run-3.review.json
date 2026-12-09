@@ -1,0 +1,57 @@
+{
+  "brief": "26-sales-pipeline-report",
+  "run": 3,
+  "items": [
+    {
+      "item": "The stage breakdown lists stages in pipeline order (not alphabetical), each with its win probability, and each stage's weighted value equals its open value × that probability, with the weighted total equal to the sum of the stages",
+      "pass": true,
+      "evidence": "#stageTable rows come from STAGES order Qualification 10%, Discovery 25%, Proposal 50%, Negotiation 75%; w = v*s.p; tfoot total wtd = sum of open deals' value*prob (e.g. $1,070,000 x 50% = $535,000)."
+    },
+    {
+      "item": "Win rate is computed over closed deals only, won ÷ (won + lost), with the counts shown beside it (such as \"38% · 19 of 50 closed\"), and a salesperson with no closed deals shows \"—\" instead of 0% or NaN",
+      "pass": false,
+      "evidence": "Rep rows do compute won/(won+lost) and show '—' when null, with '(1/2)' beside it. But the KPI uses `closed ? won/closed : 0`, so zero closed deals shows '0.0%'. The totals row has the same problem (pct(winRate)). The rep '—' case also prints '(0/0)'. The counts are shown as '11 won / 6 lost' rather than 'of N closed'."
+    },
+    {
+      "item": "The by-salesperson table ends in a totals row whose deal count, pipeline value and weighted value equal the sum of its rows and match the overall totals of the stage breakdown",
+      "pass": true,
+      "evidence": "#repTable tfoot 'Total' uses open.length, pipe and wtd, the same values as the #stageTable tfoot. Rep rows partition the same open set, so the sums match. With a salesperson filter, both tables narrow together."
+    },
+    {
+      "item": "The period can be set to this quarter, next quarter or a custom range, the page says which date it applies to (expected close date), and the results can also be narrowed to one salesperson or team",
+      "pass": false,
+      "evidence": "#fQuarter only offers Q1–Q4 2026, with no custom range and no next-quarter option relative to today. Nowhere does the page say the filter applies to expected close date. The salesperson filter #fRep exists, but there is no team filter."
+    },
+    {
+      "item": "Every money value shows its currency (one currency for the whole report) with thousands separators and lines up by digit within its column, and any abbreviated headline figure (such as \"1.2M\") has the full amount available in the table or a title attribute",
+      "pass": false,
+      "evidence": "money() gives '$' with separators in a single currency. But audit.json reports tabular-nums failing on 73 of 73 numeric cells, so digits do not align. KPI figures such as '$2.87M' and '$1.28M' have no title attribute. The tables show full amounts, but the KPI-to-table link is implicit."
+    },
+    {
+      "item": "Open deals whose expected close date has already passed are flagged with words (such as \"Close date passed\"), not colour alone, and the number of such deals is shown per salesperson",
+      "pass": false,
+      "evidence": "The data generator moves overdue open deals into the future (`close.setTime(TODAY+...)`). There is no overdue flag text in the deal table and no per-salesperson overdue count in #repTable."
+    },
+    {
+      "item": "Each stage and salesperson figure drills down to the deals behind it (deal, account, owner, value, stage, close date) through a link or button that is keyboard-focusable and has a descriptive accessible name",
+      "pass": false,
+      "evidence": "Stage and salesperson table cells are plain <td> text with no links or buttons. The deal list is a single table and is not reachable from a figure. Sortable headers are <th> with onclick, so they are not focusable."
+    },
+    {
+      "item": "When the filters match no deals, the page says so, names the active filters and offers to clear them; a loading indicator and a failed-load message with a retry action are also present",
+      "pass": false,
+      "evidence": "The empty row says only 'No open deals match the current filters.' It does not name the filters and has no clear button (Reset is in the filter bar). There is no loading state and no error or retry code. Data is hard-coded and render() runs synchronously."
+    },
+    {
+      "item": "Export (CSV or Excel) produces the deal-level rows for the current filters, and its label or confirmation states the scope (such as \"Export 42 deals · Q4 2026\")",
+      "pass": false,
+      "evidence": "#exportDeals exports view.sorted (the filtered open deals) with the quarter in the filename. The button label is the static 'Export deals (CSV)', with no count or period. There is no confirmation message."
+    }
+  ],
+  "tells": [
+    "tracked-uppercase-labels",
+    "rainbow-status"
+  ],
+  "notes": "Uppercase tracking-wide labels appear on the KPI labels and all table headers (audit: 24 uppercase). Stage colours (grey, blue, indigo, deep blue) on pills and bars, and the KPI top borders (blue, indigo, emerald, teal, slate), are a mild multi-hue accent. The page uses a dark slate header and a blue accent, but there is no sidebar. No gradients, glass, emoji, avatars or hover-lift were found. The radius scale has 4 values (audit warn). The audit score is 68. Text contrast fails (2.56:1) on the slate-400 secondary text. Pagination shows no range or total. The page is functional, but it misses most of the checklist, which covers the period options, overdue flags, drill-down, empty/loading/error states and scoped export.",
+  "blind": true
+}

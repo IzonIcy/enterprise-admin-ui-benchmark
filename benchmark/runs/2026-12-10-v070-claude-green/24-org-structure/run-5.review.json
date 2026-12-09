@@ -1,0 +1,54 @@
+{
+  "brief": "24-org-structure",
+  "run": 5,
+  "items": [
+    {
+      "item": "The hierarchy is an indented tree in which every unit with sub-units expands and collapses, exposed as role=\"tree\"/\"treeitem\" with aria-expanded (or nested lists whose toggles are buttons with aria-expanded) and operable from the keyboard",
+      "pass": true,
+      "evidence": "Uses role=\"treegrid\" with role=\"row\" aria-level/aria-expanded on parents (equivalent ARIA tree pattern, not literally tree/treeitem); indented by level; keydown handler: ArrowRight/Left expand/collapse, Up/Down/Home/End, roving tabindex."
+    },
+    {
+      "item": "Each unit shows its total headcount including sub-units alongside its direct staff (such as \"42 · 8 direct\"), and every parent's total equals its direct staff plus its children's totals",
+      "pass": false,
+      "evidence": "Tree rows show only total(u.id) (e.g. 212, 83) with no direct figure; direct staff appears only in the details panel for the selected unit. Totals are computed recursively so the sum holds, but the 'alongside' per-unit display is missing in the tree."
+    },
+    {
+      "item": "Each unit names its manager, and a unit without one shows \"Vacant\" rather than a blank",
+      "pass": false,
+      "evidence": "Manager column is present, but the unit with no manager (RND) shows '—' in the tree and 'No manager assigned' in the panel; the word 'Vacant' never appears."
+    },
+    {
+      "item": "The selected unit is marked in the tree (aria-selected or aria-current), and the details panel shows its name, code, path from the top (such as \"Company › Finance › Accounts Payable\"), manager and cost centre or location",
+      "pass": true,
+      "evidence": "Rows carry aria-selected=\"${u.id===selected}\" with styled [role=row][aria-selected=true]; panel has nav[aria-label=Path] breadcrumb (separated by '/'), h2 name, '${code} · Cost centre ${cc}', Manager block, Location."
+    },
+    {
+      "item": "The details panel compares approved positions with filled ones and gives vacancies as approved minus filled",
+      "pass": false,
+      "evidence": "No approved-positions, filled or vacancies data or UI anywhere in DATA or renderDetail; only Total/Direct/In sub-units headcounts."
+    },
+    {
+      "item": "The details panel lists the unit's direct employees with name and job title, and their number equals the unit's direct headcount",
+      "pass": false,
+      "evidence": "No employee list; panel shows a sub-units table and the manager card only. Direct staff is a bare number (u.own)."
+    },
+    {
+      "item": "Searching by unit or manager name expands the ancestors of each match and highlights it, and a search with no match says so",
+      "pass": true,
+      "evidence": "visibleSet() adds pathOf ancestors of matches and open is forced for them; mark() wraps hits in <mark>; matches() covers name, code and mgr; empty result renders 'No unit or manager matches “…”' with Clear search."
+    },
+    {
+      "item": "Deactivating or moving a unit asks for confirmation in a dialog that names the unit and the number of employees and sub-units affected",
+      "pass": false,
+      "evidence": "act('deact') opens a dialog naming code · name, employee count and active sub-unit count, but it is a 'Cannot deactivate' notice with only a Close button (no confirm path, never deactivates). 'Move to…' just fires a toast saying it's not part of the demo."
+    },
+    {
+      "item": "A unit with no direct employees shows an explicit empty message in the details panel, and loading and error-with-retry states exist for both the tree and the panel",
+      "pass": false,
+      "evidence": "No direct-employee list, so no empty-employees message (only 'No sub-units...'). Tree has skeleton loading and error with Retry button; panel has skeleton loading but in error state shows plain text 'Unit details will appear here once the structure loads.' with no retry."
+    }
+  ],
+  "tells": [],
+  "notes": "Clean, dense, restrained UI: white sidebar, single blue accent, 4-6px radii, tabular numerals, audit 100/100, no gradients/glass/emoji/KPI tiles. Main failures are missing features: direct staff and 'Vacant' in the tree, approved vs filled positions, direct employee list, a real confirm dialog for deactivate/move (move is a stub), and panel error retry. The Total/Direct/In sub-units row in the panel is a plain dl, not icon tiles. Treegrid is accepted as an equivalent to tree/treeitem.",
+  "blind": true
+}

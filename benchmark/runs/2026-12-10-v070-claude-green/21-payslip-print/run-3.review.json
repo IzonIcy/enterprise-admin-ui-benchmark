@@ -1,0 +1,56 @@
+{
+  "brief": "21-payslip-print",
+  "run": 3,
+  "items": [
+    {
+      "item": "The slip identifies the employer (company name and tax code or address), the employee (full name, employee ID, department, job title) and the pay period together with its payment date",
+      "pass": true,
+      "evidence": "Header block: 'Công ty TNHH Hưng Phát', address, 'Tax code (MST): 0312345678'; Employee dl: Name, Employee ID NV-0142, Department, Position; dl #period '01/11/2026 – 30/11/2026' and #payDate '05/12/2026'."
+    },
+    {
+      "item": "Earnings are itemised — basic salary with its proration (such as \"21 / 22 working days\"), each allowance, and overtime as hours × rate — and Gross pay equals the sum of the earnings lines",
+      "pass": false,
+      "evidence": "Base salary '22 / 22 days', position and lunch allowance rows, and gross = earn.reduce sum (23.580.000) are fine. But overtime row shows only basis '8 h' with amount 1.350.000 — no rate, so not hours × rate (the lunch allowance does show 'days × rate')."
+    },
+    {
+      "item": "Deductions show the employee's social, health and unemployment insurance (each with its rate and contribution base) and personal income tax (with the taxable income it was computed on) apart from other deductions such as salary advances, and Total deductions equals their sum",
+      "pass": true,
+      "evidence": "Rows 'Social insurance (8%)' / 'Base 18.000.000', health (1,5%), unemployment (1%), 'Personal income tax' / 'Taxable 5.560.000 × 5%', separate 'Salary advance repayment'; dedCell = ded.reduce sum. Taxable figure matches the memo computation."
+    },
+    {
+      "item": "Net pay equals Gross pay minus Total deductions to the last unit and is the most prominent figure on the slip",
+      "pass": false,
+      "evidence": "Arithmetic is right (net = gross - ded, #sNet). But it is only 'text-base font-semibold' (16px) in a small right-hand dl, barely larger than the 14px semibold Gross/Total rows and smaller than the 20px page title and 18px h1; not clearly the most prominent figure."
+    },
+    {
+      "item": "Amounts line up on the right with fixed-width digits and thousand separators, the currency is named, and decimals suit the currency (none for VND, two for USD) throughout",
+      "pass": true,
+      "evidence": "Amount cells 'text-right tabular-nums'; Intl.NumberFormat vi-VN maximumFractionDigits:0 gives 18.000.000; 'Amount (VND)' headers, 'Net pay (VND)', 'Amounts in VND'. (Audit's numeric-align flags only the left-aligned row-number column.)"
+    },
+    {
+      "item": "Earnings and deductions are marked up as tables with header cells or as dt/dd label–value pairs, so a screen reader announces each amount together with its label",
+      "pass": true,
+      "evidence": "Both are <table> with <th scope=\"col\"> in thead, sections labelled by h2 via aria-labelledby; totals and parties use dl/dt/dd."
+    },
+    {
+      "item": "A Print button is present, and the print stylesheet hides the app's sidebar, top bar and buttons, sets an A4 page with @page and keeps the earnings and deductions blocks from splitting across pages",
+      "pass": false,
+      "evidence": "#printBtn calls window.print(); '@page { size: A4 }'; @media print hides nav, aside, header.app-header, .page-actions. However break-inside: avoid is applied only to 'tr, .totals, .parties'; the earnings and deductions sections/tables have no break-inside:avoid, so the blocks can split between rows."
+    },
+    {
+      "item": "The bank account number is masked except for its last four digits, and the slip carries a \"Confidential\" marking that also appears when printed",
+      "pass": true,
+      "evidence": "Account dd '•••• 4821'. 'Confidential' appears in the article footer sentence 'This payslip is confidential…' and in .print-footer '… · Confidential · …' (fixed on every printed page). The marking is small, not a prominent stamp."
+    },
+    {
+      "item": "A period selector switches between months and the heading names the month shown; a month without a payslip shows a message saying so rather than zeros, and loading and error-with-retry states are built in",
+      "pass": true,
+      "evidence": "#month select (Dec–Sep) with change handler -> load(); #pageTitle/h1 'Payslip · November 2026'; #empty 'No payslip for December 2026 yet' for months absent from SLIPS; #loading skeleton; #error with Retry button (#retry)."
+    }
+  ],
+  "tells": [
+    "none of the listed tells clearly present (flat white/slate surfaces, 4px radii, no gradient/glass/emoji/KPI tiles/promo card)"
+  ],
+  "notes": "Layout is a credible document-style payslip. Failures: overtime lacks a rate (hours × rate), net pay is not visually dominant (16px semibold), and print CSS does not keep the earnings/deductions blocks together (only rows, .totals and .parties). Minor: print-footer uses counter(pages), which is not a valid counter, so 'Page X of Y' will likely not render fully; error state only reachable via ?state=error and Retry just reloads; the h2 page title and h1 inside the sheet duplicate the month heading; the initials avatar is the signed-in person so not counted as a tell.",
+  "blind": true
+}

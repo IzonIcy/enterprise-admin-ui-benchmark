@@ -1,0 +1,57 @@
+{
+  "brief": "26-sales-pipeline-report",
+  "run": 1,
+  "items": [
+    {
+      "item": "The stage breakdown lists stages in pipeline order (not alphabetical), each with its win probability, and each stage's weighted value equals its open value × that probability, with the weighted total equal to the sum of the stages",
+      "pass": false,
+      "evidence": "#stageChart renders STAGES in order Qualification→Contract Sent with 10%…90% and w = v * s.p (e.g. '$503k · 6 deals · wtd $50k'), but there is no total row for the stage breakdown, so the weighted total is not shown or reconcilable there; values are rounded to $k."
+    },
+    {
+      "item": "Win rate is computed over closed deals only, won ÷ (won + lost), with the counts shown beside it (such as \"38% · 19 of 50 closed\"), and a salesperson with no closed deals shows \"—\" instead of 0% or NaN",
+      "pass": false,
+      "evidence": "Computed as won/(won+lost) with counts ('59.7%' and '40 won / 27 lost'; table '(wonN/total)'), but when no closed deals rate = 0 and pct(o.rate) renders '0.0%', never '—'."
+    },
+    {
+      "item": "The by-salesperson table ends in a totals row whose deal count, pipeline value and weighted value equal the sum of its rows and match the overall totals of the stage breakdown",
+      "pass": true,
+      "evidence": "#ownerTable <tfoot> 'Total' with tot = sum(owners, …) for deals, pipeline, weighted; these equal sum of open deals used by the KPI/stage chart. Caveat: stage breakdown has no visible total to compare against."
+    },
+    {
+      "item": "The period can be set to this quarter, next quarter or a custom range, the page says which date it applies to (expected close date), and the results can also be narrowed to one salesperson or team",
+      "pass": false,
+      "evidence": "#fQuarter offers only 2026 Q4, Q3, Q2 (no next quarter, no custom range); the page does not label the date as expected close date except a small footnote definition. Salesperson (#fOwner) and Region filters exist."
+    },
+    {
+      "item": "Every money value shows its currency (one currency for the whole report) with thousands separators and lines up by digit within its column, and any abbreviated headline figure (such as \"1.2M\") has the full amount available in the table or a title attribute",
+      "pass": false,
+      "evidence": "money() gives '$' with en-US separators and .num tabular-nums right-aligned, but short() gives '$2.53M', '$503k', '$1.13M' in KPIs, stage chart, matrix with no title attribute; full amounts for per-stage values are not available anywhere."
+    },
+    {
+      "item": "Open deals whose expected close date has already passed are flagged with words (such as \"Close date passed\"), not colour alone, and the number of such deals is shown per salesperson",
+      "pass": false,
+      "evidence": "No overdue logic: the deals table prints d.close only; generator forces open deals to close on/after today; no 'Close date passed' text or per-salesperson count column."
+    },
+    {
+      "item": "Each stage and salesperson figure drills down to the deals behind it (deal, account, owner, value, stage, close date) through a link or button that is keyboard-focusable and has a descriptive accessible name",
+      "pass": false,
+      "evidence": "Stage chart, scorecard and matrix cells are plain text/divs; no links or buttons. Only sortable <th> with onclick (not focusable)."
+    },
+    {
+      "item": "When the filters match no deals, the page says so, names the active filters and offers to clear them; a loading indicator and a failed-load message with a retry action are also present",
+      "pass": false,
+      "evidence": "Deals table shows 'No open deals match the current filters.' without naming filters or a clear action in the message (Reset filters sits separately); no loading indicator and no error/retry state exist (data is inline mock)."
+    },
+    {
+      "item": "Export (CSV or Excel) produces the deal-level rows for the current filters, and its label or confirmation states the scope (such as \"Export 42 deals · Q4 2026\")",
+      "pass": false,
+      "evidence": "#btnCsv exports c.rows (filtered open deals) but label is static 'Export deals (CSV)' with no count or period; no confirmation."
+    }
+  ],
+  "tells": [
+    "tracked-uppercase-labels",
+    "rainbow-status"
+  ],
+  "notes": "Audit score 68: table starts at 966px below KPI cards; 69 low-contrast text-slate-400 instances (2.56:1); pagination lacks range/total. KPI tiles have no icons or deltas. Stage pills use sky/indigo/amber/emerald colours. Mock data only; no loading/error states.",
+  "blind": true
+}

@@ -1,0 +1,59 @@
+{
+  "brief": "25-audit-log",
+  "run": 3,
+  "items": [
+    {
+      "item": "Each entry shows when, who (the person's name and account, or \"System\" or the integration's name for automated changes), the action, the affected record (type plus ID or name) and the outcome (such as Success, Failed or Denied) in text",
+      "pass": false,
+      "evidence": "Timestamp, actor name+email, 'System', action, and Target (entity type + ID e.g. 'Setting setting.mfa_required') are present, but there is no outcome column (Success/Failed/Denied); only a Severity pill (Info/Warning/Critical), which is not an outcome."
+    },
+    {
+      "item": "Timestamps give the date and the time to the second with the time zone stated (such as \"05/11/2026 14:32:07 UTC+7\"), and entries are listed newest first",
+      "pass": true,
+      "evidence": "fmt() renders '09 Dec 2026, 13:25:55 UTC'; state.dir=-1 sorts descending, header shows 'Timestamp ↓'."
+    },
+    {
+      "item": "An update entry shows each changed field with its old and new value side by side under \"Before\" and \"After\" labels, so the change reads correctly without relying on colour",
+      "pass": false,
+      "evidence": "Drawer show() renders changes stacked: '.diff-old' with '− value' and '.diff-new' with '+ value'; no 'Before'/'After' labels and not side by side."
+    },
+    {
+      "item": "Passwords, tokens and other secret fields never appear in clear text; their changes are shown masked (such as \"•••••• changed\")",
+      "pass": false,
+      "evidence": "No masking logic exists. Data contains no secret fields, but the page implements no masking (e.g. 'smtp_host' etc. shown raw; API Key Revoked shows only state)."
+    },
+    {
+      "item": "Filters cover a date range with presets, the actor, the action type and the record type, a search box finds a record by its ID, and the number of matching entries is shown",
+      "pass": false,
+      "evidence": "Actor, Action, Entity selects, From/To date inputs, search box (matches d.target, d.id) and '#count' '240 events' exist, but there are no date range presets (only raw date inputs)."
+    },
+    {
+      "item": "Entries are read-only: no edit or delete control appears on any entry, and the page states that the log cannot be altered",
+      "pass": true,
+      "evidence": "Only a 'View' button per row, no edit/delete; header text 'Immutable record of who changed what, and when.'"
+    },
+    {
+      "item": "Export to CSV or Excel covers exactly the entries matching the current filters, and the export control states how many entries it will include",
+      "pass": false,
+      "evidence": "#export handler uses filtered() so scope is correct, but the button label is a static 'Export CSV' with no count."
+    },
+    {
+      "item": "The log is a table with column header cells, and each entry's details open from a keyboard-operable control (a button with aria-expanded or a link) rather than only from a click on the row",
+      "pass": false,
+      "evidence": "<table> with <th> headers and a 'View' <button> per row (keyboard operable), but no aria-expanded on it; details open in a drawer. Also the sortable th is click-only. Partial; the aria-expanded/link requirement is borderline—button exists but lacks aria-expanded."
+    },
+    {
+      "item": "Filters that match nothing show a message with a clear-filters action, and a loading state and an error state with retry are built in",
+      "pass": false,
+      "evidence": "#empty shows 'No events match these filters.' with no clear-filters action inside it (Reset filters button is elsewhere); no loading or error/retry state in the script."
+    }
+  ],
+  "tells": [
+    "tracked-uppercase-labels",
+    "navy-sidebar-indigo-accent",
+    "rainbow-status",
+    "kpi-icon-tiles"
+  ],
+  "notes": "Audit score 84: plain-text emails, uppercase table headers (uppercase tracking-wide), two-line rows, no rows-per-page. The KPI tiles lack icons (plain stat cards), so kpi-icon-tiles is only a weak match. Dark navy sidebar (slate-900) with indigo focus/link accents. Severity pills use amber/red/slate. No gradients, glass, emoji, or hover-lift. Drawer is modal with Escape close and focus on the close button, but no focus return.",
+  "blind": true
+}

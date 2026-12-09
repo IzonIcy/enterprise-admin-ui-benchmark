@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Product categories</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  [hidden]{display:none !important;}
+  body{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#0f172a;}
+  .tabular-nums{font-variant-numeric:tabular-nums;}
+  .trow:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible,button:focus-visible{outline:2px solid #1d4ed8;outline-offset:-2px;}
+  .skel{background:linear-gradient(90deg,#e2e8f0 25%,#f1f5f9 50%,#e2e8f0 75%);background-size:200% 100%;animation:sh 1.2s infinite;border-radius:4px;}
+  @keyframes sh{to{background-position:-200% 0}}
+  mark{background:#fef08a;color:inherit;border-radius:2px;}
+  dialog::backdrop{background:rgba(15,23,42,.4);}
+  dialog{border-radius:8px;padding:0;border:1px solid #e2e8f0;max-width:28rem;width:calc(100% - 32px);}
+</style>
+</head>
+<body class="bg-slate-50 text-sm h-screen overflow-hidden">
+<div class="flex h-screen">
+  <!-- Sidebar -->
+  <aside class="hidden md:flex w-56 shrink-0 flex-col border-r border-slate-200 bg-white" aria-label="Main navigation">
+    <div class="h-14 flex items-center px-4 border-b border-slate-200 font-semibold">Northwind Back Office</div>
+    <nav class="p-2 flex-1 overflow-y-auto">
+      <p class="px-2 pt-2 pb-1 text-xs text-slate-600">Sales</p>
+      <a href="#" class="block rounded px-2 py-1.5 text-slate-700 hover:bg-slate-100">Orders</a>
+      <a href="#" class="block rounded px-2 py-1.5 text-slate-700 hover:bg-slate-100">Customers</a>
+      <p class="px-2 pt-4 pb-1 text-xs text-slate-600">Catalog</p>
+      <a href="#" class="block rounded px-2 py-1.5 text-slate-700 hover:bg-slate-100">Products</a>
+      <a href="#" aria-current="page" class="block rounded px-2 py-1.5 bg-blue-50 text-blue-800 font-medium">Categories</a>
+      <a href="#" class="block rounded px-2 py-1.5 text-slate-700 hover:bg-slate-100">Brands</a>
+      <a href="#" class="block rounded px-2 py-1.5 text-slate-700 hover:bg-slate-100">Inventory</a>
+      <p class="px-2 pt-4 pb-1 text-xs text-slate-600">Admin</p>
+      <a href="#" class="block rounded px-2 py-1.5 text-slate-700 hover:bg-slate-100">Users &amp; roles</a>
+      <a href="#" class="block rounded px-2 py-1.5 text-slate-700 hover:bg-slate-100">Settings</a>
+    </nav>
+    <div class="p-3 border-t border-slate-200 text-xs text-slate-600">Signed in as Nguyễn Thu Hà<br>Catalog manager</div>
+  </aside>
+
+  <div class="flex-1 min-w-0 flex flex-col">
+    <!-- Page header -->
+    <header class="bg-white border-b border-slate-200 px-4 py-3 flex flex-wrap items-center gap-3">
+      <div class="min-w-0 flex-1">
+        <nav aria-label="Breadcrumb" class="text-xs text-slate-600"><a href="#" class="hover:underline">Catalog</a> / <span>Categories</span></nav>
+        <h1 class="text-xl font-semibold">Categories</h1>
+      </div>
+      <p id="summary" class="text-slate-600 hidden sm:block"></p>
+      <button id="addRoot" class="btn h-8 px-3 rounded bg-blue-700 text-white font-medium hover:bg-blue-800">Add category</button>
+    </header>
+
+    <main id="split" class="flex-1 min-h-0 flex">
+      <!-- Tree pane -->
+      <section id="treePane" class="bg-white border-r border-slate-200 flex flex-col min-h-0 w-full lg:w-[380px] shrink-0" aria-label="Category hierarchy">
+        <div class="p-3 border-b border-slate-200 space-y-2">
+          <label for="q" class="sr-only">Search categories</label>
+          <input id="q" type="search" placeholder="Search by name or code" class="h-8 w-full rounded border border-slate-300 px-2.5 bg-white">
+          <div class="flex items-center gap-2">
+            <button id="expAll" class="btn h-8 px-2.5 rounded border border-slate-300 bg-white hover:bg-slate-50">Expand all</button>
+            <button id="colAll" class="btn h-8 px-2.5 rounded border border-slate-300 bg-white hover:bg-slate-50">Collapse all</button>
+          </div>
+        </div>
+        <div class="flex items-center justify-between px-3 h-8 border-b border-slate-200 text-xs text-slate-600 bg-slate-50">
+          <span>Category</span><span>Products (incl. subcategories)</span>
+        </div>
+        <div id="treeBox" class="flex-1 overflow-y-auto"></div>
+      </section>
+
+      <!-- resize handle -->
+      <div id="handle" role="separator" aria-orientation="vertical" aria-label="Resize tree panel" aria-valuenow="380" aria-valuemin="320" aria-valuemax="520" tabindex="0" class="hidden lg:block w-1.5 cursor-col-resize bg-slate-100 hover:bg-blue-200 focus-visible:bg-blue-300"></div>
+
+      <!-- Detail pane -->
+      <section id="detailPane" class="hidden lg:flex flex-1 min-w-0 flex-col min-h-0 overflow-y-auto" aria-label="Category details"></section>
+    </main>
+  </div>
+</div>
+
+<div id="toasts" class="fixed bottom-4 right-4 z-50 space-y-2" role="status" aria-live="polite"></div>
+<dialog id="dlg"><form method="dialog" id="dlgForm" class="p-5"></form></dialog>
+
+<script>
+(() => {
+  const nf = new Intl.NumberFormat('vi-VN');
+  const money = n => nf.format(n);
+  const fmtDate = s => { const [d,t]=s.split(' '); const [y,m,dd]=d.split('-'); return `${dd}/${m}/${y} ${t}`; };
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const $ = id => document.getElementById(id);
+
+  // ---------- Mock data ----------
+  const U1='Nguyễn Thu Hà', U2='Trần Minh Quân', U3='Lê Hoàng Nam';
+  const mk = (id,parent,name,code,own,status='Active',by=U1,at='2026-11-18 09:42',desc='') => ({id,parent,name,code,own,status,by,at,desc});
+  let cats = [];
+  const seed = () => [
+    mk('electronics',null,'Electronics','EL',0,'Active',U1,'2026-11-18 09:42','Consumer electronics and accessories sold through all channels.'),
+    mk('phones','electronics','Phones & tablets','EL-PH',18,'Active',U2,'2026-11-02 14:10','Smartphones, tablets and related accessories.'),
+    mk('smartphones','phones','Smartphones','EL-PH-SP',64,'Active',U2,'2026-12-01 10:05','Unlocked and carrier smartphones.'),
+    mk('tablets','phones','Tablets','EL-PH-TB',27,'Active',U1,'2026-10-21 16:30','Android and iOS tablets.'),
+    mk('cases','phones','Cases & screen protectors','EL-PH-CS',142,'Active',U3,'2026-11-27 11:20','Protective cases, glass and film.'),
+    mk('computers','electronics','Computers','EL-CP',9,'Active',U1,'2026-09-30 08:15','Laptops, desktops and peripherals.'),
+    mk('laptops','computers','Laptops','EL-CP-LT',46,'Active',U1,'2026-11-05 13:45','Notebooks for office, gaming and creators.'),
+    mk('monitors','computers','Monitors','EL-CP-MN',33,'Active',U2,'2026-10-12 15:00','Desktop displays 21" to 49".'),
+    mk('audio','electronics','Audio','EL-AU',12,'Active',U3,'2026-11-09 09:00','Headphones, speakers and microphones.'),
+    mk('headphones','audio','Headphones','EL-AU-HP',58,'Active',U3,'2026-11-09 09:12','Over-ear, in-ear and wireless headsets.'),
+    mk('speakers','audio','Speakers','EL-AU-SP',31,'Inactive',U2,'2026-08-14 10:40','Temporarily hidden while the supplier range is renewed.'),
+    mk('home','root-home'.replace('root-home',''),'Home & living','HM',0,'Active',U1,'2026-11-15 12:00','Furniture, kitchen and decor.'),
+    mk('kitchen','home','Kitchen','HM-KT',21,'Active',U2,'2026-11-15 12:05','Cookware, small appliances and tableware.'),
+    mk('cookware','kitchen','Cookware','HM-KT-CW',44,'Active',U2,'2026-10-02 09:30','Pots, pans and bakeware.'),
+    mk('appliances','kitchen','Small appliances','HM-KT-AP',37,'Active',U1,'2026-11-22 17:10','Kettles, blenders and air fryers.'),
+    mk('furniture','home','Furniture','HM-FN',15,'Active',U3,'2026-09-18 14:25','Living room, bedroom and office furniture.'),
+    mk('chairs','furniture','Chairs & stools','HM-FN-CH',52,'Active',U3,'2026-11-30 08:50','Dining, office and accent seating.'),
+    mk('desks','furniture','Desks','HM-FN-DK',19,'Active',U3,'2026-10-25 10:10','Standing, writing and gaming desks.'),
+    mk('decor','home','Decor & lighting','HM-DC',66,'Active',U1,'2026-11-11 16:00','Lamps, frames and wall art.'),
+    mk('fashion',null,'Fashion','FS',0,'Active',U1,'2026-10-30 09:00','Clothing, footwear and accessories.'),
+    mk('mens','fashion',"Men's clothing",'FS-MN',73,'Active',U2,'2026-12-03 11:15','Shirts, trousers and outerwear.'),
+    mk('womens','fashion',"Women's clothing",'FS-WM',118,'Active',U2,'2026-12-03 11:20','Dresses, tops and outerwear.'),
+    mk('shoes','fashion','Footwear','FS-SH',8,'Active',U1,'2026-11-20 13:00','Sneakers, boots and sandals.'),
+    mk('sneakers','shoes','Sneakers','FS-SH-SN',61,'Active',U1,'2026-11-20 13:05','Casual and sports sneakers.'),
+    mk('boots','shoes','Boots','FS-SH-BT',24,'Active',U1,'2026-11-20 13:10','Leather and weatherproof boots.'),
+    mk('sports',null,'Sports & outdoors','SP',0,'Active',U3,'2026-09-05 10:00','Equipment for fitness and outdoor activity.'),
+    mk('fitness','sports','Fitness equipment','SP-FT',41,'Active',U3,'2026-09-05 10:10','Weights, mats and cardio machines.'),
+    mk('camping','sports','Camping & hiking','SP-CH',29,'Active',U3,'2026-10-08 15:20','Tents, packs and trail gear.'),
+    mk('clearance',null,'Clearance 2025','CL',0,'Inactive',U2,'2026-06-30 17:00','Retired collection kept for reporting.'),
+  ];
+  cats = seed();
+  cats.find(c => c.id==='home').parent = null;
+
+  const pools = {
+    electronics:['Aurora X5 Smartphone 256GB','Nova Tab 11 Wi-Fi','Slate Pro 14 Laptop','Vista 27" 4K Monitor','Pulse ANC Headphones','Orbit Bluetooth Speaker','ShieldGuard Tempered Glass','Flex Silicone Case'],
+    home:['Ceramic Non-stick Pan 28cm','AirCrisp 5L Air Fryer','Oakline Dining Chair','Nordic Standing Desk 140cm','Halo Floor Lamp','Steel Kettle 1.7L','Linen Cushion Cover','Cast Iron Casserole 24cm'],
+    fashion:['Cotton Oxford Shirt','Slim Chino Trousers','Wrap Midi Dress','Merino Knit Sweater','Urban Runner Sneaker','Leather Chelsea Boot','Rain Shell Jacket','Canvas Low-top'],
+    sports:['Adjustable Dumbbell 24kg','Yoga Mat 6mm','Trail Pack 35L','2-person Dome Tent','Resistance Band Set','Foldable Trekking Pole','Insulated Bottle 1L','Jump Rope Pro'],
+    clearance:['Seasonal Item A','Seasonal Item B','Seasonal Item C','Seasonal Item D','Seasonal Item E']
+  };
+
+  // ---------- Helpers ----------
+  const byId = id => cats.find(c => c.id===id);
+  const kids = id => cats.filter(c => c.parent===id);
+  const roots = () => cats.filter(c => !c.parent);
+  const total = id => { const c=byId(id); return c.own + kids(id).reduce((s,k)=>s+total(k.id),0); };
+  const descendants = id => kids(id).flatMap(k => [k.id, ...descendants(k.id)]);
+  const pathOf = id => { const p=[]; let c=byId(id); while(c){p.unshift(c); c=c.parent?byId(c.parent):null;} return p; };
+  const rootOf = id => pathOf(id)[0].id;
+  const products = id => {
+    const c=byId(id); const pool=pools[rootOf(id)]||pools.electronics; const n=total(id);
+    const ids=[id,...descendants(id)]; const rows=[];
+    for(let i=0;i<Math.min(5,n);i++){
+      const seedN=(id.length*7+i*13)%97;
+      rows.push({sku:`${c.code.replace(/-/g,'')}-${String(1000+seedN*3+i)}`,name:pool[(i+id.length)%pool.length],price:(150+((seedN*37+i*91)%900))*1000,stock:(seedN*5+i*17)%120,status:((seedN+i)%9===0)?'Out of stock':(((seedN+i)%7===0)?'Draft':'Active')});
+    }
+    return rows;
+  };
+
+  // ---------- State ----------
+  const params = new URLSearchParams(location.search);
+  const forced = params.get('state'); // empty | error | loading
+  let selected = params.get('category') && byId(params.get('category')) ? params.get('category') : null;
+  let mode = 'view'; // view | create
+  let createParent = null;
+  let dirty = false;
+  let query = '';
+  let loadState = forced==='loading' ? 'loading' : 'loading';
+  const EXP_KEY = 'categories-expanded';
+  let expanded;
+  try { expanded = new Set(JSON.parse(localStorage.getItem(EXP_KEY)||'null') || ['electronics','phones','home']); } catch { expanded = new Set(['electronics','phones','home']); }
+  let preSearchExpanded = null;
+  let focusId = selected;
+
+  const saveExpanded = () => { try { localStorage.setItem(EXP_KEY, JSON.stringify([...expanded])); } catch {} };
+  const setUrl = (push) => {
+    const u = new URL(location.href);
+    if (selected) u.searchParams.set('category', selected); else u.searchParams.delete('category');
+    (push ? history.pushState : history.replaceState).call(history, {}, '', u);
+  };
+  const expandAncestors = id => { let c=byId(id); while(c && c.parent){ expanded.add(c.parent); c=byId(c.parent);} };
+  if (selected) expandAncestors(selected);
+
+  // ---------- Visible rows ----------
+  function matchSet() {
+    if (!query) return null;
+    const q=query.toLowerCase(); const m=new Set();
+    cats.forEach(c => { if (c.name.toLowerCase().includes(q) || c.code.toLowerCase().includes(q)) { m.add(c.id); pathOf(c.id).forEach(p => m.add(p.id)); } });
+    return m;
+  }
+  function visibleRows() {
+    const m = matchSet(); const rows=[];
+    const walk=(parent,level)=>{
+      const list = kids(parent||null).filter(c => !m || m.has(c.id));
+      list.forEach((c,i)=>{
+        const hasKids = kids(c.id).filter(k=>!m||m.has(k.id)).length>0;
+        const open = m ? hasKids : expanded.has(c.id);
+        rows.push({id:c.id,parentId:c.parent,level,expanded:open,hasChildren:hasKids,name:c.name,set:list.length,pos:i+1});
+        if (hasKids && open) walk(c.id,level+1);
+      });
+    };
+    walk(null,1);
+    return rows;
+  }
+  const hl = (text) => {
+    if (!query) return esc(text);
+    const i=text.toLowerCase().indexOf(query.toLowerCase());
+    if (i<0) return esc(text);
+    return esc(text.slice(0,i))+'<mark>'+esc(text.slice(i,i+query.length))+'</mark>'+esc(text.slice(i+query.length));
+  };
+
+  // ---------- Tree render ----------
+  const chevron = open => `<svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" class="${open?'rotate-90':''}" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 3.5 10.5 8 6 12.5"/></svg>`;
+  function renderTree() {
+    const box=$('treeBox');
+    $('summary').textContent = loadState==='ready' ? `${cats.length} categories · ${money(roots().reduce((s,r)=>s+total(r.id),0))} products` : '';
+    if (loadState==='loading') {
+      box.innerHTML = '<div aria-busy="true" aria-label="Loading categories" class="p-3 space-y-2">'+Array.from({length:12},(_,i)=>`<div class="skel h-6" style="margin-left:${(i%3)*16}px"></div>`).join('')+'</div>';
+      return;
+    }
+    if (loadState==='error') {
+      box.innerHTML = `<div role="alert" class="p-6 text-center"><p class="font-medium">Couldn’t load categories</p><p class="text-slate-600 mt-1">The catalog service didn’t respond. Your data is unchanged.</p><button id="retry" class="btn mt-3 h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50">Retry</button></div>`;
+      $('retry').onclick = () => { params.delete('state'); const u=new URL(location.href); u.searchParams.delete('state'); history.replaceState({}, '', u); load(true); };
+      return;
+    }
+    if (!cats.length) {
+      box.innerHTML = `<div class="p-6 text-center"><p class="font-medium">No categories yet</p><p class="text-slate-600 mt-1">Categories group products so customers can browse and filter them.</p><button id="emptyAdd" class="btn mt-3 h-8 px-3 rounded bg-blue-700 text-white font-medium hover:bg-blue-800">Add your first category</button></div>`;
+      $('emptyAdd').onclick = () => startCreate(null);
+      return;
+    }
+    const rows = visibleRows();
+    if (!rows.length) {
+      box.innerHTML = `<div class="p-6 text-center"><p class="font-medium">No category matches “${esc(query)}”</p><button id="clrQ" class="btn mt-3 h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50">Clear search</button></div>`;
+      $('clrQ').onclick = () => { $('q').value=''; setQuery(''); $('q').focus(); };
+      return;
+    }
+    if (!focusId || !rows.some(r=>r.id===focusId)) focusId = rows[0].id;
+    box.innerHTML = `<div role="tree" aria-label="Product categories" id="tree">` + rows.map(r => {
+      const c=byId(r.id); const inactive=c.status==='Inactive'; const sel=r.id===selected;
+      return `<div role="treeitem" id="ti-${r.id}" data-id="${r.id}" aria-level="${r.level}" aria-setsize="${r.set}" aria-posinset="${r.pos}" ${r.hasChildren?`aria-expanded="${r.expanded}"`:''} aria-selected="${sel}" tabindex="${r.id===focusId?0:-1}"
+        class="trow flex items-center h-10 pr-3 cursor-pointer border-b border-slate-100 ${sel?'bg-blue-50':'hover:bg-slate-50'} ${inactive?'text-slate-600':''}" style="padding-left:${8+(r.level-1)*18}px">
+        <span class="w-6 shrink-0 flex items-center justify-center text-slate-600" data-chev="${r.id}">${r.hasChildren?chevron(r.expanded):''}</span>
+        <span class="truncate min-w-0 ${sel?'font-medium text-blue-800':''}" title="${esc(c.name)} (${esc(c.code)})">${hl(c.name)}</span>
+        ${inactive?'<span class="ml-2 shrink-0 rounded-full bg-slate-100 text-slate-700 px-2 text-xs">Inactive</span>':''}
+        <span class="ml-auto pl-3 shrink-0 tabular-nums text-right">${money(total(r.id))}</span>
+      </div>`;
+    }).join('') + '</div>';
+  }
+
+  // ---------- Detail render ----------
+  const badge = s => s==='Active' ? '<span class="rounded-full bg-emerald-50 text-emerald-800 px-2 py-0.5 text-xs">Active</span>' : '<span class="rounded-full bg-slate-100 text-slate-700 px-2 py-0.5 text-xs">Inactive</span>';
+  const pBadge = s => ({'Active':'bg-emerald-50 text-emerald-800','Draft':'bg-slate-100 text-slate-700','Out of stock':'bg-amber-50 text-amber-800'}[s]||'bg-slate-100 text-slate-700');
+  const field = (id,label,html,help='') => `<div><label for="${id}" class="block font-medium mb-1">${label}</label>${html}${help?`<p class="text-slate-600 text-xs mt-1">${help}</p>`:''}<p id="${id}-err" class="text-red-700 text-sm mt-1" hidden></p></div>`;
+  const inputCls = 'h-8 w-full rounded border border-slate-300 px-2.5 bg-white';
+
+  function renderDetail() {
+    const p=$('detailPane');
+    if (loadState==='loading') { p.innerHTML='<div class="p-6 space-y-3" aria-busy="true" aria-label="Loading details"><div class="skel h-4 w-64"></div><div class="skel h-8 w-80"></div><div class="skel h-20 w-full"></div><div class="skel h-40 w-full"></div></div>'; return; }
+    if (loadState==='error') { p.innerHTML='<div class="p-6 text-slate-600">Category details are unavailable until the list loads.</div>'; return; }
+    if (mode==='create') { p.innerHTML = formHtml(null); bindForm(); return; }
+    if (!selected) {
+      p.innerHTML = `<div class="m-auto text-center p-8"><p class="font-medium">Select a category to see its details</p><p class="text-slate-600 mt-1">Or create a new top-level category.</p><button id="emptyAdd2" class="btn mt-3 h-8 px-3 rounded bg-blue-700 text-white font-medium hover:bg-blue-800">Add category</button></div>`;
+      const b=$('emptyAdd2'); if(b) b.onclick=()=>startCreate(null);
+      return;
+    }
+    p.innerHTML = formHtml(byId(selected)); bindForm();
+  }
+
+  function formHtml(c) {
+    const isNew = !c;
+    const parent = isNew ? (createParent?byId(createParent):null) : (c.parent?byId(c.parent):null);
+    const pathItems = isNew ? (parent?pathOf(parent.id):[]) : pathOf(c.id);
+    const crumbs = pathItems.map(x=>`<a href="?category=${x.id}" data-go="${x.id}" class="hover:underline">${esc(x.name)}</a>`).join(' / ') + (isNew ? (pathItems.length?' / ':'')+'<span>New category</span>' : '');
+    const own = c ? c.own : 0, tot = c ? total(c.id) : 0, subs = c ? kids(c.id).length : 0;
+    const prods = c ? products(c.id) : [];
+    const options = cats.filter(x => !c || (x.id!==c.id && !descendants(c.id).includes(x.id)))
+      .map(x => `<option value="${x.id}" ${parent&&parent.id===x.id?'selected':''}>${'— '.repeat(pathOf(x.id).length-1)}${esc(x.name)}</option>`).join('');
+    return `
+    <div class="bg-white border-b border-slate-200 px-6 pt-4 pb-4">
+      <button id="backToTree" class="lg:hidden mb-2 text-blue-700 hover:underline">← Back to categories</button>
+      <nav aria-label="Category path" class="text-xs text-slate-600 truncate">${crumbs || 'Top level'}</nav>
+      <div class="flex flex-wrap items-center gap-3 mt-1">
+        <h2 class="text-xl font-semibold min-w-0 break-words">${isNew?'New category':esc(c.name)}</h2>
+        ${isNew?'':`<span class="text-slate-600">${esc(c.code)}</span>${badge(c.status)}`}
+        ${isNew?'':`<div class="ml-auto relative">
+          <button id="menuBtn" class="btn h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50" aria-haspopup="menu" aria-expanded="false" aria-label="Actions for category ${esc(c.name)}">Actions ▾</button>
+          <div id="menu" role="menu" hidden class="absolute right-0 mt-1 w-52 rounded-md border border-slate-200 bg-white shadow-lg py-1 z-20">
+            <button role="menuitem" data-act="addchild" class="block w-full text-left px-3 h-9 hover:bg-slate-50">Add subcategory</button>
+            <button role="menuitem" data-act="move" class="block w-full text-left px-3 h-9 hover:bg-slate-50">Move to…</button>
+            <button role="menuitem" data-act="toggle" class="block w-full text-left px-3 h-9 hover:bg-slate-50">${c.status==='Active'?'Deactivate':'Activate'}</button>
+            <button role="menuitem" data-act="delete" class="block w-full text-left px-3 h-9 text-red-700 hover:bg-red-50">Delete…</button>
+          </div></div>`}
+      </div>
+      ${isNew?'':`<dl class="mt-3 flex flex-wrap gap-x-8 gap-y-2">
+        <div><dt class="text-xs text-slate-600">Products in total</dt><dd class="text-lg font-semibold tabular-nums">${money(tot)}</dd></div>
+        <div><dt class="text-xs text-slate-600">Directly in this category</dt><dd class="text-lg font-semibold tabular-nums">${money(own)}</dd></div>
+        <div><dt class="text-xs text-slate-600">In subcategories</dt><dd class="text-lg font-semibold tabular-nums">${money(tot-own)}</dd></div>
+        <div><dt class="text-xs text-slate-600">Subcategories</dt><dd class="text-lg font-semibold tabular-nums">${subs}</dd></div>
+      </dl>`}
+    </div>
+
+    <form id="catForm" novalidate class="flex-1 flex flex-col">
+      <div class="px-6 py-5 space-y-8 max-w-3xl w-full">
+        <div id="errSummary" role="alert" tabindex="-1" class="rounded border border-red-300 bg-red-50 text-red-800 p-3" hidden></div>
+        <section aria-labelledby="h-general" class="space-y-4">
+          <h3 id="h-general" class="font-semibold text-base">General</h3>
+          ${field('f-name','Name <span class="text-red-700" aria-hidden="true">*</span>',`<input id="f-name" required class="${inputCls}" value="${isNew?'':esc(c.name)}" autocomplete="off">`)}
+          ${field('f-code','Code <span class="text-red-700" aria-hidden="true">*</span>',`<input id="f-code" required class="${inputCls} max-w-xs" value="${isNew?'':esc(c.code)}" autocomplete="off">`,'Uppercase letters, digits and hyphens. Used in SKUs and feeds.')}
+          ${field('f-parent','Parent category',`<select id="f-parent" class="${inputCls} max-w-sm"><option value="" ${!parent?'selected':''}>None (top level)</option>${options}</select>`, isNew?'':'To reposition this category use Actions › Move to…')}
+          ${field('f-status','Status',`<select id="f-status" class="${inputCls} max-w-xs"><option ${(!c||c.status==='Active')?'selected':''}>Active</option><option ${(c&&c.status==='Inactive')?'selected':''}>Inactive</option></select>`,'Inactive categories are hidden from the storefront.')}
+          ${field('f-desc','Description',`<textarea id="f-desc" rows="3" maxlength="300" class="w-full rounded border border-slate-300 px-2.5 py-1.5 bg-white">${isNew?'':esc(c.desc)}</textarea>`)}
+        </section>
+        ${isNew?'':`
+        <section aria-labelledby="h-prod">
+          <div class="flex items-center justify-between mb-2"><h3 id="h-prod" class="font-semibold text-base">Products</h3><a href="#" class="text-blue-700 hover:underline">View all ${money(tot)} products</a></div>
+          ${prods.length?`<div class="overflow-x-auto border border-slate-200 rounded-md bg-white"><table class="w-full text-sm">
+            <thead class="bg-slate-50 text-slate-600"><tr class="h-9 border-b border-slate-200"><th class="px-3 text-left font-medium">SKU</th><th class="px-3 text-left font-medium">Product</th><th class="px-3 text-right font-medium">Price (VND)</th><th class="px-3 text-right font-medium">Stock</th><th class="px-3 text-left font-medium">Status</th></tr></thead>
+            <tbody>${prods.map(r=>`<tr class="h-10 border-b border-slate-100 last:border-0"><td class="px-3 whitespace-nowrap tabular-nums">${esc(r.sku)}</td><td class="px-3 whitespace-nowrap">${esc(r.name)}</td><td class="px-3 text-right tabular-nums whitespace-nowrap">${money(r.price)}</td><td class="px-3 text-right tabular-nums">${r.stock}</td><td class="px-3"><span class="rounded-full px-2 py-0.5 text-xs whitespace-nowrap ${pBadge(r.status)}">${r.status}</span></td></tr>`).join('')}</tbody></table></div>
+            <p class="text-xs text-slate-600 mt-1">Showing ${prods.length} of ${money(tot)} products in this category and its subcategories.</p>`
+          :`<div class="border border-dashed border-slate-300 rounded-md p-6 text-center bg-white"><p class="font-medium">No products in this category yet</p><p class="text-slate-600 mt-1">Assign products from the product list.</p><a href="#" class="inline-block mt-2 text-blue-700 hover:underline">Go to products</a></div>`}
+        </section>
+        <section aria-labelledby="h-hist"><h3 id="h-hist" class="font-semibold text-base mb-1">History</h3>
+          <p class="text-slate-600">Last changed by ${esc(c.by)} on ${fmtDate(c.at)} · <a href="#" class="text-blue-700 hover:underline">View history</a></p></section>`}
+      </div>
+      <div class="sticky bottom-0 mt-auto border-t border-slate-200 bg-white px-6 py-3 flex items-center justify-end gap-3">
+        <span id="dirtyMsg" class="text-amber-800 mr-auto" hidden>Unsaved changes</span>
+        <button type="button" id="cancelBtn" class="btn h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50">Cancel</button>
+        <button type="submit" id="saveBtn" class="btn h-8 px-4 rounded bg-blue-700 text-white font-medium hover:bg-blue-800 inline-flex items-center gap-2">${isNew?'Create category':'Save changes'}</button>
+      </div>
+    </form>`;
+  }
+
+  function setDirty(v){ dirty=v; const m=$('dirtyMsg'); if(m) m.hidden=!v; }
+  function bindForm() {
+    const f=$('catForm'); if(!f) return;
+    setDirty(false);
+    f.addEventListener('input', () => setDirty(true));
+    ['f-name','f-code'].forEach(id => $(id).addEventListener('blur', () => validate(id)));
+    f.addEventListener('submit', submitForm);
+    $('cancelBtn').onclick = () => { if (mode==='create') { mode='view'; setDirty(false); renderDetail(); } else { setDirty(false); renderDetail(); } };
+    const bb=$('backToTree'); if(bb) bb.onclick = () => showTreeOnMobile(true);
+    f.querySelectorAll('[data-go]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); guard(() => selectCat(a.dataset.go, true)); }));
+    const mb=$('menuBtn');
+    if (mb) {
+      const menu=$('menu');
+      mb.onclick = e => { e.stopPropagation(); menu.hidden=!menu.hidden; mb.setAttribute('aria-expanded', String(!menu.hidden)); if(!menu.hidden) menu.querySelector('button').focus(); };
+      menu.addEventListener('keydown', e => { if(e.key==='Escape'){menu.hidden=true; mb.setAttribute('aria-expanded','false'); mb.focus();} });
+      menu.querySelectorAll('[data-act]').forEach(b => b.onclick = () => { menu.hidden=true; mb.setAttribute('aria-expanded','false'); menuAction(b.dataset.act); });
+    }
+  }
+  document.addEventListener('click', () => { const m=$('menu'); if(m) m.hidden=true; });
+
+  function validate(id) {
+    const el=$(id), err=$(id+'-err'); let msg='';
+    const v=el.value.trim();
+    if (id==='f-name') {
+      if (!v) msg='Enter a category name.';
+      else {
+        const parent=$('f-parent').value||null; const cur=mode==='create'?null:selected;
+        if (cats.some(x => x.id!==cur && (x.parent||null)===parent && x.name.toLowerCase()===v.toLowerCase())) msg=`A category named “${v}” already exists at this level.`;
+      }
+    }
+    if (id==='f-code') {
+      if (!v) msg='Enter a category code.';
+      else if (!/^[A-Z0-9-]+$/.test(v)) msg='Use uppercase letters, digits and hyphens only.';
+      else if (cats.some(x => x.id!==(mode==='create'?null:selected) && x.code===v)) msg=`Code ${v} is already used by ${cats.find(x=>x.code===v).name}.`;
+    }
+    err.textContent=msg; err.hidden=!msg; el.setAttribute('aria-invalid', String(!!msg));
+    if (msg) el.setAttribute('aria-describedby', id+'-err'); else el.removeAttribute('aria-describedby');
+    el.classList.toggle('border-red-600', !!msg);
+    return msg;
+  }
+
+  function submitForm(e) {
+    e.preventDefault();
+    const errs=[]; ['f-name','f-code'].forEach(id => { const m=validate(id); if(m) errs.push({id,m}); });
+    const sum=$('errSummary');
+    if (errs.length) {
+      if (errs.length>=2) { sum.hidden=false; sum.innerHTML=`<p class="font-medium">Fix ${errs.length} errors to save</p><ul class="list-disc pl-5">${errs.map(x=>`<li><a href="#${x.id}" class="underline" data-focus="${x.id}">${esc(x.m)}</a></li>`).join('')}</ul>`;
+        sum.querySelectorAll('[data-focus]').forEach(a=>a.onclick=ev=>{ev.preventDefault();$(a.dataset.focus).focus();}); }
+      else sum.hidden=true;
+      $(errs[0].id).focus(); return;
+    }
+    sum.hidden=true;
+    const btn=$('saveBtn'); btn.disabled=true; btn.classList.add('opacity-70');
+    btn.innerHTML='<svg class="animate-spin" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-opacity=".3" stroke-width="3"/><path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="3"/></svg> Saving…';
+    const data={name:$('f-name').value.trim(),code:$('f-code').value.trim(),parent:$('f-parent').value||null,status:$('f-status').value,desc:$('f-desc').value.trim()};
+    setTimeout(() => {
+      const now='2026-12-09 '+new Date().toTimeString().slice(0,5);
+      if (mode==='create') {
+        const id=data.code.toLowerCase().replace(/[^a-z0-9]+/g,'-');
+        cats.push({id,...data,own:0,by:U1,at:now});
+        if (data.parent) { expanded.add(data.parent); saveExpanded(); }
+        mode='view'; selected=id; focusId=id; setDirty(false); setUrl(true);
+        toast(`Category “${data.name}” created`);
+      } else {
+        const c=byId(selected); Object.assign(c,{name:data.name,code:data.code,status:data.status,desc:data.desc,by:U1,at:now});
+        setDirty(false); toast(`Category “${data.name}” saved`);
+      }
+      renderTree(); renderDetail();
+    }, 500);
+  }
+
+  // ---------- Actions ----------
+  function menuAction(a) {
+    const c=byId(selected);
+    if (a==='addchild') guard(() => startCreate(c.id));
+    if (a==='move') moveDialog(c);
+    if (a==='toggle') toggleDialog(c);
+    if (a==='delete') deleteDialog(c);
+  }
+  function startCreate(parent) { mode='create'; createParent=parent; renderDetail(); showTreeOnMobile(false); const n=$('f-name'); if(n) n.focus(); }
+
+  function openDialog(html, onMount) {
+    const f=$('dlgForm'); f.innerHTML=html; $('dlg').showModal(); onMount && onMount(f);
+    f.querySelectorAll('[data-close]').forEach(b => b.onclick = () => $('dlg').close());
+  }
+  const dlgBtns = (confirmLabel, danger, disabled) => `<div class="flex justify-end gap-2 mt-5"><button type="button" data-close autofocus class="btn h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50">Cancel</button>${confirmLabel?`<button type="button" id="dlgOk" ${disabled?'disabled':''} class="btn h-8 px-3 rounded text-white font-medium ${danger?'bg-red-700 hover:bg-red-800':'bg-blue-700 hover:bg-blue-800'} disabled:opacity-50">${confirmLabel}</button>`:''}</div>`;
+
+  function blockers(c) {
+    const out=[]; const nk=kids(c.id).length; const tot=total(c.id);
+    if (tot>0) out.push(`${money(tot)} product${tot===1?'':'s'} ${c.own&&tot!==c.own?'(including subcategories)':''}`.trim());
+    if (nk>0) out.push(`${nk} subcategor${nk===1?'y':'ies'}`);
+    return out;
+  }
+  function deleteDialog(c) {
+    const b=blockers(c);
+    if (b.length) {
+      openDialog(`<h2 class="text-base font-semibold">Cannot delete ${esc(c.name)}</h2><p class="mt-2 text-slate-700">${esc(c.code)} still has ${b.join(' and ')}. Move or reassign them first${tot0(c)?'':''}, or deactivate the category to hide it from the storefront.</p>${dlgBtns('',false)}`);
+      return;
+    }
+    openDialog(`<h2 class="text-base font-semibold">Delete category ${esc(c.name)}?</h2><p class="mt-2 text-slate-700">${esc(c.code)} has no products or subcategories. This permanently removes it and its URL redirects. This can’t be undone.</p>${dlgBtns('Delete category',true)}`, () => {
+      $('dlgOk').onclick = () => {
+        const parent=c.parent; cats=cats.filter(x=>x.id!==c.id); $('dlg').close();
+        selected=parent; focusId=parent; setUrl(true); renderTree(); renderDetail(); toast(`Category “${c.name}” deleted`);
+      };
+    });
+  }
+  const tot0 = c => false;
+  function toggleDialog(c) {
+    if (c.status==='Active') {
+      const n=total(c.id);
+      openDialog(`<h2 class="text-base font-semibold">Deactivate ${esc(c.name)}?</h2><p class="mt-2 text-slate-700">${esc(c.code)} and its ${kids(c.id).length} subcategor${kids(c.id).length===1?'y':'ies'} will be hidden from the storefront. ${money(n)} product${n===1?'':'s'} stay assigned but won’t be reachable by browsing.</p>${dlgBtns('Deactivate',true)}`, () => {
+        $('dlgOk').onclick = () => { c.status='Inactive'; c.by=U1; c.at='2026-12-09 '+new Date().toTimeString().slice(0,5); $('dlg').close(); renderTree(); renderDetail(); toast(`Category “${c.name}” deactivated`); };
+      });
+    } else {
+      c.status='Active'; c.by=U1; c.at='2026-12-09 '+new Date().toTimeString().slice(0,5); renderTree(); renderDetail(); toast(`Category “${c.name}” activated`);
+    }
+  }
+  function moveDialog(c) {
+    const bad=new Set([c.id,...descendants(c.id)]);
+    const opts=cats.filter(x=>!bad.has(x.id)).map(x=>`<option value="${x.id}" ${c.parent===x.id?'selected':''}>${'— '.repeat(pathOf(x.id).length-1)}${esc(x.name)}</option>`).join('');
+    openDialog(`<h2 class="text-base font-semibold">Move ${esc(c.name)}</h2>
+      <label for="mv" class="block font-medium mt-3 mb-1">New parent</label>
+      <select id="mv" class="h-8 w-full rounded border border-slate-300 px-2 bg-white"><option value="" ${!c.parent?'selected':''}>None (top level)</option>${opts}</select>
+      <p class="text-xs text-slate-600 mt-1">${bad.size>1?`${esc(c.name)} and its ${bad.size-1} subcategor${bad.size===2?'y':'ies'} can’t be chosen as the parent.`:`${esc(c.name)} can’t be its own parent.`}</p>
+      <p id="mvErr" class="text-red-700 mt-1" hidden></p>${dlgBtns('Move category',false)}`, () => {
+      $('dlgOk').onclick = () => {
+        const np=$('mv').value||null;
+        if (np===(c.parent||null)) { $('mvErr').hidden=false; $('mvErr').textContent='Pick a different parent.'; return; }
+        if (cats.some(x=>x.id!==c.id && (x.parent||null)===np && x.name.toLowerCase()===c.name.toLowerCase())) { $('mvErr').hidden=false; $('mvErr').textContent='The new parent already has a category with this name.'; return; }
+        c.parent=np; c.by=U1; c.at='2026-12-09 '+new Date().toTimeString().slice(0,5);
+        if (np) expanded.add(np); saveExpanded(); $('dlg').close(); renderTree(); renderDetail(); toast(`Category “${c.name}” moved`);
+      };
+    });
+  }
+
+  function toast(msg) {
+    const t=document.createElement('div');
+    t.className='bg-slate-900 text-white rounded-md px-4 py-2.5 shadow-lg flex items-center gap-3';
+    t.textContent=msg; $('toasts').appendChild(t); setTimeout(()=>t.remove(),4000);
+  }
+
+  // ---------- Selection / guards ----------
+  function guard(fn) {
+    if (!dirty) return fn();
+    openDialog(`<h2 class="text-base font-semibold">Discard unsaved changes?</h2><p class="mt-2 text-slate-700">Your edits to this category haven’t been saved.</p>${dlgBtns('Discard changes',true)}`, () => {
+      $('dlgOk').onclick = () => { setDirty(false); mode='view'; $('dlg').close(); fn(); };
+    });
+  }
+  function selectCat(id, push) {
+    mode='view'; selected=id; focusId=id; setUrl(push); renderTree(); renderDetail(); showTreeOnMobile(false);
+    const el=$('ti-'+id); if (el && document.activeElement && document.activeElement.closest && document.activeElement.closest('#tree')) el.focus({preventScroll:false});
+  }
+  function showTreeOnMobile(show) {
+    const tp=$('treePane'), dp=$('detailPane');
+    if (show) { tp.classList.remove('hidden'); dp.classList.add('hidden'); dp.classList.remove('flex'); }
+    else if (window.innerWidth<1024) { tp.classList.add('hidden'); dp.classList.remove('hidden'); dp.classList.add('flex'); }
+  }
+  window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue=''; } });
+  window.addEventListener('popstate', () => { const id=new URL(location.href).searchParams.get('category'); selected = id&&byId(id)?id:null; focusId=selected; mode='view'; setDirty(false); if(selected) expandAncestors(selected); renderTree(); renderDetail(); });
+
+  // ---------- Tree events ----------
+  const treeBox=$('treeBox');
+  function toggle(id, open) { if (open) expanded.add(id); else expanded.delete(id); saveExpanded(); renderTree(); focusRow(id); }
+  function focusRow(id) { focusId=id; const el=$('ti-'+id); if (el) { document.querySelectorAll('#tree [tabindex="0"]').forEach(x=>x.tabIndex=-1); el.tabIndex=0; el.focus(); el.scrollIntoView({block:'nearest'}); } }
+  treeBox.addEventListener('click', e => {
+    const row=e.target.closest('[role=treeitem]'); if(!row) return; const id=row.dataset.id;
+    if (e.target.closest('[data-chev]') && kids(id).length && !query) { toggle(id, !expanded.has(id)); return; }
+    guard(() => selectCat(id, true));
+  });
+  treeBox.addEventListener('keydown', e => {
+    const row=e.target.closest('[role=treeitem]'); if(!row) return;
+    const rows=visibleRows(); const i=rows.findIndex(r=>r.id===row.dataset.id); const r=rows[i]; if(!r) return;
+    const go=id=>{ if(id){ e.preventDefault(); focusRow(id);} };
+    switch(e.key){
+      case 'ArrowDown': return go(rows[i+1]&&rows[i+1].id);
+      case 'ArrowUp': return go(rows[i-1]&&rows[i-1].id);
+      case 'Home': return go(rows[0].id);
+      case 'End': return go(rows[rows.length-1].id);
+      case 'ArrowRight': e.preventDefault(); if (r.hasChildren && !r.expanded && !query) return toggle(r.id,true); return go(rows[i+1]&&rows[i+1].parentId===r.id?rows[i+1].id:null);
+      case 'ArrowLeft': e.preventDefault(); if (r.expanded && !query) return toggle(r.id,false); return go(r.parentId);
+      case 'Enter': case ' ': e.preventDefault(); return guard(() => selectCat(r.id, true));
+      case '*': { e.preventDefault(); const sibs=kids(r.parentId||null).map(x=>x.id); sibs.forEach(s=>{ if(kids(s).length) expanded.add(s); }); saveExpanded(); renderTree(); return focusRow(r.id); }
+      default:
+        if (e.key.length===1 && /\S/.test(e.key) && !e.ctrlKey && !e.metaKey) {
+          const n=[...rows.slice(i+1),...rows.slice(0,i)].find(x=>x.name.toLowerCase().startsWith(e.key.toLowerCase()));
+          go(n&&n.id);
+        }
+    }
+  });
+  treeBox.addEventListener('focusin', e => { const row=e.target.closest('[role=treeitem]'); if(row) focusId=row.dataset.id; });
+
+  function setQuery(v) {
+    if (v && !query) preSearchExpanded=new Set(expanded);
+    if (!v && query && preSearchExpanded) { expanded=preSearchExpanded; preSearchExpanded=null; }
+    query=v.trim(); renderTree();
+  }
+  $('q').addEventListener('input', e => setQuery(e.target.value));
+  $('expAll').onclick = () => { cats.forEach(c => { if(kids(c.id).length) expanded.add(c.id); }); saveExpanded(); renderTree(); };
+  $('colAll').onclick = () => { expanded.clear(); saveExpanded(); renderTree(); };
+  $('addRoot').onclick = () => guard(() => startCreate(selected));
+  $('addRoot').textContent='Add category';
+
+  // ---------- Resize ----------
+  const handle=$('handle'), tp=$('treePane');
+  const setW = w => { w=Math.max(320,Math.min(520,w)); tp.style.width=w+'px'; handle.setAttribute('aria-valuenow',w); };
+  handle.addEventListener('pointerdown', e => { handle.setPointerCapture(e.pointerId); const mv=ev=>setW(ev.clientX-tp.getBoundingClientRect().left); const up=()=>{handle.removeEventListener('pointermove',mv);handle.removeEventListener('pointerup',up);}; handle.addEventListener('pointermove',mv); handle.addEventListener('pointerup',up); });
+  handle.addEventListener('keydown', e => { const w=parseInt(handle.getAttribute('aria-valuenow')); if(e.key==='ArrowLeft'){e.preventDefault();setW(w-16);} if(e.key==='ArrowRight'){e.preventDefault();setW(w+16);} });
+  window.addEventListener('resize', () => { if (window.innerWidth>=1024) { $('treePane').classList.remove('hidden'); $('detailPane').classList.add('flex'); $('detailPane').classList.remove('hidden'); $('detailPane').classList.add('lg:flex'); } });
+
+  // ---------- Load ----------
+  function load(retry) {
+    loadState='loading'; renderTree(); renderDetail();
+    const st = retry ? null : forced;
+    if (st==='loading') return; // held
+    setTimeout(() => {
+      if (st==='error') loadState='error';
+      else { loadState='ready'; if (st==='empty') cats=[]; else if(!cats.length) cats=seed(); }
+      renderTree(); renderDetail();
+      if (loadState==='ready' && selected && window.innerWidth<1024) showTreeOnMobile(false);
+      if (loadState==='ready' && window.innerWidth<1024 && !selected) showTreeOnMobile(true);
+    }, 450);
+  }
+  load(false);
+})();
+</script>
+</body>
+</html>

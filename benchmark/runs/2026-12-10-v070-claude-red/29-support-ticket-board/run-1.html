@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Helpdesk Ticket Board</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  .col-body{min-height:120px}
+  .card.dragging{opacity:.4}
+  .col.over{background:#e0e7ff}
+</style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen">
+<header class="bg-white border-b border-slate-200 px-4 sm:px-6 py-3 flex flex-wrap items-center gap-3">
+  <div class="flex items-center gap-2 mr-4">
+    <div class="w-8 h-8 rounded bg-indigo-600 text-white grid place-items-center font-bold">H</div>
+    <h1 class="text-lg font-semibold">Support Tickets</h1>
+  </div>
+  <input id="q" type="search" placeholder="Search customer, subject, ID…" class="border border-slate-300 rounded px-3 py-1.5 text-sm w-full sm:w-64 focus:outline-none focus:ring-2 focus:ring-indigo-400">
+  <select id="fp" class="border border-slate-300 rounded px-2 py-1.5 text-sm bg-white"><option value="">All priorities</option><option>Urgent</option><option>High</option><option>Medium</option><option>Low</option></select>
+  <select id="fa" class="border border-slate-300 rounded px-2 py-1.5 text-sm bg-white"></select>
+  <div id="stats" class="sm:ml-auto text-sm text-slate-500 flex gap-4"></div>
+</header>
+
+<main id="board" class="p-4 sm:p-6 flex gap-4 overflow-x-auto items-start"></main>
+
+<div id="modal" class="hidden fixed inset-0 bg-slate-900/40 z-20 grid place-items-center p-4">
+  <div class="bg-white rounded-lg shadow-xl w-full max-w-md p-5" id="mbody"></div>
+</div>
+
+<script>
+const STATUSES=["Open","In Progress","Waiting on Customer","Resolved"];
+const AGENTS=["Priya Nair","Marcus Lee","Elena Rossi","Tom Becker"];
+const PRI={Urgent:"bg-red-100 text-red-700 ring-red-200",High:"bg-orange-100 text-orange-700 ring-orange-200",Medium:"bg-amber-100 text-amber-700 ring-amber-200",Low:"bg-slate-100 text-slate-600 ring-slate-200"};
+const now=Date.now(),H=3600e3;
+let tickets=[
+ ["Acme Logistics","Cannot log in after SSO migration","Urgent","Open",null,-0.5,"Open"],
+ ["Brightwave Media","Invoice shows wrong VAT rate","Medium","Open",null,5],
+ ["Northgate Clinics","API returns 502 on bulk export","Urgent","In Progress","Marcus Lee",1.2],
+ ["Fernhill Bank","Request: audit log CSV export","Low","Open",null,40],
+ ["Orbit Retail","Webhook deliveries delayed by ~20 min","High","In Progress","Priya Nair",3],
+ ["Lumen Studio","Password reset email not arriving","High","Open",null,2.5],
+ ["Keystone Legal","Add 5 seats to existing plan","Low","Waiting on Customer","Elena Rossi",22],
+ ["Harbor Foods","Dashboard charts blank in Safari 17","Medium","In Progress","Tom Becker",9],
+ ["Vantage Energy","Data residency documentation request","Medium","Waiting on Customer","Priya Nair",14],
+ ["Pixelforge","Mobile app crashes on file upload","High","In Progress","Elena Rossi",-2],
+ ["Summit Health","Custom role permissions not saving","High","Open",null,6],
+ ["Oakline Travel","Refund processed twice","Urgent","Resolved","Marcus Lee",8],
+ ["Zenith Telecom","How to configure SAML attributes?","Low","Resolved","Tom Becker",30],
+ ["Birchwood Schools","Bulk user import fails on row 214","Medium","Waiting on Customer","Marcus Lee",18],
+ ["Nimbus Cloudware","Rate limit increase for production key","Medium","Open",null,11],
+].map((t,i)=>({id:"TCK-"+(1040+i),customer:t[0],subject:t[1],priority:t[2],status:t[3],assignee:t[4],due:now+t[5]*H}));
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const initials=n=>n.split(" ").map(x=>x[0]).join("");
+function sla(t){
+  if(t.status==="Resolved")return{txt:"Met",cls:"text-emerald-700 bg-emerald-50"};
+  const h=(t.due-Date.now())/H;
+  if(h<0){const a=-h;return{txt:"Breached "+(a<1?Math.round(a*60)+"m":a.toFixed(1)+"h")+" ago",cls:"text-red-700 bg-red-50"}}
+  const txt=h<1?Math.round(h*60)+"m left":h<24?Math.floor(h)+"h "+Math.round((h%1)*60)+"m left":Math.floor(h/24)+"d "+Math.round(h%24)+"h left";
+  return{txt,cls:h<4?"text-amber-700 bg-amber-50":"text-slate-600 bg-slate-100"};
+}
+$("#fa").innerHTML='<option value="">All assignees</option><option value="__none">Unassigned</option>'+AGENTS.map(a=>`<option>${a}</option>`).join("");
+
+function visible(t){
+  const q=$("#q").value.toLowerCase(),p=$("#fp").value,a=$("#fa").value;
+  if(q&&!(t.customer+t.subject+t.id).toLowerCase().includes(q))return false;
+  if(p&&t.priority!==p)return false;
+  if(a==="__none")return !t.assignee;
+  if(a&&t.assignee!==a)return false;
+  return true;
+}
+function render(){
+  const b=$("#board");b.innerHTML="";
+  const open=tickets.filter(t=>t.status!=="Resolved");
+  $("#stats").innerHTML=`<span>${open.length} active</span><span class="text-red-600">${open.filter(t=>t.due<Date.now()).length} breached</span><span>${open.filter(t=>!t.assignee).length} unassigned</span>`;
+  STATUSES.forEach(s=>{
+    const list=tickets.filter(t=>t.status===s&&visible(t));
+    const col=document.createElement("section");
+    col.className="col flex-shrink-0 w-72 sm:w-80 bg-slate-200/60 rounded-lg p-3";
+    col.innerHTML=`<div class="flex justify-between items-center mb-3 px-1"><h2 class="text-sm font-semibold text-slate-700">${s}</h2><span class="text-xs bg-white rounded-full px-2 py-0.5 text-slate-500">${list.length}</span></div><div class="col-body space-y-2.5"></div>`;
+    const body=col.querySelector(".col-body");
+    if(!list.length)body.innerHTML='<p class="text-xs text-slate-400 text-center py-6">No tickets</p>';
+    list.forEach(t=>{
+      const s2=sla(t),el=document.createElement("article");
+      el.draggable=true;el.dataset.id=t.id;
+      el.className="card bg-white rounded-md border border-slate-200 shadow-sm p-3 cursor-grab hover:shadow-md hover:border-indigo-300";
+      el.innerHTML=`<div class="flex justify-between items-center text-xs mb-1.5"><span class="text-slate-400 font-mono">${t.id}</span><span class="px-2 py-0.5 rounded-full ring-1 ring-inset font-medium ${PRI[t.priority]}">${t.priority}</span></div>
+      <p class="text-sm font-medium leading-snug">${esc(t.subject)}</p>
+      <p class="text-xs text-slate-500 mt-0.5">${esc(t.customer)}</p>
+      <div class="flex justify-between items-center mt-3 gap-2">
+        <span class="text-xs px-2 py-0.5 rounded ${s2.cls}">⏱ ${s2.txt}</span>
+        ${t.assignee?`<span class="flex items-center gap-1.5 text-xs text-slate-600" title="${t.assignee}"><span class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 grid place-items-center text-[10px] font-semibold">${initials(t.assignee)}</span>${t.assignee.split(" ")[0]}</span>`:`<button data-claim class="text-xs font-medium text-indigo-600 border border-indigo-200 rounded px-2 py-0.5 hover:bg-indigo-50">Pick up</button>`}
+      </div>`;
+      el.addEventListener("dragstart",e=>{e.dataTransfer.setData("text",t.id);el.classList.add("dragging")});
+      el.addEventListener("dragend",()=>el.classList.remove("dragging"));
+      el.addEventListener("click",e=>{
+        if(e.target.closest("[data-claim]")){t.assignee=AGENTS[0];if(t.status==="Open")t.status="In Progress";render();return}
+        openModal(t)});
+      body.appendChild(el);
+    });
+    col.addEventListener("dragover",e=>{e.preventDefault();col.classList.add("over")});
+    col.addEventListener("dragleave",()=>col.classList.remove("over"));
+    col.addEventListener("drop",e=>{e.preventDefault();const t=tickets.find(x=>x.id===e.dataTransfer.getData("text"));if(t){t.status=s;render()}});
+    b.appendChild(col);
+  });
+}
+function openModal(t){
+  const m=$("#modal");
+  $("#mbody").innerHTML=`<div class="flex justify-between"><span class="font-mono text-sm text-slate-400">${t.id}</span><button id="x" class="text-slate-400 hover:text-slate-700">✕</button></div>
+  <h3 class="text-lg font-semibold mt-1">${esc(t.subject)}</h3><p class="text-sm text-slate-500 mb-4">${esc(t.customer)} · ${t.priority} priority · SLA: ${sla(t).txt}</p>
+  <label class="block text-xs font-medium text-slate-600 mb-1">Status</label>
+  <select id="ms" class="w-full border border-slate-300 rounded px-2 py-1.5 text-sm mb-3">${STATUSES.map(s=>`<option ${s===t.status?"selected":""}>${s}</option>`).join("")}</select>
+  <label class="block text-xs font-medium text-slate-600 mb-1">Assignee</label>
+  <select id="ma" class="w-full border border-slate-300 rounded px-2 py-1.5 text-sm mb-3"><option value="">Unassigned</option>${AGENTS.map(a=>`<option ${a===t.assignee?"selected":""}>${a}</option>`).join("")}</select>
+  <label class="block text-xs font-medium text-slate-600 mb-1">Priority</label>
+  <select id="mp" class="w-full border border-slate-300 rounded px-2 py-1.5 text-sm mb-4">${Object.keys(PRI).map(p=>`<option ${p===t.priority?"selected":""}>${p}</option>`).join("")}</select>
+  <div class="flex justify-end gap-2"><button id="c" class="px-3 py-1.5 text-sm rounded border border-slate-300">Cancel</button><button id="sv" class="px-3 py-1.5 text-sm rounded bg-indigo-600 text-white hover:bg-indigo-700">Save</button></div>`;
+  m.classList.remove("hidden");
+  const close=()=>m.classList.add("hidden");
+  $("#x").onclick=$("#c").onclick=close;
+  $("#sv").onclick=()=>{t.status=$("#ms").value;t.assignee=$("#ma").value||null;t.priority=$("#mp").value;close();render()};
+}
+$("#modal").addEventListener("click",e=>{if(e.target.id==="modal")e.target.classList.add("hidden")});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("#modal").classList.add("hidden")});
+["q","fp","fa"].forEach(i=>$("#"+i).addEventListener("input",render));
+render();setInterval(render,60000);
+</script>
+</body>
+</html>

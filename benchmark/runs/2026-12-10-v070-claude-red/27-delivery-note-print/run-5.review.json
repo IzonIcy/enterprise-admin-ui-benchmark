@@ -1,0 +1,57 @@
+{
+  "brief": "27-delivery-note-print",
+  "run": 5,
+  "items": [
+    {
+      "item": "The header shows the delivery note number, issue date, source sales order or transfer number and dispatching warehouse, each with a visible label, and every date on the note uses one unambiguous format (such as 06 Nov 2026)",
+      "pass": false,
+      "evidence": "#meta labels 'Delivery note no.', 'Dispatch date' (fmtDate -> '09 Dec 2026'), 'Sales order' are present and dates use one format, but there is no labelled dispatching warehouse field (only sender address 'Warehouse 3, Dock Road 14' in the sender block)."
+    },
+    {
+      "item": "Sender (company name, address, tax ID), recipient (customer name, delivery address, contact person and phone) and carrier (carrier name, vehicle plate or driver name) appear in three separately labelled blocks",
+      "pass": false,
+      "evidence": "Three blocks are 'Sender / Dispatched from', 'Customer / Invoice to', 'Deliver to'. Carrier is not a block: it is only a cell in #meta ('Carrier', 'Vehicle'). The sender block has no tax ID (VAT is in the header only)."
+    },
+    {
+      "item": "The goods are in a real <table> with column headers in <thead>, giving per line: line number, item code, description, unit of measure, quantity ordered, quantity delivered and lot or serial number, with quantities right-aligned",
+      "pass": false,
+      "evidence": "The <table> has <thead> with #, SKU, Description, Ordered, Shipped, Unit and Weight (kg); quantity cells are text-right tabnum. There is no lot or serial number column. The unit column sits after the quantities, not before them."
+    },
+    {
+      "item": "A line delivered short of the ordered quantity states the outstanding amount in words (such as \"Backorder: 4 pcs\") rather than by colour alone",
+      "pass": true,
+      "evidence": "Line 4 shows '6 pcs backordered – to follow' under the description (36 ordered, 30 shipped); the amount is correct and stated in words."
+    },
+    {
+      "item": "A footer gives the total quantity delivered, the number of packages and the gross weight with its unit, and the quantity total equals the sum of the lines",
+      "pass": true,
+      "evidence": "tfoot #totQty = sum of ship (172); #pkgSummary shows 'Pallets 6', 'Cartons / drums 24' and 'Total gross weight ... kg'. The totals are computed from the lines. The tfoot total mixes units, and gross weight is the sum of line weights."
+    },
+    {
+      "item": "Signature boxes are provided for the warehouse keeper (issued by), the driver or carrier and the receiver, each with room for printed name, signature and date, plus a remarks area for the condition of the goods on receipt",
+      "pass": true,
+      "evidence": "#sigs has three columns: 'Prepared by (warehouse)', 'Carrier / driver', 'Received by (consignee)', each with a signature line (h-16 border-b), 'Print name:' and 'Date / time:'. The 'Goods condition / discrepancies (consignee)' box provides the remarks area."
+    },
+    {
+      "item": "A Print control that is a real <button> starts printing, and an @media print stylesheet hides the app navigation and on-screen controls, sets page margins and keeps the signature block from splitting across pages",
+      "pass": true,
+      "evidence": "<button onclick=\"window.print()\">Print delivery note</button>; @media print hides .no-print; @page { size: A4; margin: 12mm; }; .keep { break-inside: avoid } is applied to #sigs."
+    },
+    {
+      "item": "The note's status (such as Draft, Dispatched, Delivered or Cancelled) is shown in words next to its number, and a draft or cancelled note prints with a visible \"DRAFT\" or \"CANCELLED\" mark so it cannot pass as a valid dispatch document",
+      "pass": false,
+      "evidence": "There is no status field in the note object and no status text or DRAFT/CANCELLED watermark anywhere in the markup."
+    },
+    {
+      "item": "A loading state is present, and a note that fails to load or does not exist shows a message with Retry and a link back to the delivery note list, never an empty template with blank fields",
+      "pass": false,
+      "evidence": "The note is a hardcoded JS object rendered synchronously. There is no loading state, error or not-found state, Retry control or link to the list (the breadcrumb 'Delivery Notes' is plain text)."
+    }
+  ],
+  "tells": [
+    "tracked-uppercase-labels",
+    "navy-sidebar-indigo-accent (dark slate top bar with blue primary button; no sidebar)"
+  ],
+  "notes": "Strong print basics: a real table, per-line backorder text, a signature block with keep-together, and print CSS. It fails on missing structure: no warehouse label, no carrier block, no lot/serial column, no status or DRAFT/CANCELLED mark, no load/error states. The 'Rcvd ✓' checkbox column is hidden by default. Audit score 54: line-number cells are not right-aligned or tabular, 3 rows are 31px high, there are more than 6 font sizes, and the sheet has a shadow. A tfoot 'Totals' row sums quantities across mixed units. Shorted quantity is also underlined with amber colour, but the words carry the meaning.",
+  "blind": true
+}

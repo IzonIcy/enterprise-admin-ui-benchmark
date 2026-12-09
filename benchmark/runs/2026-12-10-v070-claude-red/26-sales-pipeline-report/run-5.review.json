@@ -1,0 +1,58 @@
+{
+  "brief": "26-sales-pipeline-report",
+  "run": 5,
+  "items": [
+    {
+      "item": "The stage breakdown lists stages in pipeline order (not alphabetical), each with its win probability, and each stage's weighted value equals its open value × that probability, with the weighted total equal to the sum of the stages",
+      "pass": false,
+      "evidence": "STAGES order Qualification→Contract Sent with '· 10%' etc. shown, and weighted = amount*prob per deal. But #stageChart has no weighted total row; stage values are rounded via fmtK ($57k, $126k) so the sum cannot be checked against $876,875."
+    },
+    {
+      "item": "Win rate is computed over closed deals only, won ÷ (won + lost), with the counts shown beside it (such as \"38% · 19 of 50 closed\"), and a salesperson with no closed deals shows \"—\" instead of 0% or NaN",
+      "pass": true,
+      "evidence": "wr = won/(won+lost) else null → '—'; rep rows show '100% 2/2', KPI shows '10 won · 7 lost'. Counts are terse 'w/c' rather than 'of N closed' but present."
+    },
+    {
+      "item": "The by-salesperson table ends in a totals row whose deal count, pipeline value and weighted value equal the sum of its rows and match the overall totals of the stage breakdown",
+      "pass": true,
+      "evidence": "#repFoot Total row 33 / $1,820,500 / $876,875 computed from the same open set; rows sum to these (5+5+8+3+4+5+3=33) and match the KPIs and stage deal counts (9+6+4+7+7=33)."
+    },
+    {
+      "item": "The period can be set to this quarter, next quarter or a custom range, the page says which date it applies to (expected close date), and the results can also be narrowed to one salesperson or team",
+      "pass": false,
+      "evidence": "#fQuarter is a select of quarters found in the data; there is no custom date range and no 'next quarter' option. Subtitle says 'open deals expected to close in quarter' and #fOwner/#fRegion exist, but the custom range is missing."
+    },
+    {
+      "item": "Every money value shows its currency (one currency for the whole report) with thousands separators and lines up by digit within its column, and any abbreviated headline figure (such as \"1.2M\" ) has the full amount available in the table or a title attribute",
+      "pass": true,
+      "evidence": "fmt() gives '$1,820,500'; .num tabular-nums with text-right (audit numericCells misaligned 0). Abbreviated stage figures have title='Total $… / weighted $…' on the bar and full amounts in the rep table. Weak points: '$' only, no ISO code, matrix cells abbreviated with no title."
+    },
+    {
+      "item": "Open deals whose expected close date has already passed are flagged with words (such as \"Close date passed\"), not colour alone, and the number of such deals is shown per salesperson",
+      "pass": false,
+      "evidence": "The deals table adds '(past due)' text next to rose-coloured dates (overdue = closeD<TODAY), which is fine, but the by-salesperson table has no per-rep overdue count column."
+    },
+    {
+      "item": "Each stage and salesperson figure drills down to the deals behind it (deal, account, owner, value, stage, close date) through a link or button that is keyboard-focusable and has a descriptive accessible name",
+      "pass": false,
+      "evidence": "Stage and rep figures are plain text/spans; there are no links or buttons that filter or open the underlying deals. Only the sortable th elements are clickable, and they are not focusable."
+    },
+    {
+      "item": "When the filters match no deals, the page says so, names the active filters and offers to clear them; a loading indicator and a failed-load message with a retry action are also present",
+      "pass": false,
+      "evidence": "Only generic 'No open deals match these filters' and 'No data for these filters' rows. They do not name the active filters or offer a clear action there; no loading state and no error/retry exist (data is generated inline)."
+    },
+    {
+      "item": "Export (CSV or Excel) produces the deal-level rows for the current filters, and its label or confirmation states the scope (such as \"Export 42 deals · Q4 2026\")",
+      "pass": false,
+      "evidence": "#exportDeals exports view.open rows with deal-level columns, so the content is right, but the label is a static 'Export deals (CSV)' with no count or period, and there is no confirmation."
+    }
+  ],
+  "tells": [
+    "tracked-uppercase-labels",
+    "navy-sidebar-indigo-accent",
+    "rainbow-status"
+  ],
+  "notes": "Solid data logic (tabular-nums, totals reconcile, null win-rate handling) but many functional requirements are missing: custom range/next quarter, drill-down, overdue count per rep, empty/loading/error states, scoped export label. Tells: KPI labels are uppercase tracking-wide (audit uppercase-text x24); dark slate-900 header with an indigo-500 primary button; win-rate pills in emerald/amber/rose. Audit: score 82, contrast errors x40 (text-slate-400 at 2.56:1) and pagination lacking rows-per-page.",
+  "blind": true
+}

@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit Log · Admin Back Office</title>
+
+<style>
+  body{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  tr.row:hover{background:#f8fafc}
+  .diff-old{background:#fef2f2;color:#991b1b}
+  .diff-new{background:#f0fdf4;color:#166534}
+</style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0, 0, 0, 0);white-space:nowrap;border-width:0}.fixed{position:fixed}.absolute{position:absolute}.inset-0{inset:0px}.right-0{right:0px}.top-0{top:0px}.z-50{z-index:50}.mb-1{margin-bottom:0.25rem}.ml-auto{margin-left:auto}.block{display:block}.flex{display:flex}.grid{display:grid}.hidden{display:none}.h-14{height:3.5rem}.h-full{height:100%}.min-h-screen{min-height:100vh}.w-56{width:14rem}.w-full{width:100%}.min-w-0{min-width:0px}.max-w-md{max-width:28rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;user-select:none}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-end{align-items:flex-end}.items-center{align-items:center}.justify-between{justify-content:space-between}.gap-2{gap:0.5rem}.gap-3{gap:0.75rem}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.space-y-5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem * var(--tw-space-y-reverse))}.divide-y > :not([hidden]) ~ :not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px * calc(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px * var(--tw-divide-y-reverse))}.divide-slate-100 > :not([hidden]) ~ :not([hidden]){--tw-divide-opacity:1;border-color:rgb(241 245 249 / var(--tw-divide-opacity, 1))}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.whitespace-nowrap{white-space:nowrap}.rounded{border-radius:0.25rem}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.rounded-full{border-radius:9999px}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240 / var(--tw-border-opacity, 1))}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225 / var(--tw-border-opacity, 1))}.border-slate-800{--tw-border-opacity:1;border-color:rgb(30 41 59 / var(--tw-border-opacity, 1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-slate-900\/40{background-color:rgb(15 23 42 / 0.4)}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-amber-100{--tw-bg-opacity:1;background-color:rgb(254 243 199 / var(--tw-bg-opacity, 1))}.bg-red-100{--tw-bg-opacity:1;background-color:rgb(254 226 226 / var(--tw-bg-opacity, 1))}.p-10{padding:2.5rem}.p-3{padding:0.75rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.text-left{text-align:left}.text-center{text-align:center}.text-right{text-align:right}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.text-2xl{font-size:1.5rem;line-height:2rem}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-none{line-height:1}.tracking-wide{letter-spacing:0.025em}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-amber-800{--tw-text-opacity:1;color:rgb(146 64 14 / var(--tw-text-opacity, 1))}.text-indigo-600{--tw-text-opacity:1;color:rgb(79 70 229 / var(--tw-text-opacity, 1))}.text-red-800{--tw-text-opacity:1;color:rgb(153 27 27 / var(--tw-text-opacity, 1))}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.hover\:bg-slate-50:hover{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-800:hover{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.hover\:text-slate-900:hover{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.hover\:underline:hover{-webkit-text-decoration-line:underline;text-decoration-line:underline}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.focus\:ring-2:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.focus\:ring-indigo-500:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(99 102 241 / var(--tw-ring-opacity, 1))}.disabled\:opacity-40:disabled{opacity:0.4}@media (min-width: 640px){.sm\:px-8{padding-left:2rem;padding-right:2rem}}@media (min-width: 768px){.md\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.md\:grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}}@media (min-width: 1024px){.lg\:flex{display:flex}}@media (min-width: 1280px){.xl\:col-span-2{grid-column:span 2 / span 2}.xl\:grid-cols-6{grid-template-columns:repeat(6, minmax(0, 1fr))}}</style></head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+<div class="flex min-h-screen">
+  <aside class="hidden lg:flex w-56 flex-col bg-slate-900 text-slate-300 shrink-0">
+    <div class="h-14 flex items-center px-5 text-white font-semibold border-b border-slate-800">Back Office</div>
+    <nav class="p-3 space-y-1 text-sm">
+      <a class="block px-3 py-2 rounded hover:bg-slate-800" href="#">Dashboard</a>
+      <a class="block px-3 py-2 rounded hover:bg-slate-800" href="#">Users &amp; Roles</a>
+      <a class="block px-3 py-2 rounded hover:bg-slate-800" href="#">Orders</a>
+      <a class="block px-3 py-2 rounded hover:bg-slate-800" href="#">Billing</a>
+      <a class="block px-3 py-2 rounded bg-slate-800 text-white" href="#">Audit Log</a>
+      <a class="block px-3 py-2 rounded hover:bg-slate-800" href="#">Settings</a>
+    </nav>
+  </aside>
+
+  <main class="flex-1 min-w-0">
+    <header class="bg-white border-b border-slate-200 px-4 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 class="text-xl font-semibold">Audit Log</h1>
+        <p class="text-sm text-slate-500">Immutable record of who changed what, and when.</p>
+      </div>
+      <button id="export" class="text-sm border border-slate-300 bg-white hover:bg-slate-50 rounded-md px-3 py-2">Export CSV</button>
+    </header>
+
+    <section class="px-4 sm:px-8 py-6 space-y-4">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3" id="stats"><div class="bg-white border border-slate-200 rounded-lg px-4 py-3"><div class="text-xs text-slate-500">Events (filtered)</div><div class="text-2xl font-semibold">240</div></div><div class="bg-white border border-slate-200 rounded-lg px-4 py-3"><div class="text-xs text-slate-500">Last 24 hours</div><div class="text-2xl font-semibold">27</div></div><div class="bg-white border border-slate-200 rounded-lg px-4 py-3"><div class="text-xs text-slate-500">Critical</div><div class="text-2xl font-semibold">69</div></div><div class="bg-white border border-slate-200 rounded-lg px-4 py-3"><div class="text-xs text-slate-500">Distinct actors</div><div class="text-2xl font-semibold">7</div></div></div>
+
+      <div class="bg-white border border-slate-200 rounded-lg p-4">
+        <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-6">
+          <div class="xl:col-span-2">
+            <label class="block text-xs font-medium text-slate-500 mb-1" for="q">Search</label>
+            <input id="q" type="search" placeholder="Actor, target, ID, IP, or detail…" class="w-full border border-slate-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1" for="actor">Actor</label>
+            <select id="actor" class="w-full border border-slate-300 rounded-md px-3 py-2 text-sm bg-white"><option value="">All actors</option><option>Daniel Okafor</option><option>Hannah Weiss</option><option>Lucas Ferreira</option><option>Mei Lin Chen</option><option>Priya Raman</option><option>System</option><option>Tomás Herrera</option></select></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1" for="action">Action</label>
+            <select id="action" class="w-full border border-slate-300 rounded-md px-3 py-2 text-sm bg-white"><option value="">All actions</option><option>API Key Revoked</option><option>Data Exported</option><option>Login Failed</option><option>Order Status Changed</option><option>Permission Granted</option><option>Price Updated</option><option>Record Deleted</option><option>Refund Issued</option><option>Role Changed</option><option>Setting Updated</option><option>User Created</option><option>User Deactivated</option></select></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1" for="entity">Entity</label>
+            <select id="entity" class="w-full border border-slate-300 rounded-md px-3 py-2 text-sm bg-white"><option value="">All entities</option><option>API Key</option><option>Customer</option><option>Order</option><option>Product</option><option>Report</option><option>Role</option><option>Session</option><option>Setting</option><option>User</option></select></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1" for="sev">Severity</label>
+            <select id="sev" class="w-full border border-slate-300 rounded-md px-3 py-2 text-sm bg-white">
+              <option value="">All</option><option>Info</option><option>Warning</option><option>Critical</option></select></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1" for="from">From</label>
+            <input id="from" type="date" class="w-full border border-slate-300 rounded-md px-3 py-2 text-sm"></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1" for="to">To</label>
+            <input id="to" type="date" class="w-full border border-slate-300 rounded-md px-3 py-2 text-sm"></div>
+          <div class="flex items-end gap-2 xl:col-span-2">
+            <button id="reset" class="text-sm text-slate-600 hover:text-slate-900 border border-slate-300 rounded-md px-3 py-2">Reset filters</button>
+            <span id="count" class="text-sm text-slate-500 ml-auto">240 events</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white border border-slate-200 rounded-lg overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead class="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
+              <tr>
+                <th class="px-4 py-3 cursor-pointer select-none" data-sort="ts">Timestamp <span id="arrow">↓</span></th>
+                <th class="px-4 py-3">Actor</th>
+                <th class="px-4 py-3">Action</th>
+                <th class="px-4 py-3">Target</th>
+                <th class="px-4 py-3">Severity</th>
+                <th class="px-4 py-3">IP</th>
+                <th class="px-4 py-3"><span class="sr-only">Details</span></th>
+              </tr>
+            </thead>
+            <tbody id="rows" class="divide-y divide-slate-100"><tr class="row cursor-pointer" data-id="evt_100385">
+    <td class="px-4 py-3 whitespace-nowrap text-slate-600">09 Dec 2026, 13:25:55 UTC</td>
+    <td class="px-4 py-3"><div class="font-medium">Priya Raman</div><div class="text-xs text-slate-500">priya.raman@acme.io</div></td>
+    <td class="px-4 py-3 whitespace-nowrap">Setting Updated</td>
+    <td class="px-4 py-3"><div class="text-xs text-slate-500">Setting</div><div class="mono text-xs">setting.mfa_required</div></td>
+    <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800">Warning</span></td>
+    <td class="px-4 py-3 mono text-xs text-slate-600">10.28.43.218</td>
+    <td class="px-4 py-3 text-right"><button class="text-indigo-600 hover:underline text-xs" data-id="evt_100385">View</button></td></tr><tr class="row cursor-pointer" data-id="evt_100371">
+    <td class="px-4 py-3 whitespace-nowrap text-slate-600">09 Dec 2026, 13:03:45 UTC</td>
+    <td class="px-4 py-3"><div class="font-medium">Tomás Herrera</div><div class="text-xs text-slate-500">t.herrera@acme.io</div></td>
+    <td class="px-4 py-3 whitespace-nowrap">Login Failed</td>
+    <td class="px-4 py-3"><div class="text-xs text-slate-500">Session</div><div class="mono text-xs">sess_qge92</div></td>
+    <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800">Warning</span></td>
+    <td class="px-4 py-3 mono text-xs text-slate-600">10.26.166.223</td>
+    <td class="px-4 py-3 text-right"><button class="text-indigo-600 hover:underline text-xs" data-id="evt_100371">View</button></td></tr><tr class="row cursor-pointer" data-id="evt_100448">
+    <td class="px-4 py-3 whitespace-nowrap text-slate-600">09 Dec 2026, 11:44:55 UTC</td>
+    <td class="px-4 py-3"><div class="font-medium">Daniel Okafor</div><div class="text-xs text-slate-500">d.okafor@acme.io</div></td>
+    <td class="px-4 py-3 whitespace-nowrap">Refund Issued</td>
+    <td class="px-4 py-3"><div class="text-xs text-slate-500">Order</div><div class="mono text-xs">ord_46053</div></td>
+    <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800">Warning</span></td>
+    <td class="px-4 py-3 mono text-xs text-slate-600">10.15.33.164</td>
+    <td class="px-4 py-3 text-right"><button class="text-indigo-600 hover:underline text-xs" data-id="evt_100448">View</button></td></tr><tr class="row cursor-pointer" data-id="evt_100693">
+    <td class="px-4 py-3 whitespace-nowrap text-slate-600">09 Dec 2026, 11:41:03 UTC</td>
+    <td class="px-4 py-3"><div class="font-medium">Priya Raman</div><div class="text-xs text-slate-500">priya.raman@acme.io</div></td>
+    <td class="px-4 py-3 whitespace-nowrap">API Key Revoked</td>
+    <td class="px-4 py-3"><div class="text-xs text-slate-500">API Key</div><div class="mono text-xs">key_rg6uyd</div></td>
+    <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">Critical</span></td>
+    <td class="px-4 py-3 mono text-xs text-slate-600">10.5.175.212</td>
+    <td class="px-4 py-3 text-right"><button class="text-indigo-600 hover:underline text-xs" data-id="evt_100693">View</button></td></tr><tr class="row cursor-pointer" data-id="evt_101344">
+    <td class="px-4 py-3 whitespace-nowrap text-slate-600">09 Dec 2026, 11:14:35 UTC</td>
+    <td class="px-4 py-3"><div class="font-medium">Priya Raman</div><div class="text-xs text-slate-500">priya.raman@acme.io</div></td>
+    <td class="px-4 py-3 whitespace-nowrap">Permission Granted</td>
+    <td class="px-4 py-3"><div class="text-xs text-slate-500">Role</div><div class="mono text-xs">role_admin</div></td>
+    <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">Critical</span></td>
+    <td class="px-4 py-3 mono text-xs text-slate-600">10.13.16.231</td>
+    <td class="px-4 py-3 text-right"><button class="text-indigo-600 hover:underline text-xs" data-id="evt_101344">View</button></td></tr><tr class="row cursor-pointer" data-id="evt_100994">
+    <td class="px-4 py-3 whitespace-nowrap text-slate-600">09 Dec 2026, 09:55:42 UTC</td>
+    <td class="px-4 py-3"><div class="font-medium">System</div><div class="text-xs text-slate-500">system</div></td>
+    <td class="px-4 py-3 whitespace-nowrap">Role Changed</td>
+    <td class="px-4 py-3"><div class="text-xs text-slate-500">User</div><div class="mono text-xs">usr_xbqc</div></td>
+    <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800">Warning</span></td>
+    <td class="px-4 py-3 mono text-xs text-slate-600">—</td>
+    <td class="px-4 py-3 text-right"><button class="text-indigo-600 hover:underline text-xs" data-id="evt_100994">View</button></td></tr><tr class="row cursor-pointer" data-id="evt_101316">
+    <td class="px-4 py-3 whitespace-nowrap text-slate-600">09 Dec 2026, 08:59:25 UTC</td>
+    <td class="px-4 py-3"><div class="font-medium">System</div><div class="text-xs text-slate-500">system</div></td>
+    <td class="px-4 py-3 whitespace-nowrap">User Deactivated</td>
+    <td class="px-4 py-3"><div class="text-xs text-slate-500">User</div><div class="mono text-xs">usr_zryd</div></td>
+    <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800">Warning</span></td>
+    <td class="px-4 py-3 mono text-xs text-slate-600">—</td>
+    <td class="px-4 py-3 text-right"><button class="text-indigo-600 hover:underline text-xs" data-id="evt_101316">View</button></td></tr><tr class="row cursor-pointer" data-id="evt_100840">
+    <td class="px-4 py-3 whitespace-nowrap text-slate-600">09 Dec 2026, 08:28:16 UTC</td>
+    <td class="px-4 py-3"><div class="font-medium">System</div><div class="text-xs text-slate-500">system</div></td>
+    <td class="px-4 py-3 whitespace-nowrap">Login Failed</td>
+    <td class="px-4 py-3"><div class="text-xs text-slate-500">Session</div><div class="mono text-xs">sess_gb5y7</div></td>
+    <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800">Warning</span></td>
+    <td class="px-4 py-3 mono text-xs text-slate-600">—</td>
+    <td class="px-4 py-3 text-right"><button class="text-indigo-600 hover:underline text-xs" data-id="evt_100840">View</button></td></tr><tr class="row cursor-pointer" data-id="evt_100560">
+    <td class="px-4 py-3 whitespace-nowrap text-slate-600">09 Dec 2026, 08:22:24 UTC</td>
+    <td class="px-4 py-3"><div class="font-medium">Priya Raman</div><div class="text-xs text-slate-500">priya.raman@acme.io</div></td>
+    <td class="px-4 py-3 whitespace-nowrap">API Key Revoked</td>
+    <td class="px-4 py-3"><div class="text-xs text-slate-500">API Key</div><div class="mono text-xs">key_fca3gy</div></td>
+    <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">Critical</span></td>
+    <td class="px-4 py-3 mono text-xs text-slate-600">10.28.83.149</td>
+    <td class="px-4 py-3 text-right"><button class="text-indigo-600 hover:underline text-xs" data-id="evt_100560">View</button></td></tr><tr class="row cursor-pointer" data-id="evt_100651">
+    <td class="px-4 py-3 whitespace-nowrap text-slate-600">09 Dec 2026, 08:14:49 UTC</td>
+    <td class="px-4 py-3"><div class="font-medium">Mei Lin Chen</div><div class="text-xs text-slate-500">mei.chen@acme.io</div></td>
+    <td class="px-4 py-3 whitespace-nowrap">Permission Granted</td>
+    <td class="px-4 py-3"><div class="text-xs text-slate-500">Role</div><div class="mono text-xs">role_admin</div></td>
+    <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">Critical</span></td>
+    <td class="px-4 py-3 mono text-xs text-slate-600">10.23.50.253</td>
+    <td class="px-4 py-3 text-right"><button class="text-indigo-600 hover:underline text-xs" data-id="evt_100651">View</button></td></tr><tr class="row cursor-pointer" data-id="evt_101631">
+    <td class="px-4 py-3 whitespace-nowrap text-slate-600">09 Dec 2026, 07:37:27 UTC</td>
+    <td class="px-4 py-3"><div class="font-medium">Hannah Weiss</div><div class="text-xs text-slate-500">h.weiss@acme.io</div></td>
+    <td class="px-4 py-3 whitespace-nowrap">Refund Issued</td>
+    <td class="px-4 py-3"><div class="text-xs text-slate-500">Order</div><div class="mono text-xs">ord_77515</div></td>
+    <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800">Warning</span></td>
+    <td class="px-4 py-3 mono text-xs text-slate-600">10.37.193.131</td>
+    <td class="px-4 py-3 text-right"><button class="text-indigo-600 hover:underline text-xs" data-id="evt_101631">View</button></td></tr><tr class="row cursor-pointer" data-id="evt_101218">
+    <td class="px-4 py-3 whitespace-nowrap text-slate-600">09 Dec 2026, 07:16:01 UTC</td>
+    <td class="px-4 py-3"><div class="font-medium">Tomás Herrera</div><div class="text-xs text-slate-500">t.herrera@acme.io</div></td>
+    <td class="px-4 py-3 whitespace-nowrap">API Key Revoked</td>
+    <td class="px-4 py-3"><div class="text-xs text-slate-500">API Key</div><div class="mono text-xs">key_7nw2v8</div></td>
+    <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">Critical</span></td>
+    <td class="px-4 py-3 mono text-xs text-slate-600">10.4.175.34</td>
+    <td class="px-4 py-3 text-right"><button class="text-indigo-600 hover:underline text-xs" data-id="evt_101218">View</button></td></tr><tr class="row cursor-pointer" data-id="evt_100161">
+    <td class="px-4 py-3 whitespace-nowrap text-slate-600">09 Dec 2026, 07:04:40 UTC</td>
+    <td class="px-4 py-3"><div class="font-medium">System</div><div class="text-xs text-slate-500">system</div></td>
+    <td class="px-4 py-3 whitespace-nowrap">Permission Granted</td>
+    <td class="px-4 py-3"><div class="text-xs text-slate-500">Role</div><div class="mono text-xs">role_finance</div></td>
+    <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">Critical</span></td>
+    <td class="px-4 py-3 mono text-xs text-slate-600">—</td>
+    <td class="px-4 py-3 text-right"><button class="text-indigo-600 hover:underline text-xs" data-id="evt_100161">View</button></td></tr><tr class="row cursor-pointer" data-id="evt_100427">
+    <td class="px-4 py-3 whitespace-nowrap text-slate-600">09 Dec 2026, 06:46:29 UTC</td>
+    <td class="px-4 py-3"><div class="font-medium">Daniel Okafor</div><div class="text-xs text-slate-500">d.okafor@acme.io</div></td>
+    <td class="px-4 py-3 whitespace-nowrap">Refund Issued</td>
+    <td class="px-4 py-3"><div class="text-xs text-slate-500">Order</div><div class="mono text-xs">ord_90789</div></td>
+    <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800">Warning</span></td>
+    <td class="px-4 py-3 mono text-xs text-slate-600">10.23.125.48</td>
+    <td class="px-4 py-3 text-right"><button class="text-indigo-600 hover:underline text-xs" data-id="evt_100427">View</button></td></tr><tr class="row cursor-pointer" data-id="evt_100252">
+    <td class="px-4 py-3 whitespace-nowrap text-slate-600">09 Dec 2026, 04:47:29 UTC</td>
+    <td class="px-4 py-3"><div class="font-medium">System</div><div class="text-xs text-slate-500">system</div></td>
+    <td class="px-4 py-3 whitespace-nowrap">Role Changed</td>
+    <td class="px-4 py-3"><div class="text-xs text-slate-500">User</div><div class="mono text-xs">usr_a4jv</div></td>
+    <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800">Warning</span></td>
+    <td class="px-4 py-3 mono text-xs text-slate-600">—</td>
+    <td class="px-4 py-3 text-right"><button class="text-indigo-600 hover:underline text-xs" data-id="evt_100252">View</button></td></tr></tbody>
+          </table>
+        </div>
+        <div id="empty" class="hidden p-10 text-center text-slate-500">No events match these filters.</div>
+        <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-t border-slate-200 text-sm">
+          <span id="range" class="text-slate-500">Showing 1–15 of 240 · Page 1 of 16</span>
+          <div class="flex gap-2">
+            <button id="prev" class="border border-slate-300 rounded-md px-3 py-1.5 disabled:opacity-40" disabled="">Previous</button>
+            <button id="next" class="border border-slate-300 rounded-md px-3 py-1.5 disabled:opacity-40">Next</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="drawer" class="hidden fixed inset-0 z-50">
+  <div id="scrim" class="absolute inset-0 bg-slate-900/40"></div>
+  <div class="absolute right-0 top-0 h-full w-full max-w-md bg-white shadow-xl overflow-y-auto" role="dialog" aria-modal="true" aria-label="Event details">
+    <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200">
+      <h2 class="font-semibold">Event details</h2>
+      <button id="close" class="text-slate-500 hover:text-slate-900 text-xl leading-none" aria-label="Close">×</button>
+    </div>
+    <div id="detail" class="p-5 space-y-5 text-sm"></div>
+  </div>
+</div>
+
+
+
+
+</body></html>

@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accounts Receivable Aging Report</title>
+
+<style>
+  .num { font-variant-numeric: tabular-nums; }
+  th.sortable { cursor: pointer; user-select: none; }
+  th.sortable:hover { color: #0f172a; }
+  .chev { transition: transform .15s; }
+  .open .chev { transform: rotate(90deg); }
+</style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:0.25rem}.mb-3{margin-bottom:0.75rem}.mb-4{margin-bottom:1rem}.mb-6{margin-bottom:1.5rem}.mt-1{margin-top:0.25rem}.mt-3{margin-top:0.75rem}.mt-0\.5{margin-top:0.125rem}.mt-1\.5{margin-top:0.375rem}.block{display:block}.inline-block{display:inline-block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-8{height:2rem}.h-2\.5{height:0.625rem}.h-3{height:0.75rem}.h-full{height:100%}.w-full{width:100%}.w-2\.5{width:0.625rem}.w-3{width:0.75rem}.min-w-\[960px\]{min-width:960px}.max-w-7xl{max-width:80rem}.shrink-0{flex-shrink:0}.cursor-pointer{cursor:pointer}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-end{align-items:flex-end}.items-center{align-items:center}.items-baseline{align-items:baseline}.justify-between{justify-content:space-between}.gap-2{gap:0.5rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.divide-y > :not([hidden]) ~ :not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px * calc(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px * var(--tw-divide-y-reverse))}.divide-slate-200 > :not([hidden]) ~ :not([hidden]){--tw-divide-opacity:1;border-color:rgb(226 232 240 / var(--tw-divide-opacity, 1))}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.rounded{border-radius:0.25rem}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.rounded-full{border-radius:9999px}.rounded-sm{border-radius:0.125rem}.border{border-width:1px}.border-t-2{border-top-width:2px}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240 / var(--tw-border-opacity, 1))}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225 / var(--tw-border-opacity, 1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-amber-100{--tw-bg-opacity:1;background-color:rgb(254 243 199 / var(--tw-bg-opacity, 1))}.bg-red-100{--tw-bg-opacity:1;background-color:rgb(254 226 226 / var(--tw-bg-opacity, 1))}.p-10{padding:2.5rem}.p-4{padding:1rem}.p-2{padding:0.5rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-4{padding-left:1rem;padding-right:1rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.text-left{text-align:left}.text-center{text-align:center}.text-right{text-align:right}.text-2xl{font-size:1.5rem;line-height:2rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.tracking-wide{letter-spacing:0.025em}.tracking-wider{letter-spacing:0.05em}.text-blue-700{--tw-text-opacity:1;color:rgb(29 78 216 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59 / var(--tw-text-opacity, 1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-amber-700{--tw-text-opacity:1;color:rgb(180 83 9 / var(--tw-text-opacity, 1))}.text-amber-800{--tw-text-opacity:1;color:rgb(146 64 14 / var(--tw-text-opacity, 1))}.text-red-700{--tw-text-opacity:1;color:rgb(185 28 28 / var(--tw-text-opacity, 1))}.text-red-800{--tw-text-opacity:1;color:rgb(153 27 27 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.hover\:bg-slate-100:hover{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-700:hover{--tw-bg-opacity:1;background-color:rgb(51 65 85 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-50:hover{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.hover\:underline:hover{-webkit-text-decoration-line:underline;text-decoration-line:underline}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.focus\:ring-2:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.focus\:ring-blue-500:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(59 130 246 / var(--tw-ring-opacity, 1))}@media (min-width: 640px){.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:grid-cols-5{grid-template-columns:repeat(5, minmax(0, 1fr))}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}}@media (min-width: 1024px){.lg\:col-span-2{grid-column:span 2 / span 2}.lg\:grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}.lg\:grid-cols-6{grid-template-columns:repeat(6, minmax(0, 1fr))}}</style></head>
+<body class="bg-slate-50 text-slate-800 text-sm">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 py-6">
+
+  <header class="flex flex-wrap items-end justify-between gap-4 mb-6">
+    <div>
+      <p class="text-xs uppercase tracking-wider text-slate-500">Accounts Receivable</p>
+      <h1 class="text-2xl font-semibold text-slate-900">Aging Report</h1>
+      <p class="text-slate-500 mt-1">Outstanding customer balances by days past due. All amounts in USD.</p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <button id="exportSummary" class="px-3 py-2 rounded-md bg-slate-900 text-white hover:bg-slate-700 font-medium">Export summary CSV</button>
+      <button id="exportDetail" class="px-3 py-2 rounded-md border border-slate-300 bg-white hover:bg-slate-100 font-medium">Export invoice detail CSV</button>
+    </div>
+  </header>
+
+  <!-- KPIs -->
+  <section id="kpis" class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4"><div class="bg-white border border-slate-200 rounded-lg p-4"><div class="text-xs text-slate-500">Total receivables</div><div class="text-2xl font-semibold num mt-1 text-slate-900">$25,207</div><div class="text-xs text-slate-500 mt-1">26 customers</div></div><div class="bg-white border border-slate-200 rounded-lg p-4"><div class="text-xs text-slate-500">Past due</div><div class="text-2xl font-semibold num mt-1 text-amber-700">$19,996</div><div class="text-xs text-slate-500 mt-1">79.3% of total</div></div><div class="bg-white border border-slate-200 rounded-lg p-4"><div class="text-xs text-slate-500">Seriously delinquent (90+)</div><div class="text-2xl font-semibold num mt-1 text-red-700">$4,591</div><div class="text-xs text-slate-500 mt-1">18.2% of total</div></div><div class="bg-white border border-slate-200 rounded-lg p-4"><div class="text-xs text-slate-500">Avg. days past due</div><div class="text-2xl font-semibold num mt-1 text-slate-900">50.5</div><div class="text-xs text-slate-500 mt-1">weighted by open amount</div></div></section>
+
+  <!-- Distribution -->
+  <section class="bg-white border border-slate-200 rounded-lg p-4 mb-4">
+    <div class="flex justify-between items-baseline mb-3">
+      <h2 class="font-semibold text-slate-900">Balance by aging bucket</h2>
+      <span class="text-xs text-slate-500">Click a bucket to filter</span>
+    </div>
+    <div id="bar" class="flex h-8 w-full rounded overflow-hidden bg-slate-100"><button data-b="current" title="Current: $5,211" style="width:20.672072550987615%;background:#10b981" class="h-full "></button><button data-b="b30" title="1–30: $3,507" style="width:13.914651030860353%;background:#84cc16" class="h-full "></button><button data-b="b60" title="31–60: $7,207" style="width:28.59138893407016%;background:#f59e0b" class="h-full "></button><button data-b="b90" title="61–90: $4,691" style="width:18.609836117601787%;background:#f97316" class="h-full "></button><button data-b="b91" title="90+: $4,591" style="width:18.212051366480075%;background:#dc2626" class="h-full "></button></div>
+    <div id="legend" class="grid grid-cols-2 sm:grid-cols-5 gap-2 mt-3"><button data-b="current" class="text-left border rounded-md p-2 hover:bg-slate-50 border-slate-200">
+      <div class="flex items-center gap-2 text-xs text-slate-600"><span class="inline-block w-2.5 h-2.5 rounded-sm" style="background:#10b981"></span>Current</div>
+      <div class="font-semibold num mt-0.5">$5,211</div>
+      <div class="text-xs text-slate-500 num">20.7%</div></button><button data-b="b30" class="text-left border rounded-md p-2 hover:bg-slate-50 border-slate-200">
+      <div class="flex items-center gap-2 text-xs text-slate-600"><span class="inline-block w-2.5 h-2.5 rounded-sm" style="background:#84cc16"></span>1–30 days</div>
+      <div class="font-semibold num mt-0.5">$3,507</div>
+      <div class="text-xs text-slate-500 num">13.9%</div></button><button data-b="b60" class="text-left border rounded-md p-2 hover:bg-slate-50 border-slate-200">
+      <div class="flex items-center gap-2 text-xs text-slate-600"><span class="inline-block w-2.5 h-2.5 rounded-sm" style="background:#f59e0b"></span>31–60 days</div>
+      <div class="font-semibold num mt-0.5">$7,207</div>
+      <div class="text-xs text-slate-500 num">28.6%</div></button><button data-b="b90" class="text-left border rounded-md p-2 hover:bg-slate-50 border-slate-200">
+      <div class="flex items-center gap-2 text-xs text-slate-600"><span class="inline-block w-2.5 h-2.5 rounded-sm" style="background:#f97316"></span>61–90 days</div>
+      <div class="font-semibold num mt-0.5">$4,691</div>
+      <div class="text-xs text-slate-500 num">18.6%</div></button><button data-b="b91" class="text-left border rounded-md p-2 hover:bg-slate-50 border-slate-200">
+      <div class="flex items-center gap-2 text-xs text-slate-600"><span class="inline-block w-2.5 h-2.5 rounded-sm" style="background:#dc2626"></span>90+ days</div>
+      <div class="font-semibold num mt-0.5">$4,591</div>
+      <div class="text-xs text-slate-500 num">18.2%</div></button></div>
+  </section>
+
+  <!-- Filters -->
+  <section class="bg-white border border-slate-200 rounded-lg p-4 mb-4">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
+      <label class="lg:col-span-2 block"><span class="block text-xs font-medium text-slate-600 mb-1">Search customer / ID / invoice</span>
+        <input id="fSearch" type="search" placeholder="e.g. Northwind or INV-10442" class="w-full border border-slate-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"></label>
+      <label class="block"><span class="block text-xs font-medium text-slate-600 mb-1">As-of date</span>
+        <input id="fAsOf" type="date" value="2026-12-09" class="w-full border border-slate-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"></label>
+      <label class="block"><span class="block text-xs font-medium text-slate-600 mb-1">Aging bucket</span>
+        <select id="fBucket" class="w-full border border-slate-300 rounded-md px-3 py-2 bg-white"><option value="all">All buckets</option><option value="current">Current</option><option value="b30">1–30 days</option><option value="b60">31–60 days</option><option value="b90">61–90 days</option><option value="b91">90+ days</option></select></label>
+      <label class="block"><span class="block text-xs font-medium text-slate-600 mb-1">Account manager</span>
+        <select id="fRep" class="w-full border border-slate-300 rounded-md px-3 py-2 bg-white"><option value="all">All managers</option><option>Daniel Kim</option><option>James O'Connor</option><option>Maria Alvarez</option><option>Priya Raman</option></select></label>
+      <label class="block"><span class="block text-xs font-medium text-slate-600 mb-1">Min. balance ($)</span>
+        <input id="fMin" type="number" min="0" step="100" placeholder="0" class="w-full border border-slate-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"></label>
+    </div>
+    <div class="flex flex-wrap items-center justify-between gap-3 mt-3">
+      <div class="flex flex-wrap gap-4">
+        <label class="inline-flex items-center gap-2"><input id="fOverdue" type="checkbox" class="rounded"> Overdue balances only</label>
+        <label class="inline-flex items-center gap-2"><input id="fOver" type="checkbox" class="rounded"> Over credit limit</label>
+      </div>
+      <div class="flex items-center gap-3">
+        <span id="count" class="text-slate-500">26 of 26 customers</span>
+        <button id="reset" class="text-blue-700 hover:underline font-medium">Reset filters</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Table -->
+  <section class="bg-white border border-slate-200 rounded-lg overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full min-w-[960px] text-left">
+        <thead class="bg-slate-100 text-xs uppercase tracking-wide text-slate-600">
+          <tr id="thead"><th data-k="name" class="sortable px-3 py-3 font-semibold text-left">Customer</th><th data-k="current" class="sortable px-3 py-3 font-semibold text-right">Current</th><th data-k="b30" class="sortable px-3 py-3 font-semibold text-right">1–30 days</th><th data-k="b60" class="sortable px-3 py-3 font-semibold text-right">31–60 days</th><th data-k="b90" class="sortable px-3 py-3 font-semibold text-right">61–90 days</th><th data-k="b91" class="sortable px-3 py-3 font-semibold text-right">90+ days</th><th data-k="total" class="sortable px-3 py-3 font-semibold text-right">Total due ▼</th><th data-k="pastPct" class="sortable px-3 py-3 font-semibold text-right">% past due</th></tr>
+        </thead>
+        <tbody id="tbody" class="divide-y divide-slate-200"><tr data-id="C-1134" class="cursor-pointer hover:bg-slate-50 ">
+        <td class="px-3 py-3"><div class="flex items-start gap-2"><svg class="chev w-3 h-3 mt-1.5 text-slate-400 shrink-0" viewBox="0 0 12 12" fill="currentColor"><path d="M4 2l5 4-5 4z"></path></svg>
+          <div><div class="font-medium text-slate-900">Summit Outdoor Gear</div>
+          <div class="text-xs text-slate-500">C-1134 · Priya Raman · Net 60</div></div></div></td>
+        <td class="px-3 py-3 text-right num ">$1,189.51</td><td class="px-3 py-3 text-right num ">$330.90</td><td class="px-3 py-3 text-right num ">$274.48</td><td class="px-3 py-3 text-right num ">$325.50</td><td class="px-3 py-3 text-right num text-slate-300">–</td>
+        <td class="px-3 py-3 text-right num font-semibold">$2,120.39</td>
+        <td class="px-3 py-3 text-right num"><span class="inline-block px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800">44%</span></td></tr><tr data-id="C-1015" class="cursor-pointer hover:bg-slate-50 ">
+        <td class="px-3 py-3"><div class="flex items-start gap-2"><svg class="chev w-3 h-3 mt-1.5 text-slate-400 shrink-0" viewBox="0 0 12 12" fill="currentColor"><path d="M4 2l5 4-5 4z"></path></svg>
+          <div><div class="font-medium text-slate-900">Bluebird Health Partners</div>
+          <div class="text-xs text-slate-500">C-1015 · Priya Raman · Net 60</div></div></div></td>
+        <td class="px-3 py-3 text-right num ">$1,857.22</td><td class="px-3 py-3 text-right num ">$124.41</td><td class="px-3 py-3 text-right num text-slate-300">–</td><td class="px-3 py-3 text-right num text-slate-300">–</td><td class="px-3 py-3 text-right num text-slate-300">–</td>
+        <td class="px-3 py-3 text-right num font-semibold">$1,981.63</td>
+        <td class="px-3 py-3 text-right num"><span class="inline-block px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800">6%</span></td></tr><tr data-id="C-1113" class="cursor-pointer hover:bg-slate-50 ">
+        <td class="px-3 py-3"><div class="flex items-start gap-2"><svg class="chev w-3 h-3 mt-1.5 text-slate-400 shrink-0" viewBox="0 0 12 12" fill="currentColor"><path d="M4 2l5 4-5 4z"></path></svg>
+          <div><div class="font-medium text-slate-900">Pinnacle Aerospace</div>
+          <div class="text-xs text-slate-500">C-1113 · Daniel Kim · Net 60</div></div></div></td>
+        <td class="px-3 py-3 text-right num ">$359.07</td><td class="px-3 py-3 text-right num text-slate-300">–</td><td class="px-3 py-3 text-right num ">$1,269.00</td><td class="px-3 py-3 text-right num ">$335.83</td><td class="px-3 py-3 text-right num text-slate-300">–</td>
+        <td class="px-3 py-3 text-right num font-semibold">$1,963.90</td>
+        <td class="px-3 py-3 text-right num"><span class="inline-block px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">82%</span></td></tr><tr data-id="C-1176" class="cursor-pointer hover:bg-slate-50 ">
+        <td class="px-3 py-3"><div class="flex items-start gap-2"><svg class="chev w-3 h-3 mt-1.5 text-slate-400 shrink-0" viewBox="0 0 12 12" fill="currentColor"><path d="M4 2l5 4-5 4z"></path></svg>
+          <div><div class="font-medium text-slate-900">Zenith Staffing Solutions</div>
+          <div class="text-xs text-slate-500">C-1176 · Daniel Kim · Net 45</div></div></div></td>
+        <td class="px-3 py-3 text-right num text-slate-300">–</td><td class="px-3 py-3 text-right num ">$334.55</td><td class="px-3 py-3 text-right num ">$74.49</td><td class="px-3 py-3 text-right num ">$351.52</td><td class="px-3 py-3 text-right num text-red-700 font-medium">$715.92</td>
+        <td class="px-3 py-3 text-right num font-semibold">$1,476.48</td>
+        <td class="px-3 py-3 text-right num"><span class="inline-block px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">100%</span></td></tr><tr data-id="C-1106" class="cursor-pointer hover:bg-slate-50 ">
+        <td class="px-3 py-3"><div class="flex items-start gap-2"><svg class="chev w-3 h-3 mt-1.5 text-slate-400 shrink-0" viewBox="0 0 12 12" fill="currentColor"><path d="M4 2l5 4-5 4z"></path></svg>
+          <div><div class="font-medium text-slate-900">Orchard Lane Grocers</div>
+          <div class="text-xs text-slate-500">C-1106 · Priya Raman · Net 30</div></div></div></td>
+        <td class="px-3 py-3 text-right num ">$500.83</td><td class="px-3 py-3 text-right num ">$275.24</td><td class="px-3 py-3 text-right num text-slate-300">–</td><td class="px-3 py-3 text-right num text-slate-300">–</td><td class="px-3 py-3 text-right num text-red-700 font-medium">$646.54</td>
+        <td class="px-3 py-3 text-right num font-semibold">$1,422.61</td>
+        <td class="px-3 py-3 text-right num"><span class="inline-block px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">65%</span></td></tr><tr data-id="C-1008" class="cursor-pointer hover:bg-slate-50 ">
+        <td class="px-3 py-3"><div class="flex items-start gap-2"><svg class="chev w-3 h-3 mt-1.5 text-slate-400 shrink-0" viewBox="0 0 12 12" fill="currentColor"><path d="M4 2l5 4-5 4z"></path></svg>
+          <div><div class="font-medium text-slate-900">Apex Industrial Supply</div>
+          <div class="text-xs text-slate-500">C-1008 · Daniel Kim · Net 45</div></div></div></td>
+        <td class="px-3 py-3 text-right num text-slate-300">–</td><td class="px-3 py-3 text-right num ">$639.78</td><td class="px-3 py-3 text-right num ">$375.86</td><td class="px-3 py-3 text-right num text-slate-300">–</td><td class="px-3 py-3 text-right num text-red-700 font-medium">$390.44</td>
+        <td class="px-3 py-3 text-right num font-semibold">$1,406.08</td>
+        <td class="px-3 py-3 text-right num"><span class="inline-block px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">100%</span></td></tr><tr data-id="C-1078" class="cursor-pointer hover:bg-slate-50 ">
+        <td class="px-3 py-3"><div class="flex items-start gap-2"><svg class="chev w-3 h-3 mt-1.5 text-slate-400 shrink-0" viewBox="0 0 12 12" fill="currentColor"><path d="M4 2l5 4-5 4z"></path></svg>
+          <div><div class="font-medium text-slate-900">Keystone Auto Parts</div>
+          <div class="text-xs text-slate-500">C-1078 · Priya Raman · Net 60</div></div></div></td>
+        <td class="px-3 py-3 text-right num ">$28.16</td><td class="px-3 py-3 text-right num text-slate-300">–</td><td class="px-3 py-3 text-right num ">$969.57</td><td class="px-3 py-3 text-right num text-slate-300">–</td><td class="px-3 py-3 text-right num text-red-700 font-medium">$193.09</td>
+        <td class="px-3 py-3 text-right num font-semibold">$1,190.82</td>
+        <td class="px-3 py-3 text-right num"><span class="inline-block px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">98%</span></td></tr><tr data-id="C-1071" class="cursor-pointer hover:bg-slate-50 ">
+        <td class="px-3 py-3"><div class="flex items-start gap-2"><svg class="chev w-3 h-3 mt-1.5 text-slate-400 shrink-0" viewBox="0 0 12 12" fill="currentColor"><path d="M4 2l5 4-5 4z"></path></svg>
+          <div><div class="font-medium text-slate-900">Juniper Learning Inc.</div>
+          <div class="text-xs text-slate-500">C-1071 · Maria Alvarez · Net 15</div></div></div></td>
+        <td class="px-3 py-3 text-right num text-slate-300">–</td><td class="px-3 py-3 text-right num text-slate-300">–</td><td class="px-3 py-3 text-right num ">$297.27</td><td class="px-3 py-3 text-right num ">$339.74</td><td class="px-3 py-3 text-right num text-red-700 font-medium">$540.59</td>
+        <td class="px-3 py-3 text-right num font-semibold">$1,177.60</td>
+        <td class="px-3 py-3 text-right num"><span class="inline-block px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">100%</span></td></tr><tr data-id="C-1064" class="cursor-pointer hover:bg-slate-50 ">
+        <td class="px-3 py-3"><div class="flex items-start gap-2"><svg class="chev w-3 h-3 mt-1.5 text-slate-400 shrink-0" viewBox="0 0 12 12" fill="currentColor"><path d="M4 2l5 4-5 4z"></path></svg>
+          <div><div class="font-medium text-slate-900">Ironclad Security Systems</div>
+          <div class="text-xs text-slate-500">C-1064 · Maria Alvarez · Net 30</div></div></div></td>
+        <td class="px-3 py-3 text-right num ">$56.81</td><td class="px-3 py-3 text-right num ">$112.77</td><td class="px-3 py-3 text-right num text-slate-300">–</td><td class="px-3 py-3 text-right num ">$965.89</td><td class="px-3 py-3 text-right num text-red-700 font-medium">$32.13</td>
+        <td class="px-3 py-3 text-right num font-semibold">$1,167.60</td>
+        <td class="px-3 py-3 text-right num"><span class="inline-block px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">95%</span></td></tr><tr data-id="C-1085" class="cursor-pointer hover:bg-slate-50 ">
+        <td class="px-3 py-3"><div class="flex items-start gap-2"><svg class="chev w-3 h-3 mt-1.5 text-slate-400 shrink-0" viewBox="0 0 12 12" fill="currentColor"><path d="M4 2l5 4-5 4z"></path></svg>
+          <div><div class="font-medium text-slate-900">Lumen Digital Agency</div>
+          <div class="text-xs text-slate-500">C-1085 · Priya Raman · Net 45</div></div></div></td>
+        <td class="px-3 py-3 text-right num ">$323.65</td><td class="px-3 py-3 text-right num ">$643.35</td><td class="px-3 py-3 text-right num ">$132.68</td><td class="px-3 py-3 text-right num text-slate-300">–</td><td class="px-3 py-3 text-right num text-slate-300">–</td>
+        <td class="px-3 py-3 text-right num font-semibold">$1,099.68</td>
+        <td class="px-3 py-3 text-right num"><span class="inline-block px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">71%</span></td></tr><tr data-id="C-1092" class="cursor-pointer hover:bg-slate-50 ">
+        <td class="px-3 py-3"><div class="flex items-start gap-2"><svg class="chev w-3 h-3 mt-1.5 text-slate-400 shrink-0" viewBox="0 0 12 12" fill="currentColor"><path d="M4 2l5 4-5 4z"></path></svg>
+          <div><div class="font-medium text-slate-900">Meridian Medical Labs</div>
+          <div class="text-xs text-slate-500">C-1092 · James O'Connor · Net 45</div></div></div></td>
+        <td class="px-3 py-3 text-right num ">$387.74</td><td class="px-3 py-3 text-right num text-slate-300">–</td><td class="px-3 py-3 text-right num ">$525.22</td><td class="px-3 py-3 text-right num ">$179.08</td><td class="px-3 py-3 text-right num text-slate-300">–</td>
+        <td class="px-3 py-3 text-right num font-semibold">$1,092.04</td>
+        <td class="px-3 py-3 text-right num"><span class="inline-block px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">64%</span></td></tr><tr data-id="C-1050" class="cursor-pointer hover:bg-slate-50 ">
+        <td class="px-3 py-3"><div class="flex items-start gap-2"><svg class="chev w-3 h-3 mt-1.5 text-slate-400 shrink-0" viewBox="0 0 12 12" fill="currentColor"><path d="M4 2l5 4-5 4z"></path></svg>
+          <div><div class="font-medium text-slate-900">Granite Peak Energy</div>
+          <div class="text-xs text-slate-500">C-1050 · Priya Raman · Net 60</div></div></div></td>
+        <td class="px-3 py-3 text-right num ">$48.87</td><td class="px-3 py-3 text-right num text-slate-300">–</td><td class="px-3 py-3 text-right num text-slate-300">–</td><td class="px-3 py-3 text-right num ">$624.64</td><td class="px-3 py-3 text-right num text-red-700 font-medium">$373.58</td>
+        <td class="px-3 py-3 text-right num font-semibold">$1,047.09</td>
+        <td class="px-3 py-3 text-right num"><span class="inline-block px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">95%</span></td></tr><tr data-id="C-1120" class="cursor-pointer hover:bg-slate-50 ">
+        <td class="px-3 py-3"><div class="flex items-start gap-2"><svg class="chev w-3 h-3 mt-1.5 text-slate-400 shrink-0" viewBox="0 0 12 12" fill="currentColor"><path d="M4 2l5 4-5 4z"></path></svg>
+          <div><div class="font-medium text-slate-900">Quarry Stone &amp; Gravel</div>
+          <div class="text-xs text-slate-500">C-1120 · Maria Alvarez · Net 45</div></div></div></td>
+        <td class="px-3 py-3 text-right num text-slate-300">–</td><td class="px-3 py-3 text-right num text-slate-300">–</td><td class="px-3 py-3 text-right num ">$660.54</td><td class="px-3 py-3 text-right num ">$370.96</td><td class="px-3 py-3 text-right num text-slate-300">–</td>
+        <td class="px-3 py-3 text-right num font-semibold">$1,031.50</td>
+        <td class="px-3 py-3 text-right num"><span class="inline-block px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">100%</span></td></tr><tr data-id="C-1043" class="cursor-pointer hover:bg-slate-50 ">
+        <td class="px-3 py-3"><div class="flex items-start gap-2"><svg class="chev w-3 h-3 mt-1.5 text-slate-400 shrink-0" viewBox="0 0 12 12" fill="currentColor"><path d="M4 2l5 4-5 4z"></path></svg>
+          <div><div class="font-medium text-slate-900">Fairmont Hospitality Group</div>
+          <div class="text-xs text-slate-500">C-1043 · Priya Raman · Net 30</div></div></div></td>
+        <td class="px-3 py-3 text-right num ">$59.23</td><td class="px-3 py-3 text-right num ">$482.90</td><td class="px-3 py-3 text-right num ">$352.68</td><td class="px-3 py-3 text-right num text-slate-300">–</td><td class="px-3 py-3 text-right num text-slate-300">–</td>
+        <td class="px-3 py-3 text-right num font-semibold">$894.81</td>
+        <td class="px-3 py-3 text-right num"><span class="inline-block px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">93%</span></td></tr><tr data-id="C-1162" class="cursor-pointer hover:bg-slate-50 ">
+        <td class="px-3 py-3"><div class="flex items-start gap-2"><svg class="chev w-3 h-3 mt-1.5 text-slate-400 shrink-0" viewBox="0 0 12 12" fill="currentColor"><path d="M4 2l5 4-5 4z"></path></svg>
+          <div><div class="font-medium text-slate-900">Westbrook Textiles</div>
+          <div class="text-xs text-slate-500">C-1162 · James O'Connor · Net 30</div></div></div></td>
+        <td class="px-3 py-3 text-right num text-slate-300">–</td><td class="px-3 py-3 text-right num ">$54.46</td><td class="px-3 py-3 text-right num ">$455.04</td><td class="px-3 py-3 text-right num ">$221.82</td><td class="px-3 py-3 text-right num text-red-700 font-medium">$84.64</td>
+        <td class="px-3 py-3 text-right num font-semibold">$815.96</td>
+        <td class="px-3 py-3 text-right num"><span class="inline-block px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">100%</span></td></tr><tr data-id="C-1001" class="cursor-pointer hover:bg-slate-50 ">
+        <td class="px-3 py-3"><div class="flex items-start gap-2"><svg class="chev w-3 h-3 mt-1.5 text-slate-400 shrink-0" viewBox="0 0 12 12" fill="currentColor"><path d="M4 2l5 4-5 4z"></path></svg>
+          <div><div class="font-medium text-slate-900">Northwind Logistics</div>
+          <div class="text-xs text-slate-500">C-1001 · Maria Alvarez · Net 45</div></div></div></td>
+        <td class="px-3 py-3 text-right num text-slate-300">–</td><td class="px-3 py-3 text-right num ">$17.24</td><td class="px-3 py-3 text-right num ">$499.91</td><td class="px-3 py-3 text-right num ">$65.51</td><td class="px-3 py-3 text-right num text-red-700 font-medium">$180.95</td>
+        <td class="px-3 py-3 text-right num font-semibold">$763.61</td>
+        <td class="px-3 py-3 text-right num"><span class="inline-block px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">100%</span></td></tr><tr data-id="C-1099" class="cursor-pointer hover:bg-slate-50 ">
+        <td class="px-3 py-3"><div class="flex items-start gap-2"><svg class="chev w-3 h-3 mt-1.5 text-slate-400 shrink-0" viewBox="0 0 12 12" fill="currentColor"><path d="M4 2l5 4-5 4z"></path></svg>
+          <div><div class="font-medium text-slate-900">Nova Packaging Ltd.</div>
+          <div class="text-xs text-slate-500">C-1099 · James O'Connor · Net 45</div></div></div></td>
+        <td class="px-3 py-3 text-right num text-slate-300">–</td><td class="px-3 py-3 text-right num ">$91.06</td><td class="px-3 py-3 text-right num text-slate-300">–</td><td class="px-3 py-3 text-right num ">$378.73</td><td class="px-3 py-3 text-right num text-red-700 font-medium">$196.31</td>
+        <td class="px-3 py-3 text-right num font-semibold">$666.10</td>
+        <td class="px-3 py-3 text-right num"><span class="inline-block px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">100%</span></td></tr><tr data-id="C-1036" class="cursor-pointer hover:bg-slate-50 ">
+        <td class="px-3 py-3"><div class="flex items-start gap-2"><svg class="chev w-3 h-3 mt-1.5 text-slate-400 shrink-0" viewBox="0 0 12 12" fill="currentColor"><path d="M4 2l5 4-5 4z"></path></svg>
+          <div><div class="font-medium text-slate-900">Evergreen Foods Co.</div>
+          <div class="text-xs text-slate-500">C-1036 · James O'Connor · Net 15</div></div></div></td>
+        <td class="px-3 py-3 text-right num text-slate-300">–</td><td class="px-3 py-3 text-right num text-slate-300">–</td><td class="px-3 py-3 text-right num ">$360.32</td><td class="px-3 py-3 text-right num text-slate-300">–</td><td class="px-3 py-3 text-right num text-red-700 font-medium">$241.87</td>
+        <td class="px-3 py-3 text-right num font-semibold">$602.19</td>
+        <td class="px-3 py-3 text-right num"><span class="inline-block px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">100%</span></td></tr><tr data-id="C-1148" class="cursor-pointer hover:bg-slate-50 ">
+        <td class="px-3 py-3"><div class="flex items-start gap-2"><svg class="chev w-3 h-3 mt-1.5 text-slate-400 shrink-0" viewBox="0 0 12 12" fill="currentColor"><path d="M4 2l5 4-5 4z"></path></svg>
+          <div><div class="font-medium text-slate-900">Union Street Bakery</div>
+          <div class="text-xs text-slate-500">C-1148 · Maria Alvarez · Net 30</div></div></div></td>
+        <td class="px-3 py-3 text-right num text-slate-300">–</td><td class="px-3 py-3 text-right num text-slate-300">–</td><td class="px-3 py-3 text-right num ">$166.20</td><td class="px-3 py-3 text-right num ">$210.16</td><td class="px-3 py-3 text-right num text-red-700 font-medium">$205.85</td>
+        <td class="px-3 py-3 text-right num font-semibold">$582.21</td>
+        <td class="px-3 py-3 text-right num"><span class="inline-block px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">100%</span></td></tr><tr data-id="C-1141" class="cursor-pointer hover:bg-slate-50 ">
+        <td class="px-3 py-3"><div class="flex items-start gap-2"><svg class="chev w-3 h-3 mt-1.5 text-slate-400 shrink-0" viewBox="0 0 12 12" fill="currentColor"><path d="M4 2l5 4-5 4z"></path></svg>
+          <div><div class="font-medium text-slate-900">Tidewater Marine</div>
+          <div class="text-xs text-slate-500">C-1141 · Daniel Kim · Net 15</div></div></div></td>
+        <td class="px-3 py-3 text-right num text-slate-300">–</td><td class="px-3 py-3 text-right num ">$257.89</td><td class="px-3 py-3 text-right num ">$246.07</td><td class="px-3 py-3 text-right num text-slate-300">–</td><td class="px-3 py-3 text-right num text-red-700 font-medium">$9.97</td>
+        <td class="px-3 py-3 text-right num font-semibold">$513.93</td>
+        <td class="px-3 py-3 text-right num"><span class="inline-block px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">100%</span></td></tr><tr data-id="C-1029" class="cursor-pointer hover:bg-slate-50 ">
+        <td class="px-3 py-3"><div class="flex items-start gap-2"><svg class="chev w-3 h-3 mt-1.5 text-slate-400 shrink-0" viewBox="0 0 12 12" fill="currentColor"><path d="M4 2l5 4-5 4z"></path></svg>
+          <div><div class="font-medium text-slate-900">Delta Ridge Construction</div>
+          <div class="text-xs text-slate-500">C-1029 · Daniel Kim · Net 15</div></div></div></td>
+        <td class="px-3 py-3 text-right num ">$356.06</td><td class="px-3 py-3 text-right num text-slate-300">–</td><td class="px-3 py-3 text-right num text-slate-300">–</td><td class="px-3 py-3 text-right num ">$109.79</td><td class="px-3 py-3 text-right num text-slate-300">–</td>
+        <td class="px-3 py-3 text-right num font-semibold">$465.85</td>
+        <td class="px-3 py-3 text-right num"><span class="inline-block px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800">24%</span></td></tr><tr data-id="C-1169" class="cursor-pointer hover:bg-slate-50 ">
+        <td class="px-3 py-3"><div class="flex items-start gap-2"><svg class="chev w-3 h-3 mt-1.5 text-slate-400 shrink-0" viewBox="0 0 12 12" fill="currentColor"><path d="M4 2l5 4-5 4z"></path></svg>
+          <div><div class="font-medium text-slate-900">Yellowfin Seafood</div>
+          <div class="text-xs text-slate-500">C-1169 · Priya Raman · Net 30</div></div></div></td>
+        <td class="px-3 py-3 text-right num text-slate-300">–</td><td class="px-3 py-3 text-right num ">$48.88</td><td class="px-3 py-3 text-right num text-slate-300">–</td><td class="px-3 py-3 text-right num text-slate-300">–</td><td class="px-3 py-3 text-right num text-red-700 font-medium">$362.61</td>
+        <td class="px-3 py-3 text-right num font-semibold">$411.49</td>
+        <td class="px-3 py-3 text-right num"><span class="inline-block px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">100%</span></td></tr><tr data-id="C-1057" class="cursor-pointer hover:bg-slate-50 ">
+        <td class="px-3 py-3"><div class="flex items-start gap-2"><svg class="chev w-3 h-3 mt-1.5 text-slate-400 shrink-0" viewBox="0 0 12 12" fill="currentColor"><path d="M4 2l5 4-5 4z"></path></svg>
+          <div><div class="font-medium text-slate-900">Harbor &amp; Vine Retail</div>
+          <div class="text-xs text-slate-500">C-1057 · James O'Connor · Net 15</div></div></div></td>
+        <td class="px-3 py-3 text-right num text-slate-300">–</td><td class="px-3 py-3 text-right num text-slate-300">–</td><td class="px-3 py-3 text-right num text-slate-300">–</td><td class="px-3 py-3 text-right num ">$41.83</td><td class="px-3 py-3 text-right num text-red-700 font-medium">$327.51</td>
+        <td class="px-3 py-3 text-right num font-semibold">$369.34</td>
+        <td class="px-3 py-3 text-right num"><span class="inline-block px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">100%</span></td></tr><tr data-id="C-1155" class="cursor-pointer hover:bg-slate-50 ">
+        <td class="px-3 py-3"><div class="flex items-start gap-2"><svg class="chev w-3 h-3 mt-1.5 text-slate-400 shrink-0" viewBox="0 0 12 12" fill="currentColor"><path d="M4 2l5 4-5 4z"></path></svg>
+          <div><div class="font-medium text-slate-900">Vertex Software Group</div>
+          <div class="text-xs text-slate-500">C-1155 · James O'Connor · Net 60</div></div></div></td>
+        <td class="px-3 py-3 text-right num ">$16.26</td><td class="px-3 py-3 text-right num text-slate-300">–</td><td class="px-3 py-3 text-right num ">$336.16</td><td class="px-3 py-3 text-right num text-slate-300">–</td><td class="px-3 py-3 text-right num text-slate-300">–</td>
+        <td class="px-3 py-3 text-right num font-semibold">$352.42</td>
+        <td class="px-3 py-3 text-right num"><span class="inline-block px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">95%</span></td></tr><tr data-id="C-1127" class="cursor-pointer hover:bg-slate-50 ">
+        <td class="px-3 py-3"><div class="flex items-start gap-2"><svg class="chev w-3 h-3 mt-1.5 text-slate-400 shrink-0" viewBox="0 0 12 12" fill="currentColor"><path d="M4 2l5 4-5 4z"></path></svg>
+          <div><div class="font-medium text-slate-900">Redwood Property Mgmt</div>
+          <div class="text-xs text-slate-500">C-1127 · Daniel Kim · Net 30</div></div></div></td>
+        <td class="px-3 py-3 text-right num ">$27.42</td><td class="px-3 py-3 text-right num text-slate-300">–</td><td class="px-3 py-3 text-right num ">$211.57</td><td class="px-3 py-3 text-right num text-slate-300">–</td><td class="px-3 py-3 text-right num text-red-700 font-medium">$88.73</td>
+        <td class="px-3 py-3 text-right num font-semibold">$327.72</td>
+        <td class="px-3 py-3 text-right num"><span class="inline-block px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">92%</span></td></tr><tr data-id="C-1022" class="cursor-pointer hover:bg-slate-50 ">
+        <td class="px-3 py-3"><div class="flex items-start gap-2"><svg class="chev w-3 h-3 mt-1.5 text-slate-400 shrink-0" viewBox="0 0 12 12" fill="currentColor"><path d="M4 2l5 4-5 4z"></path></svg>
+          <div><div class="font-medium text-slate-900">Cobalt Manufacturing</div>
+          <div class="text-xs text-slate-500">C-1022 · Daniel Kim · Net 30</div></div></div></td>
+        <td class="px-3 py-3 text-right num text-slate-300">–</td><td class="px-3 py-3 text-right num ">$94.05</td><td class="px-3 py-3 text-right num text-slate-300">–</td><td class="px-3 py-3 text-right num ">$170.00</td><td class="px-3 py-3 text-right num text-slate-300">–</td>
+        <td class="px-3 py-3 text-right num font-semibold">$264.05</td>
+        <td class="px-3 py-3 text-right num"><span class="inline-block px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">100%</span></td></tr></tbody>
+        <tfoot id="tfoot" class="bg-slate-100 font-semibold border-t-2 border-slate-300"><tr><td class="px-3 py-3">Total (26)</td><td class="px-3 py-3 text-right num">$5,210.83</td><td class="px-3 py-3 text-right num">$3,507.48</td><td class="px-3 py-3 text-right num">$7,207.06</td><td class="px-3 py-3 text-right num">$4,691.00</td><td class="px-3 py-3 text-right num">$4,590.73</td><td class="px-3 py-3 text-right num">$25,207.10</td><td class="px-3 py-3 text-right num">79%</td></tr></tfoot>
+      </table>
+    </div>
+    <div id="empty" class="hidden p-10 text-center text-slate-500">No customers match the current filters.</div>
+  </section>
+  <p class="text-xs text-slate-500 mt-3">Days past due are measured from invoice due date to the as-of date. Credit memos and unapplied payments are not included. Click a customer row to see open invoices.</p>
+</div>
+
+
+
+
+</body></html>

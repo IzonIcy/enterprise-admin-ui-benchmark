@@ -6,7 +6,7 @@ Each screen was built twice by the same model from the same brief: once as the a
 
 **Browse the pages side by side:** <https://vietit2002.github.io/enterprise-admin-ui-benchmark/>. The gallery shows each screen without and with the skill, its audit score, its checklist result and links to the live page.
 
-Start with [benchmark/REPORT.md](benchmark/REPORT.md) for the results and their limitations.
+Start with [benchmark/REPORT.md](benchmark/REPORT.md) for the results and their limitations. The latest measurement, of v0.7.0, is in [V070.md](benchmark/runs/2026-12-10-v070-claude-green/V070.md).
 
 ## Contents
 
@@ -38,7 +38,12 @@ Re-auditing writes new `.audit.json` files next to the pages. Scores can differ 
 
 ## Notes
 
-- **Paths.** `<repo>` stands for the folder of the skill's development repository, and `<scratch>` for a temporary working folder. Both were replaced in prompts and logs.
+- **Paths.** These placeholders replace real paths in prompts, logs and usage files:
+  - `<repo>`: the folder of the skill's development repository;
+  - `<scratch>`: a temporary working folder;
+  - `<home>`: the user's home folder;
+  - `{RUN_ROOT}`: a run folder outside the repository.
+- **Redaction.** `scripts/export-benchmark.mjs` removes private strings from generated pages before they are audited. It reads those strings on the machine when it runs, and none is stored in the file.
 - **Left out.** The raw session logs of the trigger-rate runs are not included. `runs/2026-11-05-trigger/results.json` holds the per-prompt outcomes.
 - **Samples.** They are small, and most reviews were open: the reviewer knew the condition. A blind re-review of the 12 held-out 2 pages agreed on 97% of items ([BLIND.md](benchmark/runs/2026-11-05-blind-heldout2/BLIND.md)). See the Limitations section of the report.
 

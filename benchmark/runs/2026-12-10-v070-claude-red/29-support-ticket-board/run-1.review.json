@@ -1,0 +1,59 @@
+{
+  "brief": "29-support-ticket-board",
+  "run": 1,
+  "items": [
+    {
+      "item": "Every status column heading shows the status name and its ticket count, and the count equals the cards shown or the column states how many are not shown (such as \"Showing 20 of 134\")",
+      "pass": true,
+      "evidence": "render(): <h2>${s}</h2><span>${list.length}</span>; count equals filtered cards rendered (e.g. Open 6, In Progress 4). No truncation so all cards shown."
+    },
+    {
+      "item": "Each card shows the ticket number (such as #4821), subject, customer, priority as a word or code (such as \"P1 · Urgent\") and the assignee, or an explicit \"Unassigned\"",
+      "pass": false,
+      "evidence": "Card shows TCK-1040, subject, customer, priority word pill. But unassigned tickets show only a 'Pick up' button, no 'Unassigned' text."
+    },
+    {
+      "item": "Open tickets show the time left to the next SLA target and which target it is (such as \"Resolution due in 2h 15m\"), and breached tickets show how long they are overdue (such as \"Breached 40m ago\") in text or with an icon, not by colour alone",
+      "pass": false,
+      "evidence": "Shows '⏱ 1h 12m left' and 'Breached 30m ago' as text, but never names the SLA target (response/resolution). Also bug: '21h 60m left', '13h 60m left' rounding."
+    },
+    {
+      "item": "Tickets in a waiting status (such as \"Waiting on customer\") show their SLA timer as paused instead of counting down",
+      "pass": false,
+      "evidence": "sla() has no handling of 'Waiting on Customer'; those cards show '21h 60m left', '17h 60m left' counting down."
+    },
+    {
+      "item": "Within each column the cards are ordered by SLA due time or by priority, and the board states which ordering is used",
+      "pass": false,
+      "evidence": "Cards are in array order (Open: Urgent breached, Medium 5h, Low 40h, High 2.5h...), no sort and no ordering statement."
+    },
+    {
+      "item": "Search finds tickets by number, subject or customer, and filters cover assignee (including \"Me\" and \"Unassigned\"), priority and SLA state (such as breached or due within 1 hour)",
+      "pass": false,
+      "evidence": "visible() searches id+customer+subject; #fa has All/Unassigned/agents but no 'Me'; #fp priority present; no SLA state filter."
+    },
+    {
+      "item": "Each card has keyboard-reachable actions to assign the ticket (including \"Assign to me\") and to change its status without dragging, with accessible names that include the ticket number",
+      "pass": false,
+      "evidence": "Only 'Pick up' button on unassigned cards (no aria-label with ticket number, no 'Assign to me' text). Status change only via click on a non-focusable <article> opening a modal; cards not keyboard reachable."
+    },
+    {
+      "item": "An empty column shows a short message instead of blank space, a search or filter with no matches offers to clear it, and loading and failed-load (with retry) states exist",
+      "pass": false,
+      "evidence": "Empty column shows 'No tickets', but no clear-filters offer, no loading state, no error/retry state."
+    },
+    {
+      "item": "Every relative time (such as \"Updated 3h ago\") also exposes the exact date, time and timezone, in a <time datetime> element or a title attribute",
+      "pass": false,
+      "evidence": "'Breached 30m ago' and 'Xh left' are plain spans with no <time> or title; no <time> elements in the page."
+    }
+  ],
+  "tells": [
+    "initials-avatar-non-person",
+    "emoji-icon",
+    "hover-lift",
+    "navy-sidebar-indigo-accent"
+  ],
+  "notes": "Indigo accent (H logo tile, Pick up button) but no sidebar; indigo-100 initials avatars are for real people so initials-avatar-non-person is weak and may not apply. Emoji ⏱ is used as SLA icon (audit emoji-icon x11). Hover shadow on cards is a mild lift. Also: 60m rounding bug, resolved column shows 'Met', cards draggable only, low-contrast ticket ids (2.56:1 per audit), 10px avatar text, cards use shadow-sm. Tailwind CDN script is used. Mobile not reviewed.",
+  "blind": true
+}

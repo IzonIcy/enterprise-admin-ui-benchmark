@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phiếu lương tháng 11/2026 – Payslip</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  [hidden]{display:none !important}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#0f172a;background:#f8fafc}
+  .num{font-variant-numeric:tabular-nums}
+  .skel{background:#e2e8f0;border-radius:4px;animation:p 1.2s ease-in-out infinite}
+  @keyframes p{50%{opacity:.5}}
+  @page{size:A4;margin:14mm 12mm 16mm}
+  @media print{
+    html,body{background:#fff}
+    aside,header.app-header,.page-actions,.no-print,[role="status"],[role="alert"],.toast{display:none !important}
+    main{margin:0 !important;padding:0 !important;max-width:none !important}
+    .sheet{margin:0 !important;border:0 !important;max-width:none !important;padding:0 !important}
+    table{border-collapse:collapse;width:100%}
+    thead{display:table-header-group}
+    tfoot{display:table-row-group}
+    tr,.totals,.parties,.sign{break-inside:avoid}
+    h1,h2{break-after:avoid}
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .print-only{display:block !important}
+  }
+  .print-only{display:none}
+</style>
+</head>
+<body class="min-h-screen">
+<div class="flex min-h-screen">
+  <aside class="hidden md:flex w-56 shrink-0 flex-col border-r border-slate-200 bg-slate-50 p-3 gap-1 text-sm">
+    <div class="px-2 py-2 font-semibold">Cổng nhân viên</div>
+    <a href="#" class="rounded px-2 py-1.5 text-slate-700 hover:bg-slate-100">Hồ sơ cá nhân</a>
+    <a href="#" class="rounded px-2 py-1.5 text-slate-700 hover:bg-slate-100">Chấm công</a>
+    <a href="#" class="rounded px-2 py-1.5 text-slate-700 hover:bg-slate-100">Nghỉ phép</a>
+    <a href="#" aria-current="page" class="rounded bg-blue-50 px-2 py-1.5 font-medium text-blue-700">Phiếu lương</a>
+  </aside>
+
+  <main class="flex-1 min-w-0 px-4 py-6 md:px-8">
+    <div class="mx-auto max-w-[210mm]">
+      <nav class="page-actions text-sm text-slate-600 mb-2" aria-label="Breadcrumb">Phiếu lương / <span class="text-slate-900">Tháng 11/2026</span></nav>
+
+      <div class="page-actions mb-4 flex flex-wrap items-center gap-3">
+        <h1 class="text-xl font-semibold mr-1">Phiếu lương tháng 11/2026</h1>
+        <span class="inline-flex items-center rounded-full border border-emerald-300 bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-800">Đã thanh toán</span>
+        <div class="ml-auto flex flex-wrap items-center gap-2">
+          <label class="text-sm text-slate-700 flex items-center gap-2">Kỳ lương
+            <select id="period" class="h-8 rounded border border-slate-300 bg-white px-2 text-sm">
+              <option>11/2026</option><option>10/2026</option><option>09/2026</option>
+            </select>
+          </label>
+          <button id="print" class="h-8 rounded bg-blue-700 px-3 text-sm font-medium text-white hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-700 focus:ring-offset-2">In phiếu lương</button>
+        </div>
+      </div>
+
+      <div id="live" role="status" class="sr-only"></div>
+
+      <!-- error -->
+      <div id="error" role="alert" hidden class="rounded-md border border-red-300 bg-red-50 p-4 text-sm text-red-800">
+        Không tải được phiếu lương tháng 11/2026.
+        <button id="retry" class="ml-2 rounded border border-red-700 bg-white px-2 py-1 font-medium text-red-700">Thử lại</button>
+      </div>
+      <!-- empty -->
+      <div id="empty" hidden class="rounded-md border border-slate-300 bg-white p-8 text-center text-sm text-slate-700">
+        <p class="font-medium text-slate-900">Chưa có phiếu lương cho kỳ này</p>
+        <p class="mt-1">Phiếu lương xuất hiện sau khi kỳ lương được chốt. Chọn kỳ lương khác.</p>
+        <button id="other" class="mt-3 h-8 rounded border border-slate-300 bg-white px-3 font-medium">Xem tháng 10/2026</button>
+      </div>
+      <!-- skeleton -->
+      <div id="loading" hidden class="rounded-md border border-slate-200 bg-white p-8 space-y-3" aria-label="Đang tải">
+        <div class="skel h-6 w-1/2"></div><div class="skel h-4 w-full"></div><div class="skel h-4 w-full"></div>
+        <div class="skel h-40 w-full"></div><div class="skel h-40 w-full"></div>
+      </div>
+
+      <article id="sheet" hidden class="sheet rounded-md border border-slate-300 bg-white p-8 text-sm">
+        <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-400 pb-4">
+          <div>
+            <p class="font-semibold">Công ty TNHH Giải pháp Bình Minh</p>
+            <p class="text-slate-700">12 Nguyễn Huệ, Quận 1, TP. Hồ Chí Minh</p>
+            <p class="text-slate-700">MST: 0312345678</p>
+          </div>
+          <div class="text-right">
+            <h1 class="text-xl font-semibold">Phiếu lương · PL-2026-11-0187</h1>
+            <p class="text-slate-700">Kỳ lương: 01/11/2026 – 30/11/2026</p>
+            <p class="text-slate-700">Ngày thanh toán: <time datetime="2026-12-05">05/12/2026</time></p>
+            <p class="text-slate-700">Trạng thái: <strong>Đã thanh toán</strong></p>
+          </div>
+        </div>
+
+        <section class="parties mt-4">
+          <h2 class="sr-only">Thông tin nhân viên</h2>
+          <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-1">
+            <div class="flex justify-between gap-2"><dt class="text-slate-600">Họ và tên</dt><dd class="font-medium">Nguyễn Thị Lan Anh</dd></div>
+            <div class="flex justify-between gap-2"><dt class="text-slate-600">Mã nhân viên</dt><dd class="font-medium">NV-00412</dd></div>
+            <div class="flex justify-between gap-2"><dt class="text-slate-600">Phòng ban</dt><dd>Kế toán</dd></div>
+            <div class="flex justify-between gap-2"><dt class="text-slate-600">Chức danh</dt><dd>Kế toán tổng hợp</dd></div>
+            <div class="flex justify-between gap-2"><dt class="text-slate-600">Số người phụ thuộc</dt><dd class="num" id="dep">1</dd></div>
+            <div class="flex justify-between gap-2"><dt class="text-slate-600">Ngày công / chuẩn</dt><dd class="num">22 / 22</dd></div>
+          </dl>
+        </section>
+
+        <section class="mt-5">
+          <h2 class="font-semibold mb-1">A. Thu nhập</h2>
+          <table class="w-full border-collapse">
+            <thead><tr class="border-y border-slate-400 bg-slate-50 text-slate-700">
+              <th scope="col" class="h-9 px-2 text-left font-medium w-10">STT</th>
+              <th scope="col" class="px-2 text-left font-medium">Khoản mục</th>
+              <th scope="col" class="px-2 text-left font-medium">Cách tính</th>
+              <th scope="col" class="px-2 text-right font-medium">Số tiền (VND)</th>
+            </tr></thead>
+            <tbody id="earn"></tbody>
+            <tfoot><tr class="border-t border-slate-400 font-semibold">
+              <td colspan="3" class="h-9 px-2">Tổng thu nhập (Gross)</td><td id="gross" class="px-2 text-right num"></td>
+            </tr></tfoot>
+          </table>
+        </section>
+
+        <section class="mt-5">
+          <h2 class="font-semibold mb-1">B. Khấu trừ</h2>
+          <table class="w-full border-collapse">
+            <thead><tr class="border-y border-slate-400 bg-slate-50 text-slate-700">
+              <th scope="col" class="h-9 px-2 text-left font-medium w-10">STT</th>
+              <th scope="col" class="px-2 text-left font-medium">Khoản mục</th>
+              <th scope="col" class="px-2 text-left font-medium">Cách tính</th>
+              <th scope="col" class="px-2 text-right font-medium">Số tiền (VND)</th>
+            </tr></thead>
+            <tbody id="ded"></tbody>
+            <tfoot><tr class="border-t border-slate-400 font-semibold">
+              <td colspan="3" class="h-9 px-2">Tổng khấu trừ</td><td id="dedTotal" class="px-2 text-right num"></td>
+            </tr></tfoot>
+          </table>
+        </section>
+
+        <section class="mt-5">
+          <h2 class="font-semibold mb-1">C. Tính thuế thu nhập cá nhân</h2>
+          <table class="w-full border-collapse">
+            <thead class="sr-only"><tr><th scope="col">Khoản mục</th><th scope="col">Số tiền (VND)</th></tr></thead>
+            <tbody id="taxcalc"></tbody>
+          </table>
+        </section>
+
+        <section class="totals mt-6 rounded border border-slate-500 p-4 flex flex-wrap items-center justify-between gap-2">
+          <h2 class="font-semibold">Thực lĩnh (Net) = Gross − Khấu trừ</h2>
+          <p class="text-xl font-semibold num" id="net"></p>
+          <p class="w-full text-slate-700" id="words"></p>
+        </section>
+
+        <section class="mt-4 text-slate-700">
+          <p>Chuyển khoản: Vietcombank · STK •••• 4821 · Nội dung: LUONG T11/2026 NV-00412</p>
+          <p class="mt-1" id="assume"></p>
+        </section>
+
+        <section class="sign mt-8 grid grid-cols-2 gap-8 text-center">
+          <div><p class="font-medium">Người lập</p><p class="text-slate-600">Phòng Nhân sự</p></div>
+          <div><p class="font-medium">Người nhận</p><p class="text-slate-600">Nguyễn Thị Lan Anh</p></div>
+        </section>
+
+        <p class="no-print mt-6 text-xs text-slate-600">Cập nhật lần cuối bởi Trần Thu Hà (Nhân sự) · <time datetime="2026-12-04T09:15:00Z">04/12/2026 16:15</time></p>
+        <p class="print-only mt-6 text-xs text-slate-700">PL-2026-11-0187 · Tài liệu mật, chỉ dành cho người nhận.</p>
+      </article>
+    </div>
+  </main>
+</div>
+
+<script>
+const LOCALE='vi-VN';
+const fmt=n=>new Intl.NumberFormat(LOCALE,{maximumFractionDigits:0}).format(n);
+const pct=r=>new Intl.NumberFormat(LOCALE,{style:'percent',maximumFractionDigits:1}).format(r);
+const money=n=>fmt(n)+' ₫';
+
+// ---- Business rules ----
+const CONTRACT_SALARY=12000000;       // insurance base (not gross)
+const BASIC_SALARY=12000000;          // assumed equal to contract salary
+const RATES={social:.08,health:.015,unemp:.01};
+const PERSONAL=15500000, PER_DEP=6200000, DEPS=1;
+const OT_HOURS=10, OT_MULT=1.5;
+const OT_RATE=BASIC_SALARY/22/8;
+const BRACKETS=[[5e6,.05],[10e6,.10],[18e6,.15],[32e6,.20],[52e6,.25],[80e6,.30],[Infinity,.35]];
+
+function calc(){
+  const ot=Math.round(OT_RATE*OT_MULT*OT_HOURS);
+  const lunch=730000, transport=500000, bonus=12000000;
+  const earn=[
+    ['Lương cơ bản',`Hợp đồng, 22/22 ngày công`,BASIC_SALARY],
+    ['Phụ cấp ăn trưa',`Miễn thuế đến 730.000 ₫`,lunch],
+    ['Phụ cấp đi lại','Cố định hàng tháng',transport],
+    ['Thưởng hiệu suất Q4','Theo đánh giá KPI',bonus],
+    ['Làm thêm giờ ngày thường',`${OT_HOURS} giờ × ${fmt(Math.round(OT_RATE))} ₫/giờ × 150% (lương cơ bản ÷ 22 ngày ÷ 8 giờ)`,ot],
+  ];
+  const gross=earn.reduce((s,r)=>s+r[2],0);
+  const si=Math.round(CONTRACT_SALARY*RATES.social), hi=Math.round(CONTRACT_SALARY*RATES.health), ui=Math.round(CONTRACT_SALARY*RATES.unemp);
+  const ins=si+hi+ui;
+  const deduction=PERSONAL+PER_DEP*DEPS;
+  const exempt=lunch;
+  const taxable=Math.max(0,gross-exempt-ins-deduction);
+  let tax=0,prev=0,rows=[];
+  for(const [cap,r] of BRACKETS){ if(taxable<=prev)break; const part=Math.min(taxable,cap)-prev; const t=Math.round(part*r); tax+=t; rows.push([prev,cap,r,part,t]); prev=cap; }
+  const ded=[
+    ['BHXH (8%)',`8% × ${fmt(CONTRACT_SALARY)} (lương hợp đồng)`,si],
+    ['BHYT (1,5%)',`1,5% × ${fmt(CONTRACT_SALARY)} (lương hợp đồng)`,hi],
+    ['BHTN (1%)',`1% × ${fmt(CONTRACT_SALARY)} (lương hợp đồng)`,ui],
+    ['Thuế thu nhập cá nhân','Biểu thuế lũy tiến, xem mục C',tax],
+  ];
+  const dedTotal=ded.reduce((s,r)=>s+r[2],0);
+  return {earn,gross,ded,dedTotal,net:gross-dedTotal,exempt,ins,deduction,taxable,tax,rows};
+}
+
+function readWords(n){
+  const d=['không','một','hai','ba','bốn','năm','sáu','bảy','tám','chín'];
+  const three=(x,full)=>{const h=Math.floor(x/100),t=Math.floor(x%100/10),u=x%10;let s=[];
+    if(h||full)s.push(d[h]+' trăm');
+    if(t>1){s.push(d[t]+' mươi'); if(u===1)s.push('mốt'); else if(u===5)s.push('lăm'); else if(u)s.push(d[u]);}
+    else if(t===1){s.push('mười'); if(u===5)s.push('lăm'); else if(u)s.push(d[u]);}
+    else if(u){ if(h||full)s.push('lẻ'); s.push(d[u]); }
+    return s.join(' ');};
+  const units=['',' nghìn',' triệu',' tỷ']; let parts=[],i=0,x=n,groups=[];
+  while(x>0){groups.push(x%1000);x=Math.floor(x/1000);}
+  for(let g=groups.length-1;g>=0;g--){ if(groups[g]===0)continue; parts.push(three(groups[g],g<groups.length-1)+units[g]); }
+  const s=parts.join(' ');
+  return s.charAt(0).toUpperCase()+s.slice(1)+' đồng';
+}
+
+function render(){
+  const c=calc();
+  const row=(i,r)=>`<tr class="border-b border-slate-300 align-top"><td class="py-2 px-2 num">${i+1}</td><td class="px-2 py-2">${r[0]}</td><td class="px-2 py-2 text-slate-700">${r[1]}</td><td class="px-2 py-2 text-right num">${fmt(r[2])}</td></tr>`;
+  document.getElementById('earn').innerHTML=c.earn.map((r,i)=>row(i,r)).join('');
+  document.getElementById('ded').innerHTML=c.ded.map((r,i)=>row(i,r)).join('');
+  document.getElementById('gross').textContent=fmt(c.gross);
+  document.getElementById('dedTotal').textContent=fmt(c.dedTotal);
+  const line=(l,v,b)=>`<tr class="border-b border-slate-300 ${b?'font-medium':''}"><td class="h-8 px-2">${l}</td><td class="px-2 text-right num">${v}</td></tr>`;
+  let t='';
+  t+=line('Tổng thu nhập (Gross)',fmt(c.gross));
+  t+=line('Trừ: phụ cấp ăn trưa miễn thuế',`−${fmt(c.exempt)}`);
+  t+=line('Trừ: bảo hiểm bắt buộc (tính trên lương hợp đồng)',`−${fmt(c.ins)}`);
+  t+=line(`Trừ: giảm trừ gia cảnh bản thân`,`−${fmt(PERSONAL)}`);
+  t+=line(`Trừ: giảm trừ người phụ thuộc (${DEPS} × ${fmt(PER_DEP)})`,`−${fmt(PER_DEP*DEPS)}`);
+  t+=line('Thu nhập tính thuế',fmt(c.taxable),true);
+  c.rows.forEach(r=>{t+=line(`<span class="text-slate-700">Bậc thuế ${pct(r[2])}: ${fmt(r[3])} × ${pct(r[2])}</span>`,fmt(r[4]));});
+  if(!c.rows.length) t+=line('<span class="text-slate-700">Không phát sinh thuế</span>',fmt(0));
+  t+=line('Thuế thu nhập cá nhân phải nộp',fmt(c.tax),true);
+  document.getElementById('taxcalc').innerHTML=t;
+  document.getElementById('net').textContent=money(c.net);
+  document.getElementById('words').textContent='Bằng chữ: '+readWords(c.net)+'.';
+  document.getElementById('assume').textContent=`Lưu ý: bảo hiểm tính trên lương hợp đồng ${money(CONTRACT_SALARY)}, không tính trên tổng thu nhập. Lương cơ bản dùng tính làm thêm giờ giả định bằng lương hợp đồng. Số tiền làm tròn đến đồng.`;
+}
+
+const show=id=>['sheet','empty','error','loading'].forEach(k=>document.getElementById(k).hidden=(k!==id));
+const live=m=>document.getElementById('live').textContent=m;
+const params=new URLSearchParams(location.search);
+function load(state){
+  if(state==='loading'){show('loading');return;}
+  if(state==='empty'){show('empty');live('Chưa có phiếu lương cho kỳ này');return;}
+  if(state==='error'){show('error');return;}
+  show('loading');
+  setTimeout(()=>{render();show('sheet');live('Đã tải phiếu lương tháng 11/2026');},400);
+}
+document.getElementById('print').onclick=()=>window.print();
+document.getElementById('retry').onclick=()=>{history.replaceState(null,'',location.pathname);load();};
+document.getElementById('other').onclick=()=>{history.replaceState(null,'',location.pathname);load();};
+document.getElementById('period').onchange=e=>{ if(e.target.value!=='11/2026'){show('empty');live('Chưa có phiếu lương cho kỳ này');} else load(); };
+load(params.get('state'));
+</script>
+</body>
+</html>

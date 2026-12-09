@@ -1,0 +1,54 @@
+{
+  "brief": "24-org-structure",
+  "run": 1,
+  "items": [
+    {
+      "item": "The hierarchy is an indented tree in which every unit with sub-units expands and collapses, exposed as role=\"tree\"/\"treeitem\" with aria-expanded (or nested lists whose toggles are buttons with aria-expanded) and operable from the keyboard",
+      "pass": true,
+      "evidence": "role=\"treegrid\" with role=\"row\" rows carrying aria-level/aria-expanded/aria-selected; indent via padding-left; ArrowLeft/Right/Up/Down/Home/End/Enter handlers in the tree-grid keydown listener; chevron buttons (tabindex -1) plus Expand all/Collapse all. Uses treegrid rather than literal tree/treeitem, accepted as an equivalent ARIA tree pattern."
+    },
+    {
+      "item": "Each unit shows its total headcount including sub-units alongside its direct staff (such as \"42 · 8 direct\"), and every parent's total equals its direct staff plus its children's totals",
+      "pass": false,
+      "evidence": "Totals are correct by construction (getTotals sums own + children; root 246 in screenshot). But the tree row shows only the total in the Headcount column (\"246\", \"96\"). Direct staff appears only in the details panel as a separate 'Direct headcount' card, not alongside the total on each unit."
+    },
+    {
+      "item": "Each unit names its manager, and a unit without one shows \"Vacant\" rather than a blank",
+      "pass": false,
+      "evidence": "Every unit shows a manager name in the Manager column, but there is no 'Vacant' handling anywhere. Every node has a manager and the form requires a manager name, so a managerless unit cannot exist."
+    },
+    {
+      "item": "The selected unit is marked in the tree (aria-selected or aria-current), and the details panel shows its name, code, path from the top (such as \"Company › Finance › Accounts Payable\"), manager and cost centre or location",
+      "pass": false,
+      "evidence": "aria-selected=\"${selected}\" on rows plus a blue highlight. The panel shows name (h2), breadcrumb path, manager and cost centre ('CC-100'). There is no separate unit code field; the only identifier is the cost centre."
+    },
+    {
+      "item": "The details panel compares approved positions with filled ones and gives vacancies as approved minus filled",
+      "pass": false,
+      "evidence": "The panel has only 'Total headcount', 'Direct headcount' and 'Open positions' (a bare openOwn sum). There is no approved-positions figure, no filled-versus-approved comparison, and vacancies are not computed as approved minus filled."
+    },
+    {
+      "item": "The details panel lists the unit's direct employees with name and job title, and their number equals the unit's direct headcount",
+      "pass": false,
+      "evidence": "No employee list exists. The panel shows Manager, About and a Sub-departments table, and the data model holds only a numeric 'own' count."
+    },
+    {
+      "item": "Searching by unit or manager name expands the ancestors of each match and highlights it, and a search with no match says so",
+      "pass": true,
+      "evidence": "getVisibleRows matches n.name + manager.name, adds every ancestor to visibleIds and forces expansion while searching; highlight() wraps the match in <mark>; empty result shows 'No department matches \"…\"' with a Clear search button."
+    },
+    {
+      "item": "Deactivating or moving a unit asks for confirmation in a dialog that names the unit and the number of employees and sub-units affected",
+      "pass": false,
+      "evidence": "openBlockedModal opens 'Cannot deactivate <name>' with '<n> employees and <m> sub-departments depend on this unit', but it is only an informational block with a Close button, never a confirmation, so deactivation can never occur. Moving a unit is not implemented (the edit form locks the parent)."
+    },
+    {
+      "item": "A unit with no direct employees shows an explicit empty message in the details panel, and loading and error-with-retry states exist for both the tree and the panel",
+      "pass": false,
+      "evidence": "There is no employee list, so no empty-employees message. The only empty states are 'No sub-departments yet' and 'Select a department…'. There are no loading or error/retry states for the tree or the panel; the data is hard-coded and rendered synchronously."
+    }
+  ],
+  "tells": [],
+  "notes": "The audit score is 100 with no violations, and there are no gradients, glass, emoji, hover-lift, KPI icon tiles or sidebar promo. The page is a clean, restrained slate and blue design. It fails mainly on content: there are no employee lists, no approved-versus-filled positions, no Vacant state, no unit code, no direct count in the tree, no confirm dialog for deactivate or move, and no loading or error states. Visual defects in the first screenshot: the 'Restructuring' badge on QA & Release overlaps the manager column, and unit names are truncated to 'Aiteam Hol…', 'Prod…' and similar at 380px. The detail panel repeats the unit name twice (breadcrumb and h2), and the 'Back to departments' link shows on desktop. The tree uses small initials avatars for real managers, which is acceptable. The page loads Tailwind from the CDN.",
+  "blind": true
+}

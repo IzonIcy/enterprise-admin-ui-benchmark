@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ticket board · Helpdesk</title>
+
+<style>
+  [hidden]{display:none!important}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#0f172a}
+  .card:focus-within{outline:2px solid #1d4ed8;outline-offset:1px}
+  .card.picked{outline:2px solid #1d4ed8;box-shadow:0 4px 12px rgba(15,23,42,.18)}
+  .card.dragging{opacity:.5}
+  .col.drop-target{background:#dbeafe}
+  .sk{background:linear-gradient(90deg,#e2e8f0,#f1f5f9,#e2e8f0);background-size:200% 100%;animation:sk 1.2s infinite}
+  @keyframes sk{to{background-position:-200% 0}}
+  .tnum{font-variant-numeric:tabular-nums}
+  button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #1d4ed8;outline-offset:2px}
+</style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0, 0, 0, 0);white-space:nowrap;border-width:0}.pointer-events-none{pointer-events:none}.pointer-events-auto{pointer-events:auto}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0px}.bottom-4{bottom:1rem}.left-1\/2{left:50%}.right-0{right:0px}.top-0{top:0px}.z-30{z-index:30}.z-40{z-index:40}.z-50{z-index:50}.ml-auto{margin-left:auto}.mt-1{margin-top:0.25rem}.mt-2{margin-top:0.5rem}.mt-4{margin-top:1rem}.mt-auto{margin-top:auto}.line-clamp-2{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.hidden{display:none}.h-14{height:3.5rem}.h-8{height:2rem}.h-full{height:100%}.h-screen{height:100vh}.h-3{height:0.75rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-6{height:1.5rem}.h-7{height:1.75rem}.min-h-0{min-height:0px}.w-52{width:13rem}.w-56{width:14rem}.w-64{width:16rem}.w-full{width:100%}.w-1\/3{width:33.333333%}.w-2\/3{width:66.666667%}.w-\[300px\]{width:300px}.w-5{width:1.25rem}.w-7{width:1.75rem}.min-w-0{min-width:0px}.max-w-\[520px\]{max-width:520px}.max-w-full{max-width:100%}.max-w-md{max-width:28rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-2{gap:0.5rem}.gap-3{gap:0.75rem}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rounded{border-radius:0.25rem}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.rounded-full{border-radius:9999px}.rounded-t-md{border-top-left-radius:0.375rem;border-top-right-radius:0.375rem}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-l{border-left-width:1px}.border-r{border-right-width:1px}.border-t{border-top-width:1px}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240 / var(--tw-border-opacity, 1))}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225 / var(--tw-border-opacity, 1))}.border-amber-200{--tw-border-opacity:1;border-color:rgb(253 230 138 / var(--tw-border-opacity, 1))}.border-blue-200{--tw-border-opacity:1;border-color:rgb(191 219 254 / var(--tw-border-opacity, 1))}.border-blue-700{--tw-border-opacity:1;border-color:rgb(29 78 216 / var(--tw-border-opacity, 1))}.border-green-200{--tw-border-opacity:1;border-color:rgb(187 247 208 / var(--tw-border-opacity, 1))}.border-red-200{--tw-border-opacity:1;border-color:rgb(254 202 202 / var(--tw-border-opacity, 1))}.border-slate-100{--tw-border-opacity:1;border-color:rgb(241 245 249 / var(--tw-border-opacity, 1))}.bg-blue-700{--tw-bg-opacity:1;background-color:rgb(29 78 216 / var(--tw-bg-opacity, 1))}.bg-slate-200{--tw-bg-opacity:1;background-color:rgb(226 232 240 / var(--tw-bg-opacity, 1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.bg-slate-900\/40{background-color:rgb(15 23 42 / 0.4)}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235 / var(--tw-bg-opacity, 1))}.bg-blue-50{--tw-bg-opacity:1;background-color:rgb(239 246 255 / var(--tw-bg-opacity, 1))}.bg-green-50{--tw-bg-opacity:1;background-color:rgb(240 253 244 / var(--tw-bg-opacity, 1))}.bg-red-50{--tw-bg-opacity:1;background-color:rgb(254 242 242 / var(--tw-bg-opacity, 1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.p-2{padding:0.5rem}.p-3{padding:0.75rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-2\.5{padding:0.625rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-4{padding-left:1rem;padding-right:1rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.pb-1{padding-bottom:0.25rem}.pt-2{padding-top:0.5rem}.pt-4{padding-top:1rem}.text-left{text-align:left}.text-base{font-size:1rem;line-height:1.5rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.text-\[10px\]{font-size:10px}.font-medium{font-weight:500}.font-semibold{font-weight:600}.leading-snug{line-height:1.375}.text-blue-700{--tw-text-opacity:1;color:rgb(29 78 216 / var(--tw-text-opacity, 1))}.text-red-700{--tw-text-opacity:1;color:rgb(185 28 28 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-amber-800{--tw-text-opacity:1;color:rgb(146 64 14 / var(--tw-text-opacity, 1))}.text-green-800{--tw-text-opacity:1;color:rgb(22 101 52 / var(--tw-text-opacity, 1))}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.hover\:bg-blue-800:hover{--tw-bg-opacity:1;background-color:rgb(30 64 175 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-100:hover{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-50:hover{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.hover\:bg-blue-50:hover{--tw-bg-opacity:1;background-color:rgb(239 246 255 / var(--tw-bg-opacity, 1))}@media (min-width: 768px){.md\:flex{display:flex}}</style></head>
+<body class="bg-white text-slate-900 text-sm">
+<div class="flex h-screen overflow-hidden">
+  <!-- Sidebar -->
+  <aside class="hidden md:flex w-56 shrink-0 flex-col border-r border-slate-200 bg-slate-50">
+    <div class="h-14 flex items-center px-4 border-b border-slate-200 font-semibold">Northwind Helpdesk</div>
+    <nav class="p-2 text-sm" aria-label="Main">
+      <p class="px-2 pt-2 pb-1 text-xs text-slate-600">Support</p>
+      <a href="#" aria-current="page" class="block rounded px-2 py-1.5 bg-slate-200 font-medium text-blue-700">Ticket board</a>
+      <a href="#" class="block rounded px-2 py-1.5 text-slate-700 hover:bg-slate-100">Customers</a>
+      <a href="#" class="block rounded px-2 py-1.5 text-slate-700 hover:bg-slate-100">Knowledge base</a>
+      <p class="px-2 pt-4 pb-1 text-xs text-slate-600">Admin</p>
+      <a href="#" class="block rounded px-2 py-1.5 text-slate-700 hover:bg-slate-100">SLA policies</a>
+      <a href="#" class="block rounded px-2 py-1.5 text-slate-700 hover:bg-slate-100">Team &amp; roles</a>
+    </nav>
+    <div class="mt-auto p-3 border-t border-slate-200 text-xs text-slate-600">Signed in as <span class="font-medium text-slate-900">Priya Nair</span><br>Support agent</div>
+  </aside>
+
+  <main class="flex min-w-0 flex-1 flex-col">
+    <!-- Page header -->
+    <header class="shrink-0 border-b border-slate-200 px-4 py-3">
+      <nav aria-label="Breadcrumb" class="text-xs text-slate-600">Support / Tickets</nav>
+      <div class="mt-1 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h1 class="text-xl font-semibold">Ticket board</h1>
+          <p id="summary" class="text-slate-600 text-sm" aria-live="polite">15 of 15 tickets · 2 past SLA</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="exportBtn" class="h-8 rounded border border-slate-300 px-3 hover:bg-slate-50">Export CSV</button>
+          <button id="newBtn" class="h-8 rounded bg-blue-700 px-3 font-medium text-white hover:bg-blue-800">New ticket</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Toolbar -->
+    <div class="shrink-0 border-b border-slate-200 px-4 py-2">
+      <div class="flex flex-wrap items-center gap-2">
+        <label class="sr-only" for="q">Search tickets</label>
+        <input id="q" type="search" placeholder="Search code, subject or customer" class="h-8 w-64 max-w-full rounded border border-slate-300 px-2">
+        <label class="sr-only" for="fAssignee">Assignee</label>
+        <select id="fAssignee" class="h-8 rounded border border-slate-300 bg-white px-2"><option value="">All assignees</option><option value="__none">Unassigned</option><option>Priya Nair</option><option>Marcus Webb</option><option>Elena Rossi</option><option>Tomasz Kowalski</option><option>Aiko Tanaka</option></select>
+        <label class="sr-only" for="fPriority">Priority</label>
+        <select id="fPriority" class="h-8 rounded border border-slate-300 bg-white px-2">
+          <option value="">All priorities</option><option>Urgent</option><option>High</option><option>Medium</option><option>Low</option>
+        </select>
+        <label class="sr-only" for="fSla">SLA</label>
+        <select id="fSla" class="h-8 rounded border border-slate-300 bg-white px-2">
+          <option value="">Any SLA</option><option value="breached">SLA breached</option><option value="risk">Due within 2 hours</option>
+        </select>
+        <label class="inline-flex h-8 items-center gap-2 rounded border border-slate-300 px-2 cursor-pointer">
+          <input id="mine" type="checkbox"> Assigned to me
+        </label>
+        <div class="ml-auto inline-flex rounded border border-slate-300 overflow-hidden" role="group" aria-label="View">
+          <button id="vBoard" class="h-8 px-3  bg-slate-200 font-medium" aria-pressed="true">Board</button>
+          <button id="vList" class="h-8 px-3 border-l border-slate-300 bg-white hover:bg-slate-50" aria-pressed="false">List</button>
+        </div>
+      </div>
+      <div id="chips" class="mt-2 flex flex-wrap items-center gap-2" hidden=""></div>
+    </div>
+
+    <!-- Content -->
+    <div id="content" class="min-h-0 flex-1 overflow-hidden relative"><div class="flex h-full gap-3 overflow-x-auto p-4" role="region" aria-label="Ticket board"><section class="col flex h-full w-[300px] shrink-0 flex-col rounded-md border border-slate-200 bg-slate-50" data-col="new" aria-labelledby="h-new">
+        <h2 id="h-new" class="sticky top-0 flex shrink-0 items-center justify-between gap-2 rounded-t-md border-b border-slate-200 bg-slate-50 px-3 py-2 text-sm font-medium">
+          <span>New</span>
+          <span class="flex items-center gap-1.5 tnum text-slate-700">5</span>
+        </h2>
+        <ol class="min-h-0 flex-1 space-y-2 overflow-y-auto p-2"><li class="card rounded-md border border-slate-200 bg-white " data-code="HD-4816" draggable="true">
+      <div class="flex items-start gap-1 p-2.5">
+        <button class="open min-w-0 flex-1 text-left" data-code="HD-4816" aria-label="HD-4816 API returns 502 on /v2/reports during business hours. Urgent priority. Unassigned. SLA Breached 35m ago. Press Space to pick up and move.">
+          <span class="flex items-center justify-between gap-2 text-xs">
+            <span class="text-slate-600 tnum">HD-4816</span>
+            <span class="rounded-full border px-2 py-0.5 font-medium bg-red-50 text-red-700 border-red-200">Urgent</span>
+          </span>
+          <span class="mt-1 block font-medium leading-snug line-clamp-2" title="API returns 502 on /v2/reports during business hours">API returns 502 on /v2/reports during business hours</span>
+          <span class="mt-1 block truncate text-slate-700" title="Fjord Analytics">Henrik Dahl · <span class="text-slate-600">Fjord Analytics</span></span>
+        </button>
+        <button class="kebab h-7 w-7 shrink-0 rounded text-slate-600 hover:bg-slate-100" data-code="HD-4816" aria-haspopup="menu" aria-label="Actions for HD-4816">⋯</button>
+      </div>
+      <div class="flex items-center justify-between gap-2 border-t border-slate-100 px-2.5 py-2 text-xs">
+        <span class="flex min-w-0 items-center gap-1.5"><button class="pick h-6 rounded border border-blue-700 px-2 font-medium text-blue-700 hover:bg-blue-50" data-code="HD-4816" aria-label="Pick up HD-4816">Pick up</button></span>
+        <span class="shrink-0 rounded-full border px-2 py-0.5 font-medium bg-red-50 text-red-700 border-red-200" title="Due 09/12, 22:36">SLA: Breached 35m ago</span>
+      </div>
+    </li><li class="card rounded-md border border-slate-200 bg-white " data-code="HD-4821" draggable="true">
+      <div class="flex items-start gap-1 p-2.5">
+        <button class="open min-w-0 flex-1 text-left" data-code="HD-4821" aria-label="HD-4821 Cannot log in after password reset — loop back to sign-in. Urgent priority. Unassigned. SLA Due in 25m. Press Space to pick up and move.">
+          <span class="flex items-center justify-between gap-2 text-xs">
+            <span class="text-slate-600 tnum">HD-4821</span>
+            <span class="rounded-full border px-2 py-0.5 font-medium bg-red-50 text-red-700 border-red-200">Urgent</span>
+          </span>
+          <span class="mt-1 block font-medium leading-snug line-clamp-2" title="Cannot log in after password reset — loop back to sign-in">Cannot log in after password reset — loop back to sign-in</span>
+          <span class="mt-1 block truncate text-slate-700" title="Altus Logistics">Laura Becker · <span class="text-slate-600">Altus Logistics</span></span>
+        </button>
+        <button class="kebab h-7 w-7 shrink-0 rounded text-slate-600 hover:bg-slate-100" data-code="HD-4821" aria-haspopup="menu" aria-label="Actions for HD-4821">⋯</button>
+      </div>
+      <div class="flex items-center justify-between gap-2 border-t border-slate-100 px-2.5 py-2 text-xs">
+        <span class="flex min-w-0 items-center gap-1.5"><button class="pick h-6 rounded border border-blue-700 px-2 font-medium text-blue-700 hover:bg-blue-50" data-code="HD-4821" aria-label="Pick up HD-4821">Pick up</button></span>
+        <span class="shrink-0 rounded-full border px-2 py-0.5 font-medium bg-amber-50 text-amber-800 border-amber-200" title="Due 09/12, 23:36">SLA: Due in 25m</span>
+      </div>
+    </li><li class="card rounded-md border border-slate-200 bg-white " data-code="HD-4819" draggable="true">
+      <div class="flex items-start gap-1 p-2.5">
+        <button class="open min-w-0 flex-1 text-left" data-code="HD-4819" aria-label="HD-4819 Invoice INV-20931 charged twice for November. High priority. Unassigned. SLA Due in 2h 20m. Press Space to pick up and move.">
+          <span class="flex items-center justify-between gap-2 text-xs">
+            <span class="text-slate-600 tnum">HD-4819</span>
+            <span class="rounded-full border px-2 py-0.5 font-medium bg-amber-50 text-amber-800 border-amber-200">High</span>
+          </span>
+          <span class="mt-1 block font-medium leading-snug line-clamp-2" title="Invoice INV-20931 charged twice for November">Invoice INV-20931 charged twice for November</span>
+          <span class="mt-1 block truncate text-slate-700" title="Brightpath Dental">Daniel Ortiz · <span class="text-slate-600">Brightpath Dental</span></span>
+        </button>
+        <button class="kebab h-7 w-7 shrink-0 rounded text-slate-600 hover:bg-slate-100" data-code="HD-4819" aria-haspopup="menu" aria-label="Actions for HD-4819">⋯</button>
+      </div>
+      <div class="flex items-center justify-between gap-2 border-t border-slate-100 px-2.5 py-2 text-xs">
+        <span class="flex min-w-0 items-center gap-1.5"><button class="pick h-6 rounded border border-blue-700 px-2 font-medium text-blue-700 hover:bg-blue-50" data-code="HD-4819" aria-label="Pick up HD-4819">Pick up</button></span>
+        <span class="shrink-0 rounded-full border px-2 py-0.5 font-medium bg-slate-100 text-slate-700 border-slate-200" title="Due 10/12, 01:31">SLA: Due in 2h 20m</span>
+      </div>
+    </li><li class="card rounded-md border border-slate-200 bg-white " data-code="HD-4812" draggable="true">
+      <div class="flex items-start gap-1 p-2.5">
+        <button class="open min-w-0 flex-1 text-left" data-code="HD-4812" aria-label="HD-4812 Add three seats to Team plan mid-cycle. Medium priority. Unassigned. SLA Due in 10h 0m. Press Space to pick up and move.">
+          <span class="flex items-center justify-between gap-2 text-xs">
+            <span class="text-slate-600 tnum">HD-4812</span>
+            <span class="rounded-full border px-2 py-0.5 font-medium bg-blue-50 text-blue-700 border-blue-200">Medium</span>
+          </span>
+          <span class="mt-1 block font-medium leading-snug line-clamp-2" title="Add three seats to Team plan mid-cycle">Add three seats to Team plan mid-cycle</span>
+          <span class="mt-1 block truncate text-slate-700" title="Lumen Health">Meera Iyer · <span class="text-slate-600">Lumen Health</span></span>
+        </button>
+        <button class="kebab h-7 w-7 shrink-0 rounded text-slate-600 hover:bg-slate-100" data-code="HD-4812" aria-haspopup="menu" aria-label="Actions for HD-4812">⋯</button>
+      </div>
+      <div class="flex items-center justify-between gap-2 border-t border-slate-100 px-2.5 py-2 text-xs">
+        <span class="flex min-w-0 items-center gap-1.5"><button class="pick h-6 rounded border border-blue-700 px-2 font-medium text-blue-700 hover:bg-blue-50" data-code="HD-4812" aria-label="Pick up HD-4812">Pick up</button></span>
+        <span class="shrink-0 rounded-full border px-2 py-0.5 font-medium bg-slate-100 text-slate-700 border-slate-200" title="Due 10/12, 09:11">SLA: Due in 10h 0m</span>
+      </div>
+    </li><li class="card rounded-md border border-slate-200 bg-white " data-code="HD-4817" draggable="true">
+      <div class="flex items-start gap-1 p-2.5">
+        <button class="open min-w-0 flex-1 text-left" data-code="HD-4817" aria-label="HD-4817 Request: bulk export of order history as CSV. Low priority. Unassigned. SLA Due in 1d 16h. Press Space to pick up and move.">
+          <span class="flex items-center justify-between gap-2 text-xs">
+            <span class="text-slate-600 tnum">HD-4817</span>
+            <span class="rounded-full border px-2 py-0.5 font-medium bg-slate-100 text-slate-700 border-slate-200">Low</span>
+          </span>
+          <span class="mt-1 block font-medium leading-snug line-clamp-2" title="Request: bulk export of order history as CSV">Request: bulk export of order history as CSV</span>
+          <span class="mt-1 block truncate text-slate-700" title="Veloce Cycles">Sofia Marini · <span class="text-slate-600">Veloce Cycles</span></span>
+        </button>
+        <button class="kebab h-7 w-7 shrink-0 rounded text-slate-600 hover:bg-slate-100" data-code="HD-4817" aria-haspopup="menu" aria-label="Actions for HD-4817">⋯</button>
+      </div>
+      <div class="flex items-center justify-between gap-2 border-t border-slate-100 px-2.5 py-2 text-xs">
+        <span class="flex min-w-0 items-center gap-1.5"><button class="pick h-6 rounded border border-blue-700 px-2 font-medium text-blue-700 hover:bg-blue-50" data-code="HD-4817" aria-label="Pick up HD-4817">Pick up</button></span>
+        <span class="shrink-0 rounded-full border px-2 py-0.5 font-medium bg-slate-100 text-slate-700 border-slate-200" title="Due 11/12, 15:11">SLA: Due in 1d 16h</span>
+      </div>
+    </li></ol>
+      </section><section class="col flex h-full w-[300px] shrink-0 flex-col rounded-md border border-slate-200 bg-slate-50" data-col="progress" aria-labelledby="h-progress">
+        <h2 id="h-progress" class="sticky top-0 flex shrink-0 items-center justify-between gap-2 rounded-t-md border-b border-slate-200 bg-slate-50 px-3 py-2 text-sm font-medium">
+          <span>In progress</span>
+          <span class="flex items-center gap-1.5 tnum text-slate-700">5 / 6</span>
+        </h2>
+        <ol class="min-h-0 flex-1 space-y-2 overflow-y-auto p-2"><li class="card rounded-md border border-slate-200 bg-white " data-code="HD-4806" draggable="true">
+      <div class="flex items-start gap-1 p-2.5">
+        <button class="open min-w-0 flex-1 text-left" data-code="HD-4806" aria-label="HD-4806 Dashboard totals differ from exported report by 3.2%. High priority. Priya Nair. SLA Breached 2h 10m ago. Press Space to pick up and move.">
+          <span class="flex items-center justify-between gap-2 text-xs">
+            <span class="text-slate-600 tnum">HD-4806</span>
+            <span class="rounded-full border px-2 py-0.5 font-medium bg-amber-50 text-amber-800 border-amber-200">High</span>
+          </span>
+          <span class="mt-1 block font-medium leading-snug line-clamp-2" title="Dashboard totals differ from exported report by 3.2%">Dashboard totals differ from exported report by 3.2%</span>
+          <span class="mt-1 block truncate text-slate-700" title="Okafor Textiles">Grace Okafor · <span class="text-slate-600">Okafor Textiles</span></span>
+        </button>
+        <button class="kebab h-7 w-7 shrink-0 rounded text-slate-600 hover:bg-slate-100" data-code="HD-4806" aria-haspopup="menu" aria-label="Actions for HD-4806">⋯</button>
+      </div>
+      <div class="flex items-center justify-between gap-2 border-t border-slate-100 px-2.5 py-2 text-xs">
+        <span class="flex min-w-0 items-center gap-1.5"><span aria-hidden="true" class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-200 text-[10px] font-medium text-slate-700">PN</span><span class="truncate text-slate-700">Priya Nair</span></span>
+        <span class="shrink-0 rounded-full border px-2 py-0.5 font-medium bg-red-50 text-red-700 border-red-200" title="Due 09/12, 21:01">SLA: Breached 2h 10m ago</span>
+      </div>
+    </li><li class="card rounded-md border border-slate-200 bg-white " data-code="HD-4809" draggable="true">
+      <div class="flex items-start gap-1 p-2.5">
+        <button class="open min-w-0 flex-1 text-left" data-code="HD-4809" aria-label="HD-4809 Webhook signature validation fails for sandbox events. High priority. Marcus Webb. SLA Due in 55m. Press Space to pick up and move.">
+          <span class="flex items-center justify-between gap-2 text-xs">
+            <span class="text-slate-600 tnum">HD-4809</span>
+            <span class="rounded-full border px-2 py-0.5 font-medium bg-amber-50 text-amber-800 border-amber-200">High</span>
+          </span>
+          <span class="mt-1 block font-medium leading-snug line-clamp-2" title="Webhook signature validation fails for sandbox events">Webhook signature validation fails for sandbox events</span>
+          <span class="mt-1 block truncate text-slate-700" title="Mendes &amp; Filhos">Carlos Mendes · <span class="text-slate-600">Mendes &amp; Filhos</span></span>
+        </button>
+        <button class="kebab h-7 w-7 shrink-0 rounded text-slate-600 hover:bg-slate-100" data-code="HD-4809" aria-haspopup="menu" aria-label="Actions for HD-4809">⋯</button>
+      </div>
+      <div class="flex items-center justify-between gap-2 border-t border-slate-100 px-2.5 py-2 text-xs">
+        <span class="flex min-w-0 items-center gap-1.5"><span aria-hidden="true" class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-200 text-[10px] font-medium text-slate-700">MW</span><span class="truncate text-slate-700">Marcus Webb</span></span>
+        <span class="shrink-0 rounded-full border px-2 py-0.5 font-medium bg-amber-50 text-amber-800 border-amber-200" title="Due 10/12, 00:06">SLA: Due in 55m</span>
+      </div>
+    </li><li class="card rounded-md border border-slate-200 bg-white " data-code="HD-4798" draggable="true">
+      <div class="flex items-start gap-1 p-2.5">
+        <button class="open min-w-0 flex-1 text-left" data-code="HD-4798" aria-label="HD-4798 Unable to attach files larger than 10 MB. Medium priority. Aiko Tanaka. SLA Due in 3h 30m. Press Space to pick up and move.">
+          <span class="flex items-center justify-between gap-2 text-xs">
+            <span class="text-slate-600 tnum">HD-4798</span>
+            <span class="rounded-full border px-2 py-0.5 font-medium bg-blue-50 text-blue-700 border-blue-200">Medium</span>
+          </span>
+          <span class="mt-1 block font-medium leading-snug line-clamp-2" title="Unable to attach files larger than 10 MB">Unable to attach files larger than 10 MB</span>
+          <span class="mt-1 block truncate text-slate-700" title="Hall &amp; Co Accounting">Peter Hall · <span class="text-slate-600">Hall &amp; Co Accounting</span></span>
+        </button>
+        <button class="kebab h-7 w-7 shrink-0 rounded text-slate-600 hover:bg-slate-100" data-code="HD-4798" aria-haspopup="menu" aria-label="Actions for HD-4798">⋯</button>
+      </div>
+      <div class="flex items-center justify-between gap-2 border-t border-slate-100 px-2.5 py-2 text-xs">
+        <span class="flex min-w-0 items-center gap-1.5"><span aria-hidden="true" class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-200 text-[10px] font-medium text-slate-700">AT</span><span class="truncate text-slate-700">Aiko Tanaka</span></span>
+        <span class="shrink-0 rounded-full border px-2 py-0.5 font-medium bg-slate-100 text-slate-700 border-slate-200" title="Due 10/12, 02:41">SLA: Due in 3h 30m</span>
+      </div>
+    </li><li class="card rounded-md border border-slate-200 bg-white " data-code="HD-4803" draggable="true">
+      <div class="flex items-start gap-1 p-2.5">
+        <button class="open min-w-0 flex-1 text-left" data-code="HD-4803" aria-label="HD-4803 SSO login fails for users with plus-addressed emails. Medium priority. Priya Nair. SLA Due in 5h 20m. Press Space to pick up and move.">
+          <span class="flex items-center justify-between gap-2 text-xs">
+            <span class="text-slate-600 tnum">HD-4803</span>
+            <span class="rounded-full border px-2 py-0.5 font-medium bg-blue-50 text-blue-700 border-blue-200">Medium</span>
+          </span>
+          <span class="mt-1 block font-medium leading-snug line-clamp-2" title="SSO login fails for users with plus-addressed emails">SSO login fails for users with plus-addressed emails</span>
+          <span class="mt-1 block truncate text-slate-700" title="Sato Robotics">Yuki Sato · <span class="text-slate-600">Sato Robotics</span></span>
+        </button>
+        <button class="kebab h-7 w-7 shrink-0 rounded text-slate-600 hover:bg-slate-100" data-code="HD-4803" aria-haspopup="menu" aria-label="Actions for HD-4803">⋯</button>
+      </div>
+      <div class="flex items-center justify-between gap-2 border-t border-slate-100 px-2.5 py-2 text-xs">
+        <span class="flex min-w-0 items-center gap-1.5"><span aria-hidden="true" class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-200 text-[10px] font-medium text-slate-700">PN</span><span class="truncate text-slate-700">Priya Nair</span></span>
+        <span class="shrink-0 rounded-full border px-2 py-0.5 font-medium bg-slate-100 text-slate-700 border-slate-200" title="Due 10/12, 04:31">SLA: Due in 5h 20m</span>
+      </div>
+    </li><li class="card rounded-md border border-slate-200 bg-white " data-code="HD-4801" draggable="true">
+      <div class="flex items-start gap-1 p-2.5">
+        <button class="open min-w-0 flex-1 text-left" data-code="HD-4801" aria-label="HD-4801 Scheduled email digest arrives twice. Low priority. Elena Rossi. SLA Due in 1d 1h. Press Space to pick up and move.">
+          <span class="flex items-center justify-between gap-2 text-xs">
+            <span class="text-slate-600 tnum">HD-4801</span>
+            <span class="rounded-full border px-2 py-0.5 font-medium bg-slate-100 text-slate-700 border-slate-200">Low</span>
+          </span>
+          <span class="mt-1 block font-medium leading-snug line-clamp-2" title="Scheduled email digest arrives twice">Scheduled email digest arrives twice</span>
+          <span class="mt-1 block truncate text-slate-700" title="Nordic Brew">Anna Lindqvist · <span class="text-slate-600">Nordic Brew</span></span>
+        </button>
+        <button class="kebab h-7 w-7 shrink-0 rounded text-slate-600 hover:bg-slate-100" data-code="HD-4801" aria-haspopup="menu" aria-label="Actions for HD-4801">⋯</button>
+      </div>
+      <div class="flex items-center justify-between gap-2 border-t border-slate-100 px-2.5 py-2 text-xs">
+        <span class="flex min-w-0 items-center gap-1.5"><span aria-hidden="true" class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-200 text-[10px] font-medium text-slate-700">ER</span><span class="truncate text-slate-700">Elena Rossi</span></span>
+        <span class="shrink-0 rounded-full border px-2 py-0.5 font-medium bg-slate-100 text-slate-700 border-slate-200" title="Due 11/12, 00:11">SLA: Due in 1d 1h</span>
+      </div>
+    </li></ol>
+      </section><section class="col flex h-full w-[300px] shrink-0 flex-col rounded-md border border-slate-200 bg-slate-50" data-col="waiting" aria-labelledby="h-waiting">
+        <h2 id="h-waiting" class="sticky top-0 flex shrink-0 items-center justify-between gap-2 rounded-t-md border-b border-slate-200 bg-slate-50 px-3 py-2 text-sm font-medium">
+          <span>Waiting on customer</span>
+          <span class="flex items-center gap-1.5 tnum text-slate-700">3</span>
+        </h2>
+        <ol class="min-h-0 flex-1 space-y-2 overflow-y-auto p-2"><li class="card rounded-md border border-slate-200 bg-white " data-code="HD-4790" draggable="true">
+      <div class="flex items-start gap-1 p-2.5">
+        <button class="open min-w-0 flex-1 text-left" data-code="HD-4790" aria-label="HD-4790 Mobile app crashes on opening scanned documents. High priority. Marcus Webb. SLA Paused. Press Space to pick up and move.">
+          <span class="flex items-center justify-between gap-2 text-xs">
+            <span class="text-slate-600 tnum">HD-4790</span>
+            <span class="rounded-full border px-2 py-0.5 font-medium bg-amber-50 text-amber-800 border-amber-200">High</span>
+          </span>
+          <span class="mt-1 block font-medium leading-snug line-clamp-2" title="Mobile app crashes on opening scanned documents">Mobile app crashes on opening scanned documents</span>
+          <span class="mt-1 block truncate text-slate-700" title="Weber Bau">Jonas Weber · <span class="text-slate-600">Weber Bau</span></span>
+        </button>
+        <button class="kebab h-7 w-7 shrink-0 rounded text-slate-600 hover:bg-slate-100" data-code="HD-4790" aria-haspopup="menu" aria-label="Actions for HD-4790">⋯</button>
+      </div>
+      <div class="flex items-center justify-between gap-2 border-t border-slate-100 px-2.5 py-2 text-xs">
+        <span class="flex min-w-0 items-center gap-1.5"><span aria-hidden="true" class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-200 text-[10px] font-medium text-slate-700">MW</span><span class="truncate text-slate-700">Marcus Webb</span></span>
+        <span class="shrink-0 rounded-full border px-2 py-0.5 font-medium bg-slate-100 text-slate-700 border-slate-200" title="Awaiting device details">SLA: Paused</span>
+      </div>
+    </li><li class="card rounded-md border border-slate-200 bg-white " data-code="HD-4795" draggable="true">
+      <div class="flex items-start gap-1 p-2.5">
+        <button class="open min-w-0 flex-1 text-left" data-code="HD-4795" aria-label="HD-4795 Need DPA signed copy for compliance review. Medium priority. Elena Rossi. SLA Paused. Press Space to pick up and move.">
+          <span class="flex items-center justify-between gap-2 text-xs">
+            <span class="text-slate-600 tnum">HD-4795</span>
+            <span class="rounded-full border px-2 py-0.5 font-medium bg-blue-50 text-blue-700 border-blue-200">Medium</span>
+          </span>
+          <span class="mt-1 block font-medium leading-snug line-clamp-2" title="Need DPA signed copy for compliance review">Need DPA signed copy for compliance review</span>
+          <span class="mt-1 block truncate text-slate-700" title="Cedar Pharmacy">Nadia Haddad · <span class="text-slate-600">Cedar Pharmacy</span></span>
+        </button>
+        <button class="kebab h-7 w-7 shrink-0 rounded text-slate-600 hover:bg-slate-100" data-code="HD-4795" aria-haspopup="menu" aria-label="Actions for HD-4795">⋯</button>
+      </div>
+      <div class="flex items-center justify-between gap-2 border-t border-slate-100 px-2.5 py-2 text-xs">
+        <span class="flex min-w-0 items-center gap-1.5"><span aria-hidden="true" class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-200 text-[10px] font-medium text-slate-700">ER</span><span class="truncate text-slate-700">Elena Rossi</span></span>
+        <span class="shrink-0 rounded-full border px-2 py-0.5 font-medium bg-slate-100 text-slate-700 border-slate-200" title="Awaiting signed DPA">SLA: Paused</span>
+      </div>
+    </li><li class="card rounded-md border border-slate-200 bg-white " data-code="HD-4786" draggable="true">
+      <div class="flex items-start gap-1 p-2.5">
+        <button class="open min-w-0 flex-1 text-left" data-code="HD-4786" aria-label="HD-4786 Change billing contact and VAT number. Low priority. Tomasz Kowalski. SLA Paused. Press Space to pick up and move.">
+          <span class="flex items-center justify-between gap-2 text-xs">
+            <span class="text-slate-600 tnum">HD-4786</span>
+            <span class="rounded-full border px-2 py-0.5 font-medium bg-slate-100 text-slate-700 border-slate-200">Low</span>
+          </span>
+          <span class="mt-1 block font-medium leading-snug line-clamp-2" title="Change billing contact and VAT number">Change billing contact and VAT number</span>
+          <span class="mt-1 block truncate text-slate-700" title="Cruz Interiors">Isabel Cruz · <span class="text-slate-600">Cruz Interiors</span></span>
+        </button>
+        <button class="kebab h-7 w-7 shrink-0 rounded text-slate-600 hover:bg-slate-100" data-code="HD-4786" aria-haspopup="menu" aria-label="Actions for HD-4786">⋯</button>
+      </div>
+      <div class="flex items-center justify-between gap-2 border-t border-slate-100 px-2.5 py-2 text-xs">
+        <span class="flex min-w-0 items-center gap-1.5"><span aria-hidden="true" class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-200 text-[10px] font-medium text-slate-700">TK</span><span class="truncate text-slate-700">Tomasz Kowalski</span></span>
+        <span class="shrink-0 rounded-full border px-2 py-0.5 font-medium bg-slate-100 text-slate-700 border-slate-200" title="Awaiting VAT certificate">SLA: Paused</span>
+      </div>
+    </li></ol>
+      </section><section class="col flex h-full w-[300px] shrink-0 flex-col rounded-md border border-slate-200 bg-slate-50" data-col="resolved" aria-labelledby="h-resolved">
+        <h2 id="h-resolved" class="sticky top-0 flex shrink-0 items-center justify-between gap-2 rounded-t-md border-b border-slate-200 bg-slate-50 px-3 py-2 text-sm font-medium">
+          <span>Resolved</span>
+          <span class="flex items-center gap-1.5 tnum text-slate-700">2</span>
+        </h2>
+        <ol class="min-h-0 flex-1 space-y-2 overflow-y-auto p-2"><li class="card rounded-md border border-slate-200 bg-white " data-code="HD-4781" draggable="true">
+      <div class="flex items-start gap-1 p-2.5">
+        <button class="open min-w-0 flex-1 text-left" data-code="HD-4781" aria-label="HD-4781 Two-factor codes not delivered by SMS. High priority. Priya Nair. SLA Met. Press Space to pick up and move.">
+          <span class="flex items-center justify-between gap-2 text-xs">
+            <span class="text-slate-600 tnum">HD-4781</span>
+            <span class="rounded-full border px-2 py-0.5 font-medium bg-amber-50 text-amber-800 border-amber-200">High</span>
+          </span>
+          <span class="mt-1 block font-medium leading-snug line-clamp-2" title="Two-factor codes not delivered by SMS">Two-factor codes not delivered by SMS</span>
+          <span class="mt-1 block truncate text-slate-700" title="Grant Marine">Oliver Grant · <span class="text-slate-600">Grant Marine</span></span>
+        </button>
+        <button class="kebab h-7 w-7 shrink-0 rounded text-slate-600 hover:bg-slate-100" data-code="HD-4781" aria-haspopup="menu" aria-label="Actions for HD-4781">⋯</button>
+      </div>
+      <div class="flex items-center justify-between gap-2 border-t border-slate-100 px-2.5 py-2 text-xs">
+        <span class="flex min-w-0 items-center gap-1.5"><span aria-hidden="true" class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-200 text-[10px] font-medium text-slate-700">PN</span><span class="truncate text-slate-700">Priya Nair</span></span>
+        <span class="shrink-0 rounded-full border px-2 py-0.5 font-medium bg-green-50 text-green-800 border-green-200" title="Resolved">SLA: Met</span>
+      </div>
+    </li><li class="card rounded-md border border-slate-200 bg-white " data-code="HD-4777" draggable="true">
+      <div class="flex items-start gap-1 p-2.5">
+        <button class="open min-w-0 flex-1 text-left" data-code="HD-4777" aria-label="HD-4777 Duplicate customer records after import. Medium priority. Aiko Tanaka. SLA Breached. Press Space to pick up and move.">
+          <span class="flex items-center justify-between gap-2 text-xs">
+            <span class="text-slate-600 tnum">HD-4777</span>
+            <span class="rounded-full border px-2 py-0.5 font-medium bg-blue-50 text-blue-700 border-blue-200">Medium</span>
+          </span>
+          <span class="mt-1 block font-medium leading-snug line-clamp-2" title="Duplicate customer records after import">Duplicate customer records after import</span>
+          <span class="mt-1 block truncate text-slate-700" title="Rahman Foods">Fatima Rahman · <span class="text-slate-600">Rahman Foods</span></span>
+        </button>
+        <button class="kebab h-7 w-7 shrink-0 rounded text-slate-600 hover:bg-slate-100" data-code="HD-4777" aria-haspopup="menu" aria-label="Actions for HD-4777">⋯</button>
+      </div>
+      <div class="flex items-center justify-between gap-2 border-t border-slate-100 px-2.5 py-2 text-xs">
+        <span class="flex min-w-0 items-center gap-1.5"><span aria-hidden="true" class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-200 text-[10px] font-medium text-slate-700">AT</span><span class="truncate text-slate-700">Aiko Tanaka</span></span>
+        <span class="shrink-0 rounded-full border px-2 py-0.5 font-medium bg-red-50 text-red-700 border-red-200" title="Resolved">SLA: Breached</span>
+      </div>
+    </li></ol>
+      </section></div></div>
+  </main>
+</div>
+
+<!-- Details panel -->
+<div id="panelWrap" hidden="" class="fixed inset-0 z-30 pointer-events-none">
+  <aside id="panel" role="dialog" aria-modal="false" aria-labelledby="pTitle" class="pointer-events-auto absolute right-0 top-0 h-full w-full max-w-[520px] overflow-y-auto border-l border-slate-200 bg-white shadow-xl"></aside>
+</div>
+
+<!-- Transition dialog -->
+<div id="dlgWrap" hidden="" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
+  <form id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgTitle" class="w-full max-w-md rounded-lg bg-white p-5 shadow-xl" novalidate="">
+    <h2 id="dlgTitle" class="text-base font-semibold"></h2>
+    <p id="dlgDesc" class="mt-1 text-slate-600"></p>
+    <label class="mt-4 block font-medium" for="dlgNote">Resolution note <span aria-hidden="true">*</span></label>
+    <textarea id="dlgNote" rows="4" class="mt-1 w-full rounded border border-slate-300 p-2" aria-describedby="dlgErr"></textarea>
+    <p id="dlgErr" class="mt-1 text-red-700" role="alert"></p>
+    <div class="mt-4 flex justify-end gap-2">
+      <button type="button" id="dlgCancel" class="h-8 rounded border border-slate-300 px-3 hover:bg-slate-50">Cancel</button>
+      <button type="submit" class="h-8 rounded bg-blue-700 px-3 font-medium text-white hover:bg-blue-800">Resolve ticket</button>
+    </div>
+  </form>
+</div>
+
+<!-- Menu -->
+<div id="menu" hidden="" role="menu" class="fixed z-40 w-52 rounded-md border border-slate-200 bg-white py-1 shadow-lg"></div>
+
+<!-- Toast + live -->
+<div class="fixed bottom-4 left-1/2 z-50 -translate-x-1/2" id="toastBox"></div>
+<div id="live" class="sr-only" role="status" aria-live="polite"></div>
+
+
+
+
+</body></html>

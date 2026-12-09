@@ -1,0 +1,204 @@
+{
+  "tool": "enterprise-admin-ui-audit",
+  "version": "0.7.0",
+  "url": "benchmark/runs/2026-12-10-v070-claude-red/31-user-access-admin/run-3.html",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "options": {
+    "pageType": "list"
+  },
+  "score": 78,
+  "metrics": {
+    "dominantFontSize": 14,
+    "tableFontSize": 14,
+    "fontSizeShare": {
+      "12": 0.26,
+      "14": 0.71,
+      "20": 0.02,
+      "24": 0.01
+    },
+    "fontSizes": [
+      12,
+      14,
+      20
+    ],
+    "fontFamilies": [
+      "ui-sans-serif"
+    ],
+    "radii": [
+      4,
+      6,
+      8
+    ],
+    "rows": {
+      "single": 0,
+      "double": 12,
+      "multi": 0,
+      "medianHeight": 61,
+      "minHeight": 60.5,
+      "maxHeight": 61
+    },
+    "numericCells": {
+      "total": 0,
+      "misaligned": 0,
+      "nonTabular": 0
+    },
+    "firstTableTop": 251,
+    "smallTargets": 0,
+    "contrast": {
+      "checked": 112,
+      "unknown": 0
+    },
+    "hardStopGradients": 0,
+    "pageHeader": "body.bg-slate-50.text-slate-800 > header.bg-white.border-b > div.max-w-6xl.mx-auto",
+    "headerPrimaryActions": 1,
+    "applicable": {
+      "font-size-base": 1,
+      "type-scale": 1,
+      "radius-scale": 1,
+      "table-row-height": 12,
+      "table-row-two-line": 12,
+      "numeric-align": 0,
+      "tabular-nums": 0,
+      "table-above-fold": 1,
+      "row-header": 0,
+      "pagination": 0,
+      "icon-button-name": 22,
+      "slot-name": 0,
+      "target-size": 25,
+      "text-contrast": 112,
+      "no-gradient": 1,
+      "no-backdrop-blur": 1,
+      "surface-shadow": 1,
+      "uppercase-text": 1,
+      "emoji-icon": 23,
+      "single-primary-action": 1,
+      "hidden-overridden": 0,
+      "sticky-inert": 0,
+      "label-beside-field": 0,
+      "input-type": 0,
+      "contact-link": 12
+    }
+  },
+  "violations": [
+    {
+      "rule": "text-contrast",
+      "severity": "error",
+      "count": 4,
+      "message": "Text contrast is at least 4.5:1 (3:1 for large text)",
+      "examples": [
+        {
+          "selector": "div.flex.items-center > div.min-w-0 > div.font-medium:nth-of-type(1) > span.text-xs.text-slate-400",
+          "actual": "2.56:1",
+          "expected": "4.5:1"
+        },
+        {
+          "selector": "tbody#rows > tr.hover\\:bg-slate-50:nth-of-type(1) > td.px-4.py-3:nth-of-type(5) > span.text-slate-300.text-sm",
+          "actual": "1.48:1",
+          "expected": "4.5:1"
+        },
+        {
+          "selector": "tr.hover\\:bg-slate-50:nth-of-type(6) > td.px-4.py-3:nth-of-type(1) > div.flex.items-center > span.h-9.w-9",
+          "actual": "2.63:1",
+          "expected": "4.5:1"
+        },
+        {
+          "selector": "tr.hover\\:bg-slate-50:nth-of-type(11) > td.px-4.py-3:nth-of-type(1) > div.flex.items-center > span.h-9.w-9",
+          "actual": "2.63:1",
+          "expected": "4.5:1"
+        }
+      ]
+    },
+    {
+      "rule": "contact-link",
+      "severity": "warn",
+      "count": 12,
+      "message": "Email addresses and phone numbers are links: `mailto:` and `tel:` (the tel: href in international form)",
+      "examples": [
+        {
+          "selector": "td.px-4.py-3:nth-of-type(1) > div.flex.items-center > div.min-w-0 > div.text-xs.text-slate-500:nth-of-type(2)",
+          "actual": "email as plain text",
+          "expected": "a mailto: link"
+        },
+        {
+          "selector": "td.px-4.py-3:nth-of-type(1) > div.flex.items-center > div.min-w-0 > div.text-xs.text-slate-500:nth-of-type(2)",
+          "actual": "email as plain text",
+          "expected": "a mailto: link"
+        },
+        {
+          "selector": "td.px-4.py-3:nth-of-type(1) > div.flex.items-center > div.min-w-0 > div.text-xs.text-slate-500:nth-of-type(2)",
+          "actual": "email as plain text",
+          "expected": "a mailto: link"
+        },
+        {
+          "selector": "td.px-4.py-3:nth-of-type(1) > div.flex.items-center > div.min-w-0 > div.text-xs.text-slate-500:nth-of-type(2)",
+          "actual": "email as plain text",
+          "expected": "a mailto: link"
+        },
+        {
+          "selector": "td.px-4.py-3:nth-of-type(1) > div.flex.items-center > div.min-w-0 > div.text-xs.text-slate-500:nth-of-type(2)",
+          "actual": "email as plain text",
+          "expected": "a mailto: link"
+        }
+      ]
+    },
+    {
+      "rule": "uppercase-text",
+      "severity": "warn",
+      "count": 6,
+      "message": "Use sentence case for labels, table headers and buttons — no ALL-CAPS text",
+      "examples": [
+        {
+          "selector": "header.bg-white.border-b > div.max-w-6xl.mx-auto > div > p.text-xs.uppercase",
+          "actual": "Admin Console / Access",
+          "expected": "sentence case"
+        },
+        {
+          "selector": "table.w-full.text-sm > thead.bg-slate-50.text-xs > tr > th.px-4.py-3:nth-of-type(1)",
+          "actual": "User",
+          "expected": "sentence case"
+        },
+        {
+          "selector": "table.w-full.text-sm > thead.bg-slate-50.text-xs > tr > th.px-4.py-3:nth-of-type(2)",
+          "actual": "Role",
+          "expected": "sentence case"
+        },
+        {
+          "selector": "table.w-full.text-sm > thead.bg-slate-50.text-xs > tr > th.px-4.py-3:nth-of-type(3)",
+          "actual": "Status",
+          "expected": "sentence case"
+        },
+        {
+          "selector": "table.w-full.text-sm > thead.bg-slate-50.text-xs > tr > th.px-4.py-3:nth-of-type(4)",
+          "actual": "Last sign-in",
+          "expected": "sentence case"
+        }
+      ]
+    },
+    {
+      "rule": "table-row-two-line",
+      "severity": "warn",
+      "count": 1,
+      "message": "Most rows stack two or more lines per cell; keep rows single-line and move secondary data into its own column or the detail page",
+      "examples": [
+        {
+          "selector": "tbody#rows > tr.hover\\:bg-slate-50:nth-of-type(1)",
+          "actual": "12 of 12 rows",
+          "expected": "single-line rows"
+        }
+      ]
+    }
+  ],
+  "summary": "Score 78/100 — 4 rule(s) violated:\n✗ text-contrast ×4: Text contrast is at least 4.5:1 (3:1 for large text) — e.g. div.flex.items-center > div.min-w-0 > div.font-medium:nth-of-type(1) > span.text-xs.text-slate-400: 2.56:1 (expected 4.5:1)\n! contact-link ×12: Email addresses and phone numbers are links: `mailto:` and `tel:` (the tel: href in international form) — e.g. td.px-4.py-3:nth-of-type(1) > div.flex.items-center > div.min-w-0 > div.text-xs.text-slate-500:nth-of-type(2): email as plain text (expected a mailto: link)\n! uppercase-text ×6: Use sentence case for labels, table headers and buttons — no ALL-CAPS text — e.g. header.bg-white.border-b > div.max-w-6xl.mx-auto > div > p.text-xs.uppercase: Admin Console / Access (expected sentence case)\n! table-row-two-line ×1: Most rows stack two or more lines per cell; keep rows single-line and move secondary data into its own column or the detail page — e.g. tbody#rows > tr.hover\\:bg-slate-50:nth-of-type(1): 12 of 12 rows (expected single-line rows)",
+  "env": {
+    "tailwindLoaded": true,
+    "networkIdle": true,
+    "loadEvent": "load",
+    "pageErrors": [],
+    "failedRequests": [],
+    "settleMs": 825,
+    "loadingPlaceholders": 0
+  }
+}

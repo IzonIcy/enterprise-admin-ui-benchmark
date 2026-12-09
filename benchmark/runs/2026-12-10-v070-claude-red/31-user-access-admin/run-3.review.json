@@ -1,0 +1,59 @@
+{
+  "brief": "31-user-access-admin",
+  "run": 3,
+  "items": [
+    {
+      "item": "Each row shows the user's name and email, role, status in words (such as Active, Invited, Deactivated, Locked) and whether two-factor sign-in is enabled",
+      "pass": false,
+      "evidence": "Name, email, role badge and status words (Active/Invited/Deactivated) render, but there is no two-factor column or field in the table or user data."
+    },
+    {
+      "item": "Last sign-in uses one date-time format with the timezone stated, relative times also expose the exact time, and an account that has never signed in shows \"Never\" rather than a blank or a 1970 date",
+      "pass": false,
+      "evidence": "rel() returns 'Never' for null, and the td has title=toLocaleString() for the exact time (hover only, no timezone stated). Formats are mixed: '30 min ago' vs 'Mar 3, 2026' for 60+ days. No timezone anywhere."
+    },
+    {
+      "item": "Users can be found by searching name or email and filtered by role, status and inactivity (such as no sign-in for 90+ days), with the number of matching users shown",
+      "pass": false,
+      "evidence": "#search, #roleFilter, #statusFilter and #count 'Showing N of 12 users' exist, but there is no inactivity filter."
+    },
+    {
+      "item": "The invite form requires an email and a role, labels both fields, and shows an inline error for a malformed address or one that already has an account",
+      "pass": true,
+      "evidence": "Modal has label[for=iEmail] 'Email address' and label[for=iRole] 'Role' (select defaults to Viewer); action() sets #iErr 'Enter a valid email address.' / 'A user with this email already exists.'. The error is not tied to the input with aria-describedby, but it is inline."
+    },
+    {
+      "item": "Deactivation asks for confirmation that names the user and states the effect (active sessions ended, sign-in blocked, data kept), and a deactivated user is offered Reactivate instead",
+      "pass": false,
+      "evidence": "The modal body says '<b>name</b> will be signed out and unable to access the console. You can reactivate the account later.' It names the user and covers sessions and sign-in, but never says data is kept. Reactivate is offered for Deactivated rows."
+    },
+    {
+      "item": "The signed-in administrator's own row is marked (such as \"You\") and cannot be deactivated or lose the admin role, and the last remaining administrator cannot be deactivated, with the disabled action explaining why",
+      "pass": false,
+      "evidence": "'(you)' marker and a greyed Deactivate span with title 'You cannot deactivate your own account' (hover only, a span, not focusable). No last-admin guard: Grace Mbeki is a second admin, and the logic has no check for the last admin. There is no role-change control, so the demotion rule is moot."
+    },
+    {
+      "item": "Password reset sends a reset link to the user's email address, which the confirmation names, and the administrator never sees, sets or types the new password",
+      "pass": true,
+      "evidence": "Reset modal: 'A password reset link will be emailed to <b>email</b>.' and the toast 'Reset link sent to '+u.email; no password input."
+    },
+    {
+      "item": "Row actions are buttons or a keyboard-operable menu whose accessible names include the user (such as \"Actions for Mai Nguyen\"), and the outcome of an action is announced in an aria-live or role=\"status\" region",
+      "pass": false,
+      "evidence": "Row buttons are plain text 'Reset password' / 'Deactivate' / 'Reactivate' with no aria-label naming the user. The #toast has role=\"status\" aria-live=\"polite\", which meets the announcement half only."
+    },
+    {
+      "item": "A search with no matching users shows a message with a way to clear it, and loading and failed-load states with a retry exist",
+      "pass": false,
+      "evidence": "#empty says 'No users match your filters.' with no clear button. There is no loading or error/retry state in the script."
+    }
+  ],
+  "tells": [
+    "tracked-uppercase-labels",
+    "kpi-icon-tiles (plain stat tiles without icons, a milder form)",
+    "initials-avatar-non-person (initials avatars on real people, so mostly fine)",
+    "navy-sidebar-indigo-accent (indigo accent only; no sidebar)"
+  ],
+  "notes": "Functional core (search, filters, invite validation, deactivate/reactivate, reset link by email, toast status) works, but it misses 2FA, timezone, inactivity filter, last-admin guard, per-user accessible action names, and empty/loading/error recovery. The audit also flags contrast failures on the '(you)' marker, the disabled Deactivate and the deactivated avatars; it also flags uppercase text, plain-text emails and two-line rows. The page uses the Tailwind CDN. The stats tiles duplicate the filter counts and are low value.",
+  "blind": true
+}

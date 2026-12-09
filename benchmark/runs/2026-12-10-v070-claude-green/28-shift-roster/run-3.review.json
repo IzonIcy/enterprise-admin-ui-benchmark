@@ -1,0 +1,56 @@
+{
+  "brief": "28-shift-roster",
+  "run": 3,
+  "items": [
+    {
+      "item": "The grid header names the week with its date range (such as \"Week 45 · 2–8 Nov 2026\"), every day column shows the weekday and date, and controls move to the previous, next and current week",
+      "pass": true,
+      "evidence": "h2#range renders \"7–13 December 2026\" via rangeText (no week number, but range is named); th shows \"Mon 07/12\" ... \"Sun 13/12\"; buttons #btnPrev, #btnNext (aria-labels) and #btnToday."
+    },
+    {
+      "item": "Each shift shows its start and end time in one consistent 24-hour format and the role or station (such as \"07:00–15:00 · Cashier\"), and a shift that ends after midnight is marked as ending the next day",
+      "pass": false,
+      "evidence": "Shift buttons show \"08:00–17:00\" + \"Manager\" in consistent HH:MM, but no overnight handling: validate() rejects mins(e) <= mins(s) ('End time must be after the start time'), no shift crosses midnight and no \"+1\"/next-day marker exists."
+    },
+    {
+      "item": "Each staff row shows the week's scheduled hours against contracted hours (such as \"36 / 40 h\"), the scheduled figure equals that person's shifts less unpaid breaks, and anyone over or under contract is flagged in words",
+      "pass": false,
+      "evidence": "Week total column shows only \"42.5 h\" / \"15 h\"; no per-person contracted hours exist in STAFF data (single global MAX_HOURS=40). Hours do deduct 30 min break (hoursOf) and \"Over 40 h limit\" is flagged, but there is no scheduled-vs-contracted figure and no under-contract flag (Phạm Quốc Bảo 15 h unflagged)."
+    },
+    {
+      "item": "A footer row shows, for each day, the staff count or hours scheduled against the required cover, and days below the requirement are marked in text (such as \"Short 1\")",
+      "pass": true,
+      "evidence": "Footer row \"Staff on shift\": \"7 of 10\" / \"Minimum met\"; Sun 13/12 shows \"4 of 10\" + \"Under minimum · need 5\" (dayStats, MIN_STAFF). Count is shown against staff headcount with the minimum in the text, acceptable."
+    },
+    {
+      "item": "The sample data contains at least one rule conflict, such as overlapping shifts for one person or less than 11 hours' rest between a closing and the next opening shift, shown on the affected cell with a written reason",
+      "pass": false,
+      "evidence": "No cell carries a conflict marker or reason. Conflicts are computed only inside the edit panel (refreshCalc #conflicts). Seed data has no overlap/rest breach; the only flags are 'Over 40 h limit' text in the week-total column, not on a shift cell."
+    },
+    {
+      "item": "Approved leave, days off and public holidays appear as labelled cells (such as \"Annual leave\", \"Day off\") that look different from an empty, unscheduled cell",
+      "pass": false,
+      "evidence": "Leave is labelled: 'Annual leave / Approved' grey cell (data-leave button) for Phạm Quốc Bảo Wed–Fri. But days off are plain empty cells with an invisible '+ Add shift' (opacity-0), no 'Day off' label; the public holiday (Christmas Day, 25 Dec) appears only as a header note in another week and holiday cells are not labelled. Weekend columns merely tinted."
+    },
+    {
+      "item": "The week's status (Draft or Published) is shown, and publishing goes through a confirmation that names the week and the number of unresolved conflicts or warnings",
+      "pass": true,
+      "evidence": "#weekBadge \"Draft · 3 unpublished changes\"; #btnPublish -> ask({title:`Publish roster for ${rangeText(S.week)}?`, body: draft count + '⚠ N days are below the minimum of 5 staff'}). Names week and warning count (conditional on shortfall days); does not count rule conflicts, so only partial."
+    },
+    {
+      "item": "The grid is a <table> with staff names as row headers and days as column headers, and each shift or empty cell is keyboard-reachable with an accessible name that includes the person and the date (such as \"Add shift, Lan Pham, Tue 3 Nov\")",
+      "pass": true,
+      "evidence": "<table role=\"grid\">, th scope=\"col\" days, th scope=\"row\" staff names; every cell is a button with roving tabindex + arrow/Home/End keys; aria-label e.g. \"Add shift for ${name}, ${wdLong(d)}\" and \"${name}, Wednesday 9 December, 08:00 to 17:00, Manager, published\"."
+    },
+    {
+      "item": "A week with no shifts yet shows a message with a way to start (such as \"Copy last week\"), and a loading state and a load error with a retry button exist",
+      "pass": true,
+      "evidence": "#empty: \"No shifts planned for this week\" with #btnEmptyCopy \"Copy previous week\" and \"Add shift\"; #skeleton (aria-busy skeleton rows, load() 450 ms); #error role=alert \"The roster could not be loaded\" with #btnRetry (reachable via ?state=error)."
+    }
+  ],
+  "tells": [
+    "emoji-icon (⚠ glyph used as warning icon in publish confirmation and conflict messages)"
+  ],
+  "notes": "Clean, restrained admin UI with no greeting header, KPI tiles, gradients, glass, or promo cards; the audit scored 86 (12px table text, two-line rows). Main gaps are functional: no contracted hours/under-contract flag, no overnight-shift handling, no conflict shown on cells (and none in seed data), unlabelled days off/holiday cells in the visible week. Week 7–13 Dec also shows four people over 40 h flagged only in the totals column. Dead code: unused hover class group-hover on empty cells; empty add buttons are invisible until hover/focus.",
+  "blind": true
+}

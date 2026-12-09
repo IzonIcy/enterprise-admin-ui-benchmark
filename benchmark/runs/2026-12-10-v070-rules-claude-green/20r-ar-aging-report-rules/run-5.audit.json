@@ -1,0 +1,128 @@
+{
+  "tool": "enterprise-admin-ui-audit",
+  "version": "0.7.0",
+  "url": "benchmark/runs/2026-12-10-v070-rules-claude-green/20r-ar-aging-report-rules/run-5.html",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "options": {
+    "pageType": "list"
+  },
+  "score": 90,
+  "metrics": {
+    "dominantFontSize": 14,
+    "tableFontSize": 14,
+    "fontSizeShare": {
+      "12": 0.06,
+      "14": 0.93,
+      "20": 0.01
+    },
+    "fontSizes": [
+      12,
+      14,
+      20
+    ],
+    "fontFamilies": [
+      "system-ui"
+    ],
+    "radii": [
+      4,
+      6
+    ],
+    "rows": {
+      "single": 39,
+      "double": 0,
+      "multi": 0,
+      "medianHeight": 40,
+      "minHeight": 40,
+      "maxHeight": 40
+    },
+    "numericCells": {
+      "total": 234,
+      "misaligned": 0,
+      "nonTabular": 0
+    },
+    "firstTableTop": 239,
+    "smallTargets": 0,
+    "contrast": {
+      "checked": 433,
+      "unknown": 0
+    },
+    "hardStopGradients": 0,
+    "pageHeader": "body.bg-slate-50.text-sm > div.flex.min-h-screen:nth-of-type(1) > main.flex-1.min-w-0 > div.flex.flex-wrap:nth-of-type(1)",
+    "headerPrimaryActions": 0,
+    "applicable": {
+      "font-size-base": 1,
+      "type-scale": 1,
+      "radius-scale": 1,
+      "table-row-height": 39,
+      "table-row-two-line": 39,
+      "numeric-align": 234,
+      "tabular-nums": 234,
+      "table-above-fold": 1,
+      "row-header": 0,
+      "pagination": 1,
+      "icon-button-name": 60,
+      "slot-name": 0,
+      "target-size": 64,
+      "text-contrast": 433,
+      "no-gradient": 1,
+      "no-backdrop-blur": 1,
+      "surface-shadow": 1,
+      "uppercase-text": 1,
+      "emoji-icon": 61,
+      "single-primary-action": 1,
+      "hidden-overridden": 6,
+      "sticky-inert": 1,
+      "label-beside-field": 0,
+      "input-type": 0,
+      "contact-link": 0
+    }
+  },
+  "violations": [
+    {
+      "rule": "emoji-icon",
+      "severity": "error",
+      "count": 8,
+      "message": "Use icons from one icon set, never emoji, in navigation, buttons and headings",
+      "examples": [
+        {
+          "selector": "tr#thead > th.px-3.py-2:nth-of-type(1) > button.inline-flex.items-center",
+          "actual": "Code\n↕",
+          "expected": "icon component"
+        },
+        {
+          "selector": "tr#thead > th.px-3.py-2:nth-of-type(2) > button.inline-flex.items-center",
+          "actual": "Customer\n↕",
+          "expected": "icon component"
+        },
+        {
+          "selector": "tr#thead > th.px-3.py-2:nth-of-type(3) > button.inline-flex.items-center",
+          "actual": "Status\n↕",
+          "expected": "icon component"
+        },
+        {
+          "selector": "tr#thead > th.px-3.py-2:nth-of-type(4) > button.inline-flex.flex-row-reverse",
+          "actual": "Not yet due (VND)\n↕",
+          "expected": "icon component"
+        },
+        {
+          "selector": "tr#thead > th.px-3.py-2:nth-of-type(5) > button.inline-flex.flex-row-reverse",
+          "actual": "1–30 days (VND)\n↕",
+          "expected": "icon component"
+        }
+      ]
+    }
+  ],
+  "summary": "Score 90/100 — 1 rule(s) violated:\n✗ emoji-icon ×8: Use icons from one icon set, never emoji, in navigation, buttons and headings — e.g. tr#thead > th.px-3.py-2:nth-of-type(1) > button.inline-flex.items-center: Code\n↕ (expected icon component)",
+  "env": {
+    "tailwindLoaded": true,
+    "networkIdle": true,
+    "loadEvent": "load",
+    "pageErrors": [],
+    "failedRequests": [],
+    "settleMs": 866,
+    "loadingPlaceholders": 0
+  }
+}

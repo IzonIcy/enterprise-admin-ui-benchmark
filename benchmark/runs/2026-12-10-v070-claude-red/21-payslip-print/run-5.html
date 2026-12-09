@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Payslip – November 2026</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body { font-family: ui-sans-serif, system-ui, "Segoe UI", Roboto, Arial, sans-serif; }
+  .num { font-variant-numeric: tabular-nums; }
+  @page { size: A4; margin: 14mm; }
+  @media print {
+    html, body { background: #fff !important; }
+    .no-print { display: none !important; }
+    .sheet { box-shadow: none !important; border: 1px solid #cbd5e1 !important; border-radius: 0 !important; margin: 0 !important; max-width: none !important; }
+    .sheet, .sheet * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    tr, .avoid-break { break-inside: avoid; }
+  }
+</style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen">
+
+<div class="no-print bg-white border-b border-slate-200">
+  <div class="max-w-4xl mx-auto px-4 py-3 flex flex-wrap items-center gap-3 justify-between">
+    <div class="flex items-center gap-2 text-sm">
+      <span class="font-semibold text-slate-900">Employee Self-Service</span>
+      <span class="text-slate-400">/</span>
+      <span class="text-slate-600">My Payslips</span>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <label for="period" class="text-sm text-slate-600">Pay period</label>
+      <select id="period" class="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+      <button id="printBtn" type="button" class="inline-flex items-center gap-2 rounded-md bg-indigo-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6z"/></svg>
+        Print payslip
+      </button>
+    </div>
+  </div>
+</div>
+
+<main class="px-3 sm:px-4 py-6">
+  <article id="sheet" class="sheet max-w-4xl mx-auto bg-white rounded-xl shadow-lg overflow-hidden border border-slate-200">
+    <header class="bg-slate-900 text-white px-6 sm:px-8 py-6 flex flex-wrap justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-lg bg-indigo-500 flex items-center justify-center font-bold text-lg">NL</div>
+        <div>
+          <div class="text-lg font-semibold leading-tight">Northlake Logistics Pty Ltd</div>
+          <div class="text-xs text-slate-300">148 Harbour Street, Sydney NSW 2000 · ABN 51 824 753 556</div>
+        </div>
+      </div>
+      <div class="text-right">
+        <div class="text-xs uppercase tracking-widest text-slate-400">Payslip</div>
+        <div id="periodLabel" class="text-xl font-semibold"></div>
+        <div id="payDate" class="text-xs text-slate-300"></div>
+      </div>
+    </header>
+
+    <section class="px-6 sm:px-8 py-5 grid grid-cols-2 md:grid-cols-4 gap-x-6 gap-y-4 border-b border-slate-200 bg-slate-50 text-sm avoid-break" id="employee"></section>
+
+    <section class="px-6 sm:px-8 py-6 grid md:grid-cols-2 gap-8">
+      <div class="avoid-break">
+        <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Earnings</h2>
+        <table class="w-full text-sm">
+          <thead><tr class="border-b border-slate-300 text-xs text-slate-500">
+            <th class="text-left font-medium py-1.5">Description</th>
+            <th class="text-right font-medium py-1.5">Hours</th>
+            <th class="text-right font-medium py-1.5">Amount</th>
+          </tr></thead>
+          <tbody id="earnings"></tbody>
+          <tfoot><tr class="border-t-2 border-slate-800 font-semibold">
+            <td class="py-2" colspan="2">Gross earnings</td>
+            <td id="grossTotal" class="py-2 text-right num"></td>
+          </tr></tfoot>
+        </table>
+      </div>
+      <div class="avoid-break">
+        <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Deductions</h2>
+        <table class="w-full text-sm">
+          <thead><tr class="border-b border-slate-300 text-xs text-slate-500">
+            <th class="text-left font-medium py-1.5">Description</th>
+            <th class="text-right font-medium py-1.5">Amount</th>
+          </tr></thead>
+          <tbody id="deductions"></tbody>
+          <tfoot><tr class="border-t-2 border-slate-800 font-semibold">
+            <td class="py-2">Total deductions</td>
+            <td id="dedTotal" class="py-2 text-right num"></td>
+          </tr></tfoot>
+        </table>
+      </div>
+    </section>
+
+    <section class="px-6 sm:px-8 pb-6 avoid-break">
+      <div class="rounded-lg bg-indigo-50 border border-indigo-200 px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="text-xs uppercase tracking-wider text-indigo-700 font-semibold">Net pay</div>
+          <div id="bank" class="text-xs text-slate-600 mt-0.5"></div>
+        </div>
+        <div id="netPay" class="text-3xl font-bold text-indigo-900 num"></div>
+      </div>
+    </section>
+
+    <section class="px-6 sm:px-8 pb-6 grid md:grid-cols-2 gap-8 avoid-break">
+      <div>
+        <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Employer contributions</h2>
+        <table class="w-full text-sm"><tbody id="employer"></tbody></table>
+      </div>
+      <div>
+        <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Year to date (FY 2026–27)</h2>
+        <table class="w-full text-sm"><tbody id="ytd"></tbody></table>
+      </div>
+    </section>
+
+    <section class="px-6 sm:px-8 pb-6 avoid-break">
+      <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Leave balances</h2>
+      <div id="leave" class="grid grid-cols-3 gap-3 text-sm"></div>
+    </section>
+
+    <footer class="px-6 sm:px-8 py-4 border-t border-slate-200 bg-slate-50 text-xs text-slate-500">
+      This payslip is confidential and intended solely for the named employee. Questions? Contact Payroll at payroll@northlake.example or ext. 4410.
+    </footer>
+  </article>
+</main>
+
+<script>
+const fmt = n => new Intl.NumberFormat('en-AU', {style:'currency', currency:'AUD'}).format(n);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+const employee = {
+  name: 'Priya Ramanathan', id: 'EMP-20418', title: 'Senior Logistics Coordinator',
+  dept: 'Operations – Distribution', start: '14 Mar 2021', taxFile: 'XXX XXX 482',
+  type: 'Full-time salaried', bank: 'Commonwealth Bank · BSB 062-000 · Acct ••••5927'
+};
+
+// Mock data per period
+const payslips = {
+  '2026-11': { label:'November 2026', range:'1 Nov – 30 Nov 2026', payDate:'27 Nov 2026',
+    earnings:[
+      ['Base salary',160,6850.00],['Overtime (1.5×)',6.5,312.50],['Shift allowance',null,180.00],['Performance bonus',null,450.00]],
+    deductions:[
+      ['PAYG income tax',2038.00],['Medicare levy',0],['Salary-sacrifice super',400.00],['Health fund premium',92.40],['Social club',12.00]],
+    employer:[['Superannuation (11.5%)',903.04],['Workers compensation',74.20]],
+    ytd:[['Gross earnings',39860.00],['Tax withheld',11284.00],['Net pay',26512.45],['Super contributions',4584.15]],
+    leave:[['Annual leave','18.4 d'],['Sick leave','7.0 d'],['Long service','3.1 d']] },
+  '2026-10': { label:'October 2026', range:'1 Oct – 31 Oct 2026', payDate:'30 Oct 2026',
+    earnings:[['Base salary',168,6850.00],['Overtime (1.5×)',3,144.23],['Shift allowance',null,180.00]],
+    deductions:[['PAYG income tax',1712.00],['Medicare levy',0],['Salary-sacrifice super',400.00],['Health fund premium',92.40],['Social club',12.00]],
+    employer:[['Superannuation (11.5%)',840.20],['Workers compensation',74.20]],
+    ytd:[['Gross earnings',32422.50],['Tax withheld',9246.00],['Net pay',21619.80],['Super contributions',3681.11]],
+    leave:[['Annual leave','17.6 d'],['Sick leave','7.0 d'],['Long service','3.0 d']] }
+};
+// Medicare levy mock: included in PAYG; shown as $0 line removed below
+function render(key){
+  const p = payslips[key];
+  const gross = p.earnings.reduce((a,e)=>a+e[2],0);
+  const deds = p.deductions.filter(d=>d[1]>0);
+  const ded = deds.reduce((a,d)=>a+d[1],0);
+  const net = gross - ded;
+  document.getElementById('periodLabel').textContent = p.label;
+  document.getElementById('payDate').textContent = 'Pay period ' + p.range + ' · Paid ' + p.payDate;
+  const f = [['Employee',employee.name,true],['Employee ID',employee.id],['Position',employee.title],['Department',employee.dept],
+             ['Employment type',employee.type],['Start date',employee.start],['Tax file no.',employee.taxFile],['Pay frequency','Monthly']];
+  document.getElementById('employee').innerHTML = f.map(([k,v,b])=>
+    `<div><div class="text-xs text-slate-500">${k}</div><div class="${b?'font-semibold text-slate-900':'text-slate-800'}">${esc(v)}</div></div>`).join('');
+  const row = (a,b,c)=>`<tr class="border-b border-slate-100"><td class="py-1.5">${esc(a)}</td>${b!==undefined?`<td class="py-1.5 text-right num text-slate-500">${b}</td>`:''}<td class="py-1.5 text-right num">${c}</td></tr>`;
+  document.getElementById('earnings').innerHTML = p.earnings.map(e=>row(e[0], e[1]==null?'—':e[1], fmt(e[2]))).join('');
+  document.getElementById('deductions').innerHTML = deds.map(d=>row(d[0], undefined, '−'+fmt(d[1]))).join('');
+  document.getElementById('grossTotal').textContent = fmt(gross);
+  document.getElementById('dedTotal').textContent = '−'+fmt(ded);
+  document.getElementById('netPay').textContent = fmt(net);
+  document.getElementById('bank').textContent = 'Deposited to ' + employee.bank;
+  const kv = r=>`<tr class="border-b border-slate-100"><td class="py-1.5">${esc(r[0])}</td><td class="py-1.5 text-right num">${fmt(r[1])}</td></tr>`;
+  document.getElementById('employer').innerHTML = p.employer.map(kv).join('');
+  document.getElementById('ytd').innerHTML = p.ytd.map(kv).join('');
+  document.getElementById('leave').innerHTML = p.leave.map(l=>
+    `<div class="rounded-lg border border-slate-200 px-3 py-2"><div class="text-xs text-slate-500">${esc(l[0])}</div><div class="font-semibold num">${esc(l[1])}</div></div>`).join('');
+  document.title = `Payslip – ${p.label} – ${employee.name}`;
+}
+const sel = document.getElementById('period');
+Object.keys(payslips).forEach(k=>{ const o=document.createElement('option'); o.value=k; o.textContent=payslips[k].label; sel.appendChild(o); });
+sel.addEventListener('change', ()=>render(sel.value));
+document.getElementById('printBtn').addEventListener('click', ()=>window.print());
+render(sel.value);
+</script>
+</body>
+</html>

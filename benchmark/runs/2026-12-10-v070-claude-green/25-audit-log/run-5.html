@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit log · Northwind Admin</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+[hidden]{display:none!important}
+body{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.skel{background:#e2e8f0;border-radius:4px;height:12px;animation:p 1.2s ease-in-out infinite}
+@keyframes p{50%{opacity:.5}}
+:focus-visible{outline:2px solid #1d4ed8;outline-offset:2px}
+</style>
+</head>
+<body class="bg-slate-50 text-slate-900 text-sm">
+<a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-2">Skip to content</a>
+<div class="flex min-h-screen">
+  <aside class="hidden md:flex w-56 shrink-0 flex-col border-r border-slate-200 bg-white" aria-label="Primary">
+    <div class="h-12 px-4 flex items-center border-b border-slate-200 font-semibold">Northwind Admin</div>
+    <nav class="p-2 text-sm">
+      <p class="px-2 pt-2 pb-1 text-xs text-slate-600">Overview</p>
+      <a href="#" class="block rounded px-2 py-1.5 text-slate-700 hover:bg-slate-100">Dashboard</a>
+      <p class="px-2 pt-4 pb-1 text-xs text-slate-600">Administration</p>
+      <a href="#" class="block rounded px-2 py-1.5 text-slate-700 hover:bg-slate-100">Users</a>
+      <a href="#" class="block rounded px-2 py-1.5 text-slate-700 hover:bg-slate-100">Roles and permissions</a>
+      <a href="#" class="block rounded px-2 py-1.5 text-slate-700 hover:bg-slate-100">Settings</a>
+      <a href="#" aria-current="page" class="block rounded px-2 py-1.5 bg-blue-50 text-blue-700 font-medium">Audit log</a>
+    </nav>
+  </aside>
+  <div class="flex-1 min-w-0 flex flex-col">
+    <header class="h-12 bg-white border-b border-slate-200 flex items-center justify-between px-4">
+      <span class="text-slate-600">Production · Northwind Trading</span>
+      <span class="text-slate-700">Nguyễn An · Administrator</span>
+    </header>
+    <main id="main" class="p-4 md:p-6 max-w-[1400px] w-full">
+      <nav aria-label="Breadcrumb" class="text-xs text-slate-600 mb-1">Administration / Audit log</nav>
+      <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
+        <div>
+          <h1 class="text-xl font-semibold">Audit log</h1>
+          <p class="text-slate-600 mt-1">Who changed what and when. Entries are read-only and cannot be edited or deleted.</p>
+        </div>
+        <button id="exportBtn" type="button" class="h-8 px-3 rounded bg-blue-700 text-white font-medium hover:bg-blue-800">Export filtered CSV</button>
+      </div>
+
+      <div role="tablist" aria-label="Event category" id="tabs" class="flex flex-wrap gap-1 border-b border-slate-200"></div>
+
+      <section aria-label="Filters" class="mt-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="relative">
+            <label for="q" class="sr-only">Search audit log</label>
+            <input id="q" type="search" autocomplete="off" placeholder="Search record, user, event ID, IP" class="h-8 w-72 max-w-full rounded border border-slate-300 bg-white px-2 text-sm placeholder:text-slate-500">
+          </div>
+          <label class="flex items-center gap-1"><span class="text-slate-700">User</span>
+            <select id="user" class="h-8 rounded border border-slate-300 bg-white px-2"></select></label>
+          <label class="flex items-center gap-1"><span class="text-slate-700">Date</span>
+            <select id="range" class="h-8 rounded border border-slate-300 bg-white px-2">
+              <option value="">All time</option><option value="today">Today</option><option value="7d">Last 7 days</option><option value="30d">Last 30 days</option><option value="custom">Custom range</option>
+            </select></label>
+          <span id="custom" hidden class="flex items-center gap-1">
+            <label class="sr-only" for="from">From date</label><input id="from" type="date" class="h-8 rounded border border-slate-300 bg-white px-2">
+            <span>to</span>
+            <label class="sr-only" for="to">To date</label><input id="to" type="date" class="h-8 rounded border border-slate-300 bg-white px-2">
+          </span>
+          <button id="moreBtn" type="button" aria-expanded="false" aria-controls="morePanel" class="h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50">More filters</button>
+        </div>
+        <div id="morePanel" hidden class="mt-2 rounded-md border border-slate-200 bg-white p-4 max-w-xl">
+          <div class="space-y-3">
+            <label class="block"><span class="block font-medium mb-1">Record type</span>
+              <select id="mEntity" class="h-8 w-56 rounded border border-slate-300 bg-white px-2"></select></label>
+            <label class="block"><span class="block font-medium mb-1">Event</span>
+              <select id="mEvent" class="h-8 w-56 rounded border border-slate-300 bg-white px-2"></select></label>
+            <label class="block"><span class="block font-medium mb-1">Result</span>
+              <select id="mResult" class="h-8 w-56 rounded border border-slate-300 bg-white px-2"><option value="">Any result</option><option>Success</option><option>Failed</option><option>Denied</option></select></label>
+          </div>
+          <div class="mt-4 flex justify-end gap-2">
+            <button id="mReset" type="button" class="h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50">Reset</button>
+            <button id="mApply" type="button" class="h-8 px-3 rounded bg-blue-700 text-white font-medium hover:bg-blue-800">Apply</button>
+          </div>
+        </div>
+        <div id="chips" class="flex flex-wrap items-center gap-2 mt-2"></div>
+      </section>
+
+      <p id="summary" class="mt-3 mb-2 text-slate-700" aria-hidden="true"></p>
+      <p id="live" role="status" class="sr-only"></p>
+
+      <div class="rounded-md border border-slate-200 bg-white overflow-x-auto">
+        <table class="w-full text-sm whitespace-nowrap">
+          <caption class="sr-only">Audit log entries, newest first</caption>
+          <thead class="bg-slate-50 border-b border-slate-200 text-left text-slate-700">
+            <tr>
+              <th scope="col" class="px-3 h-10 font-medium" aria-sort="descending" id="thWhen"><button type="button" id="sortBtn" class="inline-flex items-center gap-1 font-medium">When <span id="sortArrow" aria-hidden="true">↓</span></button></th>
+              <th scope="col" class="px-3 font-medium">User</th>
+              <th scope="col" class="px-3 font-medium">Event</th>
+              <th scope="col" class="px-3 font-medium">Record type</th>
+              <th scope="col" class="px-3 font-medium">Record</th>
+              <th scope="col" class="px-3 font-medium">Summary</th>
+              <th scope="col" class="px-3 font-medium">Result</th>
+              <th scope="col" class="px-3 font-medium"><span class="sr-only">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <div id="stateBox" hidden class="px-4 py-12 text-center"></div>
+      </div>
+
+      <div id="pager" class="mt-3 flex flex-wrap items-center justify-between gap-3 text-slate-700">
+        <span id="range-text"></span>
+        <div class="flex items-center gap-3">
+          <label class="flex items-center gap-1">Rows per page
+            <select id="size" class="h-8 rounded border border-slate-300 bg-white px-2"><option>10</option><option selected>25</option><option>50</option></select></label>
+          <button id="prev" type="button" class="h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50 disabled:text-slate-500 disabled:bg-slate-50">Previous</button>
+          <button id="next" type="button" class="h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50 disabled:text-slate-500 disabled:bg-slate-50">Next</button>
+        </div>
+      </div>
+      <p class="mt-4 text-xs text-slate-600">Audit history is kept for 7 years. Times are shown in Asia/Ho_Chi_Minh (UTC+7).</p>
+    </main>
+  </div>
+</div>
+
+<div id="overlay" hidden class="fixed inset-0 bg-slate-900/40 z-30"></div>
+<aside id="panel" hidden role="dialog" aria-modal="true" aria-labelledby="pTitle" class="fixed right-0 top-0 bottom-0 w-full max-w-lg bg-white border-l border-slate-200 shadow-xl z-40 overflow-y-auto">
+  <div class="sticky top-0 bg-white border-b border-slate-200 px-4 h-12 flex items-center justify-between">
+    <h2 id="pTitle" class="font-semibold">Entry details</h2>
+    <button id="pClose" type="button" class="h-8 px-3 rounded border border-slate-300 hover:bg-slate-50">Close</button>
+  </div>
+  <div id="pBody" class="p-4 space-y-4"></div>
+</aside>
+<div id="toast" role="status" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 rounded-md bg-slate-900 text-white px-4 py-2 shadow-lg" hidden></div>
+
+<script>
+(function(){
+const NOW = Date.UTC(2026,11,9,9,30); // 09/12/2026 16:30 (UTC+7)
+const TZ = 7*3600e3, DAY = 864e5;
+const pad = n => String(n).padStart(2,'0');
+const local = t => new Date(t + TZ);
+const fmtDate = t => { const d = local(t); return pad(d.getUTCDate())+'/'+pad(d.getUTCMonth()+1)+'/'+d.getUTCFullYear(); };
+const fmtDT = t => { const d = local(t); return fmtDate(t)+' '+pad(d.getUTCHours())+':'+pad(d.getUTCMinutes()); };
+const isoDay = t => { const d = local(t); return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate()); };
+const fold = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase();
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rel = t => { const m = Math.round((NOW - t)/6e4); if (m < 60) return m+' min ago'; const h = Math.round(m/60); if (h < 24) return h+' hours ago'; const d = Math.round(h/24); return d+' days ago'; };
+
+// ---- mock data ----
+const USERS = ['Nguyễn An','Lê Thu Hà','Trần Minh Quân','Phạm Đức Dương','Võ Hoàng Yến','Đặng Quốc Bảo','System','Import job 218'];
+const ROLES = {'Nguyễn An':'Administrator','Lê Thu Hà':'Finance manager','Trần Minh Quân':'Finance manager','Phạm Đức Dương':'Sales manager','Võ Hoàng Yến':'HR specialist','Đặng Quốc Bảo':'Support lead','System':'Automated','Import job 218':'Automated'};
+const EVENTS = [
+ {n:'Sign-in',c:'Security',e:'Session',tone:'neutral'},
+ {n:'Sign-in failed',c:'Security',e:'Session',tone:'danger'},
+ {n:'Password reset',c:'Security',e:'User',tone:'warning'},
+ {n:'Role changed',c:'Access',e:'User',tone:'warning'},
+ {n:'Permission updated',c:'Access',e:'Role',tone:'warning'},
+ {n:'User created',c:'Access',e:'User',tone:'info'},
+ {n:'User deactivated',c:'Access',e:'User',tone:'warning'},
+ {n:'Updated',c:'Data',e:'Customer',tone:'info'},
+ {n:'Updated',c:'Data',e:'Invoice',tone:'info'},
+ {n:'Created',c:'Data',e:'Order',tone:'info'},
+ {n:'Deleted',c:'Data',e:'Customer',tone:'danger'},
+ {n:'Price changed',c:'Data',e:'Product',tone:'info'},
+ {n:'Setting changed',c:'Settings',e:'Setting',tone:'warning'},
+ {n:'Export',c:'Data',e:'Report',tone:'neutral'}
+];
+const REC = {
+ Session:['Session'],User:['Lê Hoa','Bùi Thanh Tùng','Hồ Ngọc Anh','Đỗ Văn Khải','Mai Phương'],Role:['Sales staff','Finance manager','Support agent'],
+ Customer:['Công ty Minh Phát','Công ty Hoàng Long','Nhà hàng Sen Việt','Công ty Đại Dương'],Invoice:['INV-1043','INV-1051','INV-1068','INV-1072','INV-1090'],
+ Order:['DH-20871','DH-20902','DH-20955','DH-21010'],Product:['SKU-4410 Giấy A4','SKU-5120 Mực in','SKU-7733 Bàn họp'],Setting:['Session timeout','Invoice numbering','Tax rate (VAT)'],Report:['Revenue · November 2026','Aged receivables']
+};
+const DIFFS = {
+ 'Customer:Updated':[['Credit limit','50.000.000 ₫','80.000.000 ₫'],['Payment terms','Net 15','Net 30']],
+ 'Invoice:Updated':[['Due date','15/11/2026','30/11/2026'],['Status','Sent','Paid']],
+ 'Order:Created':[['Status','(empty)','Draft'],['Total','(empty)','12.450.000 ₫']],
+ 'Customer:Deleted':[['Status','Active','(deleted)']],
+ 'Product:Price changed':[['Unit price','185.000 ₫','199.000 ₫']],
+ 'User:Role changed':[['Role','Sales staff','Finance manager']],
+ 'Role:Permission updated':[['Invoices – Approve','Off','On'],['Invoices – Export','Off','On']],
+ 'User:User created':[['Role','(empty)','Support agent'],['Email','(empty)','new.user@northwind.example']],
+ 'User:User deactivated':[['Status','Active','Inactive']],
+ 'User:Password reset':[['Password','changed','changed']],
+ 'Setting:Setting changed':[['Value','30 minutes','60 minutes']]
+};
+let seed = 7; const rnd = () => (seed = (seed*1103515245+12345) & 0x7fffffff)/0x7fffffff;
+const pick = a => a[Math.floor(rnd()*a.length)];
+const DATA = [];
+for (let i=0;i<138;i++){
+  const ev = pick(EVENTS);
+  let t = NOW - Math.floor(rnd()*rnd()*88*DAY) - Math.floor(rnd()*3e5) - i*1e4;
+  const user = ev.n.startsWith('Sign-in') ? pick(USERS.slice(0,6)) : pick(USERS);
+  const rec = pick(REC[ev.e]);
+  let result = 'Success';
+  if (ev.n==='Sign-in failed') result='Failed'; else if (rnd()<0.06) result='Failed'; else if (rnd()<0.04) result='Denied';
+  const key = ev.e+':'+ev.n;
+  const diffs = result==='Success' ? (DIFFS[key]||[]) : [];
+  const nf = diffs.length;
+  let summary = ev.n==='Sign-in'?'Signed in with password and MFA':ev.n==='Sign-in failed'?'Incorrect password (attempt '+(1+Math.floor(rnd()*4))+')':
+    ev.n==='Export'?'Exported '+(20+Math.floor(rnd()*900))+' rows as CSV':nf?(diffs.length===1?diffs[0][0]+': '+diffs[0][1]+' → '+diffs[0][2]:'Updated '+nf+' fields'):ev.n+' '+rec;
+  if (result==='Failed' && ev.n!=='Sign-in failed') summary = 'Request failed: validation error';
+  if (result==='Denied') summary = 'Blocked: missing permission for '+ev.n.toLowerCase();
+  DATA.push({id:'EVT-'+(480000-i*3-Math.floor(rnd()*3)),t,user,role:ROLES[user],event:ev.n,cat:ev.c,entity:ev.e,rec,result,summary,diffs,
+    ip: user==='System'||user==='Import job 218' ? '—' : '10.20.'+Math.floor(rnd()*40)+'.'+Math.floor(rnd()*250),
+    agent: pick(['Chrome 131 · Windows','Edge 131 · Windows','Safari 18 · macOS','Firefox 133 · Linux']), req:'req_'+Math.floor(rnd()*1e8).toString(36)});
+}
+DATA.sort((a,b)=>b.t-a.t);
+const CATS = ['All','Access','Data','Settings','Security'];
+const RES_TONE = {Success:'success',Failed:'danger',Denied:'warning'};
+const TONES = {
+ neutral:['bg-slate-100 text-slate-700','○'],info:['bg-blue-50 text-blue-800','◔'],success:['bg-green-50 text-green-800','✓'],warning:['bg-amber-50 text-amber-800','!'],danger:['bg-red-50 text-red-800','✕']};
+const badge = (tone,txt) => `<span class="inline-flex h-6 items-center gap-1 rounded-full px-2 text-xs leading-5 font-medium ${TONES[tone][0]}"><span aria-hidden="true">${TONES[tone][1]}</span>${esc(txt)}</span>`;
+
+// ---- state ----
+const $ = id => document.getElementById(id);
+const P = {q:'',cat:'All',user:'',range:'',from:'',to:'',entity:'',event:'',result:'',page:1,size:25,sort:'desc'};
+const qs = new URLSearchParams(location.search);
+let demoState = qs.get('state');
+for (const k of Object.keys(P)) if (qs.has(k)) P[k] = (k==='page'||k==='size') ? (Number(qs.get(k))||P[k]) : qs.get(k);
+if (!CATS.includes(P.cat)) P.cat='All';
+if (![10,25,50].includes(P.size)) P.size=25;
+let phase = demoState==='loading' ? 'loading' : demoState==='error' ? 'error' : 'loading';
+let lastOpener = null;
+
+function syncUrl(){
+  const u = new URLSearchParams();
+  const def = {q:'',cat:'All',user:'',range:'',from:'',to:'',entity:'',event:'',result:'',page:1,size:25,sort:'desc'};
+  for (const k in P) if (P[k]!==def[k]) u.set(k,P[k]);
+  if (demoState) u.set('state',demoState);
+  history.replaceState(null,'',u.toString()?'?'+u:location.pathname);
+}
+function rangeBounds(){
+  if (P.range==='today') return [Date.UTC(2026,11,8,17,0), Infinity];
+  if (P.range==='7d') return [NOW-7*DAY, Infinity];
+  if (P.range==='30d') return [NOW-30*DAY, Infinity];
+  if (P.range==='custom'){
+    const f = P.from ? Date.parse(P.from+'T00:00:00Z')-TZ : -Infinity;
+    const t = P.to ? Date.parse(P.to+'T00:00:00Z')-TZ+DAY : Infinity;
+    return [f,t];
+  }
+  return [-Infinity, Infinity];
+}
+function filtered(skip){
+  const [f,t] = rangeBounds(); const q = fold(P.q.trim());
+  return DATA.filter(r =>
+    (skip==='cat'||P.cat==='All'||r.cat===P.cat) && (!P.user||r.user===P.user) && r.t>=f && r.t<t &&
+    (!P.entity||r.entity===P.entity) && (!P.event||r.event===P.event) && (!P.result||r.result===P.result) &&
+    (!q || fold([r.rec,r.user,r.id,r.ip,r.event,r.summary].join(' ')).includes(q)));
+}
+const hasFilters = () => P.q||P.user||P.range||P.entity||P.event||P.result||P.cat!=='All';
+
+// ---- render ----
+function renderTabs(){
+  $('tabs').innerHTML = CATS.map(c=>{
+    const n = filtered('cat').filter(r=>c==='All'||r.cat===c).length;
+    const sel = P.cat===c;
+    return `<button role="tab" type="button" aria-selected="${sel}" data-cat="${c}" class="px-3 h-9 -mb-px border-b-2 ${sel?'border-blue-700 text-blue-700 font-medium':'border-transparent text-slate-700 hover:text-slate-900'}">${c} <span class="text-slate-600 font-normal">${n}</span></button>`;
+  }).join('');
+}
+function chipList(){
+  const c=[];
+  if (P.cat!=='All') c.push(['cat','Category: '+P.cat]);
+  if (P.q) c.push(['q','Search: '+P.q]);
+  if (P.user) c.push(['user','User: '+P.user]);
+  if (P.range) c.push(['range', P.range==='custom' ? 'Date: '+(P.from?fmtDate(Date.parse(P.from+'T00:00:00Z')-TZ):'…')+' – '+(P.to?fmtDate(Date.parse(P.to+'T00:00:00Z')-TZ):'…') : 'Date: '+({today:'Today','7d':'Last 7 days','30d':'Last 30 days'}[P.range])]);
+  if (P.entity) c.push(['entity','Record type: '+P.entity]);
+  if (P.event) c.push(['event','Event: '+P.event]);
+  if (P.result) c.push(['result','Result: '+P.result]);
+  return c;
+}
+function renderChips(){
+  const c = chipList();
+  $('chips').innerHTML = c.length ? c.map(([k,l])=>`<span class="inline-flex h-6 items-center gap-1 rounded-full border border-slate-300 bg-white pl-2 pr-1 text-xs leading-5 font-medium text-slate-800">${esc(l)}<button type="button" data-rm="${k}" aria-label="Remove filter ${esc(l)}" class="inline-flex size-6 items-center justify-center rounded-full hover:bg-slate-100">✕</button></span>`).join('')+`<button type="button" id="clearAll" class="h-6 px-2 text-blue-700 hover:underline">Clear all</button>` : '';
+  const n = ['entity','event','result'].filter(k=>P[k]).length;
+  $('moreBtn').textContent = 'More filters'+(n?` (${n})`:'');
+}
+function renderRows(){
+  const body = $('rows'), box = $('stateBox');
+  const show = (html)=>{ box.innerHTML=html; box.hidden=false; };
+  box.hidden = true; $('pager').hidden = false;
+  if (phase==='loading'){
+    body.innerHTML = Array.from({length:8},()=>`<tr class="h-10 border-b border-slate-100">${'<td class="px-3"><div class="skel" style="width:'+(50+Math.floor(rnd()*40))+'%"></div></td>'.repeat(8)}</tr>`).join('');
+    $('summary').textContent='Loading entries…'; $('live').textContent='Loading audit log'; $('pager').hidden=true; return;
+  }
+  if (phase==='error'){
+    body.innerHTML=''; $('pager').hidden=true; $('summary').textContent='';
+    show(`<div role="alert"><p class="font-medium">Couldn't load the audit log</p><p class="text-slate-600 mt-1">The request timed out. Your filters are kept.</p><button type="button" id="retry" class="mt-3 h-8 px-3 rounded bg-blue-700 text-white font-medium hover:bg-blue-800">Retry</button></div>`);
+    return;
+  }
+  const total = demoState==='empty' ? [] : filtered();
+  if (!total.length){
+    body.innerHTML=''; $('pager').hidden=true;
+    $('summary').textContent='0 entries'; $('live').textContent='No entries match';
+    if (demoState==='empty' || !hasFilters()) show(`<p class="font-medium">No audit entries yet</p><p class="text-slate-600 mt-1">Entries appear here as soon as someone signs in or changes a record.</p>`);
+    else show(`<p class="font-medium">No entries match${P.q?` "${esc(P.q)}"`:' these filters'}</p><p class="text-slate-600 mt-1">Check the spelling or widen the date range.</p><button type="button" id="clearAll2" class="mt-3 h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50">Clear filters</button>`);
+    return;
+  }
+  const rows = total.slice().sort((a,b)=>P.sort==='desc'?b.t-a.t:a.t-b.t);
+  const pages = Math.max(1,Math.ceil(rows.length/P.size)); if (P.page>pages) P.page=pages;
+  const start=(P.page-1)*P.size, slice=rows.slice(start,start+P.size);
+  body.innerHTML = slice.map(r=>`<tr class="h-10 border-b border-slate-100 hover:bg-slate-50">
+    <td class="px-3 tabular-nums"><time datetime="${new Date(r.t).toISOString()}">${fmtDT(r.t)}</time></td>
+    <td class="px-3">${esc(r.user)}</td>
+    <td class="px-3">${esc(r.event)}</td>
+    <td class="px-3">${esc(r.entity)}</td>
+    <td class="px-3 max-w-[200px] truncate" title="${esc(r.rec)}">${esc(r.rec)}</td>
+    <td class="px-3 max-w-[300px] truncate text-slate-700" title="${esc(r.summary)}">${esc(r.summary)}</td>
+    <td class="px-3">${badge(RES_TONE[r.result],r.result)}</td>
+    <td class="px-3 text-right"><button type="button" data-id="${r.id}" class="h-8 px-2 rounded text-blue-700 hover:bg-blue-50" aria-label="View details of entry ${r.id}">Details</button></td></tr>`).join('');
+  $('summary').textContent = total.length.toLocaleString('en-US')+' entries'+(P.sort==='desc'?', newest first':', oldest first');
+  $('live').textContent = total.length+' entries match';
+  $('range-text').textContent = `${start+1}–${start+slice.length} of ${total.length}`;
+  $('prev').disabled = P.page<=1; $('next').disabled = P.page>=pages;
+  $('size').value = String(P.size);
+}
+function renderAll(){
+  syncUrl(); renderTabs(); renderChips(); renderRows();
+  $('sortArrow').textContent = P.sort==='desc'?'↓':'↑';
+  $('thWhen').setAttribute('aria-sort', P.sort==='desc'?'descending':'ascending');
+}
+function setControls(){
+  $('q').value=P.q; $('user').value=P.user; $('range').value=P.range; $('from').value=P.from; $('to').value=P.to;
+  $('custom').hidden = P.range!=='custom';
+  $('mEntity').value=P.entity; $('mEvent').value=P.event; $('mResult').value=P.result;
+}
+function update(patch){ Object.assign(P,patch); if(!('page' in patch)) P.page=1; setControls(); renderAll(); }
+
+// ---- details panel ----
+function openPanel(id,opener){
+  const r = DATA.find(x=>x.id===id); if(!r) return;
+  lastOpener = opener;
+  const diff = r.diffs.length ? `<table class="w-full text-sm border border-slate-200 rounded"><caption class="text-left font-medium mb-1">Field changes</caption><thead class="bg-slate-50 text-left"><tr><th scope="col" class="px-2 h-8 font-medium">Field</th><th scope="col" class="px-2 font-medium">Before</th><th scope="col" class="px-2 font-medium">After</th></tr></thead><tbody>${r.diffs.map(d=>{
+    const sens = d[0]==='Password'; return `<tr class="border-t border-slate-100 h-9"><td class="px-2">${esc(d[0])}</td><td class="px-2 text-slate-700">${sens?'(hidden)':esc(d[1])}</td><td class="px-2 font-medium">${sens?'changed':esc(d[2])}</td></tr>`;}).join('')}</tbody></table>`
+    : `<p class="text-slate-700">No field changes were recorded for this entry.</p>`;
+  const meta = [['Entry ID',r.id],['When',fmtDT(r.t)+' · '+rel(r.t)],['User',r.user+' ('+r.role+')'],['Event',r.event],['Record',r.entity+' · '+r.rec],['IP address',r.ip],['Client',r.user==='System'||r.user==='Import job 218'?'—':r.agent],['Request ID',r.req]];
+  $('pBody').innerHTML = `<div class="flex items-center gap-2">${badge(RES_TONE[r.result],r.result)}<span class="text-slate-700">${esc(r.summary)}</span></div>
+    <dl class="grid grid-cols-[110px_1fr] gap-y-2 gap-x-3">${meta.map(m=>`<dt class="text-slate-600">${m[0]}</dt><dd class="break-words">${esc(m[1])}</dd>`).join('')}</dl>
+    ${diff}
+    <div class="flex flex-wrap gap-2 pt-2"><button type="button" data-filter-user="${esc(r.user)}" class="h-8 px-3 rounded border border-slate-300 hover:bg-slate-50">Show all by ${esc(r.user)}</button>
+    <button type="button" data-filter-rec="${esc(r.rec)}" class="h-8 px-3 rounded border border-slate-300 hover:bg-slate-50">Show history of this record</button></div>
+    <p class="text-xs text-slate-600">This entry is read-only.</p>`;
+  $('overlay').hidden=false; $('panel').hidden=false; $('pClose').focus();
+}
+function closePanel(){ $('panel').hidden=true; $('overlay').hidden=true; if(lastOpener&&document.contains(lastOpener)) lastOpener.focus(); }
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.hidden=false; clearTimeout(toast.h); toast.h=setTimeout(()=>t.hidden=true,3500); }
+
+// ---- init controls ----
+const opt = (a,all)=>`<option value="">${all}</option>`+a.map(x=>`<option>${esc(x)}</option>`).join('');
+$('user').innerHTML = opt(USERS,'All users');
+$('mEntity').innerHTML = opt([...new Set(EVENTS.map(e=>e.e))].sort(),'Any record type');
+$('mEvent').innerHTML = opt([...new Set(EVENTS.map(e=>e.n))].sort(),'Any event');
+
+let deb;
+$('q').addEventListener('input',e=>{ clearTimeout(deb); deb=setTimeout(()=>{ const v=e.target.value; if(v.trim().length===1) return; update({q:v}); },300); });
+$('q').addEventListener('keydown',e=>{ if(e.key==='Enter'){ clearTimeout(deb); update({q:e.target.value}); }});
+$('user').addEventListener('change',e=>update({user:e.target.value}));
+$('range').addEventListener('change',e=>update({range:e.target.value,from:'',to:''}));
+$('from').addEventListener('change',e=>update({from:e.target.value}));
+$('to').addEventListener('change',e=>update({to:e.target.value}));
+$('moreBtn').addEventListener('click',()=>{ const o=$('morePanel').hidden; $('morePanel').hidden=!o; $('moreBtn').setAttribute('aria-expanded',o); });
+$('mApply').addEventListener('click',()=>{ $('morePanel').hidden=true; $('moreBtn').setAttribute('aria-expanded','false'); update({entity:$('mEntity').value,event:$('mEvent').value,result:$('mResult').value}); $('moreBtn').focus(); });
+$('mReset').addEventListener('click',()=>{ $('mEntity').value='';$('mEvent').value='';$('mResult').value=''; });
+$('tabs').addEventListener('click',e=>{ const b=e.target.closest('[data-cat]'); if(b) update({cat:b.dataset.cat}); });
+$('sortBtn').addEventListener('click',()=>update({sort:P.sort==='desc'?'asc':'desc'}));
+$('size').addEventListener('change',e=>update({size:Number(e.target.value)}));
+$('prev').addEventListener('click',()=>update({page:P.page-1}));
+$('next').addEventListener('click',()=>update({page:P.page+1}));
+function clearAll(){ update({q:'',cat:'All',user:'',range:'',from:'',to:'',entity:'',event:'',result:''}); $('q').focus(); }
+document.addEventListener('click',e=>{
+  const t=e.target;
+  if(t.closest('#clearAll')||t.closest('#clearAll2')) return clearAll();
+  const rm=t.closest('[data-rm]');
+  if(rm){ const k=rm.dataset.rm; const patch={[k]:k==='cat'?'All':''}; if(k==='range'){patch.from='';patch.to='';} update(patch); return $('chips').querySelector('button')?.focus()||$('q').focus(); }
+  if(t.closest('#retry')){ demoState=null; phase='loading'; renderAll(); setTimeout(()=>{phase='ready';renderAll();},500); return; }
+  const d=t.closest('[data-id]'); if(d) return openPanel(d.dataset.id,d);
+  const fu=t.closest('[data-filter-user]'); if(fu){ closePanel(); return update({user:fu.dataset.filterUser}); }
+  const fr=t.closest('[data-filter-rec]'); if(fr){ closePanel(); return update({q:fr.dataset.filterRec}); }
+});
+$('pClose').addEventListener('click',closePanel);
+$('overlay').addEventListener('click',closePanel);
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!$('panel').hidden) closePanel();
+  if(e.key==='/'&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)){ e.preventDefault(); $('q').focus(); }
+  if(e.key==='Tab'&&!$('panel').hidden){ const f=[...$('panel').querySelectorAll('button')]; const i=f.indexOf(document.activeElement);
+    if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus();} else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus();} }
+});
+$('exportBtn').addEventListener('click',()=>{
+  const n = filtered().length;
+  if(!n) return toast('Nothing to export: no entries match the current filters');
+  toast('Export of '+n+' entries queued. You will be notified when it is ready.');
+});
+
+setControls(); renderAll();
+if (demoState==='loading'||demoState==='error') { /* held */ }
+else setTimeout(()=>{ phase='ready'; renderAll(); },450);
+})();
+</script>
+</body>
+</html>

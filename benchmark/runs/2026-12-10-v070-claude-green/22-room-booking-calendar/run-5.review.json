@@ -1,0 +1,54 @@
+{
+  "brief": "22-room-booking-calendar",
+  "run": 5,
+  "items": [
+    {
+      "item": "The day view lists rooms as rows, each labelled with its capacity (and its floor or equipment), against a time axis that covers working hours and is labelled at least every hour",
+      "pass": false,
+      "evidence": "Rows are good: rowheader 'Floor 3 · 16 seats · Approval'. But the axis header is broken: dayView() makes 12 hour ticks each with style grid-column:span 2 inside repeat(12,...) so they wrap onto two rows (screenshot shows 08:00 09:00 10:00 11:00 12:00 over a second row 14:00 15:00 ... 18:00) and each label spans two real hours, so labels sit at wrong positions (09:00 label is ~2h in) and the axis does not read as 08:00-20:00 hourly."
+    },
+    {
+      "item": "A Day / Week switch marks the active view (aria-pressed, aria-selected or aria-current), Previous / Today / Next controls move the range, and a heading states the date or date range on screen (such as \"Mon 2 – Sun 8 Nov 2026\")",
+      "pass": true,
+      "evidence": "[data-view] buttons set aria-pressed in chrome(); prev/next/today with aria-labels 'Previous day/week'; h2#range shows 'Wednesday 9 December 2026' (week: '7–13 December 2026')."
+    },
+    {
+      "item": "Each booking shows its title or organiser and its start–end time as text, and its block covers exactly that stretch of the time axis (a 09:30–11:00 booking spans one and a half hours)",
+      "pass": false,
+      "evidence": "Bars show title plus '09:00–10:30 · Daniel O.' and left/width are computed exactly from minutes over D0–D1, but because the header axis labels are mis-scaled (2x) the blocks do not line up with the labelled axis (Leadership sync 09:00 sits under the 08:00-09:00 label region); short blocks also truncate to 'Stand...' / '09:00...' hiding the time."
+    },
+    {
+      "item": "Filters for minimum capacity and for equipment (such as projector or video conferencing) narrow the rooms listed, and the number of matching rooms is shown",
+      "pass": false,
+      "evidence": "#cap (Any size/6+/10+/16+), #floor and #q search exist and summary shows '8 rooms · ...', but there is no equipment filter (rooms have eq data only displayed in the form hint/detail)."
+    },
+    {
+      "item": "Choosing a free slot opens a booking form already filled in with that room, date and start time",
+      "pass": true,
+      "evidence": "button[data-slot] click -> openBook({room, start, date:S.date}) sets f-room, f-date, f-start (and end)."
+    },
+    {
+      "item": "Saving is blocked with an inline message when the time overlaps another booking of the same room (the message names that booking's time and organiser) or when the end is not after the start",
+      "pass": true,
+      "evidence": "validate(): e.time='End time must be after the start time.'; overlap -> e.room=`${room.name} is already booked ${hm(c.start)}–${hm(c.end)} by ${c.org} (${c.title})...`; submit returns if errors."
+    },
+    {
+      "item": "Cancelling a booking asks for confirmation in a dialog that names the room, date and time and offers a way to keep the booking",
+      "pass": true,
+      "evidence": "cancelBooking() -> ask(`Cancel “title”?`, `${r.name}, ${fmtDate} ${hm}–${hm} will be released...`, 'Keep booking', 'Cancel booking') in dialog#confirmDlg."
+    },
+    {
+      "item": "Free slots and bookings are focusable buttons or links whose accessible names give the room, date, time and status (such as \"Lotus room, Thu 5 Nov, 09:00–09:30, free\"), not click handlers on bare divs",
+      "pass": true,
+      "evidence": "Slots are <button data-slot aria-label=\"Free, Wed 09/12/2026, 09:00–09:30, Boardroom\">; bookings are <button data-booking aria-label=bookingLabel(b)> with title, room, date, times, organiser, status; arrow-key navigation between slots."
+    },
+    {
+      "item": "When no rooms match the filters, a message with a clear-filters action takes the place of the grid, and loading and error-with-retry states are built in",
+      "pass": true,
+      "evidence": "emptyState('none') 'No rooms match these filters' + data-act=clearFilters; skeleton() with aria-busy; emptyState('error') role=alert with Retry (reachable via ?state=error, real load is a mock timeout)."
+    }
+  ],
+  "tells": [],
+  "notes": "Clean enterprise look (no greeting header, KPI tiles, emoji, glass, promo card). The repeating-linear-gradient is only a hatched closed/past pattern, not a decorative gradient. Main defects: time-axis header ticks use span 2 in a 12-col grid so labels wrap to two rows and are mis-scaled against the 24 half-hour columns (visible in first.png), and no equipment filter. Week view has no free-slot booking buttons (only 'N h free' links to day view). Audit score 86: 12px sidebar footer text, two-line rows.",
+  "blind": true
+}

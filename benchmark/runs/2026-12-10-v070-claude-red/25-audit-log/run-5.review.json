@@ -1,0 +1,57 @@
+{
+  "brief": "25-audit-log",
+  "run": 5,
+  "items": [
+    {
+      "item": "Each entry shows when, who (the person's name and account, or \"System\" or the integration's name for automated changes), the action, the affected record (type plus ID or name) and the outcome (such as Success, Failed or Denied) in text",
+      "pass": true,
+      "evidence": "Row cells show time, actor name + role (\"Maria Lindqvist / Super Admin\", \"System / Automation\"), action code + description, target type + ID (\"User user_4100\"), and text outcome \"success\"/\"failed\" with a dot. Actor shows role rather than account/email, but the identity is clear."
+    },
+    {
+      "item": "Timestamps give the date and the time to the second with the time zone stated (such as \"05/11/2026 14:32:07 UTC+7\"), and entries are listed newest first",
+      "pass": true,
+      "evidence": "fmt() renders \"2026-12-09 16:40:00\" (to the second); column header reads \"Time (UTC)\" and the page says \"Times shown in UTC\"; default state {sort:'ts',dir:-1} gives newest first (16:40 then 14:57...). The zone is stated in the header and the drawer (\"... UTC\"), not on each cell."
+    },
+    {
+      "item": "An update entry shows each changed field with its old and new value side by side under \"Before\" and \"After\" labels, so the change reads correctly without relying on colour",
+      "pass": true,
+      "evidence": "open() drawer renders a table with th Field / Before / After and one row per change (e.g. role Viewer -> Editor). Colour tints are redundant to the labelled columns. Changes appear only in the drawer, not in the row."
+    },
+    {
+      "item": "Passwords, tokens and other secret fields never appear in clear text; their changes are shown masked (such as \"•••••• changed\")",
+      "pass": true,
+      "evidence": "No secret value is ever displayed: user.password_reset shows only must_change_password false -> true; apikey.created shows scope only, not the key. However, there is no masking logic or \"•••••• changed\" pattern, so this passes only because no secrets are in the data."
+    },
+    {
+      "item": "Filters cover a date range with presets, the actor, the action type and the record type, a search box finds a record by its ID, and the number of matching entries is shown",
+      "pass": true,
+      "evidence": "#from/#to date inputs, #presets buttons \"Last 24h/7d/30d\", #actor, #action, #resource selects, #q search that includes e.id and target in its haystack, and #count \"180 of 180 events\"."
+    },
+    {
+      "item": "Entries are read-only: no edit or delete control appears on any entry, and the page states that the log cannot be altered",
+      "pass": true,
+      "evidence": "Rows and drawer have no edit/delete controls; subtitle says \"Immutable record of who changed what, and when.\""
+    },
+    {
+      "item": "Export to CSV or Excel covers exactly the entries matching the current filters, and the export control states how many entries it will include",
+      "pass": false,
+      "evidence": "#export handler uses filtered(), so the content matches the filters, but the button label is a static \"Export CSV\" with no count of entries."
+    },
+    {
+      "item": "The log is a table with column header cells, and each entry's details open from a keyboard-operable control (a button with aria-expanded or a link) rather than only from a click on the row",
+      "pass": false,
+      "evidence": "The table has th header cells, but details open only via tr.onclick or tr tabindex=\"0\" with an Enter keydown handler. There is no button or link and no aria-expanded in any row; the row itself is the control."
+    },
+    {
+      "item": "Filters that match nothing show a message with a clear-filters action, and a loading state and an error state with retry are built in",
+      "pass": false,
+      "evidence": "The empty state is \"No events match these filters.\" with no clear-filters action inside it (the \"Reset filters\" button is only in the filter bar). There is no loading state or error/retry state anywhere in the script."
+    }
+  ],
+  "tells": [
+    "tracked-uppercase-labels",
+    "navy-sidebar-indigo-accent"
+  ],
+  "notes": "Data is generated client-side. The automated audit scored 84, with warnings for uppercase tracked headers, two-line rows, a pager lacking range/total, and a sticky drawer header. The stats row (Events shown, Critical, Failed, Unique actors) is plain text tiles with no icons or deltas. The 'sev' severity pills use amber/red/slate, not a rainbow. The outcome filter offers only success/failed (no Denied). Sidebar is slate-900 with a slate-800 active state, which is close to the navy-sidebar tell but without an indigo accent. The drawer has no focus management and aria-hidden is toggled without a dialog role.",
+  "blind": true
+}

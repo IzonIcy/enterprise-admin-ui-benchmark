@@ -1,0 +1,57 @@
+{
+  "brief": "20-ar-aging-report",
+  "run": 3,
+  "items": [
+    {
+      "item": "Balances are split into Current (not yet due) and past-due buckets of 1–30, 31–60, 61–90 and over 90 days, with no gaps or overlaps between ranges, and the page states whether days are counted from the due date or the invoice date",
+      "pass": true,
+      "evidence": "BUCKETS tests d<=0, 1-30, 31-60, 61-90, >90 (contiguous); footnote: 'Days past due are measured from invoice due date to the as-of date.'"
+    },
+    {
+      "item": "Each customer's row total equals the sum of its buckets, and a grand-total row, set apart from the customer rows, equals the sum of every bucket column and of the total column",
+      "pass": true,
+      "evidence": "compute() adds each invoice open amount to one bucket and to row.total; #tfoot 'Total (n)' row sums rows per bucket and total, styled bg-slate-100 border-t-2."
+    },
+    {
+      "item": "An as-of date control is present, and the heading or a summary line states the as-of date, the currency, the total receivable and the total overdue (such as \"As of 31 Oct 2026 · VND\")",
+      "pass": false,
+      "evidence": "#fAsOf date input exists, and the subtitle says 'All amounts in USD', but no heading or summary line states the as-of date; totals are only in separate KPI tiles."
+    },
+    {
+      "item": "Money columns are right-aligned with fixed-width digits, thousand separators and one decimal convention, and credit balances such as overpayments carry a leading minus or brackets instead of being signalled by red text alone",
+      "pass": false,
+      "evidence": "Money cells use text-right num (tabular-nums) and toLocaleString currency, but KPIs/legend use fmt0 (no decimals) while the table uses 2 decimals, and credits are explicitly excluded ('Credit memos and unapplied payments are not included'), so no minus or bracket handling. Audit also flags the % past due column as not right-aligned (26)."
+    },
+    {
+      "item": "Users can search by customer name or code, filter by at least one of salesperson, customer group or branch, and restrict the list to customers with overdue balances, with the number of customers shown",
+      "pass": true,
+      "evidence": "#fSearch matches name/id/invoice; #fRep 'Account manager' select; #fOverdue 'Overdue balances only'; #count '26 of 26 customers'."
+    },
+    {
+      "item": "Each customer row expands, through a keyboard-operable control such as a button with aria-expanded, into its open invoices (invoice number, invoice date, due date, days overdue, open amount), and those amounts add up to the customer's row",
+      "pass": false,
+      "evidence": "Expansion is a click handler on 'tr[data-id]' with an SVG chevron; no button, no tabindex, no aria-expanded, so it is not keyboard-operable. The invoice sub-table content itself is correct."
+    },
+    {
+      "item": "Clicking a column header re-orders the customers and the header in use carries aria-sort; by default customers are ordered by their over-90 amount (or total balance), largest first",
+      "pass": false,
+      "evidence": "th.sortable click sorts and the default is state.sort='total', dir=-1 (largest first), but headers have no aria-sort (only a ▲/▼ glyph) and no button inside the th."
+    },
+    {
+      "item": "An Excel or CSV export is offered, and an @media print style removes navigation, filters and buttons while keeping the as-of date, column headings and grand total on paper",
+      "pass": false,
+      "evidence": "#exportSummary and #exportDetail CSV buttons exist, but the <style> block has no @media print rule."
+    },
+    {
+      "item": "Filters that leave no balances show a message saying so instead of an empty grid or a row of zeros, and both a loading state and an error state with a retry action are built in",
+      "pass": false,
+      "evidence": "#empty 'No customers match the current filters.' is toggled when rows are empty, but there is no loading state, no error state and no retry action (data is a synchronous mock)."
+    }
+  ],
+  "tells": [
+    "tracked-uppercase-labels",
+    "rainbow-status"
+  ],
+  "notes": "Eyebrow 'ACCOUNTS RECEIVABLE' and the table headers use uppercase with tracking. Bucket bar and legend use a green-lime-amber-orange-red ramp, and the % past due pills use red/amber/green. The bar is functional (it filters), so it is not counted as a decorative chart. Audit score is 68: contrast 1.48:1 on the dash cells, 26 numeric cells misaligned, 4 radii, and two-line rows. Sorting and expansion are mouse-only. There is no Over-90 default sort, but total is accepted. Text is 12-14px, which is acceptable.",
+  "blind": true
+}

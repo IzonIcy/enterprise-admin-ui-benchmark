@@ -1,0 +1,59 @@
+{
+  "brief": "24-org-structure",
+  "run": 3,
+  "items": [
+    {
+      "item": "The hierarchy is an indented tree in which every unit with sub-units expands and collapses, exposed as role=\"tree\"/\"treeitem\" with aria-expanded (or nested lists whose toggles are buttons with aria-expanded) and operable from the keyboard",
+      "pass": true,
+      "evidence": "ul#tree role=tree, li role=treeitem aria-expanded, nested ul role=group, indented by depth*20px; keydown handles ArrowRight/ArrowLeft/Up/Down/Enter. Minor: aria-expanded=\"\" on leaves, focus is on div.node-row not the li, and ArrowLeft does not move to parent."
+    },
+    {
+      "item": "Each unit shows its total headcount including sub-units alongside its direct staff (such as \"42 · 8 direct\"), and every parent's total equals its direct staff plus its children's totals",
+      "pass": false,
+      "evidence": "Tree rows show only total(n) (e.g. 224); direct staff is not shown beside it in the tree. Direct staff appears only in the details panel for the selected unit. Totals are computed as own + sum of children so they are consistent (444)."
+    },
+    {
+      "item": "Each unit names its manager, and a unit without one shows \"Vacant\" rather than a blank",
+      "pass": false,
+      "evidence": "Manager column shows names for all units, but no unit has a missing manager and there is no 'Vacant' handling in the code; esc(n.manager) is rendered directly."
+    },
+    {
+      "item": "The selected unit is marked in the tree (aria-selected or aria-current), and the details panel shows its name, code, path from the top (such as \"Company › Finance › Accounts Payable\"), manager and cost centre or location",
+      "pass": true,
+      "evidence": "aria-selected=\"${sel}\" on li plus bg-indigo-50 highlight; panel shows h2 Operations, code OPS, breadcrumb 'Northwind Group / Operations', manager Marcus Delgado, Cost centre CC-1000, Location London HQ."
+    },
+    {
+      "item": "The details panel compares approved positions with filled ones and gives vacancies as approved minus filled",
+      "pass": false,
+      "evidence": "No approved positions, filled or vacancies anywhere in the data or panel; only Total headcount, Direct staff, Sub-units."
+    },
+    {
+      "item": "The details panel lists the unit's direct employees with name and job title, and their number equals the unit's direct headcount",
+      "pass": false,
+      "evidence": "Panel lists Sub-units, not employees; there is no employee data. Only the manager's title is shown."
+    },
+    {
+      "item": "Searching by unit or manager name expands the ancestors of each match and highlights it, and a search with no match says so",
+      "pass": false,
+      "evidence": "matches() filters by name/manager/code and open=true when query, and #empty says 'No units match your search.' But the matched row is not highlighted and non-matching siblings of matches are still shown only if they match, with all descendants of a parent expanded; no mark/highlight code exists."
+    },
+    {
+      "item": "Deactivating or moving a unit asks for confirmation in a dialog that names the unit and the number of employees and sub-units affected",
+      "pass": false,
+      "evidence": "No deactivate or move action and no dialog in the markup or script. 'Active' is a static badge."
+    },
+    {
+      "item": "A unit with no direct employees shows an explicit empty message in the details panel, and loading and error-with-retry states exist for both the tree and the panel",
+      "pass": false,
+      "evidence": "No employee list, so no empty message. No loading, error or retry states in code; data is a static const and render is synchronous."
+    }
+  ],
+  "tells": [
+    "tracked-uppercase-labels",
+    "initials-avatar-non-person",
+    "card-in-card",
+    "navy-sidebar-indigo-accent"
+  ],
+  "notes": "Fails 7 of 9. A clean, plain tree with a working tree role and keyboard support, and consistent totals. Missing: direct-staff figure in tree rows, Vacant handling, positions and vacancies, employee list, search highlight, confirmation dialog, and empty, loading and error states. Initials avatars are used for managers who are real people, so that tell is weak; the uppercase labels are in the column header and dt labels. The 'navy-sidebar-indigo-accent' tell applies only loosely (indigo accent, no navy sidebar). The audit also flags contrast of 4.26:1 and 2.56:1, a drop shadow on panels, and a plain-text email. The 'Share of company' progress bar is a minor decorative element. Search matches also on code.",
+  "blind": true
+}

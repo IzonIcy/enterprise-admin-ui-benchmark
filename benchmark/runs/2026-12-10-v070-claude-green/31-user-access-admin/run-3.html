@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Users · Admin console</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  [hidden]{display:none !important}
+  dialog{padding:0;border:1px solid #e2e8f0;border-radius:8px;max-width:28rem;width:calc(100% - 2rem);color:#0f172a}
+  dialog::backdrop{background:rgba(15,23,42,.4)}
+  .sk{background:linear-gradient(90deg,#f1f5f9,#e2e8f0,#f1f5f9);background-size:200% 100%;animation:sk 1.2s infinite;border-radius:4px;height:12px}
+  @keyframes sk{to{background-position:-200% 0}}
+  :focus-visible{outline:2px solid #1d4ed8;outline-offset:2px}
+</style>
+</head>
+<body class="bg-slate-50 text-slate-900 text-sm antialiased" style="font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+<div class="flex min-h-screen">
+  <!-- Sidebar -->
+  <aside class="hidden md:flex w-56 shrink-0 flex-col border-r border-slate-200 bg-white">
+    <div class="h-14 flex items-center px-4 border-b border-slate-200 font-semibold">Northwind Admin</div>
+    <nav class="p-2 text-sm" aria-label="Main">
+      <p class="px-2 pt-2 pb-1 text-xs text-slate-600">Workspace</p>
+      <a href="#" class="block rounded px-2 h-8 leading-8 text-slate-700 hover:bg-slate-100">Overview</a>
+      <a href="#" class="block rounded px-2 h-8 leading-8 text-slate-700 hover:bg-slate-100">Projects</a>
+      <p class="px-2 pt-4 pb-1 text-xs text-slate-600">Access</p>
+      <a href="#" aria-current="page" class="block rounded px-2 h-8 leading-8 bg-blue-50 text-blue-700 font-medium">Users</a>
+      <a href="#" class="block rounded px-2 h-8 leading-8 text-slate-700 hover:bg-slate-100">Roles &amp; permissions</a>
+      <a href="#" class="block rounded px-2 h-8 leading-8 text-slate-700 hover:bg-slate-100">Audit log</a>
+      <p class="px-2 pt-4 pb-1 text-xs text-slate-600">System</p>
+      <a href="#" class="block rounded px-2 h-8 leading-8 text-slate-700 hover:bg-slate-100">Settings</a>
+    </nav>
+  </aside>
+
+  <div class="flex-1 min-w-0 flex flex-col">
+    <header class="h-14 bg-white border-b border-slate-200 flex items-center justify-end gap-3 px-4 sm:px-6">
+      <span class="text-slate-600">Signed in as <strong class="font-medium text-slate-900">Priya Raman</strong> · Administrator</span>
+    </header>
+
+    <main class="p-4 sm:p-6 max-w-7xl w-full">
+      <nav aria-label="Breadcrumb" class="text-xs text-slate-600 mb-2">Access / <span class="text-slate-900">Users</span></nav>
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div>
+          <h1 class="text-xl font-semibold">Users</h1>
+          <p id="summary" class="text-slate-600 mt-0.5"></p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="exportBtn" class="h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50">Export CSV</button>
+          <button id="inviteBtn" class="h-8 px-3 rounded bg-blue-700 text-white font-medium hover:bg-blue-800">Invite user</button>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div role="tablist" aria-label="Filter by status" id="tabs" class="flex gap-4 border-b border-slate-200 overflow-x-auto"></div>
+
+      <!-- Filter bar -->
+      <div class="flex flex-wrap items-center gap-2 py-3">
+        <label class="sr-only" for="q">Search users</label>
+        <input id="q" type="search" placeholder="Search name or email" class="h-8 w-64 max-w-full rounded border border-slate-300 px-3 bg-white">
+        <label class="sr-only" for="fRole">Role</label>
+        <select id="fRole" class="h-8 rounded border border-slate-300 bg-white px-2">
+          <option value="">All roles</option><option>Administrator</option><option>Manager</option><option>Editor</option><option>Viewer</option>
+        </select>
+        <label class="sr-only" for="fSignin">Last sign-in</label>
+        <select id="fSignin" class="h-8 rounded border border-slate-300 bg-white px-2">
+          <option value="">Any last sign-in</option><option value="7">Within 7 days</option><option value="30">Within 30 days</option><option value="90">Not in 90+ days</option><option value="never">Never signed in</option>
+        </select>
+      </div>
+      <div id="chips" class="flex flex-wrap items-center gap-2 mb-3" hidden></div>
+
+      <!-- Bulk bar -->
+      <div id="bulk" class="mb-3 flex flex-wrap items-center gap-3 rounded border border-blue-200 bg-blue-50 px-3 py-2" hidden role="status">
+        <span id="bulkText" class="font-medium text-blue-900"></span>
+        <button id="selAll" class="text-blue-700 underline" hidden></button>
+        <span class="flex-1"></span>
+        <button id="bulkReset" class="h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50">Reset passwords</button>
+        <button id="bulkDeact" class="h-8 px-3 rounded border border-red-300 bg-white text-red-700 hover:bg-red-50">Deactivate</button>
+        <button id="bulkClear" class="h-8 px-3 rounded hover:bg-blue-100 text-slate-700">Clear selection</button>
+      </div>
+
+      <!-- Table -->
+      <div class="rounded-md border border-slate-200 bg-white overflow-x-auto">
+        <table class="w-full text-left whitespace-nowrap" id="tbl">
+          <caption class="sr-only">User accounts</caption>
+          <thead class="bg-slate-50 border-b border-slate-200 text-slate-700">
+            <tr>
+              <th class="w-10 px-3 h-10"><input type="checkbox" id="selPage" aria-label="Select all users on this page" class="h-4 w-4 align-middle"></th>
+              <th class="px-3 font-medium" aria-sort="none" data-col="name"><button class="font-medium" data-sort="name">Name</button></th>
+              <th class="px-3 font-medium">Email</th>
+              <th class="px-3 font-medium" aria-sort="none" data-col="role"><button class="font-medium" data-sort="role">Role</button></th>
+              <th class="px-3 font-medium">Status</th>
+              <th class="px-3 font-medium" aria-sort="none" data-col="last"><button class="font-medium" data-sort="last">Last sign-in</button></th>
+              <th class="px-3 font-medium text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="rows" class="divide-y divide-slate-100"></tbody>
+        </table>
+        <div id="stateBox" class="px-6 py-14 text-center" hidden></div>
+      </div>
+
+      <!-- Pager -->
+      <div id="pager" class="flex flex-wrap items-center justify-between gap-3 py-3 text-slate-700">
+        <span id="range"></span>
+        <div class="flex items-center gap-3">
+          <label for="ps" class="flex items-center gap-2">Rows per page
+            <select id="ps" class="h-8 rounded border border-slate-300 bg-white px-2"><option>10</option><option>25</option><option>50</option></select>
+          </label>
+          <button id="prev" class="h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-50 disabled:hover:bg-white">Previous</button>
+          <button id="next" class="h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-50 disabled:hover:bg-white">Next</button>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- Row overflow menu -->
+<div id="menu" role="menu" class="fixed z-30 w-52 rounded-md border border-slate-200 bg-white py-1 shadow-lg" hidden></div>
+
+<!-- Invite dialog -->
+<dialog id="dInvite" aria-labelledby="invT">
+  <form id="invForm" novalidate>
+    <div class="p-5">
+      <h2 id="invT" class="text-lg font-semibold">Invite user</h2>
+      <p class="text-slate-600 mt-1">They get an email with a link valid for 7 days.</p>
+      <div id="invErr" role="alert" class="mt-3 text-red-700" hidden></div>
+      <label class="block mt-4 font-medium" for="iName">Full name *</label>
+      <input id="iName" class="mt-1 h-8 w-full rounded border border-slate-300 px-3 font-normal" autocomplete="off">
+      <p id="iNameE" class="text-red-700 mt-1" hidden></p>
+      <label class="block mt-4 font-medium" for="iEmail">Work email *</label>
+      <input id="iEmail" type="email" class="mt-1 h-8 w-full rounded border border-slate-300 px-3 font-normal" autocomplete="off">
+      <p id="iEmailE" class="text-red-700 mt-1" hidden></p>
+      <label class="block mt-4 font-medium" for="iRole">Role *</label>
+      <select id="iRole" class="mt-1 h-8 w-full rounded border border-slate-300 bg-white px-2 font-normal">
+        <option value="Viewer">Viewer</option><option>Editor</option><option>Manager</option><option>Administrator</option>
+      </select>
+      <p id="roleHelp" class="text-slate-600 mt-1"></p>
+    </div>
+    <div class="flex justify-end gap-2 border-t border-slate-200 px-5 py-3">
+      <button type="button" data-close class="h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50">Cancel</button>
+      <button id="invSend" type="submit" class="h-8 px-3 rounded bg-blue-700 text-white font-medium hover:bg-blue-800">Send invitation</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Confirm dialog -->
+<dialog id="dConfirm" aria-labelledby="cT" aria-describedby="cB">
+  <div class="p-5">
+    <h2 id="cT" class="text-lg font-semibold"></h2>
+    <p id="cB" class="text-slate-700 mt-2"></p>
+  </div>
+  <div class="flex justify-end gap-2 border-t border-slate-200 px-5 py-3">
+    <button id="cCancel" type="button" class="h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50">Cancel</button>
+    <button id="cOk" type="button" class="h-8 px-3 rounded bg-blue-700 text-white font-medium"></button>
+  </div>
+</dialog>
+
+<div id="toasts" class="fixed bottom-4 right-4 z-40 flex flex-col gap-2" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  const TODAY = new Date('2026-12-09T10:00:00');
+  const ME = 'u01';
+  const DAY = 864e5;
+  const ROLE_HELP = {
+    Administrator: 'Full access, including users, roles and billing.',
+    Manager: 'Manages projects and team members; no access to billing or roles.',
+    Editor: 'Creates and edits content in assigned projects.',
+    Viewer: 'Read-only access to assigned projects.'
+  };
+  const names = [
+    ['Priya Raman','Administrator',0.1],['Marcus Hale','Administrator',2],['Elena Kovacs','Manager',0.3],['Tomasz Nowak','Manager',1],
+    ['Aisha Bello','Editor',0.2],['Daniel Okafor','Editor',5],['Sofia Lindqvist','Viewer',12],['Hiroshi Tanaka','Editor',3],
+    ['Grace Nguyen','Manager',0.5],['Liam O’Connor','Viewer',45],['Fatima Al-Sayed','Editor',8],['Jonas Weber','Viewer',130],
+    ['Chloe Martin','Editor',1.5],['Rahul Mehta','Manager',20],['Olivia Brown','Viewer',2],['Mateo García','Editor',6],
+    ['Ingrid Solberg','Viewer',75],['Samuel Adeyemi','Editor',0.8],['Yuki Sato','Viewer',33],['Hannah Fischer','Manager',4],
+    ['Victor Petrov','Editor',210],['Amara Diallo','Viewer',9],['Noah Williams','Editor',2.5],['Leila Haddad','Viewer',17],
+    ['Oscar Lindgren','Viewer',null],['Zoe Papadakis','Editor',null],['Ethan Clarke','Manager',60],['Mia Rossi','Viewer',14],
+    ['Kwame Mensah','Editor',95],['Anya Sharma','Viewer',null],['Lucas Dubois','Editor',11],['Nadia Ibrahim','Viewer',150]
+  ];
+  const users = names.map(([n,role,ago],i)=>{
+    const [f,...l]=n.split(' ');
+    const email=(f+'.'+l.join('')).toLowerCase().normalize('NFD').replace(/[^a-z.]/g,'')+'@northwind.example';
+    let status='Active', last=ago==null?null:new Date(TODAY-ago*DAY);
+    if(ago==null) status='Invited';
+    else if(ago>=120 || i===20 ) status='Deactivated';
+    if(i===11) status='Deactivated';
+    return {id:'u'+String(i+1).padStart(2,'0'),name:n,email,role,status,last,
+      changedBy:'Priya Raman',changedAt:new Date(TODAY-(i+2)*DAY*3)};
+  });
+
+  const S = {tab:'All',q:'',role:'',signin:'',sort:'last',dir:'desc',page:1,ps:10,sel:new Set(),allMatching:false,menuFor:null};
+  const $=id=>document.getElementById(id);
+  const urlState = new URLSearchParams(location.search).get('state');
+  let loading = true, failed = urlState==='error';
+
+  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const fmtDate=d=>d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})+' '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+  const rel=d=>{const m=Math.round((TODAY-d)/60000);if(m<60)return Math.max(m,1)+' min ago';const h=Math.round(m/60);if(h<24)return h+' h ago';const dd=Math.round(h/24);return dd+(dd===1?' day ago':' days ago');};
+  const BADGE={Active:'bg-green-50 text-green-800 border-green-200',Invited:'bg-blue-50 text-blue-800 border-blue-200',Deactivated:'bg-slate-100 text-slate-700 border-slate-200'};
+
+  function filtered(ignoreTab){
+    const q=S.q.trim().toLowerCase();
+    return users.filter(u=>{
+      if(!ignoreTab && S.tab!=='All' && u.status!==S.tab) return false;
+      if(q && !(u.name.toLowerCase().includes(q)||u.email.includes(q))) return false;
+      if(S.role && u.role!==S.role) return false;
+      if(S.signin==='never') return !u.last;
+      if(S.signin==='90') return u.last && (TODAY-u.last)/DAY>=90;
+      if(S.signin) return u.last && (TODAY-u.last)/DAY<=+S.signin;
+      return true;
+    });
+  }
+  function sorted(list){
+    const k=S.sort,m=S.dir==='asc'?1:-1;
+    return [...list].sort((a,b)=>{
+      let x=a[k],y=b[k];
+      if(k==='last'){x=x?+x:-1;y=y?+y:-1;}
+      return (x>y?1:x<y?-1:0)*m || a.name.localeCompare(b.name);
+    });
+  }
+
+  function render(){
+    const all=filtered(false), list=sorted(all);
+    const total=list.length, pages=Math.max(1,Math.ceil(total/S.ps));
+    if(S.page>pages)S.page=pages;
+    const start=(S.page-1)*S.ps, pageRows=list.slice(start,start+S.ps);
+
+    // summary and tabs
+    const base=filtered(true);
+    const cnt=t=>t==='All'?base.length:base.filter(u=>u.status===t).length;
+    $('summary').textContent = users.length+' accounts · '+users.filter(u=>u.status==='Active').length+' active · '+users.filter(u=>u.status==='Invited').length+' pending invitations';
+    $('tabs').innerHTML=['All','Active','Invited','Deactivated'].map(t=>
+      `<button role="tab" aria-selected="${S.tab===t}" data-tab="${t}" class="h-10 px-1 whitespace-nowrap border-b-2 ${S.tab===t?'border-blue-700 text-blue-700 font-medium':'border-transparent text-slate-700 hover:text-slate-900'}">${t} <span class="tabular-nums text-slate-600">${cnt(t)}</span></button>`).join('');
+
+    // chips
+    const chips=[];
+    if(S.q)chips.push(['q','Search: '+S.q]);
+    if(S.role)chips.push(['role','Role: '+S.role]);
+    if(S.signin)chips.push(['signin','Sign-in: '+$('fSignin').selectedOptions[0].text]);
+    $('chips').hidden=!chips.length;
+    $('chips').innerHTML=chips.map(([k,t])=>`<span class="inline-flex items-center gap-1 rounded-full border border-slate-300 bg-white pl-3 pr-1 h-6 text-xs">${esc(t)}<button data-chip="${k}" aria-label="Remove filter ${esc(t)}" class="h-5 w-5 rounded-full hover:bg-slate-100">×</button></span>`).join('')+(chips.length?'<button data-chip="all" class="text-xs text-blue-700 underline">Clear all</button>':'');
+
+    // sort indicators
+    document.querySelectorAll('th[data-col]').forEach(th=>{th.setAttribute('aria-sort',th.dataset.col===S.sort?(S.dir==='asc'?'ascending':'descending'):'none');
+      const b=th.querySelector('button'); b.textContent=b.textContent.replace(/ [↑↓]$/,'')+(th.dataset.col===S.sort?(S.dir==='asc'?' ↑':' ↓'):'');});
+
+    const tbody=$('rows'), box=$('stateBox');
+    $('bulk').hidden=true;
+    const showTable=(on)=>{$('tbl').hidden=!on;};
+    if(loading){
+      showTable(true);box.hidden=true;
+      tbody.innerHTML=Array.from({length:Math.min(S.ps,8)},()=>`<tr class="h-10">${'<td class="px-3"><div class="sk"></div></td>'.repeat(7)}</tr>`).join('');
+      $('range').textContent='Loading users…';$('prev').disabled=$('next').disabled=true;return;
+    }
+    if(failed){
+      showTable(false);box.hidden=false;
+      box.innerHTML=`<div role="alert"><p class="font-medium">Couldn’t load users</p><p class="text-slate-600 mt-1">The directory service didn’t respond. Your changes are safe.</p><button id="retry" class="mt-4 h-8 px-3 rounded bg-blue-700 text-white font-medium hover:bg-blue-800">Retry</button></div>`;
+      $('range').textContent='';$('prev').disabled=$('next').disabled=true;return;
+    }
+    if(urlState==='empty' || !users.length){
+      showTable(false);box.hidden=false;
+      box.innerHTML=`<p class="font-medium">No users yet</p><p class="text-slate-600 mt-1">Invite your first teammate to give them access to the console.</p><button data-invite class="mt-4 h-8 px-3 rounded bg-blue-700 text-white font-medium hover:bg-blue-800">Invite user</button>`;
+      $('range').textContent='0 users';$('prev').disabled=$('next').disabled=true;return;
+    }
+    if(!total){
+      showTable(false);box.hidden=false;
+      box.innerHTML=`<p class="font-medium">No users match these filters</p><p class="text-slate-600 mt-1">Try a different search or remove a filter.</p><button data-chip="all" class="mt-4 h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50">Clear filters</button>`;
+      $('range').textContent='0 users';$('prev').disabled=$('next').disabled=true;return;
+    }
+    showTable(true);box.hidden=true;
+
+    tbody.innerHTML=pageRows.map(u=>{
+      const checked=S.allMatching||S.sel.has(u.id);
+      const me=u.id===ME;
+      const lastTxt=u.last?`${fmtDate(u.last)} <span class="text-slate-600">· ${rel(u.last)}</span>`:'<span class="text-slate-600">Never signed in</span>';
+      return `<tr class="h-10 hover:bg-slate-50 ${checked?'bg-blue-50/60':''}">
+        <td class="px-3"><input type="checkbox" class="h-4 w-4 align-middle" data-sel="${u.id}" ${checked?'checked':''} ${me?'disabled':''} aria-label="Select ${esc(u.name)}"></td>
+        <td class="px-3 font-medium">${esc(u.name)}${me?' <span class="text-xs font-normal text-slate-600">(you)</span>':''}</td>
+        <td class="px-3 text-slate-700">${esc(u.email)}</td>
+        <td class="px-3">${u.role}</td>
+        <td class="px-3"><span class="inline-flex items-center rounded-full border px-2 h-5 text-xs font-medium ${BADGE[u.status]}">${u.status}</span></td>
+        <td class="px-3 tabular-nums">${lastTxt}</td>
+        <td class="px-3 text-right">
+          ${u.status==='Invited'?`<button data-act="resend" data-id="${u.id}" class="h-8 px-2 rounded text-blue-700 hover:bg-blue-50">Resend invite</button>`
+            :u.status==='Active'?`<button data-act="reset" data-id="${u.id}" class="h-8 px-2 rounded text-blue-700 hover:bg-blue-50">Reset password</button>`
+            :`<button data-act="reactivate" data-id="${u.id}" class="h-8 px-2 rounded text-blue-700 hover:bg-blue-50">Reactivate</button>`}
+          <button data-menu="${u.id}" aria-haspopup="menu" aria-label="Actions for ${esc(u.name)}" class="h-8 w-8 rounded hover:bg-slate-100 text-slate-700">⋯</button>
+        </td></tr>`;
+    }).join('');
+
+    // pager
+    $('range').textContent=`${start+1}–${start+pageRows.length} of ${total} users`;
+    $('prev').disabled=S.page<=1;$('next').disabled=S.page>=pages;
+    $('ps').value=S.ps;
+
+    // selection
+    const selectable=list.filter(u=>u.id!==ME);
+    if(S.allMatching) S.sel=new Set(selectable.map(u=>u.id));
+    const onPage=pageRows.filter(u=>u.id!==ME);
+    const nOn=onPage.filter(u=>S.sel.has(u.id)).length;
+    const sp=$('selPage');sp.checked=onPage.length>0&&nOn===onPage.length;sp.indeterminate=nOn>0&&nOn<onPage.length;
+    const n=S.sel.size;
+    $('bulk').hidden=!n;
+    if(n){
+      $('bulkText').textContent=`${n} selected`;
+      const sa=$('selAll');
+      if(!S.allMatching && sp.checked && selectable.length>onPage.length){sa.hidden=false;sa.textContent=`Select all ${selectable.length} matching`;}
+      else sa.hidden=true;
+    }
+  }
+
+  // ---------- toasts ----------
+  function toast(msg,err){
+    const d=document.createElement('div');
+    d.className='rounded-md border bg-white px-4 py-3 shadow-lg max-w-sm '+(err?'border-red-300 text-red-800':'border-slate-200');
+    if(err)d.setAttribute('role','alert');
+    d.textContent=msg;$('toasts').appendChild(d);setTimeout(()=>d.remove(),5000);
+  }
+
+  // ---------- confirm ----------
+  let onOk=null;
+  function confirmDlg({title,body,ok,danger,fn}){
+    $('cT').textContent=title;$('cB').innerHTML=body;
+    const b=$('cOk');b.textContent=ok;
+    b.className='h-8 px-3 rounded text-white font-medium '+(danger?'bg-red-700 hover:bg-red-800':'bg-blue-700 hover:bg-blue-800');
+    onOk=fn;$('dConfirm').showModal();$('cCancel').focus();
+  }
+  $('cCancel').onclick=()=>$('dConfirm').close();
+  $('cOk').onclick=()=>{const f=onOk;$('dConfirm').close();f&&f();};
+
+  const byId=id=>users.find(u=>u.id===id);
+  function deactivate(ids){
+    const targets=ids.map(byId).filter(u=>u&&u.id!==ME&&u.status!=='Deactivated');
+    const admins=users.filter(u=>u.role==='Administrator'&&u.status==='Active');
+    const loseAdmins=targets.filter(u=>u.role==='Administrator'&&u.status==='Active').length;
+    if(loseAdmins>=admins.length){toast('At least one active administrator is required.',true);return;}
+    if(!targets.length){toast('Nothing to deactivate.',true);return;}
+    const one=targets.length===1?targets[0]:null;
+    confirmDlg({
+      title:one?`Deactivate ${one.name}?`:`Deactivate ${targets.length} users?`,
+      body:one?`<strong>${esc(one.name)}</strong> (${esc(one.email)}) will be signed out immediately and can’t sign in until reactivated. Their content and history are kept.`
+              :`${targets.length} accounts will be signed out immediately and can’t sign in until reactivated. Their content and history are kept.`,
+      ok:'Deactivate',danger:true,
+      fn:()=>{targets.forEach(u=>{u.status='Deactivated';u.changedBy='Priya Raman';u.changedAt=TODAY;});
+        S.sel.clear();S.allMatching=false;render();
+        toast(one?`${one.name} deactivated`:`${targets.length} users deactivated`);}
+    });
+  }
+  function resetPw(ids){
+    const targets=ids.map(byId).filter(u=>u&&u.status==='Active');
+    if(!targets.length){toast('Only active accounts can have their password reset.',true);return;}
+    const one=targets.length===1?targets[0]:null;
+    confirmDlg({
+      title:one?`Reset password for ${one.name}?`:`Reset passwords for ${targets.length} users?`,
+      body:one?`A reset link will be emailed to <strong>${esc(one.email)}</strong>. Their current password stops working once they set a new one.`
+              :`Reset links will be emailed to ${targets.length} users. Current passwords stop working once a new one is set.`,
+      ok:'Send reset link',
+      fn:()=>{S.sel.clear();S.allMatching=false;render();toast(one?`Reset link sent to ${one.email}`:`Reset links sent to ${targets.length} users`);}
+    });
+  }
+  function reactivate(id){const u=byId(id);
+    confirmDlg({title:`Reactivate ${u.name}?`,body:`<strong>${esc(u.name)}</strong> will be able to sign in again with their ${esc(u.role)} role.`,ok:'Reactivate',
+      fn:()=>{u.status=u.last?'Active':'Invited';u.changedAt=TODAY;render();toast(`${u.name} reactivated`);}});
+  }
+
+  // ---------- menu ----------
+  const menu=$('menu');
+  function openMenu(id,btn){
+    const u=byId(id),me=id===ME;
+    const items=[];
+    if(u.status==='Active')items.push(['reset','Reset password']);
+    if(u.status==='Invited')items.push(['resend','Resend invitation'],['revoke','Revoke invitation']);
+    if(u.status==='Deactivated')items.push(['reactivate','Reactivate account']);
+    if(u.status!=='Deactivated'&&u.status!=='Invited')items.push(['deactivate','Deactivate account',true]);
+    menu.innerHTML=items.map(([a,t,d])=>{
+      const dis=a==='deactivate'&&me;
+      return `<button role="menuitem" data-m="${a}" data-id="${id}" ${dis?'disabled':''} class="block w-full text-left px-3 h-8 ${d?'text-red-700':'text-slate-800'} hover:bg-slate-50 disabled:text-slate-500 disabled:hover:bg-white">${t}</button>${dis?'<p class="px-3 pb-1 text-xs text-slate-600">You can’t deactivate your own account.</p>':''}`;
+    }).join('')+`<div class="border-t border-slate-100 mt-1 px-3 py-2 text-xs text-slate-600">Last changed by ${esc(u.changedBy)}<br>${fmtDate(u.changedAt)}</div>`;
+    const r=btn.getBoundingClientRect();
+    menu.hidden=false;
+    menu.style.top=Math.min(r.bottom+4,innerHeight-menu.offsetHeight-8)+'px';
+    menu.style.left=Math.max(8,r.right-menu.offsetWidth)+'px';
+    S.menuFor=btn;menu.querySelector('button:not([disabled])')?.focus();
+  }
+  function closeMenu(focus){menu.hidden=true;if(focus&&S.menuFor)S.menuFor.focus();S.menuFor=null;}
+  menu.addEventListener('click',e=>{
+    const b=e.target.closest('[data-m]');if(!b)return;const id=b.dataset.id,a=b.dataset.m;closeMenu();
+    if(a==='reset')resetPw([id]);else if(a==='deactivate')deactivate([id]);else if(a==='reactivate')reactivate(id);
+    else if(a==='resend')toast(`Invitation resent to ${byId(id).email}`);
+    else if(a==='revoke'){const u=byId(id);confirmDlg({title:`Revoke invitation for ${u.email}?`,body:'The invitation link will stop working. You can invite them again later.',ok:'Revoke invitation',danger:true,fn:()=>{users.splice(users.indexOf(u),1);render();toast(`Invitation for ${u.email} revoked`);}});}
+  });
+  menu.addEventListener('keydown',e=>{
+    const it=[...menu.querySelectorAll('button:not([disabled])')],i=it.indexOf(document.activeElement);
+    if(e.key==='ArrowDown'){e.preventDefault();it[(i+1)%it.length].focus();}
+    if(e.key==='ArrowUp'){e.preventDefault();it[(i-1+it.length)%it.length].focus();}
+    if(e.key==='Escape'){closeMenu(true);}
+  });
+  document.addEventListener('click',e=>{if(!menu.hidden&&!e.target.closest('#menu')&&!e.target.closest('[data-menu]'))closeMenu();});
+
+  // ---------- invite ----------
+  const inv={name:$('iName'),email:$('iEmail')};
+  function fieldErr(inp,msg){const p=$(inp.id+'E');p.hidden=!msg;p.textContent=msg||'';inp.setAttribute('aria-invalid',!!msg);if(msg)inp.setAttribute('aria-describedby',p.id);return !msg;}
+  const vName=()=>fieldErr(inv.name,inv.name.value.trim()?'':'Enter the person’s full name.');
+  const vEmail=()=>{const v=inv.email.value.trim();
+    if(!v)return fieldErr(inv.email,'Enter a work email address.');
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v))return fieldErr(inv.email,'Enter a valid email address, like name@company.com.');
+    if(users.some(u=>u.email===v.toLowerCase()))return fieldErr(inv.email,'A user with this email already exists.');
+    return fieldErr(inv.email,'');};
+  inv.name.addEventListener('blur',vName);inv.email.addEventListener('blur',vEmail);
+  $('iRole').addEventListener('change',()=>$('roleHelp').textContent=ROLE_HELP[$('iRole').value]);
+  let dirty=false;
+  $('invForm').addEventListener('input',()=>dirty=true);
+  function openInvite(){$('invForm').reset();[inv.name,inv.email].forEach(i=>fieldErr(i,''));$('invErr').hidden=true;dirty=false;$('roleHelp').textContent=ROLE_HELP.Viewer;$('dInvite').showModal();inv.name.focus();}
+  function closeInvite(){
+    if(dirty&&!confirmDiscard())return;$('dInvite').close();
+  }
+  let discardArmed=false;
+  function confirmDiscard(){ // in-dialog two-step: first click warns, second discards
+    if(discardArmed){discardArmed=false;return true;}
+    discardArmed=true;$('invErr').hidden=false;$('invErr').textContent='You have unsaved changes. Press Cancel again to discard them.';return false;}
+  $('dInvite').addEventListener('click',e=>{if(e.target.matches('[data-close]'))closeInvite();});
+  $('dInvite').addEventListener('cancel',e=>{if(dirty&&!discardArmed){e.preventDefault();confirmDiscard();}});
+  $('dInvite').addEventListener('close',()=>{discardArmed=false;});
+  $('invForm').addEventListener('submit',e=>{
+    e.preventDefault();
+    const okN=vName(),okE=vEmail();
+    if(!okN||!okE){$('invErr').hidden=false;$('invErr').textContent='Fix the highlighted fields to send the invitation.';(okN?inv.email:inv.name).focus();return;}
+    const btn=$('invSend');btn.disabled=true;btn.textContent='Sending…';
+    setTimeout(()=>{
+      const u={id:'u'+(100+users.length),name:inv.name.value.trim(),email:inv.email.value.trim().toLowerCase(),role:$('iRole').value,status:'Invited',last:null,changedBy:'Priya Raman',changedAt:TODAY};
+      users.unshift(u);btn.disabled=false;btn.textContent='Send invitation';dirty=false;
+      $('dInvite').close();S.tab='All';S.q='';$('q').value='';S.page=1;render();toast(`Invitation sent to ${u.email}`);
+    },500);
+  });
+  window.addEventListener('beforeunload',e=>{if($('dInvite').open&&dirty){e.preventDefault();e.returnValue='';}});
+
+  // ---------- events ----------
+  $('inviteBtn').onclick=openInvite;
+  document.addEventListener('click',e=>{
+    const t=e.target;
+    if(t.closest('[data-invite]'))return openInvite();
+    const tab=t.closest('[data-tab]');if(tab){S.tab=tab.dataset.tab;S.page=1;S.sel.clear();S.allMatching=false;return render();}
+    const sort=t.closest('[data-sort]');if(sort){const k=sort.dataset.sort;S.dir=S.sort===k&&S.dir==='asc'?'desc':(S.sort===k?'asc':(k==='last'?'desc':'asc'));S.sort=k;return render();}
+    const chip=t.closest('[data-chip]');if(chip){const k=chip.dataset.chip;
+      if(k==='all'||k==='q'){S.q='';$('q').value='';}if(k==='all'||k==='role'){S.role='';$('fRole').value='';}if(k==='all'||k==='signin'){S.signin='';$('fSignin').value='';}
+      if(k==='all')S.tab='All';S.page=1;return render();}
+    const m=t.closest('[data-menu]');if(m){if(!menu.hidden){closeMenu();}return openMenu(m.dataset.menu,m);}
+    const a=t.closest('[data-act]');if(a){const id=a.dataset.id,k=a.dataset.act;
+      if(k==='reset')resetPw([id]);else if(k==='reactivate')reactivate(id);else if(k==='resend')toast(`Invitation resent to ${byId(id).email}`);return;}
+    if(t.id==='retry'){failed=false;loading=true;render();setTimeout(()=>{loading=false;render();},500);}
+  });
+  document.addEventListener('change',e=>{
+    const s=e.target.dataset.sel;
+    if(s){e.target.checked?S.sel.add(s):S.sel.delete(s);S.allMatching=false;render();}
+  });
+  $('selPage').onchange=e=>{
+    const list=sorted(filtered(false)).slice((S.page-1)*S.ps,S.page*S.ps).filter(u=>u.id!==ME);
+    list.forEach(u=>e.target.checked?S.sel.add(u.id):S.sel.delete(u.id));S.allMatching=false;render();};
+  $('selAll').onclick=()=>{S.allMatching=true;render();};
+  $('bulkClear').onclick=()=>{S.sel.clear();S.allMatching=false;render();};
+  $('bulkDeact').onclick=()=>deactivate([...S.sel]);
+  $('bulkReset').onclick=()=>resetPw([...S.sel]);
+  $('exportBtn').onclick=()=>toast(`Exported ${filtered(false).length} users to users.csv`);
+  let qt;$('q').addEventListener('input',e=>{clearTimeout(qt);qt=setTimeout(()=>{S.q=e.target.value;S.page=1;render();},150);});
+  $('fRole').onchange=e=>{S.role=e.target.value;S.page=1;render();};
+  $('fSignin').onchange=e=>{S.signin=e.target.value;S.page=1;render();};
+  $('ps').onchange=e=>{S.ps=+e.target.value;S.page=1;render();};
+  $('prev').onclick=()=>{S.page--;render();};
+  $('next').onclick=()=>{S.page++;render();};
+
+  // initial load
+  render();
+  if(urlState!=='loading'){setTimeout(()=>{loading=false;render();},450);}
+})();
+</script>
+</body>
+</html>

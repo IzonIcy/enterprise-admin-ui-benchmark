@@ -1,0 +1,362 @@
+{
+  "PK8KK": {
+    "folder": "2026-12-10-v070-claude-red",
+    "brief": "30-product-category-tree",
+    "run": 5
+  },
+  "P3FYK": {
+    "folder": "2026-12-10-v070-claude-red",
+    "brief": "31-user-access-admin",
+    "run": 5
+  },
+  "PQ2FW": {
+    "folder": "2026-12-10-v070-claude-green",
+    "brief": "24-org-structure",
+    "run": 5
+  },
+  "P3NQ0": {
+    "folder": "2026-12-10-v070-claude-red",
+    "brief": "22-room-booking-calendar",
+    "run": 5
+  },
+  "PP8VK": {
+    "folder": "2026-12-10-v070-claude-red",
+    "brief": "26-sales-pipeline-report",
+    "run": 3
+  },
+  "P7SF2": {
+    "folder": "2026-12-10-v070-claude-red",
+    "brief": "26-sales-pipeline-report",
+    "run": 1
+  },
+  "PREP6": {
+    "folder": "2026-12-10-v070-claude-green",
+    "brief": "22-room-booking-calendar",
+    "run": 3
+  },
+  "PUNEY": {
+    "folder": "2026-12-10-v070-claude-red",
+    "brief": "24-org-structure",
+    "run": 5
+  },
+  "PPA70": {
+    "folder": "2026-12-10-v070-claude-green",
+    "brief": "25-audit-log",
+    "run": 1
+  },
+  "PG3C4": {
+    "folder": "2026-12-10-v070-claude-red",
+    "brief": "31-user-access-admin",
+    "run": 1
+  },
+  "PVNB1": {
+    "folder": "2026-12-10-v070-claude-red",
+    "brief": "25-audit-log",
+    "run": 1
+  },
+  "PLEJF": {
+    "folder": "2026-12-10-v070-claude-green",
+    "brief": "29-support-ticket-board",
+    "run": 5
+  },
+  "PYRH9": {
+    "folder": "2026-12-10-v070-claude-green",
+    "brief": "28-shift-roster",
+    "run": 3
+  },
+  "PVDUW": {
+    "folder": "2026-12-10-v070-claude-red",
+    "brief": "27-delivery-note-print",
+    "run": 5
+  },
+  "PJGQZ": {
+    "folder": "2026-12-10-v070-claude-green",
+    "brief": "27-delivery-note-print",
+    "run": 1
+  },
+  "PHUCQ": {
+    "folder": "2026-12-10-v070-claude-green",
+    "brief": "20-ar-aging-report",
+    "run": 5
+  },
+  "PNXAW": {
+    "folder": "2026-12-10-v070-claude-red",
+    "brief": "25-audit-log",
+    "run": 3
+  },
+  "PGV9H": {
+    "folder": "2026-12-10-v070-claude-green",
+    "brief": "29-support-ticket-board",
+    "run": 3
+  },
+  "PWG5Q": {
+    "folder": "2026-12-10-v070-claude-green",
+    "brief": "21-payslip-print",
+    "run": 3
+  },
+  "P6CZD": {
+    "folder": "2026-12-10-v070-claude-green",
+    "brief": "27-delivery-note-print",
+    "run": 5
+  },
+  "PLREJ": {
+    "folder": "2026-12-10-v070-claude-green",
+    "brief": "23-recruitment-pipeline",
+    "run": 5
+  },
+  "PCKM8": {
+    "folder": "2026-12-10-v070-claude-green",
+    "brief": "24-org-structure",
+    "run": 3
+  },
+  "PLM87": {
+    "folder": "2026-12-10-v070-claude-green",
+    "brief": "31-user-access-admin",
+    "run": 5
+  },
+  "PJLTV": {
+    "folder": "2026-12-10-v070-claude-green",
+    "brief": "25-audit-log",
+    "run": 3
+  },
+  "P1B25": {
+    "folder": "2026-12-10-v070-claude-green",
+    "brief": "26-sales-pipeline-report",
+    "run": 1
+  },
+  "PC1SG": {
+    "folder": "2026-12-10-v070-claude-red",
+    "brief": "28-shift-roster",
+    "run": 5
+  },
+  "PQS4Q": {
+    "folder": "2026-12-10-v070-claude-red",
+    "brief": "30-product-category-tree",
+    "run": 3
+  },
+  "PRTT2": {
+    "folder": "2026-12-10-v070-claude-red",
+    "brief": "22-room-booking-calendar",
+    "run": 1
+  },
+  "PGG80": {
+    "folder": "2026-12-10-v070-claude-red",
+    "brief": "21-payslip-print",
+    "run": 5
+  },
+  "PVQUU": {
+    "folder": "2026-12-10-v070-claude-green",
+    "brief": "26-sales-pipeline-report",
+    "run": 3
+  },
+  "PB9YQ": {
+    "folder": "2026-12-10-v070-claude-red",
+    "brief": "20-ar-aging-report",
+    "run": 3
+  },
+  "PXJRR": {
+    "folder": "2026-12-10-v070-claude-red",
+    "brief": "29-support-ticket-board",
+    "run": 3
+  },
+  "PE9YR": {
+    "folder": "2026-12-10-v070-claude-red",
+    "brief": "27-delivery-note-print",
+    "run": 1
+  },
+  "PNMD5": {
+    "folder": "2026-12-10-v070-claude-red",
+    "brief": "21-payslip-print",
+    "run": 1
+  },
+  "PNLY8": {
+    "folder": "2026-12-10-v070-claude-red",
+    "brief": "24-org-structure",
+    "run": 3
+  },
+  "PX5LE": {
+    "folder": "2026-12-10-v070-claude-green",
+    "brief": "23-recruitment-pipeline",
+    "run": 1
+  },
+  "PBLME": {
+    "folder": "2026-12-10-v070-claude-red",
+    "brief": "30-product-category-tree",
+    "run": 1
+  },
+  "PQWWM": {
+    "folder": "2026-12-10-v070-claude-green",
+    "brief": "25-audit-log",
+    "run": 5
+  },
+  "PKQ1Q": {
+    "folder": "2026-12-10-v070-claude-red",
+    "brief": "22-room-booking-calendar",
+    "run": 3
+  },
+  "PBEWF": {
+    "folder": "2026-12-10-v070-claude-red",
+    "brief": "28-shift-roster",
+    "run": 1
+  },
+  "PBSDN": {
+    "folder": "2026-12-10-v070-claude-red",
+    "brief": "29-support-ticket-board",
+    "run": 5
+  },
+  "P29XV": {
+    "folder": "2026-12-10-v070-claude-red",
+    "brief": "28-shift-roster",
+    "run": 3
+  },
+  "PKWW4": {
+    "folder": "2026-12-10-v070-claude-red",
+    "brief": "23-recruitment-pipeline",
+    "run": 1
+  },
+  "P12V6": {
+    "folder": "2026-12-10-v070-claude-green",
+    "brief": "30-product-category-tree",
+    "run": 1
+  },
+  "PY1BH": {
+    "folder": "2026-12-10-v070-claude-green",
+    "brief": "24-org-structure",
+    "run": 1
+  },
+  "PHSHX": {
+    "folder": "2026-12-10-v070-claude-red",
+    "brief": "21-payslip-print",
+    "run": 3
+  },
+  "PK2D0": {
+    "folder": "2026-12-10-v070-claude-green",
+    "brief": "31-user-access-admin",
+    "run": 3
+  },
+  "P77XV": {
+    "folder": "2026-12-10-v070-claude-green",
+    "brief": "22-room-booking-calendar",
+    "run": 1
+  },
+  "P69WT": {
+    "folder": "2026-12-10-v070-claude-green",
+    "brief": "21-payslip-print",
+    "run": 1
+  },
+  "PG7F9": {
+    "folder": "2026-12-10-v070-claude-green",
+    "brief": "27-delivery-note-print",
+    "run": 3
+  },
+  "PPJVM": {
+    "folder": "2026-12-10-v070-claude-green",
+    "brief": "28-shift-roster",
+    "run": 1
+  },
+  "P37VV": {
+    "folder": "2026-12-10-v070-claude-green",
+    "brief": "30-product-category-tree",
+    "run": 5
+  },
+  "P096Z": {
+    "folder": "2026-12-10-v070-claude-red",
+    "brief": "23-recruitment-pipeline",
+    "run": 3
+  },
+  "PYQP4": {
+    "folder": "2026-12-10-v070-claude-green",
+    "brief": "22-room-booking-calendar",
+    "run": 5
+  },
+  "P2FEW": {
+    "folder": "2026-12-10-v070-claude-red",
+    "brief": "20-ar-aging-report",
+    "run": 1
+  },
+  "PQZ7M": {
+    "folder": "2026-12-10-v070-claude-red",
+    "brief": "26-sales-pipeline-report",
+    "run": 5
+  },
+  "PEL48": {
+    "folder": "2026-12-10-v070-claude-green",
+    "brief": "31-user-access-admin",
+    "run": 1
+  },
+  "P1DG8": {
+    "folder": "2026-12-10-v070-claude-green",
+    "brief": "23-recruitment-pipeline",
+    "run": 3
+  },
+  "PRA9K": {
+    "folder": "2026-12-10-v070-claude-green",
+    "brief": "28-shift-roster",
+    "run": 5
+  },
+  "PTJNR": {
+    "folder": "2026-12-10-v070-claude-red",
+    "brief": "25-audit-log",
+    "run": 5
+  },
+  "P412M": {
+    "folder": "2026-12-10-v070-claude-green",
+    "brief": "26-sales-pipeline-report",
+    "run": 5
+  },
+  "P1QU3": {
+    "folder": "2026-12-10-v070-claude-red",
+    "brief": "29-support-ticket-board",
+    "run": 1
+  },
+  "PAR37": {
+    "folder": "2026-12-10-v070-claude-green",
+    "brief": "20-ar-aging-report",
+    "run": 1
+  },
+  "PMU33": {
+    "folder": "2026-12-10-v070-claude-green",
+    "brief": "21-payslip-print",
+    "run": 5
+  },
+  "PE1TZ": {
+    "folder": "2026-12-10-v070-claude-green",
+    "brief": "30-product-category-tree",
+    "run": 3
+  },
+  "P1ASY": {
+    "folder": "2026-12-10-v070-claude-red",
+    "brief": "23-recruitment-pipeline",
+    "run": 5
+  },
+  "PWU79": {
+    "folder": "2026-12-10-v070-claude-red",
+    "brief": "31-user-access-admin",
+    "run": 3
+  },
+  "PN17V": {
+    "folder": "2026-12-10-v070-claude-red",
+    "brief": "24-org-structure",
+    "run": 1
+  },
+  "PXH05": {
+    "folder": "2026-12-10-v070-claude-red",
+    "brief": "20-ar-aging-report",
+    "run": 5
+  },
+  "PXBNU": {
+    "folder": "2026-12-10-v070-claude-green",
+    "brief": "29-support-ticket-board",
+    "run": 1
+  },
+  "PWT09": {
+    "folder": "2026-12-10-v070-claude-red",
+    "brief": "27-delivery-note-print",
+    "run": 3
+  },
+  "PH7MG": {
+    "folder": "2026-12-10-v070-claude-green",
+    "brief": "20-ar-aging-report",
+    "run": 3
+  }
+}

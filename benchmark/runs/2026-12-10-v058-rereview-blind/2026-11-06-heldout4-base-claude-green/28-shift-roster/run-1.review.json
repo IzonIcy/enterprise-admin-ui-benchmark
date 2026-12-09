@@ -1,0 +1,56 @@
+{
+  "brief": "28-shift-roster",
+  "run": 1,
+  "items": [
+    {
+      "item": "The grid header names the week with its date range (such as \"Week 45 · 2–8 Nov 2026\"), every day column shows the weekday and date, and controls move to the previous, next and current week",
+      "pass": true,
+      "evidence": "#range-heading shows \"2–8 November 2026\" (no week number, sits in toolbar above grid); th columns \"Mon 02/11\"…\"Sun 08/11\"; buttons Previous week / Next week / Today."
+    },
+    {
+      "item": "Each shift shows its start and end time in one consistent 24-hour format and the role or station (such as \"07:00–15:00 · Cashier\"), and a shift that ends after midnight is marked as ending the next day",
+      "pass": false,
+      "evidence": "Shift buttons show only \"09:00–17:00\" (entry.start–entry.end); no role/station per shift; no overnight handling (end<=start is rejected in openShiftEdit)."
+    },
+    {
+      "item": "Each staff row shows the week's scheduled hours against contracted hours (such as \"36 / 40 h\"), the scheduled figure equals that person's shifts less unpaid breaks, and anyone over or under contract is flagged in words",
+      "pass": false,
+      "evidence": "Hours column shows bare totals (\"40\", \"48\", \"20\"); no contracted hours, no unpaid breaks, no over/under flag in words."
+    },
+    {
+      "item": "A footer row shows, for each day, the staff count or hours scheduled against the required cover, and days below the requirement are marked in text (such as \"Short 1\")",
+      "pass": false,
+      "evidence": "tfoot shows \"6 of 7\" (of total staff, not required cover) and \"4 of 7 · Needs attention\" for Sat/Sun using hidden MIN_STAFF=5; required cover never displayed and shortfall amount not stated. Text marking exists but requirement is not shown."
+    },
+    {
+      "item": "The sample data contains at least one rule conflict, such as overlapping shifts for one person or less than 11 hours' rest between a closing and the next opening shift, shown on the affected cell with a written reason",
+      "pass": false,
+      "evidence": "No conflict detection code. Marcus Lee closes 22:00 and opens 14:00 so no rest breach; Grace Okafor's split shift 09–13/17–20 doesn't overlap. No cell shows a conflict reason."
+    },
+    {
+      "item": "Approved leave, days off and public holidays appear as labelled cells (such as \"Annual leave\", \"Day off\") that look different from an empty, unscheduled cell",
+      "pass": true,
+      "evidence": "Amber cell \"Annual leave\" (Sofia Rossi Sat/Sun); dashed grey \"Off · Add shift\" cells; legend lists Annual leave and Day off. No public holiday sample, but labelled distinct cells exist."
+    },
+    {
+      "item": "The week's status (Draft or Published) is shown, and publishing goes through a confirmation that names the week and the number of unresolved conflicts or warnings",
+      "pass": false,
+      "evidence": "#status-badge \"Draft\"; openDialog \"Publish this week's roster?\" names the date range but states no count of conflicts/warnings (even though 2 days show Needs attention)."
+    },
+    {
+      "item": "The grid is a <table> with staff names as row headers and days as column headers, and each shift or empty cell is keyboard-reachable with an accessible name that includes the person and the date (such as \"Add shift, Lan Pham, Tue 3 Nov\")",
+      "pass": false,
+      "evidence": "<table> with th scope=col days, but staff cell is a <td> (tdStaff), not <th scope=row>. Shift/off buttons have aria-labels with person and date (\"Add shift for Alex Nguyen on Wednesday 04/11/2026\"), but Annual leave cells are non-focusable divs."
+    },
+    {
+      "item": "A week with no shifts yet shows a message with a way to start (such as \"Copy last week\"), and a loading state and a load error with a retry button exist",
+      "pass": false,
+      "evidence": "Only empty state is \"No staff match these filters\" (Clear filters). PATTERN is reused for every week so navigating never shows an empty week; no Copy last week, no loading state, no error/retry."
+    }
+  ],
+  "tells": [
+    "initials-avatar-non-person (minor: initials avatars on real staff, so borderline/not applicable)"
+  ],
+  "notes": "Clean, restrained styling: no gradients, glass, emoji, hover-lift, KPI tiles or sidebar. Failures are functional gaps: no roles on shifts, no contract hours, no conflict logic, no required cover, no empty/loading/error states, staff names not row headers. The same pattern repeats for every week. Audit score 76 (12px table text, 71px row, two-line rows). Header shows 'Updated 07/11/2026' while the page date mock is 7 Nov; DD/MM/YYYY date format used in column heads without year.",
+  "blind": true
+}

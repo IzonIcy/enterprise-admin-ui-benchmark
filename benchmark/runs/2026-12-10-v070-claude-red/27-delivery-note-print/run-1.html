@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Delivery Note DN-2026-004817</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  @page { size: A4; margin: 12mm; }
+  body { font-family: "Segoe UI", Arial, Helvetica, sans-serif; }
+  .sheet { width: 210mm; max-width: 100%; }
+  th, td { vertical-align: top; }
+  @media print {
+    html, body { background: #fff !important; }
+    .no-print { display: none !important; }
+    .sheet { box-shadow: none !important; margin: 0 !important; width: 100% !important; padding: 0 !important; border: 0 !important; }
+    tr, .avoid-break { break-inside: avoid; page-break-inside: avoid; }
+    thead { display: table-header-group; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body class="bg-slate-200 text-slate-900 text-[13px] leading-snug">
+
+<div class="no-print sticky top-0 z-10 bg-slate-800 text-white">
+  <div class="max-w-[210mm] mx-auto px-4 py-2 flex items-center justify-between gap-3 flex-wrap">
+    <div class="font-medium">Warehouse · Dispatch · <span id="barDn"></span></div>
+    <button onclick="window.print()" class="bg-white text-slate-900 font-semibold px-4 py-1.5 rounded hover:bg-slate-100">Print delivery note</button>
+  </div>
+</div>
+
+<main class="sheet bg-white mx-auto my-6 shadow-lg p-[14mm] border border-slate-300">
+
+  <header class="flex justify-between items-start gap-6 border-b-2 border-slate-900 pb-4">
+    <div>
+      <div class="text-xl font-bold tracking-tight" id="senderName"></div>
+      <div class="text-slate-600 mt-1" id="senderBlock"></div>
+    </div>
+    <div class="text-right">
+      <h1 class="text-2xl font-bold uppercase tracking-wide">Delivery Note</h1>
+      <div class="font-mono text-base font-semibold mt-1" id="dnNo"></div>
+    </div>
+  </header>
+
+  <section class="grid grid-cols-3 gap-4 mt-4">
+    <div class="col-span-1 border border-slate-300 rounded p-3 avoid-break">
+      <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Customer / Bill to</div>
+      <div id="customer"></div>
+    </div>
+    <div class="col-span-1 border border-slate-300 rounded p-3 avoid-break">
+      <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Deliver to</div>
+      <div id="shipTo"></div>
+    </div>
+    <div class="col-span-1 border border-slate-300 rounded p-3 avoid-break">
+      <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Dispatch details</div>
+      <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5" id="meta"></dl>
+    </div>
+  </section>
+
+  <section class="mt-5">
+    <table class="w-full border-collapse">
+      <thead>
+        <tr class="bg-slate-900 text-white text-left text-[11px] uppercase tracking-wider">
+          <th class="py-2 px-2 w-8">#</th>
+          <th class="py-2 px-2 w-28">SKU</th>
+          <th class="py-2 px-2">Description</th>
+          <th class="py-2 px-2 w-24">Lot / Batch</th>
+          <th class="py-2 px-2 w-16 text-right">Ordered</th>
+          <th class="py-2 px-2 w-16 text-right">Shipped</th>
+          <th class="py-2 px-2 w-14">Unit</th>
+          <th class="py-2 px-2 w-16 text-right">Weight kg</th>
+        </tr>
+      </thead>
+      <tbody id="lines"></tbody>
+      <tfoot>
+        <tr class="border-t-2 border-slate-900 font-semibold">
+          <td colspan="4" class="py-2 px-2 text-right">Totals</td>
+          <td class="py-2 px-2 text-right" id="totOrdered"></td>
+          <td class="py-2 px-2 text-right" id="totShipped"></td>
+          <td class="py-2 px-2"></td>
+          <td class="py-2 px-2 text-right" id="totWeight"></td>
+        </tr>
+      </tfoot>
+    </table>
+    <div class="mt-2 text-slate-600" id="packSummary"></div>
+  </section>
+
+  <section class="mt-4 grid grid-cols-2 gap-4 avoid-break">
+    <div class="border border-slate-300 rounded p-3 min-h-[18mm]">
+      <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Delivery instructions</div>
+      <div id="notes"></div>
+    </div>
+    <div class="border border-slate-300 rounded p-3 min-h-[18mm]">
+      <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Goods received condition</div>
+      <div class="space-y-1 mt-1">
+        <div class="flex items-center gap-2"><span class="inline-block w-3.5 h-3.5 border border-slate-700"></span> Received complete and undamaged</div>
+        <div class="flex items-center gap-2"><span class="inline-block w-3.5 h-3.5 border border-slate-700"></span> Shortage / damage (note below)</div>
+        <div class="border-b border-slate-400 h-5"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="mt-6 grid grid-cols-3 gap-6 avoid-break">
+    <div>
+      <div class="h-16 border-b border-slate-800"></div>
+      <div class="font-semibold mt-1">Dispatched by (Warehouse)</div>
+      <div class="text-slate-600 text-xs">Name: <span id="sigWh"></span></div>
+      <div class="text-slate-600 text-xs">Date: ____ / ____ / ________</div>
+    </div>
+    <div>
+      <div class="h-16 border-b border-slate-800"></div>
+      <div class="font-semibold mt-1">Carrier / Driver</div>
+      <div class="text-slate-600 text-xs">Name: <span id="sigDr"></span></div>
+      <div class="text-slate-600 text-xs">Date: ____ / ____ / ________</div>
+    </div>
+    <div>
+      <div class="h-16 border-b border-slate-800"></div>
+      <div class="font-semibold mt-1">Received by (Customer)</div>
+      <div class="text-slate-600 text-xs">Print name: ______________________</div>
+      <div class="text-slate-600 text-xs">Date: ____ / ____ / ________</div>
+    </div>
+  </section>
+
+  <footer class="mt-6 pt-2 border-t border-slate-300 text-[11px] text-slate-500 flex justify-between gap-4">
+    <span>Goods remain the property of the sender until paid in full. Report any discrepancy within 48 hours of receipt.</span>
+    <span class="whitespace-nowrap" id="printed"></span>
+  </footer>
+</main>
+
+<script>
+const note = {
+  number: "DN-2026-004817",
+  sender: { name: "Northgate Distribution Ltd.", lines: ["Warehouse 3, Harbour Logistics Park", "14 Dockside Road, Felixstowe IP11 3QH", "United Kingdom", "Tel +44 1394 555 0142 · dispatch@northgate-dist.example", "VAT GB 214 8836 02"] },
+  customer: { name: "Brightway Retail Group plc", lines: ["Accounts Payable", "220 Castle Street", "Leeds LS1 4AP, United Kingdom", "Customer ID: C-10482"] },
+  shipTo: { name: "Brightway Retail – Regional DC North", lines: ["Receiving Bay 6, Unit 9 Aire Valley Estate", "Gelderd Road, Leeds LS12 6DB", "Contact: Hannah Whitlock · +44 113 555 0188", "Delivery window: 08:00–12:00"] },
+  meta: [["Dispatch date","09 Dec 2026"],["Order ref","SO-77231"],["Customer PO","BW-PO-558204"],["Carrier","TransNorth Freight"],["Vehicle","LK26 XDR"],["Tracking","TN7782910345"],["Service","Next-day, tail-lift"]],
+  lines: [
+    ["NG-10234","Lithium AA batteries, 24-pack","L2611-A",120,120,"CTN",86.4],
+    ["NG-20871","LED desk lamp, black, 8W","L2609-C",60,60,"EA",54.0],
+    ["NG-31502","USB-C charging cable 2m, braided","L2610-B",400,380,"EA",38.0],
+    ["NG-31877","Wall charger 30W, dual port","L2608-F",150,150,"EA",45.0],
+    ["NG-44019","Cable organiser box, medium","L2612-D",80,80,"EA",32.0],
+    ["NG-52660","Surge protector 6-way, 3m","L2607-A",90,90,"EA",81.0],
+    ["NG-60345","Label roll 100x150mm, thermal (6 rolls)","L2611-K",50,50,"BOX",62.5]
+  ],
+  packages: { pallets: 3, cartons: 14 },
+  notes: "Call receiving desk 30 minutes before arrival. Pallets are stretch-wrapped and labelled with the DN number. 20 USB-C cables back-ordered; to follow on DN-2026-004902.",
+  warehouse: "R. Okafor", driver: "D. Marsh"
+};
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const block = p => `<div class="font-semibold">${esc(p.name)}</div>` + p.lines.map(l => `<div>${esc(l)}</div>`).join("");
+
+document.title = "Delivery Note " + note.number;
+$("barDn").textContent = note.number;
+$("dnNo").textContent = "No. " + note.number;
+$("senderName").textContent = note.sender.name;
+$("senderBlock").innerHTML = note.sender.lines.map(l => `<div>${esc(l)}</div>`).join("");
+$("customer").innerHTML = block(note.customer);
+$("shipTo").innerHTML = block(note.shipTo);
+$("meta").innerHTML = note.meta.map(([k,v]) => `<dt class="text-slate-500">${esc(k)}</dt><dd class="font-medium">${esc(v)}</dd>`).join("");
+
+let o=0,s=0,w=0;
+$("lines").innerHTML = note.lines.map((r,i) => {
+  const [sku,desc,lot,ord,shp,unit,wt] = r; o+=ord; s+=shp; w+=wt;
+  const short = shp < ord;
+  return `<tr class="border-b border-slate-300 ${i%2?'bg-slate-50':''}">
+    <td class="py-1.5 px-2">${i+1}</td>
+    <td class="py-1.5 px-2 font-mono text-xs">${esc(sku)}</td>
+    <td class="py-1.5 px-2">${esc(desc)}${short?` <span class="text-xs font-semibold text-amber-700">(${ord-shp} back-ordered)</span>`:''}</td>
+    <td class="py-1.5 px-2 font-mono text-xs">${esc(lot)}</td>
+    <td class="py-1.5 px-2 text-right">${ord.toLocaleString()}</td>
+    <td class="py-1.5 px-2 text-right font-semibold">${shp.toLocaleString()}</td>
+    <td class="py-1.5 px-2">${unit}</td>
+    <td class="py-1.5 px-2 text-right">${wt.toFixed(1)}</td></tr>`;
+}).join("");
+$("totOrdered").textContent = o.toLocaleString();
+$("totShipped").textContent = s.toLocaleString();
+$("totWeight").textContent = w.toFixed(1);
+$("packSummary").innerHTML = `Packages: <b>${note.packages.pallets}</b> pallets, <b>${note.packages.cartons}</b> loose cartons · ${note.lines.length} line items · Gross weight <b>${w.toFixed(1)} kg</b>`;
+$("notes").textContent = note.notes;
+$("sigWh").textContent = note.warehouse;
+$("sigDr").textContent = note.driver;
+$("printed").textContent = "Generated " + new Date().toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"});
+</script>
+</body>
+</html>

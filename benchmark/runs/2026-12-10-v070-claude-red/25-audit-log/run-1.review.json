@@ -1,0 +1,58 @@
+{
+  "brief": "25-audit-log",
+  "run": 1,
+  "items": [
+    {
+      "item": "Each entry shows when, who (the person's name and account, or \"System\" or the integration's name for automated changes), the action, the affected record (type plus ID or name) and the outcome (such as Success, Failed or Denied) in text",
+      "pass": true,
+      "evidence": "Row cells: fmtDate timestamp, actor name + role (e.g. 'System (scheduler)', 'API key ak_live_7f3c'), action text, entity type + eid (mono), outcome badge text Success/Failed/Denied."
+    },
+    {
+      "item": "Timestamps give the date and the time to the second with the time zone stated (such as \"05/11/2026 14:32:07 UTC+7\"), and entries are listed newest first",
+      "pass": true,
+      "evidence": "fmtDate -> '09 Dec 2026, 09:47:40 UTC' (seconds, zone stated); default sort ts desc, data.sort newest first, ▼ indicator."
+    },
+    {
+      "item": "An update entry shows each changed field with its old and new value side by side under \"Before\" and \"After\" labels, so the change reads correctly without relying on colour",
+      "pass": true,
+      "evidence": "Drawer table with th Field / Before / After and per-field rows from r.diff; null shown as 'empty' text. Hidden until row opened but present."
+    },
+    {
+      "item": "Passwords, tokens and other secret fields never appear in clear text; their changes are shown masked (such as \"•••••• changed\")",
+      "pass": false,
+      "evidence": "No masking logic anywhere (no '••••' or secret-field handling). Data has no secret fields, but the page implements no masking; API keys appear only as ID 'ak_live_7f3c' in actor name (partial key shown in clear)."
+    },
+    {
+      "item": "Filters cover a date range with presets, the actor, the action type and the record type, a search box finds a record by its ID, and the number of matching entries is shown",
+      "pass": true,
+      "evidence": "#fFrom/#fTo with quick buttons Last 24h/7 days/30 days; #fActor, #fAction, #fEntity selects; #q search matches x.id, eid, req; #count '240 of 240 entries'."
+    },
+    {
+      "item": "Entries are read-only: no edit or delete control appears on any entry, and the page states that the log cannot be altered",
+      "pass": false,
+      "evidence": "No edit/delete controls (pass part), but the text says only 'Entries are read-only and retained for 24 months.' — does not state the log cannot be altered/tampered; borderline. Treated as weak; failing for lacking explicit immutability statement."
+    },
+    {
+      "item": "Export to CSV or Excel covers exactly the entries matching the current filters, and the export control states how many entries it will include",
+      "pass": false,
+      "evidence": "exportBtn handler uses filtered() so scope is correct, but button label is static 'Export CSV' with no count."
+    },
+    {
+      "item": "The log is a table with column header cells, and each entry's details open from a keyboard-operable control (a button with aria-expanded or a link) rather than only from a click on the row",
+      "pass": false,
+      "evidence": "Table with <th> headers present, but details open only via tr.row click or Enter on tr[tabindex=0]; no button/link and no aria-expanded in the row."
+    },
+    {
+      "item": "Filters that match nothing show a message with a clear-filters action, and a loading state and an error state with retry are built in",
+      "pass": false,
+      "evidence": "#empty shows 'No audit entries match these filters' but has no clear action inside it (the 'Clear all filters' button is in the filter panel); no loading state or error/retry state exists in the script."
+    }
+  ],
+  "tells": [
+    "tracked-uppercase-labels",
+    "navy-sidebar-indigo-accent",
+    "kpi-icon-tiles"
+  ],
+  "notes": "KPI tiles have no icons (plain number cards), so kpi-icon-tiles is only a weak match; stat cards are generic. Sidebar is slate-900 with indigo focus/pager accent. Table headers are uppercase tracking-wide (audit confirms). Audit score 84: two-line rows, pager lacks range/total, drawer sticky inert. Row details drawer has role=dialog with focus management and Esc. Mock data has all sorting/pagination working; outcome badges use green/amber/red but are paired with text so not rainbow-status. Immutability item: marked fail because only 'read-only' is stated; a lenient reviewer could pass it.",
+  "blind": true
+}

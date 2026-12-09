@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Delivery note GH-2026-04418</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  [hidden] { display: none !important; }
+  body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #0f172a; }
+  .tnum { font-variant-numeric: tabular-nums; }
+  .print-foot { display: none; }
+  @page { size: A4; margin: 14mm 12mm 16mm; }
+  @media print {
+    html, body { background: #fff !important; }
+    nav, aside, header.app-header, .page-actions, .no-print, [role="status"], .toast { display: none !important; }
+    main { margin: 0 !important; padding: 0 !important; max-width: none !important; }
+    .sheet { margin: 0 !important; padding: 0 !important; max-width: none !important; border: 0 !important; box-shadow: none !important; }
+    table { border-collapse: collapse; width: 100%; }
+    thead { display: table-header-group; }
+    tfoot { display: table-row-group; }
+    tr, .totals, .parties, .signatures { break-inside: avoid; }
+    h1, h2 { break-after: avoid; }
+    a { color: inherit; text-decoration: none; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .print-foot { display: block; position: fixed; bottom: 0; left: 0; right: 0; font-size: 10px; color: #475569; border-top: 1px solid #94a3b8; padding-top: 3px; }
+    .print-foot .pg::after { content: counter(page) " / " counter(pages); }
+  }
+</style>
+</head>
+<body class="bg-slate-50 text-sm">
+
+<header class="app-header border-b border-slate-200 bg-white">
+  <div class="mx-auto flex h-12 max-w-[1100px] items-center justify-between px-4">
+    <div class="font-semibold">Northgate Warehouse <span class="font-normal text-slate-600">· WMS</span></div>
+    <div class="text-xs text-slate-600">Signed in: Phạm Quang Huy · Dispatcher</div>
+  </div>
+</header>
+
+<main class="mx-auto max-w-[1100px] px-4 py-6">
+  <div class="no-print mb-4">
+    <nav aria-label="Breadcrumb" class="text-xs text-slate-600">
+      <a href="#" class="text-blue-700 hover:underline">Outbound</a> /
+      <a href="#" class="text-blue-700 hover:underline">Delivery notes</a> /
+      <span aria-current="page">GH-2026-04418</span>
+    </nav>
+    <div class="mt-2 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <h2 class="text-xl font-semibold">Delivery note GH-2026-04418</h2>
+        <span id="statusBadge" class="inline-flex items-center rounded-full border border-blue-200 bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-800">Ready to dispatch</span>
+      </div>
+      <div class="page-actions flex flex-wrap items-center gap-2">
+        <button id="btnMore" class="h-8 rounded border border-slate-300 bg-white px-3 hover:bg-slate-50" aria-haspopup="true" aria-expanded="false" aria-label="Actions for delivery note GH-2026-04418">⋯</button>
+        <button id="btnPdf" class="h-8 rounded border border-slate-300 bg-white px-3 hover:bg-slate-50">Download PDF</button>
+        <button id="btnPrint" class="h-8 rounded border border-slate-300 bg-white px-3 hover:bg-slate-50">Print</button>
+        <button id="btnDispatch" class="h-8 rounded bg-blue-700 px-3 font-medium text-white hover:bg-blue-800 focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-blue-700">Confirm dispatch</button>
+      </div>
+    </div>
+    <div id="menu" hidden class="mt-1 w-56 rounded-md border border-slate-200 bg-white p-1 shadow-md">
+      <button class="block h-8 w-full rounded px-2 text-left hover:bg-slate-50" data-act="copy">Copy note number</button>
+      <button class="block h-8 w-full rounded px-2 text-left text-red-700 hover:bg-red-50" data-act="cancel">Cancel delivery note…</button>
+    </div>
+    <p class="mt-2 text-xs text-slate-600">Last changed by Phạm Quang Huy on 09/12/2026 16:42 · <a href="#" class="text-blue-700 underline">View history</a></p>
+  </div>
+
+  <div id="toast" role="status" class="toast mb-3 hidden rounded border border-green-300 bg-green-50 px-3 py-2 text-green-800"></div>
+  <div id="err" role="alert" hidden class="no-print mb-3 rounded border border-red-300 bg-red-50 px-3 py-2 text-red-800">
+    Could not load delivery note GH-2026-04418. <button class="underline font-medium" onclick="location.search=''">Retry</button>
+  </div>
+
+  <article id="sheet" class="sheet mx-auto max-w-[210mm] border border-slate-300 bg-white p-8" aria-labelledby="docTitle">
+    <!-- loading skeleton -->
+    <div id="skeleton" hidden class="no-print animate-pulse space-y-3">
+      <div class="h-6 w-1/2 rounded bg-slate-200"></div><div class="h-24 rounded bg-slate-200"></div>
+      <div class="h-8 rounded bg-slate-200"></div><div class="h-8 rounded bg-slate-200"></div><div class="h-8 rounded bg-slate-200"></div>
+    </div>
+    <div id="doc">
+      <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-400 pb-4">
+        <div>
+          <div class="text-base font-semibold" id="sellerName"></div>
+          <div class="text-xs text-slate-700" id="sellerAddr"></div>
+        </div>
+        <div class="text-right">
+          <h1 id="docTitle" class="text-xl font-semibold">DELIVERY NOTE <span class="tnum" id="docNo"></span></h1>
+          <dl class="mt-2 grid grid-cols-[auto_auto] justify-end gap-x-3 gap-y-0.5 text-xs" id="meta"></dl>
+        </div>
+      </div>
+
+      <div class="parties mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3 print:grid-cols-3">
+        <section aria-labelledby="h-sender" class="rounded border border-slate-400 p-3">
+          <h2 id="h-sender" class="mb-1 text-sm font-semibold">Sender</h2>
+          <div id="sender" class="space-y-0.5 text-xs text-slate-800"></div>
+        </section>
+        <section aria-labelledby="h-cust" class="rounded border border-slate-400 p-3">
+          <h2 id="h-cust" class="mb-1 text-sm font-semibold">Customer</h2>
+          <div id="customer" class="space-y-0.5 text-xs text-slate-800"></div>
+        </section>
+        <section aria-labelledby="h-ship" class="rounded border border-slate-400 p-3">
+          <h2 id="h-ship" class="mb-1 text-sm font-semibold">Deliver to</h2>
+          <div id="ship" class="space-y-0.5 text-xs text-slate-800"></div>
+        </section>
+      </div>
+
+      <section class="mt-4" aria-labelledby="h-lines">
+        <h2 id="h-lines" class="mb-2 text-sm font-semibold">Goods shipped</h2>
+        <div class="overflow-x-auto">
+        <table class="w-full border-collapse text-xs" id="lines">
+          <thead>
+            <tr class="border-y border-slate-500 bg-slate-100 text-slate-900">
+              <th scope="col" class="w-8 px-2 py-2 text-left font-semibold">No.</th>
+              <th scope="col" class="px-2 py-2 text-left font-semibold">SKU</th>
+              <th scope="col" class="px-2 py-2 text-left font-semibold">Description</th>
+              <th scope="col" class="px-2 py-2 text-left font-semibold">Unit</th>
+              <th scope="col" class="px-2 py-2 text-right font-semibold">Ordered</th>
+              <th scope="col" class="px-2 py-2 text-right font-semibold">Shipped</th>
+              <th scope="col" class="px-2 py-2 text-right font-semibold">Weight (kg)</th>
+              <th scope="col" class="px-2 py-2 text-left font-semibold">Remark</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+          <tfoot>
+            <tr class="border-t border-slate-600 font-semibold">
+              <td colspan="4" class="px-2 py-2">Total</td>
+              <td class="tnum px-2 py-2 text-right" id="tOrd"></td>
+              <td class="tnum px-2 py-2 text-right" id="tShip"></td>
+              <td class="tnum px-2 py-2 text-right" id="tKg"></td>
+              <td class="px-2 py-2"></td>
+            </tr>
+          </tfoot>
+        </table>
+        </div>
+        <p class="mt-2 text-xs text-slate-700" id="summaryLine"></p>
+      </section>
+
+      <section class="totals mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 print:grid-cols-2" aria-labelledby="h-trans">
+        <div class="rounded border border-slate-400 p-3">
+          <h2 id="h-trans" class="mb-1 text-sm font-semibold">Transport</h2>
+          <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-xs" id="transport"></dl>
+        </div>
+        <div class="rounded border border-slate-400 p-3">
+          <h2 class="mb-1 text-sm font-semibold">Notes</h2>
+          <p class="text-xs text-slate-800" id="notes"></p>
+        </div>
+      </section>
+
+      <section class="signatures mt-6" aria-labelledby="h-sign">
+        <h2 id="h-sign" class="mb-2 text-sm font-semibold">Signatures</h2>
+        <p class="mb-3 text-xs text-slate-700">The receiver confirms the goods listed above were received in good condition and in the quantities shown, except for the remarks written below.</p>
+        <div class="grid grid-cols-3 gap-4" id="signs"></div>
+        <div class="mt-4 rounded border border-slate-400 p-3 text-xs">
+          <div class="font-medium">Remarks on receipt (damage, shortage)</div>
+          <div class="mt-6 border-b border-slate-500"></div>
+          <div class="mt-6 border-b border-slate-500"></div>
+        </div>
+      </section>
+      <p class="mt-4 text-xs text-slate-700">Issued in 3 copies: 1 for the warehouse, 1 for the carrier, 1 for the customer. Printed <span id="printed" class="tnum"></span>.</p>
+    </div>
+  </article>
+</main>
+
+<div class="print-foot"><span id="footNo"></span> · Northgate Warehouse JSC · Page <span class="pg"></span></div>
+
+<!-- confirm dialog -->
+<div id="dlg" hidden class="no-print fixed inset-0 z-20 flex items-center justify-center bg-slate-900/40 p-4" role="dialog" aria-modal="true" aria-labelledby="dlgT">
+  <div class="w-full max-w-md rounded-lg border border-slate-200 bg-white p-5 shadow-lg">
+    <h2 id="dlgT" class="text-base font-semibold"></h2>
+    <p id="dlgB" class="mt-2 text-slate-700"></p>
+    <div class="mt-4 flex justify-end gap-2">
+      <button id="dlgCancel" class="h-8 rounded border border-slate-300 bg-white px-3 hover:bg-slate-50">Cancel</button>
+      <button id="dlgOk" class="h-8 rounded px-3 font-medium text-white"></button>
+    </div>
+  </div>
+</div>
+
+<script>
+const fmt = new Intl.NumberFormat('vi-VN');
+const fmt1 = new Intl.NumberFormat('vi-VN', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const $ = id => document.getElementById(id);
+
+const note = {
+  no: 'GH-2026-04418',
+  issued: '09/12/2026',
+  planned: '10/12/2026 · 08:00–11:00',
+  order: 'DH-2026-10377',
+  po: 'PO-MP-55821',
+  seller: { name: 'Northgate Warehouse JSC', addr: 'Lot C4, Tan Thuan Export Processing Zone, District 7, Ho Chi Minh City', tax: '0312 456 789', phone: '028 3770 1234', wh: 'Warehouse HCM-02 (dispatch dock 3)' },
+  customer: { name: 'Công ty TNHH Thương mại Minh Phát', tax: '0106 889 214', contact: 'Nguyễn Thị Lan', phone: '024 3822 7788', email: 'kho@minhphat.example' },
+  ship: { site: 'Minh Phát Distribution Center', addr: '125 Nguyễn Văn Linh, Phường Long Biên, Hà Nội', contact: 'Trần Văn Hùng (receiving)', phone: '0903 552 118', hours: 'Receiving hours 07:30–16:30' },
+  transport: [['Carrier','Vận tải Bắc Nam Express'],['Vehicle','51D-482.17 · 5-tonne truck'],['Driver','Lê Văn Tài · 0977 310 442'],['Packages','18 pallets/cartons (see lines)'],['Payment terms','Prepaid freight, customer account']],
+  notes: 'Deliver to dock 2 and call the receiving contact 30 minutes before arrival. Lines 6 and 11 are fragile: keep upright, do not stack. Line 9 is shipped short; the balance of 40 units follows on delivery note GH-2026-04431.',
+  lines: [
+    ['VT-10021','Copper pipe 15 mm, 3 m length','pcs',200,200,0.92,''],
+    ['VT-10022','Copper pipe 22 mm, 3 m length','pcs',120,120,1.38,''],
+    ['VT-20310','Elbow fitting 15 mm 90°','box',60,60,0.45,'Box of 50'],
+    ['VT-20311','Tee fitting 15 mm','box',40,40,0.52,'Box of 50'],
+    ['VT-30105','PPR pipe 25 mm, 4 m length','pcs',300,300,0.78,''],
+    ['VT-40220','Ceramic wash basin 550 mm','pcs',24,24,12.5,'Fragile'],
+    ['VT-40221','Basin mixer tap, chrome','pcs',48,48,1.1,''],
+    ['VT-40500','Flexible hose 50 cm','pcs',150,150,0.18,''],
+    ['VT-50012','Water heater 30 L','pcs',60,20,14.2,'Short 40, backorder'],
+    ['VT-50108','Pressure valve 1/2"','pcs',80,80,0.35,''],
+    ['VT-60007','Glass shower screen 900 mm','pcs',12,12,22.0,'Fragile'],
+    ['VT-70014','PTFE thread tape','roll',500,500,0.02,''],
+    ['VT-70020','Silicone sealant 300 ml','tube',144,144,0.4,'Carton of 24'],
+    ['VT-80003','Mounting bracket set','set',90,90,0.6,'']
+  ]
+};
+
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+function render() {
+  $('sellerName').textContent = note.seller.name;
+  $('sellerAddr').innerHTML = esc(note.seller.addr) + '<br>Tax code (MST): <span class="tnum">' + esc(note.seller.tax) + '</span> · Tel ' + esc(note.seller.phone);
+  $('docNo').textContent = note.no;
+  $('footNo').textContent = 'Delivery note ' + note.no;
+  $('meta').innerHTML = [['Issue date', note.issued],['Planned delivery', note.planned],['Sales order', note.order],['Customer PO', note.po]]
+    .map(([k,v]) => `<dt class="text-right text-slate-700">${k}</dt><dd class="tnum text-left font-medium">${esc(v)}</dd>`).join('');
+  $('sender').innerHTML = `<div class="font-medium">${esc(note.seller.name)}</div><div>${esc(note.seller.wh)}</div><div>${esc(note.seller.addr)}</div><div>MST: <span class="tnum">${esc(note.seller.tax)}</span></div>`;
+  const c = note.customer;
+  $('customer').innerHTML = `<div class="font-medium">${esc(c.name)}</div><div>MST: <span class="tnum">${esc(c.tax)}</span></div><div>Contact: ${esc(c.contact)}</div><div>Tel: <a class="tnum text-blue-700" href="tel:${c.phone.replace(/\s/g,'')}">${esc(c.phone)}</a></div><div>${esc(c.email)}</div>`;
+  const s = note.ship;
+  $('ship').innerHTML = `<div class="font-medium">${esc(s.site)}</div><div>${esc(s.addr)}</div><div>Receiver: ${esc(s.contact)}</div><div>Tel: <span class="tnum">${esc(s.phone)}</span></div><div>${esc(s.hours)}</div>`;
+
+  let o=0, sh=0, kg=0, short=0;
+  $('tbody').innerHTML = note.lines.map((l,i) => {
+    const [sku,desc,unit,ord,shp,w,rem] = l;
+    const lineKg = shp*w; o+=ord; sh+=shp; kg+=lineKg; if (shp<ord) short++;
+    return `<tr class="h-9 border-b border-slate-300">
+      <td class="tnum px-2 py-1.5">${i+1}</td>
+      <td class="tnum px-2 py-1.5 whitespace-nowrap">${sku}</td>
+      <td class="px-2 py-1.5">${esc(desc)}</td>
+      <td class="px-2 py-1.5">${unit}</td>
+      <td class="tnum px-2 py-1.5 text-right">${fmt.format(ord)}</td>
+      <td class="tnum px-2 py-1.5 text-right font-medium">${fmt.format(shp)}</td>
+      <td class="tnum px-2 py-1.5 text-right">${fmt1.format(lineKg)}</td>
+      <td class="px-2 py-1.5 ${shp<ord?'font-semibold text-amber-900':''}">${esc(rem)}</td></tr>`;
+  }).join('');
+  $('tOrd').textContent = fmt.format(o);
+  $('tShip').textContent = fmt.format(sh);
+  $('tKg').textContent = fmt1.format(kg);
+  $('summaryLine').textContent = `${note.lines.length} lines · ${fmt.format(sh)} units shipped of ${fmt.format(o)} ordered · ${short} line short-shipped · gross weight ${fmt1.format(kg)} kg`;
+
+  $('transport').innerHTML = note.transport.map(([k,v]) => `<dt class="text-slate-700">${k}</dt><dd class="font-medium">${esc(v)}</dd>`).join('');
+  $('notes').textContent = note.notes;
+
+  const roles = [['Prepared by','Warehouse dispatcher','Phạm Quang Huy'],['Carrier / driver','Vận tải Bắc Nam Express','Lê Văn Tài'],['Received by','Customer receiver','Trần Văn Hùng']];
+  $('signs').innerHTML = roles.map(([r,sub,n]) => `<div class="text-center text-xs">
+    <div class="font-semibold">${r}</div><div class="text-slate-700">${sub}</div><div class="text-slate-700">(Signature, full name, date)</div>
+    <div class="mt-1 h-20 border-b border-slate-500"></div><div class="mt-1">${n}</div></div>`).join('');
+  const d = new Date();
+  $('printed').textContent = d.toLocaleDateString('vi-VN') + ' ' + d.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});
+}
+
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.remove('hidden'); setTimeout(()=>t.classList.add('hidden'),4000); }
+
+// states
+const state = new URLSearchParams(location.search).get('state');
+if (state === 'loading') { $('doc').hidden = true; $('skeleton').hidden = false; }
+else if (state === 'error') { $('sheet').hidden = true; $('err').hidden = false; }
+else if (state === 'empty') { $('doc').innerHTML = '<p class="no-print py-10 text-center text-slate-700">This delivery note has no goods lines yet. <a class="text-blue-700 underline" href="#">Add lines from sales order DH-2026-10377</a></p>'; }
+else { $('doc').hidden = true; $('skeleton').hidden = false; setTimeout(()=>{ render(); $('skeleton').hidden = true; $('doc').hidden = false; }, 400); }
+
+// dialog
+let onOk = null, lastFocus = null;
+function confirmDlg(title, body, okLabel, okClass, fn){
+  lastFocus = document.activeElement; $('dlgT').textContent = title; $('dlgB').textContent = body;
+  const ok = $('dlgOk'); ok.textContent = okLabel; ok.className = 'h-8 rounded px-3 font-medium text-white ' + okClass;
+  onOk = fn; $('dlg').hidden = false; $('dlgCancel').focus();
+}
+function closeDlg(){ $('dlg').hidden = true; if (lastFocus) lastFocus.focus(); }
+$('dlgCancel').onclick = closeDlg;
+$('dlgOk').onclick = () => { const f = onOk; closeDlg(); f && f(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('dlg').hidden) closeDlg(); $('menu').hidden = true; } });
+
+$('btnPrint').onclick = () => window.print();
+$('btnPdf').onclick = () => { toast('Choose “Save as PDF” as the destination in the print dialog.'); setTimeout(()=>window.print(), 300); };
+$('btnMore').onclick = () => { const m=$('menu'); m.hidden = !m.hidden; $('btnMore').setAttribute('aria-expanded', String(!m.hidden)); };
+$('menu').addEventListener('click', e => {
+  const a = e.target.dataset.act; $('menu').hidden = true; if (!a) return;
+  if (a === 'copy') { (navigator.clipboard ? navigator.clipboard.writeText(note.no) : Promise.reject()).then(()=>toast('Copied ' + note.no), ()=>toast('Select and copy ' + note.no)); }
+  if (a === 'cancel') confirmDlg('Cancel delivery note ' + note.no + '?', 'The 14 lines return to sales order ' + note.order + ' as unshipped and the stock reservation of 1.768 units is released.', 'Cancel delivery note', 'bg-red-700 hover:bg-red-800', () => {
+    const b=$('statusBadge'); b.textContent='Cancelled'; b.className='inline-flex items-center rounded-full border border-slate-300 bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-800';
+    $('btnDispatch').hidden = true; toast('Delivery note ' + note.no + ' cancelled');
+  });
+});
+$('btnDispatch').onclick = () => confirmDlg('Confirm dispatch of ' + note.no + '?', 'Stock for 14 lines (1.768 units) is deducted from warehouse HCM-02 and the customer is notified. This cannot be undone.', 'Confirm dispatch', 'bg-blue-700 hover:bg-blue-800', () => {
+  const b=$('statusBadge'); b.textContent='Dispatched'; b.className='inline-flex items-center rounded-full border border-green-200 bg-green-50 px-2 py-0.5 text-xs font-medium text-green-800';
+  $('btnDispatch').hidden = true; toast('Delivery note ' + note.no + ' dispatched');
+});
+</script>
+</body>
+</html>

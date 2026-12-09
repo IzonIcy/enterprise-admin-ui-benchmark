@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Organisation structure</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  [hidden]{display:none!important}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  .row-grid{display:grid;grid-template-columns:minmax(0,1fr) 150px 84px;align-items:center;column-gap:12px}
+  @media (max-width:640px){.row-grid{grid-template-columns:minmax(0,1fr) 72px}.col-mgr{display:none}}
+  [role=row][aria-selected=true]{background:#eff6ff;box-shadow:inset 3px 0 0 #1d4ed8}
+  [role=row]:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #1d4ed8;outline-offset:-2px}
+  @keyframes pulse2{50%{opacity:.5}} .sk{animation:pulse2 1.2s infinite;background:#e2e8f0;border-radius:4px}
+</style>
+</head>
+<body class="bg-slate-50 text-slate-900 text-sm">
+<div class="flex min-h-screen">
+  <aside class="hidden md:flex w-56 shrink-0 flex-col border-r border-slate-200 bg-white">
+    <div class="h-14 flex items-center px-4 border-b border-slate-200 font-semibold">Hưng Thịnh HR</div>
+    <nav class="p-2 space-y-0.5" aria-label="Main">
+      <a href="#" class="block rounded px-3 py-2 text-slate-700 hover:bg-slate-100">Employees</a>
+      <a href="#" aria-current="page" class="block rounded px-3 py-2 bg-slate-100 font-medium text-blue-700">Organisation</a>
+      <a href="#" class="block rounded px-3 py-2 text-slate-700 hover:bg-slate-100">Leave</a>
+      <a href="#" class="block rounded px-3 py-2 text-slate-700 hover:bg-slate-100">Payroll</a>
+      <a href="#" class="block rounded px-3 py-2 text-slate-700 hover:bg-slate-100">Settings</a>
+    </nav>
+  </aside>
+
+  <div class="flex-1 min-w-0 flex flex-col">
+    <header class="px-4 lg:px-6 pt-4 pb-3 bg-white border-b border-slate-200">
+      <nav aria-label="Breadcrumb" class="text-xs text-slate-600 mb-1">Organisation / Structure</nav>
+      <div class="flex flex-wrap items-center gap-3">
+        <div class="min-w-0">
+          <h1 class="text-xl font-semibold">Organisation structure</h1>
+          <p id="summary" class="text-slate-600" aria-live="polite">&nbsp;</p>
+        </div>
+        <div class="ml-auto flex items-center gap-2">
+          <button id="exportBtn" class="h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50">Export CSV</button>
+          <button id="addBtn" class="h-8 px-3 rounded bg-blue-700 text-white hover:bg-blue-800">Add unit</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 min-h-0 p-4 lg:p-6">
+      <div class="grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] gap-4 lg:h-[calc(100dvh-8.5rem)]">
+        <!-- Tree -->
+        <section id="treePane" class="bg-white border border-slate-200 rounded-md flex flex-col min-h-0 min-w-0" aria-label="Department hierarchy">
+          <div class="p-3 border-b border-slate-200 flex flex-wrap items-center gap-2">
+            <label class="sr-only" for="q">Search units or managers</label>
+            <input id="q" type="search" placeholder="Search unit, code or manager" class="h-8 flex-1 min-w-[10rem] rounded border border-slate-300 px-2 text-sm">
+            <button id="expAll" class="h-8 px-3 rounded border border-slate-300 hover:bg-slate-50">Expand all</button>
+            <button id="colAll" class="h-8 px-3 rounded border border-slate-300 hover:bg-slate-50">Collapse all</button>
+          </div>
+          <div class="row-grid px-3 h-9 border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-600" aria-hidden="true">
+            <span class="pl-1">Unit</span><span class="col-mgr">Manager</span><span class="text-right">Headcount</span>
+          </div>
+          <div id="treeBody" class="flex-1 overflow-y-auto min-h-0"></div>
+        </section>
+
+        <!-- Detail -->
+        <section id="detailPane" class="hidden lg:block bg-white border border-slate-200 rounded-md overflow-y-auto min-h-0 min-w-0" aria-label="Unit details" tabindex="-1"></section>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div id="toast" role="status" class="fixed bottom-4 right-4 bg-slate-900 text-white rounded px-4 py-2 shadow-lg" hidden></div>
+<div id="modal" class="fixed inset-0 bg-slate-900/40 flex items-center justify-center p-4 z-50" hidden></div>
+
+<script>
+const fmt = new Intl.NumberFormat('en-GB');
+const DATA = [
+ // id, parent, code, name, manager, title, email, phone, own headcount, location, cost centre, status, changedBy, changedAt
+ ['c','', 'HT','Hưng Thịnh JSC','Nguyễn Hoàng Long','Chief executive officer','long.nguyen@hungthinh.example','+84 24 3825 1000',3,'Hà Nội HQ','CC-000','Active','Lê Thu Hà','12/10/2026 09:14'],
+ ['fin','c','FIN','Finance & Accounting','Trần Minh Quân','Chief financial officer','quan.tran@hungthinh.example','+84 24 3825 1020',2,'Hà Nội HQ','CC-100','Active','Lê Thu Hà','03/09/2026 14:02'],
+ ['fin-ac','fin','FIN-AC','Accounting','Phạm Thị Lan','Chief accountant','lan.pham@hungthinh.example','+84 24 3825 1021',11,'Hà Nội HQ','CC-110','Active','Trần Minh Quân','21/08/2026 10:30'],
+ ['fin-tx','fin','FIN-TX','Tax & Treasury','Đỗ Văn Hải','Treasury lead','hai.do@hungthinh.example','+84 24 3825 1022',6,'Hà Nội HQ','CC-120','Active','Trần Minh Quân','21/08/2026 10:32'],
+ ['hr','c','HR','Human Resources','Lê Thu Hà','HR director','ha.le@hungthinh.example','+84 24 3825 1040',2,'Hà Nội HQ','CC-200','Active','Nguyễn Hoàng Long','15/07/2026 16:45'],
+ ['hr-ta','hr','HR-TA','Talent Acquisition','Vũ Ngọc Anh','Recruitment manager','anh.vu@hungthinh.example','+84 24 3825 1041',7,'Hà Nội HQ','CC-210','Active','Lê Thu Hà','15/07/2026 16:50'],
+ ['hr-cb','hr','HR-CB','Compensation & Benefits','Hoàng Minh Châu','C&B manager','chau.hoang@hungthinh.example','+84 24 3825 1042',5,'Hà Nội HQ','CC-220','Active','Lê Thu Hà','15/07/2026 16:52'],
+ ['ops','c','OPS','Operations','Bùi Quang Huy','Chief operating officer','huy.bui@hungthinh.example','+84 28 3822 2000',4,'TP. Hồ Chí Minh','CC-300','Active','Nguyễn Hoàng Long','02/11/2026 11:20'],
+ ['ops-lg','ops','OPS-LG','Logistics','Ngô Thanh Tùng','Logistics manager','tung.ngo@hungthinh.example','+84 28 3822 2010',9,'TP. Hồ Chí Minh','CC-310','Active','Bùi Quang Huy','02/11/2026 11:25'],
+ ['ops-lg-w','ops-lg','OPS-LG-W','Warehouse HCM','Đặng Văn Kiên','Warehouse supervisor','kien.dang@hungthinh.example','+84 28 3822 2011',38,'Bình Dương','CC-311','Active','Ngô Thanh Tùng','02/11/2026 11:40'],
+ ['ops-lg-t','ops-lg','OPS-LG-T','Transport','Lý Quốc Bảo','Fleet coordinator','bao.ly@hungthinh.example','+84 28 3822 2012',24,'TP. Hồ Chí Minh','CC-312','Active','Ngô Thanh Tùng','02/11/2026 11:42'],
+ ['ops-pr','ops','OPS-PR','Procurement','Trịnh Thu Phương','Procurement manager','phuong.trinh@hungthinh.example','+84 28 3822 2020',8,'TP. Hồ Chí Minh','CC-320','Active','Bùi Quang Huy','19/06/2026 09:05'],
+ ['sal','c','SAL','Sales & Marketing','Võ Thanh Sơn','Chief commercial officer','son.vo@hungthinh.example','+84 24 3825 1060',3,'Hà Nội HQ','CC-400','Active','Nguyễn Hoàng Long','08/10/2026 13:10'],
+ ['sal-n','sal','SAL-N','Sales North','Đinh Thị Mai','Regional sales manager','mai.dinh@hungthinh.example','+84 24 3825 1061',18,'Hà Nội HQ','CC-410','Active','Võ Thanh Sơn','08/10/2026 13:15'],
+ ['sal-s','sal','SAL-S','Sales South','Phan Anh Dũng','Regional sales manager','dung.phan@hungthinh.example','+84 28 3822 2061',21,'TP. Hồ Chí Minh','CC-420','Active','Võ Thanh Sơn','08/10/2026 13:18'],
+ ['sal-m','sal','SAL-M','Marketing','Nguyễn Khánh Linh','Marketing manager','linh.nguyen@hungthinh.example','+84 24 3825 1062',10,'Hà Nội HQ','CC-430','Active','Võ Thanh Sơn','30/09/2026 17:00'],
+ ['it','c','IT','Information Technology','Lương Đức Thắng','CTO','thang.luong@hungthinh.example','+84 24 3825 1080',2,'Hà Nội HQ','CC-500','Active','Nguyễn Hoàng Long','25/05/2026 08:40'],
+ ['it-dev','it','IT-DEV','Software Development','Cao Minh Tuấn','Engineering manager','tuan.cao@hungthinh.example','+84 24 3825 1081',26,'Hà Nội HQ','CC-510','Active','Lương Đức Thắng','25/05/2026 08:45'],
+ ['it-inf','it','IT-INF','Infrastructure & Support','Mai Văn Đạt','IT support lead','dat.mai@hungthinh.example','+84 24 3825 1082',9,'Hà Nội HQ','CC-520','Active','Lương Đức Thắng','25/05/2026 08:47'],
+ ['leg','c','LEG','Legal & Compliance','Tô Bích Ngọc','Legal counsel','ngoc.to@hungthinh.example','+84 24 3825 1100',4,'Hà Nội HQ','CC-600','Active','Nguyễn Hoàng Long','11/03/2026 15:22'],
+ ['rnd','c','RND','Research Lab (closed)','—','—','','',0,'Hà Nội HQ','CC-700','Inactive','Lê Thu Hà','30/06/2026 12:00'],
+].map(a=>({id:a[0],parent:a[1],code:a[2],name:a[3],mgr:a[4],title:a[5],email:a[6],phone:a[7],own:a[8],loc:a[9],cc:a[10],status:a[11],by:a[12],at:a[13]}));
+
+let units = DATA.slice();
+const params = new URLSearchParams(location.search);
+const state = params.get('state');
+const KEY='org-expanded';
+const loadExp=()=>{try{const v=localStorage.getItem(KEY);return v?new Set(JSON.parse(v)):new Set(['c','ops'])}catch{return new Set(['c','ops'])}};
+const saveExp=()=>{try{localStorage.setItem(KEY,JSON.stringify([...expanded]))}catch{}};
+let expanded = loadExp();
+let selected = params.get('unit') || null;
+let query = '';
+let focusId = null;
+let loaded = false;
+
+const $ = s=>document.querySelector(s);
+const esc = s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const byId = id=>units.find(u=>u.id===id);
+const kids = id=>units.filter(u=>u.parent===id);
+const total = id=>{const u=byId(id);return u.own+kids(id).reduce((s,k)=>s+total(k.id),0)};
+const pathOf = id=>{const p=[];let u=byId(id);while(u){p.unshift(u);u=byId(u.parent)}return p};
+const depth = id=>pathOf(id).length;
+const descendants = id=>kids(id).flatMap(k=>[k,...descendants(k.id)]);
+const root = ()=>units.find(u=>!u.parent);
+
+function matches(u){const q=query.toLowerCase();return !q||[u.name,u.code,u.mgr].some(x=>x.toLowerCase().includes(q))}
+function visibleSet(){ // search: matches + ancestors
+  if(!query) return null;
+  const s=new Set();
+  units.filter(matches).forEach(u=>pathOf(u.id).forEach(p=>s.add(p.id)));
+  return s;
+}
+function visibleRows(){
+  const vs=visibleSet(), out=[];
+  (function walk(pid,level){
+    kids(pid).forEach((u,i,arr)=>{
+      if(vs&&!vs.has(u.id))return;
+      const vk=kids(u.id).filter(k=>!vs||vs.has(k.id));
+      const open = vs ? vk.length>0 : expanded.has(u.id);
+      out.push({u,level,hasKids:kids(u.id).length>0,open:open&&kids(u.id).length>0,pos:i+1,size:arr.filter(x=>!vs||vs.has(x.id)).length});
+      if(open) walk(u.id,level+1);
+    });
+  })('',1);
+  return out;
+}
+const mark = t=>{ if(!query) return esc(t); const i=t.toLowerCase().indexOf(query.toLowerCase()); return i<0?esc(t):esc(t.slice(0,i))+'<mark class="bg-yellow-200 text-slate-900">'+esc(t.slice(i,i+query.length))+'</mark>'+esc(t.slice(i+query.length)); };
+
+function renderTree(){
+  const body=$('#treeBody');
+  if(!loaded){ body.innerHTML=Array.from({length:9},()=>'<div class="h-10 px-3 flex items-center gap-3 border-b border-slate-100"><div class="sk h-3 w-1/2"></div><div class="sk h-3 w-1/4 ml-auto"></div></div>').join(''); body.setAttribute('aria-busy','true'); return; }
+  body.removeAttribute('aria-busy');
+  if(state==='error'){ body.innerHTML='<div role="alert" class="p-6 text-center"><p class="font-medium">Could not load the organisation structure</p><p class="text-slate-600 mt-1">The request timed out. Your data has not changed.</p><button id="retry" class="mt-3 h-8 px-3 rounded border border-slate-300 hover:bg-slate-50">Retry</button></div>'; $('#retry').onclick=()=>{location.search=''}; return; }
+  if(!units.length){ body.innerHTML='<div class="p-6 text-center"><p class="font-medium">No organisation structure yet</p><p class="text-slate-600 mt-1">Start with the top-level unit, usually the company itself.</p><button class="mt-3 h-8 px-3 rounded bg-blue-700 text-white hover:bg-blue-800" data-add>Add unit</button></div>'; body.querySelector('[data-add]').onclick=()=>openAdd(null); return; }
+  const rows=visibleRows();
+  if(!rows.length){ body.innerHTML=`<div class="p-6 text-center"><p class="font-medium">No unit or manager matches “${esc(query)}”</p><button id="clr" class="mt-3 h-8 px-3 rounded border border-slate-300 hover:bg-slate-50">Clear search</button></div>`; $('#clr').onclick=()=>{query='';$('#q').value='';renderTree()}; return; }
+  if(!focusId||!rows.some(r=>r.u.id===focusId)) focusId=(selected&&rows.some(r=>r.u.id===selected))?selected:rows[0].u.id;
+  body.innerHTML='<div role="treegrid" aria-label="Departments with manager and headcount">'+rows.map(r=>{
+    const u=r.u, off=u.status==='Inactive';
+    return `<div role="row" id="r-${u.id}" data-id="${u.id}" tabindex="${u.id===focusId?0:-1}" aria-level="${r.level}" aria-setsize="${r.size}" aria-posinset="${r.pos}" ${r.hasKids?`aria-expanded="${r.open}"`:''} aria-selected="${u.id===selected}" class="row-grid px-3 h-10 border-b border-slate-100 cursor-pointer hover:bg-slate-50 ${off?'text-slate-600':''}">
+      <div role="gridcell" class="flex items-center min-w-0" style="padding-left:${(r.level-1)*18}px">
+        <span class="w-6 h-6 shrink-0 inline-flex items-center justify-center text-slate-600" data-chev aria-hidden="true">${r.hasKids?(r.open?'▾':'▸'):''}</span>
+        <span class="text-xs text-slate-600 tabular-nums shrink-0 mr-2">${mark(u.code)}</span>
+        <span class="truncate font-medium" title="${esc(u.name)}">${mark(u.name)}</span>
+        ${off?'<span class="ml-2 shrink-0 rounded-full bg-slate-100 text-slate-700 text-xs px-2">Inactive</span>':''}
+      </div>
+      <div role="gridcell" class="col-mgr truncate text-slate-700" title="${esc(u.mgr)}">${mark(u.mgr)}</div>
+      <div role="gridcell" class="text-right tabular-nums">${fmt.format(total(u.id))}</div>
+    </div>`}).join('')+'</div>';
+  const t=total(root().id);
+  $('#summary').textContent=`${units.length} units · ${fmt.format(t)} employees · updated 09/12/2026 16:30`;
+}
+
+function setSel(id,push=true){
+  selected=id; focusId=id;
+  const p=new URLSearchParams(location.search); p.set('unit',id);
+  if(push) history.pushState(null,'','?'+p);
+  renderTree(); renderDetail();
+  document.querySelector('#r-'+id)?.focus({preventScroll:false});
+  if(window.innerWidth<1024){ $('#treePane').classList.add('hidden'); $('#detailPane').classList.remove('hidden'); }
+}
+function expandTo(id){ pathOf(id).slice(0,-1).forEach(p=>expanded.add(p.id)); }
+
+function badge(s){return s==='Active'?'bg-green-50 text-green-800':'bg-slate-100 text-slate-700'}
+function renderDetail(){
+  const el=$('#detailPane');
+  if(!loaded){ el.innerHTML='<div class="p-5 space-y-3"><div class="sk h-4 w-2/3"></div><div class="sk h-6 w-1/2"></div><div class="sk h-20 w-full"></div></div>'; return; }
+  if(state==='error'||!units.length){ el.innerHTML='<div class="p-6 text-slate-600">Unit details will appear here once the structure loads.</div>'; return; }
+  const u=selected&&byId(selected);
+  if(!u){ el.innerHTML='<div class="p-8 text-center text-slate-600"><p class="font-medium text-slate-900">Select a unit to see its details</p><p class="mt-1">Manager, headcount and sub-units appear here.</p></div>'; return; }
+  const path=pathOf(u.id), sub=kids(u.id), tot=total(u.id), subTot=tot-u.own, parent=byId(u.parent);
+  const share=root()&&u.id!==root().id?Math.round(tot/total(root().id)*1000)/10:100;
+  el.innerHTML=`
+  <div class="p-5">
+    <button id="back" class="lg:hidden mb-3 text-blue-700 hover:underline">← Back to structure</button>
+    <nav aria-label="Path" class="text-xs text-slate-600 mb-1">${path.map((p,i)=>i<path.length-1?`<a href="?unit=${p.id}" data-go="${p.id}" class="hover:underline text-blue-700">${esc(p.name)}</a>`:`<span>${esc(p.name)}</span>`).join(' / ')}</nav>
+    <div class="flex flex-wrap items-start gap-3">
+      <div class="min-w-0">
+        <h2 class="text-xl font-semibold truncate" title="${esc(u.name)}">${esc(u.name)}</h2>
+        <p class="text-slate-600 mt-0.5"><span class="tabular-nums">${esc(u.code)}</span> · Cost centre ${esc(u.cc)}</p>
+      </div>
+      <span class="rounded-full text-xs px-2 py-0.5 ${badge(u.status)}">${u.status}</span>
+      <div class="ml-auto flex items-center gap-2 relative">
+        <button id="addSub" class="h-8 px-3 rounded bg-blue-700 text-white hover:bg-blue-800">Add sub-unit</button>
+        <button id="more" aria-haspopup="menu" aria-expanded="false" aria-label="Actions for ${esc(u.name)}" class="h-8 w-8 rounded border border-slate-300 hover:bg-slate-50">⋯</button>
+        <div id="menu" role="menu" hidden class="absolute right-0 top-9 z-20 w-48 bg-white border border-slate-200 rounded-md shadow-lg py-1">
+          <button role="menuitem" class="w-full text-left px-3 h-8 hover:bg-slate-100" data-act="edit">Edit unit</button>
+          <button role="menuitem" class="w-full text-left px-3 h-8 hover:bg-slate-100" data-act="move">Move to…</button>
+          <button role="menuitem" class="w-full text-left px-3 h-8 hover:bg-slate-100 text-red-700" data-act="deact">Deactivate</button>
+        </div>
+      </div>
+    </div>
+
+    <dl class="grid grid-cols-3 gap-4 mt-5 border-y border-slate-200 py-4">
+      <div><dt class="text-xs text-slate-600">Total headcount</dt><dd class="text-xl font-semibold tabular-nums">${fmt.format(tot)}</dd></div>
+      <div><dt class="text-xs text-slate-600">Direct staff</dt><dd class="text-xl font-semibold tabular-nums">${fmt.format(u.own)}</dd></div>
+      <div><dt class="text-xs text-slate-600">In sub-units</dt><dd class="text-xl font-semibold tabular-nums">${fmt.format(subTot)}</dd></div>
+    </dl>
+    <p class="text-xs text-slate-600 mt-2">${share}% of company headcount (${fmt.format(total(root().id))}). Total = direct staff + all sub-units.</p>
+
+    <h3 class="font-semibold mt-6 mb-2">Manager</h3>
+    ${u.email?`<div class="border border-slate-200 rounded-md p-3">
+      <p class="font-medium">${esc(u.mgr)}</p><p class="text-slate-600">${esc(u.title)}</p>
+      <p class="mt-2"><a class="text-blue-700 hover:underline" href="mailto:${esc(u.email)}">${esc(u.email)}</a></p>
+      <p><a class="text-blue-700 hover:underline tabular-nums" href="tel:${u.phone.replace(/\s/g,'')}">${esc(u.phone)}</a></p>
+    </div>`:'<div class="border border-dashed border-slate-300 rounded-md p-3 text-slate-600">No manager assigned. <button class="text-blue-700 hover:underline" data-act="edit">Assign manager</button></div>'}
+
+    <h3 class="font-semibold mt-6 mb-2">Details</h3>
+    <dl class="grid grid-cols-[8rem_1fr] gap-y-2">
+      <dt class="text-slate-600">Reports to</dt><dd>${parent?`<a href="?unit=${parent.id}" data-go="${parent.id}" class="text-blue-700 hover:underline">${esc(parent.name)}</a> · ${esc(parent.mgr)}`:'— (top level)'}</dd>
+      <dt class="text-slate-600">Location</dt><dd>${esc(u.loc)}</dd>
+      <dt class="text-slate-600">Last changed</dt><dd>by ${esc(u.by)} on ${u.at} · <a href="#" class="text-blue-700 hover:underline" data-hist>History</a></dd>
+    </dl>
+
+    <h3 class="font-semibold mt-6 mb-2">Sub-units <span class="text-slate-600 font-normal">(${sub.length})</span></h3>
+    ${sub.length?`<div class="overflow-x-auto border border-slate-200 rounded-md"><table class="w-full text-sm">
+      <thead class="bg-slate-50 text-xs text-slate-600"><tr><th class="text-left font-medium px-3 h-9">Unit</th><th class="text-left font-medium px-3">Manager</th><th class="text-right font-medium px-3">Headcount</th></tr></thead>
+      <tbody>${sub.map(k=>`<tr class="border-t border-slate-100 h-10"><td class="px-3 whitespace-nowrap"><a href="?unit=${k.id}" data-go="${k.id}" class="text-blue-700 hover:underline">${esc(k.name)}</a></td><td class="px-3 whitespace-nowrap">${esc(k.mgr)}</td><td class="px-3 text-right tabular-nums">${fmt.format(total(k.id))}</td></tr>`).join('')}</tbody>
+      <tfoot><tr class="border-t border-slate-200 bg-slate-50 font-medium h-10"><td class="px-3" colspan="2">Sub-units total</td><td class="px-3 text-right tabular-nums">${fmt.format(subTot)}</td></tr></tfoot>
+    </table></div>`:'<div class="border border-dashed border-slate-300 rounded-md p-4 text-slate-600">No sub-units. This team reports directly to its manager. <button class="text-blue-700 hover:underline" id="addSub2">Add sub-unit</button></div>'}
+  </div>`;
+  el.querySelector('#back')?.addEventListener('click',()=>{ $('#treePane').classList.remove('hidden'); $('#detailPane').classList.add('hidden'); document.querySelector('#r-'+selected)?.focus(); });
+  el.querySelectorAll('[data-go]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();expandTo(a.dataset.go);saveExp();setSel(a.dataset.go)}));
+  el.querySelector('#addSub')?.addEventListener('click',()=>openAdd(u.id));
+  el.querySelector('#addSub2')?.addEventListener('click',()=>openAdd(u.id));
+  el.querySelector('[data-hist]')?.addEventListener('click',e=>{e.preventDefault();toast('Change history for '+u.name+' is not part of this demo')});
+  const more=el.querySelector('#more'), menu=el.querySelector('#menu');
+  more.onclick=e=>{e.stopPropagation();menu.hidden=!menu.hidden;more.setAttribute('aria-expanded',!menu.hidden)};
+  el.querySelectorAll('[data-act]').forEach(b=>b.addEventListener('click',()=>{ if(menu) menu.hidden=true; act(b.dataset.act,u)}));
+}
+document.addEventListener('click',()=>{const m=$('#menu'); if(m) m.hidden=true;});
+
+function act(a,u){
+  if(a==='deact'){
+    const t=total(u.id), sub=kids(u.id).filter(k=>k.status==='Active').length;
+    if(u.status==='Inactive') return toast(u.name+' is already inactive');
+    return dialog(`<h2 class="text-lg font-semibold">Cannot deactivate ${esc(u.code)} · ${esc(u.name)}</h2>
+      <p class="mt-2 text-slate-700">This unit still has ${fmt.format(t)} employee${t===1?'':'s'}${sub?` and ${sub} active sub-unit${sub>1?'s':''}`:''}. Transfer them to another unit first.</p>`,
+      [['Close','border border-slate-300 hover:bg-slate-50']],true);
+  }
+  if(a==='move') return toast('Move to… picks a valid parent; not part of this demo');
+  if(a==='edit') return toast('Edit unit is not part of this demo');
+}
+
+let lastFocus=null;
+function dialog(html,btns,focusFirst){
+  lastFocus=document.activeElement;
+  const m=$('#modal');
+  m.innerHTML=`<div role="dialog" aria-modal="true" aria-labelledby="dt" class="bg-white rounded-lg w-full max-w-md p-5 shadow-xl"><div id="dt">${html}</div><div class="mt-5 flex justify-end gap-2">${btns.map((b,i)=>`<button data-i="${i}" class="h-8 px-3 rounded ${b[1]}">${b[0]}</button>`).join('')}</div></div>`;
+  m.hidden=false; const bs=m.querySelectorAll('button'); bs[0].focus();
+  bs.forEach((b,i)=>b.onclick=()=>{ closeModal(); btns[i][2]&&btns[i][2](); });
+  m.onkeydown=e=>{ if(e.key==='Escape') closeModal(); };
+}
+function closeModal(){ $('#modal').hidden=true; $('#modal').innerHTML=''; lastFocus&&lastFocus.focus&&lastFocus.focus(); }
+
+function openAdd(parentId){
+  lastFocus=document.activeElement;
+  const parent=parentId?byId(parentId):null, m=$('#modal');
+  m.innerHTML=`<form id="af" novalidate role="dialog" aria-modal="true" aria-labelledby="at" class="bg-white rounded-lg w-full max-w-md p-5 shadow-xl">
+    <h2 id="at" class="text-lg font-semibold">Add unit</h2>
+    <div class="mt-4 space-y-4">
+      <div><span class="block text-sm font-medium">Parent unit</span><p class="mt-1 text-slate-700">${parent?esc(pathOf(parent.id).map(p=>p.name).join(' / ')):'None (top level)'}</p></div>
+      <div><label class="block text-sm font-medium" for="nm">Unit name *</label><input id="nm" class="mt-1 h-8 w-full rounded border border-slate-300 px-2" aria-describedby="nme"><p id="nme" class="text-red-700 text-sm mt-1" role="alert" hidden>Enter a unit name.</p></div>
+      <div><label class="block text-sm font-medium" for="mg">Manager *</label><input id="mg" class="mt-1 h-8 w-full rounded border border-slate-300 px-2" aria-describedby="mge"><p id="mge" class="text-red-700 text-sm mt-1" role="alert" hidden>Enter the manager's name.</p></div>
+      <div><label class="block text-sm font-medium" for="hc">Direct headcount</label><input id="hc" type="number" min="0" value="0" class="mt-1 h-8 w-28 rounded border border-slate-300 px-2 text-right tabular-nums"></div>
+    </div>
+    <div class="mt-5 flex justify-end gap-2"><button type="button" id="cn" class="h-8 px-3 rounded border border-slate-300 hover:bg-slate-50">Cancel</button><button class="h-8 px-3 rounded bg-blue-700 text-white hover:bg-blue-800">Add unit</button></div></form>`;
+  m.hidden=false; $('#nm').focus();
+  m.onkeydown=e=>{ if(e.key==='Escape') closeModal(); };
+  $('#cn').onclick=closeModal;
+  $('#af').onsubmit=e=>{
+    e.preventDefault();
+    const nm=$('#nm').value.trim(), mg=$('#mg').value.trim();
+    $('#nme').hidden=!!nm; $('#mge').hidden=!!mg;
+    if(!nm){$('#nm').focus();return} if(!mg){$('#mg').focus();return}
+    const id='u'+(units.length+1)+'x';
+    const code=(parent?parent.code+'-':'')+nm.replace(/[^A-Za-z]/g,'').slice(0,3).toUpperCase();
+    units.push({id,parent:parentId||'',code,name:nm,mgr:mg,title:'Unit manager',email:'',phone:'',own:Math.max(0,+$('#hc').value||0),loc:parent?parent.loc:'Hà Nội HQ',cc:parent?parent.cc:'CC-NEW',status:'Active',by:'You',at:'09/12/2026 16:30'});
+    if(parentId) expanded.add(parentId); saveExp();
+    closeModal(); setSel(id); toast(`Unit ${nm} added under ${parent?parent.name:'the company'}`);
+  };
+}
+function toast(msg){const t=$('#toast');t.textContent=msg;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,3500)}
+
+// Tree interactions
+$('#treeBody').addEventListener('click',e=>{
+  const r=e.target.closest('[role=row]'); if(!r) return;
+  const id=r.dataset.id;
+  if(e.target.closest('[data-chev]')&&kids(id).length){ toggle(id); return; }
+  setSel(id);
+});
+function toggle(id,force){
+  const open=force??!expanded.has(id);
+  open?expanded.add(id):expanded.delete(id); saveExp(); focusId=id; renderTree(); document.querySelector('#r-'+id)?.focus();
+}
+$('#treeBody').addEventListener('keydown',e=>{
+  const rows=visibleRows(), i=rows.findIndex(r=>r.u.id===focusId); if(i<0) return;
+  const r=rows[i], go=id=>{ if(id){e.preventDefault();focusId=id;renderTree();document.querySelector('#r-'+id).focus()} };
+  switch(e.key){
+    case 'ArrowDown': return go(rows[i+1]?.u.id);
+    case 'ArrowUp': return go(rows[i-1]?.u.id);
+    case 'Home': return go(rows[0].u.id);
+    case 'End': return go(rows[rows.length-1].u.id);
+    case 'ArrowRight': e.preventDefault(); if(r.hasKids&&!r.open) return toggle(r.u.id,true); return go(rows[i+1]?.u.parent===r.u.id?rows[i+1].u.id:null);
+    case 'ArrowLeft': e.preventDefault(); if(r.open) return toggle(r.u.id,false); return go(r.u.parent||null);
+    case 'Enter': case ' ': e.preventDefault(); return setSel(r.u.id);
+    case '*': e.preventDefault(); kids(r.u.parent).forEach(k=>expanded.add(k.id)); saveExp(); renderTree(); return document.querySelector('#r-'+focusId).focus();
+    default:
+      if(e.key.length===1&&/\S/.test(e.key)&&!e.ctrlKey&&!e.metaKey){
+        const n=[...rows.slice(i+1),...rows.slice(0,i)].find(x=>x.u.name.toLowerCase().startsWith(e.key.toLowerCase())); go(n?.u.id);
+      }
+  }
+});
+$('#q').addEventListener('input',e=>{query=e.target.value.trim();renderTree()});
+$('#expAll').onclick=()=>{units.filter(u=>kids(u.id).length).forEach(u=>expanded.add(u.id));saveExp();renderTree()};
+$('#colAll').onclick=()=>{expanded=new Set();saveExp();renderTree()};
+$('#addBtn').onclick=()=>openAdd(selected&&byId(selected)?selected:null);
+$('#exportBtn').onclick=()=>{
+  const rows=['Code,Unit,Parent,Manager,Direct staff,Total headcount',...units.map(u=>[u.code,u.name,byId(u.parent)?.code||'',u.mgr,u.own,total(u.id)].map(v=>`"${v}"`).join(','))];
+  toast(`Export prepared: ${rows.length-1} units`);
+};
+window.addEventListener('popstate',()=>{selected=new URLSearchParams(location.search).get('unit');if(selected&&byId(selected)){expandTo(selected);focusId=selected}renderTree();renderDetail()});
+window.addEventListener('beforeunload',()=>{});
+
+// Init
+if(state==='empty') units=[];
+if(selected&&byId(selected)) expandTo(selected); else selected=null;
+$('#summary').textContent='Loading…';
+renderTree(); renderDetail();
+setTimeout(()=>{
+  loaded=true; renderTree(); renderDetail();
+  if(state==='empty') $('#summary').textContent='0 units';
+  if(state==='error') $('#summary').textContent='Structure unavailable';
+}, state==='loading'?1e9:450);
+</script>
+</body>
+</html>

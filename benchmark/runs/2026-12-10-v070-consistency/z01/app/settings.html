@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cài đặt · ChấmCông Pro</title>
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+<main id="main">
+<header class="page-head">
+  <div><h1>Cài đặt ca làm việc</h1><p class="sub">Giờ làm việc mặc định cho toàn công ty.</p></div>
+</header>
+<form id="f" class="form" novalidate>
+  <div id="summary" class="summary-box" role="alert" tabindex="-1" hidden></div>
+  <section class="section" aria-labelledby="h-hours">
+    <h2 id="h-hours">Giờ làm việc</h2>
+    <div class="field"><label class="block" for="shift">Tên ca *</label><input id="shift" type="text" value="Ca hành chính" style="width:280px" aria-describedby="e-shift" autocomplete="off"><p class="field-error" id="e-shift"></p></div>
+    <div class="pair">
+      <div class="field"><label class="block" for="start">Giờ vào *</label><input id="start" type="time" value="08:00" aria-describedby="e-start"></div>
+      <div class="field"><label class="block" for="end">Giờ tan ca *</label><input id="end" type="time" value="17:00" aria-describedby="e-start"></div>
+    </div>
+    <p class="field-error" id="e-start" style="margin:-8px 0 16px"></p>
+    <div class="field"><label class="block" for="grace">Số phút cho phép đi muộn</label><input id="grace" type="number" value="5" min="0" max="60" style="width:96px" aria-describedby="h-grace e-grace"><p class="help" id="h-grace">Từ 0 đến 60 phút.</p><p class="field-error" id="e-grace"></p></div>
+  </section>
+  <section class="section" aria-labelledby="h-days">
+    <h2 id="h-days">Ngày làm việc</h2>
+    <fieldset class="field" id="days-set" aria-describedby="e-days">
+      <legend>Ngày làm việc trong tuần *</legend>
+      <div class="days">
+        <label><input type="checkbox" name="day" value="2" checked> Thứ 2</label>
+        <label><input type="checkbox" name="day" value="3" checked> Thứ 3</label>
+        <label><input type="checkbox" name="day" value="4" checked> Thứ 4</label>
+        <label><input type="checkbox" name="day" value="5" checked> Thứ 5</label>
+        <label><input type="checkbox" name="day" value="6" checked> Thứ 6</label>
+        <label><input type="checkbox" name="day" value="7"> Thứ 7</label>
+      </div>
+      <p class="field-error" id="e-days"></p>
+    </fieldset>
+    <div class="field"><label class="block" for="round">Làm tròn công</label><select id="round" style="width:200px"><option value="none">Không làm tròn</option><option value="15">15 phút</option><option value="30">30 phút</option></select></div>
+  </section>
+  <div class="action-bar">
+    <span class="dirty" id="dirty" hidden>Có thay đổi chưa lưu</span>
+    <span class="muted" id="last"></span>
+    <button class="btn" type="button" id="cancel">Hủy</button>
+    <button class="btn primary" type="submit" id="save">Lưu thay đổi</button>
+  </div>
+</form>
+</main>
+<script src="assets/app.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+window.savedSettings = null;
+const read = () => ({ shift: $('shift').value.trim(), start: $('start').value, end: $('end').value, grace: Number($('grace').value), days: [...document.querySelectorAll('input[name=day]:checked')].map((c) => +c.value), round: $('round').value });
+const write = (s) => { $('shift').value = s.shift; $('start').value = s.start; $('end').value = s.end; $('grace').value = s.grace; $('round').value = s.round; document.querySelectorAll('input[name=day]').forEach((c) => { c.checked = s.days.includes(+c.value); }); };
+let base = JSON.stringify(read());
+const dirty = () => JSON.stringify(read()) !== base;
+function validate(s) {
+  const e = [];
+  if (!s.shift) e.push(['shift', 'e-shift', 'Nhập tên ca.']);
+  if (!s.start || !s.end) e.push([!s.start ? 'start' : 'end', 'e-start', 'Nhập giờ vào và giờ tan ca.']);
+  else if (s.end <= s.start) e.push(['end', 'e-start', 'Giờ tan ca phải sau giờ vào.']);
+  if (!Number.isInteger(s.grace) || s.grace < 0 || s.grace > 60) e.push(['grace', 'e-grace', 'Số phút cho phép đi muộn từ 0 đến 60.']);
+  if (!s.days.length) e.push(['day-first', 'e-days', 'Chọn ít nhất một ngày làm việc.']);
+  return e;
+}
+function show(errs, focus) {
+  ['e-shift', 'e-start', 'e-grace', 'e-days'].forEach((id) => { $(id).textContent = ''; });
+  document.querySelectorAll('[aria-invalid]').forEach((el) => el.removeAttribute('aria-invalid'));
+  errs.forEach(([ctl, msg, text]) => { $(msg).textContent = text; const el = ctl === 'day-first' ? document.querySelector('input[name=day]') : $(ctl); el.setAttribute('aria-invalid', 'true'); });
+  const sm = $('summary');
+  if (errs.length >= 3) {
+    sm.innerHTML = '<strong>Có ' + errs.length + ' lỗi cần sửa</strong><ul>' + errs.map((e) => '<li><a href="#' + (e[0] === 'day-first' ? 'days-set' : e[0]) + '">' + e[2] + '</a></li>').join('') + '</ul>'; sm.hidden = false;
+  } else sm.hidden = true;
+  if (focus && errs.length) { const f = errs[0][0]; (f === 'day-first' ? document.querySelector('input[name=day]') : $(f)).focus(); }
+}
+const upd = () => { $('dirty').hidden = !dirty(); };
+$('f').addEventListener('input', upd); $('f').addEventListener('change', upd);
+$('f').addEventListener('focusout', (ev) => { if (ev.target.id && ['shift', 'start', 'end', 'grace'].includes(ev.target.id)) show(validate(read()), false); });
+$('f').addEventListener('submit', (ev) => {
+  ev.preventDefault();
+  const s = read(), errs = validate(s);
+  show(errs, true);
+  if (errs.length) return;
+  window.savedSettings = s; base = JSON.stringify(s); upd();
+  const btn = $('save'); btn.disabled = true; btn.innerHTML = '<span class="spinner" aria-hidden="true"></span> Đang lưu…';
+  const n = new Date(), p2 = (x) => String(x).padStart(2, '0');
+  setTimeout(() => { btn.disabled = false; btn.textContent = 'Lưu thay đổi'; $('last').textContent = 'Đã lưu ' + p2(n.getHours()) + ':' + p2(n.getMinutes()); EAUI.toast('Đã lưu cài đặt ca “' + s.shift + '”'); }, 400);
+});
+$('cancel').addEventListener('click', () => { write(JSON.parse(base)); show([], false); upd(); });
+window.addEventListener('beforeunload', (ev) => { if (dirty()) { ev.preventDefault(); ev.returnValue = ''; } });
+document.addEventListener('click', (ev) => { const a = ev.target.closest('a[href]'); if (a && !a.getAttribute('href').startsWith('#') && dirty() && !confirm('Bạn có thay đổi chưa lưu. Rời trang này?')) ev.preventDefault(); });
+</script>
+</body>
+</html>

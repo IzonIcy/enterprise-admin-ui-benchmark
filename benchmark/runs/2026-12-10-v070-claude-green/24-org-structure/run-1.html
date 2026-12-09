@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Organisation structure</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  [hidden]{display:none!important}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#0f172a}
+  tr[role=row]:focus-visible{outline:2px solid #1d4ed8;outline-offset:-2px}
+  button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,[role=separator]:focus-visible{outline:2px solid #1d4ed8;outline-offset:2px}
+  mark{background:#fef08a;color:inherit;border-radius:2px}
+  .sk{background:linear-gradient(90deg,#e2e8f0,#f1f5f9,#e2e8f0);background-size:200% 100%;animation:sk 1.2s infinite}
+  @keyframes sk{to{background-position:-200% 0}}
+  dialog{border:1px solid #e2e8f0;border-radius:8px;padding:0;max-width:28rem;width:calc(100% - 2rem)}
+  dialog::backdrop{background:rgba(15,23,42,.4)}
+</style>
+</head>
+<body class="bg-slate-50 text-sm">
+<div class="flex h-screen">
+  <!-- Sidebar -->
+  <aside class="hidden md:flex w-56 shrink-0 flex-col border-r border-slate-200 bg-white" aria-label="Main">
+    <div class="h-14 flex items-center px-4 border-b border-slate-200 font-semibold">Minh Phát HR</div>
+    <nav class="p-2 space-y-0.5">
+      <a href="#" class="flex items-center h-8 px-3 rounded text-slate-600 hover:bg-slate-100">Employees</a>
+      <a href="#" aria-current="page" class="flex items-center h-8 px-3 rounded bg-blue-50 text-blue-700 font-medium">Organisation</a>
+      <a href="#" class="flex items-center h-8 px-3 rounded text-slate-600 hover:bg-slate-100">Leave</a>
+      <a href="#" class="flex items-center h-8 px-3 rounded text-slate-600 hover:bg-slate-100">Payroll</a>
+      <a href="#" class="flex items-center h-8 px-3 rounded text-slate-600 hover:bg-slate-100">Recruitment</a>
+      <a href="#" class="flex items-center h-8 px-3 rounded text-slate-600 hover:bg-slate-100">Settings</a>
+    </nav>
+  </aside>
+
+  <main class="flex-1 min-w-0 flex flex-col">
+    <header class="bg-white border-b border-slate-200 px-4 md:px-6 py-3 flex flex-wrap items-center gap-3">
+      <div class="min-w-0 mr-auto">
+        <nav aria-label="Breadcrumb" class="text-xs text-slate-600">HR / Organisation</nav>
+        <h1 class="text-xl font-semibold">Organisation structure</h1>
+      </div>
+      <span class="text-xs text-slate-600">Updated 09/12/2026 08:30</span>
+      <button id="addBtn" class="h-8 px-3 rounded bg-blue-700 text-white font-medium hover:bg-blue-800">Add unit</button>
+    </header>
+
+    <!-- Toolbar -->
+    <div class="bg-white border-b border-slate-200 px-4 md:px-6 py-2 flex flex-wrap items-center gap-2">
+      <label class="sr-only" for="q">Search units or managers</label>
+      <input id="q" type="search" placeholder="Search unit or manager" class="h-8 w-64 max-w-full rounded border border-slate-300 px-2.5 text-sm">
+      <button id="expAll" class="h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50">Expand all</button>
+      <button id="colAll" class="h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50">Collapse all</button>
+      <p id="summary" class="ml-auto text-slate-600"></p>
+    </div>
+
+    <div id="split" class="flex-1 min-h-0 flex">
+      <!-- Tree -->
+      <section id="treePane" class="min-w-0 bg-white overflow-auto lg:border-r border-slate-200 w-full lg:w-[var(--tw,560px)] lg:shrink-0" aria-label="Departments">
+        <div id="treeBody"></div>
+      </section>
+      <div id="handle" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Resize tree panel" aria-valuemin="400" aria-valuemax="800" aria-valuenow="560" class="hidden lg:block w-1.5 -ml-1 cursor-col-resize hover:bg-blue-200 shrink-0"></div>
+      <!-- Detail -->
+      <section id="detailPane" class="hidden lg:block flex-1 min-w-0 overflow-auto" aria-label="Unit details" aria-live="polite"></section>
+    </div>
+  </main>
+</div>
+
+<!-- Add unit dialog -->
+<dialog id="addDlg" aria-labelledby="addTitle">
+  <form id="addForm" novalidate class="p-5">
+    <h2 id="addTitle" class="text-base font-semibold mb-4">Add unit</h2>
+    <div id="addErr" role="alert" class="mb-3 text-red-700" hidden></div>
+    <label class="block mb-3"><span class="font-medium">Unit name <span aria-hidden="true">*</span></span>
+      <input id="fName" required class="mt-1 block h-8 w-full rounded border border-slate-300 px-2.5"></label>
+    <label class="block mb-3"><span class="font-medium">Parent unit <span aria-hidden="true">*</span></span>
+      <select id="fParent" class="mt-1 block h-8 w-full rounded border border-slate-300 px-2 bg-white"></select></label>
+    <label class="block mb-3"><span class="font-medium">Manager</span>
+      <input id="fMgr" placeholder="Leave empty if vacant" class="mt-1 block h-8 w-full rounded border border-slate-300 px-2.5"></label>
+    <label class="block mb-4"><span class="font-medium">Headcount (direct)</span>
+      <input id="fHc" type="number" min="0" value="0" class="mt-1 block h-8 w-28 rounded border border-slate-300 px-2.5 text-right tabular-nums"></label>
+    <div class="flex justify-end gap-2 border-t border-slate-200 pt-3">
+      <button type="button" id="addCancel" class="h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50">Cancel</button>
+      <button type="submit" class="h-8 px-3 rounded bg-blue-700 text-white font-medium hover:bg-blue-800">Add unit</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Deactivate dialog -->
+<dialog id="deactDlg" aria-labelledby="deactTitle">
+  <div class="p-5">
+    <h2 id="deactTitle" class="text-base font-semibold mb-2"></h2>
+    <p id="deactMsg" class="text-slate-700 mb-4"></p>
+    <div class="flex justify-end gap-2 border-t border-slate-200 pt-3">
+      <button id="deactCancel" class="h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50">Cancel</button>
+      <button id="deactOk" class="h-8 px-3 rounded bg-red-700 text-white font-medium hover:bg-red-800">Deactivate</button>
+    </div>
+  </div>
+</dialog>
+
+<div id="toast" role="status" class="fixed bottom-4 right-4 bg-slate-900 text-white rounded-md px-4 py-2 shadow-lg" hidden></div>
+
+<script>
+// ---------- Mock data ----------
+const U = (id,code,name,parent,mgr,title,own,extra={}) => ({id,code,name,parent,mgr,title,own,status:'Active',...extra});
+let units = [
+ U('c','MP','Minh Phát Corporation',null,'Nguyễn Văn Hùng','Chief Executive Officer',3,{founded:'01/03/2008',loc:'Head office, Ho Chi Minh City',desc:'Group holding and executive office.'}),
+ U('ops','OPS','Operations','c','Trần Thị Mai','Chief Operating Officer',4,{loc:'Ho Chi Minh City',desc:'Supply chain, warehousing and procurement.'}),
+ U('log','OPS-LOG','Logistics','ops','Hoàng Đức Anh','Logistics manager',38,{loc:'Ho Chi Minh City'}),
+ U('whs','OPS-WHS','Warehouse South','ops','Bùi Văn Tuấn','Warehouse manager',52,{loc:'Bình Dương'}),
+ U('whn','OPS-WHN','Warehouse North','ops','Đỗ Thị Lan','Warehouse manager',41,{loc:'Hải Phòng'}),
+ U('pro','OPS-PRO','Procurement','ops','Ngô Quang Vinh','Procurement manager',14,{loc:'Ho Chi Minh City'}),
+ U('fin','FIN','Finance & Accounting','c','Lê Quang Huy','Chief Financial Officer',3,{loc:'Ho Chi Minh City',desc:'Financial reporting, treasury and tax.'}),
+ U('acc','FIN-ACC','Accounting','fin','Phan Thị Hương','Chief accountant',12,{loc:'Ho Chi Minh City'}),
+ U('tre','FIN-TRE','Treasury','fin','Vũ Minh Khang','Treasury lead',6,{loc:'Ho Chi Minh City'}),
+ U('tax','FIN-TAX','Tax & compliance','fin','Đinh Thu Trang','Tax manager',5,{loc:'Ho Chi Minh City'}),
+ U('hr','HR','Human Resources','c','Phạm Thu Hà','HR director',3,{loc:'Ho Chi Minh City',desc:'People operations, talent and rewards.'}),
+ U('rec','HR-REC','Recruitment','hr','Lý Gia Bảo','Talent acquisition lead',7,{loc:'Ho Chi Minh City'}),
+ U('pay','HR-PAY','Payroll & benefits','hr','Cao Ngọc Anh','Payroll manager',6,{loc:'Ho Chi Minh City'}),
+ U('ld','HR-LND','Learning & development','hr',null,null,5,{loc:'Ho Chi Minh City',acting:'Phạm Thu Hà'}),
+ U('tec','TEC','Technology','c','Đặng Minh Quân','Chief Technology Officer',3,{loc:'Ho Chi Minh City',desc:'Product engineering, infrastructure and data.'}),
+ U('eng','TEC-ENG','Engineering','tec','Trương Hải Long','Head of engineering',2,{loc:'Ho Chi Minh City'}),
+ U('be','TEC-ENG-BE','Backend','eng','Nguyễn Khánh Linh','Team lead',18,{loc:'Ho Chi Minh City'}),
+ U('fe','TEC-ENG-FE','Frontend','eng','Tạ Anh Tuấn','Team lead',14,{loc:'Ho Chi Minh City'}),
+ U('mob','TEC-ENG-MOB','Mobile','eng','Lương Bảo Châu','Team lead',11,{loc:'Ho Chi Minh City'}),
+ U('inf','TEC-INF','Infrastructure','tec','Mai Văn Phúc','Infrastructure lead',9,{loc:'Ho Chi Minh City'}),
+ U('qa','TEC-QA','Quality assurance','tec','Hồ Thị Yến','QA lead',10,{loc:'Ho Chi Minh City'}),
+ U('dat','TEC-DAT','Data & analytics','tec','Kiều Nhật Minh','Data lead',8,{loc:'Ho Chi Minh City'}),
+ U('sm','SAL','Sales & Marketing','c','Võ Thanh Sơn','Chief Commercial Officer',4,{loc:'Ho Chi Minh City',desc:'Revenue, brand and customer care.'}),
+ U('sn','SAL-N','Sales North','sm','Trịnh Công Đạt','Regional sales manager',22,{loc:'Hà Nội'}),
+ U('ss','SAL-S','Sales South','sm','Châu Thị Bích','Regional sales manager',27,{loc:'Ho Chi Minh City'}),
+ U('ka','SAL-KA','Key accounts','sm','Dương Quốc Bảo','Key account director',9,{loc:'Ho Chi Minh City'}),
+ U('mk','MKT','Marketing','sm','Lâm Thùy Dung','Marketing manager',13,{loc:'Ho Chi Minh City'}),
+ U('cs','SAL-CS','Customer support','sm','Nguyễn Hoài Nam','Support manager',24,{loc:'Đà Nẵng'}),
+ U('old','OPS-LEG','Legacy retail (closed)','ops','Tô Văn Kiên','Former manager',0,{status:'Inactive',loc:'—'}),
+];
+const history = {c:[['02/12/2026 09:14','Lê Thu Hà','Manager','Vacant','Nguyễn Văn Hùng']],ld:[['18/11/2026 16:40','Phạm Thu Hà','Manager','Đỗ Minh Tâm','Vacant (acting: Phạm Thu Hà)']],be:[['05/10/2026 11:02','Phạm Thu Hà','Headcount','17','18']]};
+const defaultHist = [['12/10/2026 10:20','Phạm Thu Hà','Headcount','—','current']];
+
+// ---------- State ----------
+const $ = s => document.querySelector(s);
+const params = new URLSearchParams(location.search);
+const mode = params.get('state'); // empty | error | loading
+const KEY = 'org-expanded';
+let selected = params.get('unit');
+let expanded = (()=>{try{const s=JSON.parse(localStorage.getItem(KEY));if(s)return new Set(s)}catch{}return new Set(['c','ops','tec'])})();
+let query = '', loadState = 'loading', focusId = null;
+const byId = id => units.find(u=>u.id===id);
+const kids = id => units.filter(u=>u.parent===id);
+const total = id => { const u=byId(id); return (u.status==='Active'?u.own:0) + kids(id).reduce((s,k)=>s+total(k.id),0); };
+const subCount = id => kids(id).reduce((s,k)=>s+1+subCount(k.id),0);
+const pathOf = id => { const p=[]; for(let u=byId(id);u;u=byId(u.parent))p.unshift(u); return p; };
+const nf = new Intl.NumberFormat('en-US');
+const esc = s => String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const hl = t => { if(!query) return esc(t); const i=t.toLowerCase().indexOf(query.toLowerCase()); return i<0?esc(t):esc(t.slice(0,i))+'<mark>'+esc(t.slice(i,i+query.length))+'</mark>'+esc(t.slice(i+query.length)); };
+const mail = n => n.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase().split(' ').reverse().join('.').replace(/^(\w+)\.(.*)$/,(m,a,b)=>a+'.'+b.replace(/\./g,''))+'@minhphat.example';
+const badge = (t,tone) => `<span class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${tone}">${t}</span>`;
+const GREEN='bg-green-50 text-green-800', NEUTRAL='bg-slate-100 text-slate-700', WARN='bg-amber-50 text-amber-800';
+const statusBadge = u => u.status==='Active'?badge('Active',GREEN):badge('Inactive',NEUTRAL);
+function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,3500)}
+
+// ---------- Visible rows ----------
+function visibleRows(){
+  const q = query.trim().toLowerCase();
+  let match = null;
+  if(q){ match=new Set(); units.forEach(u=>{ if(u.name.toLowerCase().includes(q)||(u.mgr||'').toLowerCase().includes(q)||u.code.toLowerCase().includes(q)) pathOf(u.id).forEach(p=>match.add(p.id)); }); }
+  const rows=[]; (function walk(pid,level){
+    kids(pid).forEach(u=>{
+      if(match && !match.has(u.id)) return;
+      const ks=kids(u.id).filter(k=>!match||match.has(k.id));
+      const open = match ? true : expanded.has(u.id);
+      rows.push({u,level,hasChildren:kids(u.id).length>0,open,setsize:0,pos:0});
+      if(ks.length && open) walk(u.id,level+1);
+    });
+  })(null,1);
+  rows.forEach(r=>{const sib=kids(r.u.parent).filter(k=>!match||match.has(k.id));r.setsize=sib.length;r.pos=sib.indexOf(r.u)+1});
+  return rows;
+}
+
+// ---------- Render tree ----------
+function renderTree(){
+  const el=$('#treeBody');
+  if(loadState==='loading'){
+    el.innerHTML='<div class="p-4 space-y-3" aria-busy="true" aria-label="Loading">'+Array.from({length:9},(_,i)=>`<div class="sk h-6 rounded" style="margin-left:${(i%3)*16}px"></div>`).join('')+'</div>';
+    $('#summary').textContent='';return;
+  }
+  if(loadState==='error'){
+    el.innerHTML='<div role="alert" class="p-6"><p class="font-medium">Could not load the organisation structure.</p><p class="text-slate-600 mt-1">The HR service did not respond. Nothing has been changed.</p><button id="retry" class="mt-3 h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50">Retry</button></div>';
+    $('#retry').onclick=()=>load(true);$('#summary').textContent='';return;
+  }
+  if(!units.length){
+    el.innerHTML='<div class="p-8 text-center"><p class="font-medium">No units yet</p><p class="text-slate-600 mt-1">Departments, teams and their managers will appear here once you add the first unit.</p><button id="emptyAdd" class="mt-3 h-8 px-3 rounded bg-blue-700 text-white font-medium hover:bg-blue-800">Add unit</button></div>';
+    $('#emptyAdd').onclick=openAdd;$('#summary').textContent='0 units';return;
+  }
+  const rows=visibleRows();
+  const active=units.filter(u=>u.status==='Active').length;
+  $('#summary').textContent=`${units.length} units · ${nf.format(total('c'))} employees`;
+  if(!rows.length){
+    el.innerHTML=`<div class="p-8 text-center"><p class="font-medium">No unit or manager matches “${esc(query)}”</p><button id="clr" class="mt-3 h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50">Clear search</button></div>`;
+    $('#clr').onclick=()=>{query='';$('#q').value='';render()};return;
+  }
+  if(!focusId||!rows.some(r=>r.u.id===focusId)) focusId=(rows.find(r=>r.u.id===selected)||rows[0]).u.id;
+  el.innerHTML=`<table role="treegrid" aria-label="Department hierarchy" class="w-full text-sm border-collapse">
+    <thead class="sticky top-0 bg-slate-50 border-b border-slate-200 z-10"><tr role="row">
+      <th role="columnheader" class="text-left font-medium text-slate-600 px-3 h-9">Unit</th>
+      <th role="columnheader" class="text-left font-medium text-slate-600 px-3 h-9 hidden sm:table-cell">Manager</th>
+      <th role="columnheader" class="text-right font-medium text-slate-600 px-3 h-9">Headcount</th></tr></thead>
+    <tbody>${rows.map(r=>{const u=r.u,sel=u.id===selected;
+      return `<tr role="row" data-id="${u.id}" tabindex="${u.id===focusId?0:-1}" aria-level="${r.level}" aria-setsize="${r.setsize}" aria-posinset="${r.pos}" ${r.hasChildren?`aria-expanded="${r.open}"`:''} aria-selected="${sel}" class="h-10 border-b border-slate-100 cursor-pointer ${sel?'bg-blue-50':'hover:bg-slate-50'} ${u.status==='Inactive'?'text-slate-600':''}">
+        <td role="gridcell" class="px-3 max-w-0 w-full sm:w-auto sm:max-w-none"><div class="flex items-center min-w-0" style="padding-left:${(r.level-1)*18}px">
+          <span class="w-6 h-6 shrink-0 inline-flex items-center justify-center text-slate-600" data-chev aria-hidden="true">${r.hasChildren?`<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" style="transform:rotate(${r.open?90:0}deg)"><path d="M6 3l5 5-5 5"/></svg>`:''}</span>
+          <span class="truncate ${r.level===1?'font-semibold':'font-medium'}" title="${esc(u.name)}">${hl(u.name)}</span>
+          ${u.status==='Inactive'?'<span class="ml-2">'+badge('Inactive',NEUTRAL)+'</span>':''}</div></td>
+        <td role="gridcell" class="px-3 hidden sm:table-cell whitespace-nowrap">${u.mgr?hl(u.mgr):'<span class="text-slate-600">Vacant</span>'}</td>
+        <td role="gridcell" class="px-3 text-right tabular-nums whitespace-nowrap">${nf.format(total(u.id))}</td></tr>`}).join('')}</tbody></table>`;
+  const tb=el.querySelector('tbody');
+  tb.onclick=e=>{const tr=e.target.closest('tr');if(!tr)return;const id=tr.dataset.id;focusId=id;
+    if(e.target.closest('[data-chev]')){toggle(id);}else select(id);};
+  tb.onkeydown=onKey;
+}
+function toggle(id,force){ if(force===true)expanded.add(id);else if(force===false)expanded.delete(id);else expanded.has(id)?expanded.delete(id):expanded.add(id); persist(); renderTree(); focusRow(id); }
+function persist(){try{localStorage.setItem(KEY,JSON.stringify([...expanded]))}catch{}}
+function focusRow(id){focusId=id;const r=document.querySelector(`tr[data-id="${id}"]`);if(r){r.tabIndex=0;r.focus({preventScroll:false})}}
+function select(id,push=true){
+  selected=id;focusId=id;
+  pathOf(id).slice(0,-1).forEach(p=>expanded.add(p.id));persist();
+  const p=new URLSearchParams(location.search);p.set('unit',id);
+  if(push) history_.pushState(null,'','?'+p);
+  render();focusRow(id);
+}
+const history_=window.history;
+window.addEventListener('popstate',()=>{selected=new URLSearchParams(location.search).get('unit');render()});
+
+function onKey(e){
+  const rows=visibleRows();const id=document.activeElement?.dataset?.id;if(!id)return;
+  const i=rows.findIndex(r=>r.u.id===id),r=rows[i];if(!r)return;
+  const go=x=>{if(x){e.preventDefault();focusRow(x.u.id)}};
+  switch(e.key){
+    case 'ArrowDown':return go(rows[i+1]);
+    case 'ArrowUp':return go(rows[i-1]);
+    case 'Home':return go(rows[0]);
+    case 'End':return go(rows[rows.length-1]);
+    case 'ArrowRight':e.preventDefault();if(r.hasChildren&&!r.open&&!query)return toggle(id,true);return go(rows[i+1]&&rows[i+1].u.parent===id?rows[i+1]:null);
+    case 'ArrowLeft':e.preventDefault();if(r.hasChildren&&r.open&&!query)return toggle(id,false);return go(rows.find(x=>x.u.id===r.u.parent));
+    case 'Enter':case ' ':e.preventDefault();return select(id);
+    case '*':e.preventDefault();kids(r.u.parent).forEach(k=>kids(k.id).length&&expanded.add(k.id));persist();renderTree();return focusRow(id);
+    default:if(e.key.length===1&&/\S/.test(e.key)&&!e.ctrlKey&&!e.metaKey){const n=[...rows.slice(i+1),...rows.slice(0,i)].find(x=>x.u.name.toLowerCase().startsWith(e.key.toLowerCase()));go(n)}
+  }
+}
+
+// ---------- Detail ----------
+function renderDetail(){
+  const el=$('#detailPane');
+  if(loadState!=='ready'||!units.length){el.innerHTML='<div class="p-6 text-slate-600">'+(loadState==='loading'?'<div class="sk h-8 w-64 rounded mb-4"></div><div class="sk h-24 rounded"></div>':'Select a unit to see its details.')+'</div>';return}
+  const u=selected&&byId(selected);
+  if(!u){el.innerHTML='<div class="p-8"><p class="font-medium">Select a unit to see its details</p><p class="text-slate-600 mt-1">Choose a department in the hierarchy to see its manager, headcount and sub-units.</p></div>';return}
+  const path=pathOf(u.id),ks=kids(u.id),tot=total(u.id),pct=u.parent?Math.round(tot/total('c')*1000)/10:100;
+  const h=history[u.id]||defaultHist;
+  const mgrBlock=u.mgr?`<div class="font-medium">${esc(u.mgr)}</div><div class="text-slate-600">${esc(u.title)}</div>
+      <div class="mt-1"><a class="text-blue-700 hover:underline" href="mailto:${mail(u.mgr)}">${mail(u.mgr)}</a></div>`
+    :`<div class="font-medium">Vacant ${badge('Needs attention',WARN)}</div><div class="text-slate-600">${u.acting?`Acting: ${esc(u.acting)}`:'No acting manager assigned'}</div>`;
+  el.innerHTML=`<div class="p-4 md:p-6 max-w-4xl">
+    <button id="back" class="lg:hidden mb-3 text-blue-700 hover:underline">← Back to hierarchy</button>
+    <nav aria-label="Unit path" class="text-xs text-slate-600 mb-2"><ol class="flex flex-wrap gap-x-1">${path.map((p,i)=>`<li>${i?'/ ':''}${i<path.length-1?`<a href="?unit=${p.id}" data-path="${p.id}" class="hover:underline text-blue-700">${esc(p.name)}</a>`:`<span aria-current="page">${esc(p.name)}</span>`}</li>`).join('')}</ol></nav>
+    <div class="flex flex-wrap items-start gap-3">
+      <div class="min-w-0 mr-auto"><h2 class="text-xl font-semibold">${esc(u.name)}</h2>
+        <div class="mt-1 flex items-center gap-2 text-slate-600"><span>${esc(u.code)}</span>${statusBadge(u)}</div></div>
+      <div class="relative"><button id="menuBtn" aria-haspopup="menu" aria-expanded="false" aria-label="Actions for unit ${esc(u.name)}" class="h-8 w-8 rounded border border-slate-300 bg-white hover:bg-slate-50">⋯</button>
+        <div id="menu" role="menu" hidden class="absolute right-0 mt-1 w-48 bg-white border border-slate-200 rounded-md shadow-lg py-1 z-20">
+          <button role="menuitem" id="miAdd" class="block w-full text-left px-3 h-8 hover:bg-slate-50">Add sub-unit</button>
+          <button role="menuitem" id="miDeact" class="block w-full text-left px-3 h-8 hover:bg-slate-50 text-red-700" ${u.status!=='Active'?'disabled':''}>Deactivate unit</button></div></div>
+    </div>
+    ${u.desc?`<p class="mt-3 text-slate-700">${esc(u.desc)}</p>`:''}
+    <dl class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-px bg-slate-200 border border-slate-200 rounded-md overflow-hidden">
+      <div class="bg-white p-3"><dt class="text-xs text-slate-600">Manager</dt><dd class="mt-1">${mgrBlock}</dd></div>
+      <div class="bg-white p-3"><dt class="text-xs text-slate-600">Headcount</dt><dd class="mt-1"><span class="text-xl font-semibold tabular-nums">${nf.format(tot)}</span> <span class="text-slate-600">in total · ${pct}% of company</span>
+        <div class="text-slate-600 tabular-nums">${nf.format(u.status==='Active'?u.own:0)} direct · ${nf.format(tot-(u.status==='Active'?u.own:0))} in ${subCount(u.id)} sub-unit${subCount(u.id)===1?'':'s'}</div></dd></div>
+      <div class="bg-white p-3"><dt class="text-xs text-slate-600">Reports to</dt><dd class="mt-1">${u.parent?`${esc(byId(u.parent).name)}<div class="text-slate-600">${esc(byId(u.parent).mgr||'Vacant')}</div>`:'<span class="text-slate-600">— (top of the company)</span>'}</dd></div>
+      <div class="bg-white p-3"><dt class="text-xs text-slate-600">Location</dt><dd class="mt-1">${esc(u.loc||'—')}</dd></div>
+    </dl>
+    <h3 class="mt-6 mb-2 font-semibold">Sub-units <span class="text-slate-600 font-normal">(${ks.length})</span></h3>
+    ${ks.length?`<div class="overflow-x-auto bg-white border border-slate-200 rounded-md"><table class="w-full text-sm"><thead class="bg-slate-50 border-b border-slate-200"><tr>
+      <th class="text-left font-medium text-slate-600 px-3 h-9">Unit</th><th class="text-left font-medium text-slate-600 px-3 h-9">Manager</th><th class="text-right font-medium text-slate-600 px-3 h-9">Headcount</th></tr></thead><tbody>
+      ${ks.map(k=>`<tr class="h-10 border-b border-slate-100 last:border-0"><td class="px-3 whitespace-nowrap"><a href="?unit=${k.id}" data-path="${k.id}" class="text-blue-700 hover:underline">${esc(k.name)}</a></td><td class="px-3 whitespace-nowrap">${k.mgr?esc(k.mgr):'<span class="text-slate-600">Vacant</span>'}</td><td class="px-3 text-right tabular-nums">${nf.format(total(k.id))}</td></tr>`).join('')}
+      <tr class="h-10 bg-slate-50 font-medium"><td class="px-3" colspan="2">Sub-units total</td><td class="px-3 text-right tabular-nums">${nf.format(ks.reduce((s,k)=>s+total(k.id),0))}</td></tr></tbody></table></div>`
+    :`<div class="bg-white border border-dashed border-slate-300 rounded-md p-4 text-slate-600">No sub-units yet. <button id="emptyAddSub" class="text-blue-700 hover:underline">Add sub-unit</button></div>`}
+    <h3 class="mt-6 mb-2 font-semibold">Recent changes</h3>
+    <ul class="bg-white border border-slate-200 rounded-md divide-y divide-slate-100">${h.map(x=>`<li class="px-3 py-2"><span class="text-slate-600">${x[0]}</span> · ${esc(x[1])} changed ${esc(x[2].toLowerCase())}: <span class="text-slate-600">${esc(x[3])}</span> → ${esc(x[4])}</li>`).join('')}</ul>
+    <p class="mt-2 text-xs text-slate-600">Last changed by ${esc(h[0][1])} on ${h[0][0]}</p>
+  </div>`;
+  $('#back')?.addEventListener('click',()=>{selected=null;const p=new URLSearchParams(location.search);p.delete('unit');history_.pushState(null,'','?'+p);render()});
+  el.querySelectorAll('[data-path]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();select(a.dataset.path)}));
+  const mb=$('#menuBtn'),m=$('#menu');
+  mb.onclick=()=>{m.hidden=!m.hidden;mb.setAttribute('aria-expanded',!m.hidden);if(!m.hidden)$('#miAdd').focus()};
+  m.onkeydown=e=>{if(e.key==='Escape'){m.hidden=true;mb.setAttribute('aria-expanded','false');mb.focus()}};
+  $('#miAdd').onclick=()=>{m.hidden=true;openAdd(u.id)};
+  $('#emptyAddSub')?.addEventListener('click',()=>openAdd(u.id));
+  $('#miDeact').onclick=()=>{m.hidden=true;openDeact(u)};
+}
+
+// ---------- Dialogs ----------
+function openAdd(parentId){
+  const sel=$('#fParent');
+  const opts=[];(function w(pid,l){kids(pid).filter(k=>k.status==='Active').forEach(k=>{opts.push(`<option value="${k.id}">${'— '.repeat(l)}${esc(k.name)}</option>`);w(k.id,l+1)})})(null,0);
+  sel.innerHTML=opts.join('');sel.value=(typeof parentId==='string'?parentId:selected)||'c';if(!sel.value)sel.value='c';
+  $('#addForm').reset();$('#fHc').value=0;sel.value=(typeof parentId==='string'?parentId:selected)||'c';
+  $('#addErr').hidden=true;$('#fName').removeAttribute('aria-invalid');
+  $('#addDlg').showModal();$('#fName').focus();
+}
+$('#addBtn').onclick=()=>openAdd();
+$('#addCancel').onclick=()=>$('#addDlg').close();
+$('#addForm').onsubmit=e=>{
+  e.preventDefault();const name=$('#fName').value.trim(),err=$('#addErr');
+  if(!name){err.textContent='Unit name is required.';err.hidden=false;$('#fName').setAttribute('aria-invalid','true');$('#fName').focus();return}
+  if(units.some(u=>u.name.toLowerCase()===name.toLowerCase())){err.textContent=`A unit named “${name}” already exists.`;err.hidden=false;$('#fName').focus();return}
+  const parent=$('#fParent').value,id='n'+(units.length+1),mgr=$('#fMgr').value.trim();
+  units.push(U(id,byId(parent).code+'-'+name.slice(0,3).toUpperCase(),name,parent,mgr||null,mgr?'Manager':null,Math.max(0,+$('#fHc').value||0),{loc:byId(parent).loc}));
+  history[id]=[['09/12/2026 '+new Date().toTimeString().slice(0,5),'Lê Thu Hà','Unit','—','created']];
+  expanded.add(parent);$('#addDlg').close();toast(`Unit ${name} added under ${byId(parent).name}`);select(id);
+};
+let deactTarget=null;
+function openDeact(u){
+  deactTarget=u;const n=total(u.id),ch=kids(u.id).filter(k=>k.status==='Active').length;
+  $('#deactTitle').textContent=`Deactivate unit ${u.name}?`;
+  if(n>0||ch>0){
+    $('#deactTitle').textContent=`Cannot deactivate ${u.name}`;
+    $('#deactMsg').textContent=`${u.code} still has ${nf.format(n)} employee${n===1?'':'s'}${ch?` and ${ch} active sub-unit${ch===1?'':'s'}`:''}. Move them to another unit first.`;
+    $('#deactOk').hidden=true;$('#deactCancel').textContent='Close';
+  } else {
+    $('#deactMsg').textContent=`${u.name} will be marked inactive and hidden from new assignments. This can be reversed by HR admins.`;
+    $('#deactOk').hidden=false;$('#deactCancel').textContent='Cancel';
+  }
+  $('#deactDlg').showModal();$('#deactCancel').focus();
+}
+$('#deactCancel').onclick=()=>$('#deactDlg').close();
+$('#deactOk').onclick=()=>{deactTarget.status='Inactive';$('#deactDlg').close();toast(`Unit ${deactTarget.name} deactivated`);render()};
+
+// ---------- Toolbar, resize, layout ----------
+$('#q').addEventListener('input',e=>{query=e.target.value;renderTree()});
+$('#expAll').onclick=()=>{units.forEach(u=>kids(u.id).length&&expanded.add(u.id));persist();renderTree()};
+$('#colAll').onclick=()=>{expanded=new Set();persist();renderTree()};
+document.addEventListener('click',e=>{const m=$('#menu');if(m&&!m.hidden&&!e.target.closest('#menu,#menuBtn'))m.hidden=true});
+(function(){
+  const h=$('#handle'),pane=$('#treePane');let w=560;
+  const set=v=>{w=Math.max(400,Math.min(800,v));pane.style.setProperty('--tw',w+'px');h.setAttribute('aria-valuenow',w)};
+  set(w);
+  h.addEventListener('pointerdown',e=>{h.setPointerCapture(e.pointerId);h.onpointermove=ev=>set(ev.clientX-pane.getBoundingClientRect().left)});
+  h.addEventListener('pointerup',()=>h.onpointermove=null);
+  h.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){e.preventDefault();set(w-24)}if(e.key==='ArrowRight'){e.preventDefault();set(w+24)}});
+})();
+function render(){
+  renderTree();renderDetail();
+  // narrow screens: detail replaces the tree
+  const narrowDetail=!!selected&&loadState==='ready';
+  $('#treePane').classList.toggle('hidden',narrowDetail&&innerWidth<1024);
+  $('#detailPane').classList.toggle('hidden',innerWidth<1024&&!narrowDetail);
+  if(innerWidth>=1024)$('#detailPane').classList.remove('hidden');
+}
+addEventListener('resize',render);
+
+function load(retry){
+  loadState='loading';render();
+  setTimeout(()=>{
+    if(mode==='loading'&&!retry)return;
+    if(mode==='error'&&!retry){loadState='error';render();return}
+    if(mode==='empty'){units=[];selected=null}
+    loadState='ready';
+    if(selected&&!byId(selected))selected=null;
+    if(selected)pathOf(selected).slice(0,-1).forEach(p=>expanded.add(p.id));
+    render();
+  },mode==='loading'&&!retry?0:500);
+}
+load();
+</script>
+</body>
+</html>

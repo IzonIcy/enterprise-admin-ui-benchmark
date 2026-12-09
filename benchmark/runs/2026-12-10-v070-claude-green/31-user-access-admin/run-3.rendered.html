@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Users · Admin console</title>
+
+<style>
+  [hidden]{display:none !important}
+  dialog{padding:0;border:1px solid #e2e8f0;border-radius:8px;max-width:28rem;width:calc(100% - 2rem);color:#0f172a}
+  dialog::backdrop{background:rgba(15,23,42,.4)}
+  .sk{background:linear-gradient(90deg,#f1f5f9,#e2e8f0,#f1f5f9);background-size:200% 100%;animation:sk 1.2s infinite;border-radius:4px;height:12px}
+  @keyframes sk{to{background-position:-200% 0}}
+  :focus-visible{outline:2px solid #1d4ed8;outline-offset:2px}
+</style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0, 0, 0, 0);white-space:nowrap;border-width:0}.fixed{position:fixed}.bottom-4{bottom:1rem}.right-4{right:1rem}.z-30{z-index:30}.z-40{z-index:40}.mb-2{margin-bottom:0.5rem}.mb-3{margin-bottom:0.75rem}.mb-4{margin-bottom:1rem}.mt-0\.5{margin-top:0.125rem}.mt-1{margin-top:0.25rem}.mt-2{margin-top:0.5rem}.mt-3{margin-top:0.75rem}.mt-4{margin-top:1rem}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.hidden{display:none}.h-10{height:2.5rem}.h-14{height:3.5rem}.h-4{height:1rem}.h-8{height:2rem}.h-5{height:1.25rem}.min-h-screen{min-height:100vh}.w-10{width:2.5rem}.w-4{width:1rem}.w-52{width:13rem}.w-56{width:14rem}.w-64{width:16rem}.w-full{width:100%}.w-8{width:2rem}.min-w-0{min-width:0px}.max-w-7xl{max-width:80rem}.max-w-full{max-width:100%}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-between{justify-content:space-between}.gap-2{gap:0.5rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.divide-y > :not([hidden]) ~ :not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px * calc(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px * var(--tw-divide-y-reverse))}.divide-slate-100 > :not([hidden]) ~ :not([hidden]){--tw-divide-opacity:1;border-color:rgb(241 245 249 / var(--tw-divide-opacity, 1))}.overflow-x-auto{overflow-x:auto}.whitespace-nowrap{white-space:nowrap}.rounded{border-radius:0.25rem}.rounded-md{border-radius:0.375rem}.rounded-full{border-radius:9999px}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-r{border-right-width:1px}.border-t{border-top-width:1px}.border-b-2{border-bottom-width:2px}.border-blue-200{--tw-border-opacity:1;border-color:rgb(191 219 254 / var(--tw-border-opacity, 1))}.border-red-300{--tw-border-opacity:1;border-color:rgb(252 165 165 / var(--tw-border-opacity, 1))}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240 / var(--tw-border-opacity, 1))}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225 / var(--tw-border-opacity, 1))}.border-blue-700{--tw-border-opacity:1;border-color:rgb(29 78 216 / var(--tw-border-opacity, 1))}.border-transparent{border-color:transparent}.border-green-200{--tw-border-opacity:1;border-color:rgb(187 247 208 / var(--tw-border-opacity, 1))}.bg-blue-50{--tw-bg-opacity:1;background-color:rgb(239 246 255 / var(--tw-bg-opacity, 1))}.bg-blue-700{--tw-bg-opacity:1;background-color:rgb(29 78 216 / var(--tw-bg-opacity, 1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-green-50{--tw-bg-opacity:1;background-color:rgb(240 253 244 / var(--tw-bg-opacity, 1))}.p-2{padding:0.5rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-14{padding-top:3.5rem;padding-bottom:3.5rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.px-1{padding-left:0.25rem;padding-right:0.25rem}.pb-1{padding-bottom:0.25rem}.pt-2{padding-top:0.5rem}.pt-4{padding-top:1rem}.text-left{text-align:left}.text-center{text-align:center}.text-right{text-align:right}.align-middle{vertical-align:middle}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-medium{font-weight:500}.font-normal{font-weight:400}.font-semibold{font-weight:600}.tabular-nums{--tw-numeric-spacing:tabular-nums;font-variant-numeric:var(--tw-ordinal) var(--tw-slashed-zero) var(--tw-numeric-figure) var(--tw-numeric-spacing) var(--tw-numeric-fraction)}.leading-8{line-height:2rem}.text-blue-700{--tw-text-opacity:1;color:rgb(29 78 216 / var(--tw-text-opacity, 1))}.text-blue-900{--tw-text-opacity:1;color:rgb(30 58 138 / var(--tw-text-opacity, 1))}.text-red-700{--tw-text-opacity:1;color:rgb(185 28 28 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-green-800{--tw-text-opacity:1;color:rgb(22 101 52 / var(--tw-text-opacity, 1))}.underline{-webkit-text-decoration-line:underline;text-decoration-line:underline}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.hover\:bg-blue-100:hover{--tw-bg-opacity:1;background-color:rgb(219 234 254 / var(--tw-bg-opacity, 1))}.hover\:bg-blue-800:hover{--tw-bg-opacity:1;background-color:rgb(30 64 175 / var(--tw-bg-opacity, 1))}.hover\:bg-red-50:hover{--tw-bg-opacity:1;background-color:rgb(254 242 242 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-100:hover{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-50:hover{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.hover\:bg-blue-50:hover{--tw-bg-opacity:1;background-color:rgb(239 246 255 / var(--tw-bg-opacity, 1))}.hover\:text-slate-900:hover{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.disabled\:opacity-50:disabled{opacity:0.5}.disabled\:hover\:bg-white:hover:disabled{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}@media (min-width: 640px){.sm\:p-6{padding:1.5rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}}@media (min-width: 768px){.md\:flex{display:flex}}</style></head>
+<body class="bg-slate-50 text-slate-900 text-sm antialiased" style="font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+<div class="flex min-h-screen">
+  <!-- Sidebar -->
+  <aside class="hidden md:flex w-56 shrink-0 flex-col border-r border-slate-200 bg-white">
+    <div class="h-14 flex items-center px-4 border-b border-slate-200 font-semibold">Northwind Admin</div>
+    <nav class="p-2 text-sm" aria-label="Main">
+      <p class="px-2 pt-2 pb-1 text-xs text-slate-600">Workspace</p>
+      <a href="#" class="block rounded px-2 h-8 leading-8 text-slate-700 hover:bg-slate-100">Overview</a>
+      <a href="#" class="block rounded px-2 h-8 leading-8 text-slate-700 hover:bg-slate-100">Projects</a>
+      <p class="px-2 pt-4 pb-1 text-xs text-slate-600">Access</p>
+      <a href="#" aria-current="page" class="block rounded px-2 h-8 leading-8 bg-blue-50 text-blue-700 font-medium">Users</a>
+      <a href="#" class="block rounded px-2 h-8 leading-8 text-slate-700 hover:bg-slate-100">Roles &amp; permissions</a>
+      <a href="#" class="block rounded px-2 h-8 leading-8 text-slate-700 hover:bg-slate-100">Audit log</a>
+      <p class="px-2 pt-4 pb-1 text-xs text-slate-600">System</p>
+      <a href="#" class="block rounded px-2 h-8 leading-8 text-slate-700 hover:bg-slate-100">Settings</a>
+    </nav>
+  </aside>
+
+  <div class="flex-1 min-w-0 flex flex-col">
+    <header class="h-14 bg-white border-b border-slate-200 flex items-center justify-end gap-3 px-4 sm:px-6">
+      <span class="text-slate-600">Signed in as <strong class="font-medium text-slate-900">Priya Raman</strong> · Administrator</span>
+    </header>
+
+    <main class="p-4 sm:p-6 max-w-7xl w-full">
+      <nav aria-label="Breadcrumb" class="text-xs text-slate-600 mb-2">Access / <span class="text-slate-900">Users</span></nav>
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div>
+          <h1 class="text-xl font-semibold">Users</h1>
+          <p id="summary" class="text-slate-600 mt-0.5">32 accounts · 26 active · 3 pending invitations</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="exportBtn" class="h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50">Export CSV</button>
+          <button id="inviteBtn" class="h-8 px-3 rounded bg-blue-700 text-white font-medium hover:bg-blue-800">Invite user</button>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div role="tablist" aria-label="Filter by status" id="tabs" class="flex gap-4 border-b border-slate-200 overflow-x-auto"><button role="tab" aria-selected="true" data-tab="All" class="h-10 px-1 whitespace-nowrap border-b-2 border-blue-700 text-blue-700 font-medium">All <span class="tabular-nums text-slate-600">32</span></button><button role="tab" aria-selected="false" data-tab="Active" class="h-10 px-1 whitespace-nowrap border-b-2 border-transparent text-slate-700 hover:text-slate-900">Active <span class="tabular-nums text-slate-600">26</span></button><button role="tab" aria-selected="false" data-tab="Invited" class="h-10 px-1 whitespace-nowrap border-b-2 border-transparent text-slate-700 hover:text-slate-900">Invited <span class="tabular-nums text-slate-600">3</span></button><button role="tab" aria-selected="false" data-tab="Deactivated" class="h-10 px-1 whitespace-nowrap border-b-2 border-transparent text-slate-700 hover:text-slate-900">Deactivated <span class="tabular-nums text-slate-600">3</span></button></div>
+
+      <!-- Filter bar -->
+      <div class="flex flex-wrap items-center gap-2 py-3">
+        <label class="sr-only" for="q">Search users</label>
+        <input id="q" type="search" placeholder="Search name or email" class="h-8 w-64 max-w-full rounded border border-slate-300 px-3 bg-white">
+        <label class="sr-only" for="fRole">Role</label>
+        <select id="fRole" class="h-8 rounded border border-slate-300 bg-white px-2">
+          <option value="">All roles</option><option>Administrator</option><option>Manager</option><option>Editor</option><option>Viewer</option>
+        </select>
+        <label class="sr-only" for="fSignin">Last sign-in</label>
+        <select id="fSignin" class="h-8 rounded border border-slate-300 bg-white px-2">
+          <option value="">Any last sign-in</option><option value="7">Within 7 days</option><option value="30">Within 30 days</option><option value="90">Not in 90+ days</option><option value="never">Never signed in</option>
+        </select>
+      </div>
+      <div id="chips" class="flex flex-wrap items-center gap-2 mb-3" hidden=""></div>
+
+      <!-- Bulk bar -->
+      <div id="bulk" class="mb-3 flex flex-wrap items-center gap-3 rounded border border-blue-200 bg-blue-50 px-3 py-2" hidden="" role="status">
+        <span id="bulkText" class="font-medium text-blue-900"></span>
+        <button id="selAll" class="text-blue-700 underline" hidden=""></button>
+        <span class="flex-1"></span>
+        <button id="bulkReset" class="h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50">Reset passwords</button>
+        <button id="bulkDeact" class="h-8 px-3 rounded border border-red-300 bg-white text-red-700 hover:bg-red-50">Deactivate</button>
+        <button id="bulkClear" class="h-8 px-3 rounded hover:bg-blue-100 text-slate-700">Clear selection</button>
+      </div>
+
+      <!-- Table -->
+      <div class="rounded-md border border-slate-200 bg-white overflow-x-auto">
+        <table class="w-full text-left whitespace-nowrap" id="tbl">
+          <caption class="sr-only">User accounts</caption>
+          <thead class="bg-slate-50 border-b border-slate-200 text-slate-700">
+            <tr>
+              <th class="w-10 px-3 h-10"><input type="checkbox" id="selPage" aria-label="Select all users on this page" class="h-4 w-4 align-middle"></th>
+              <th class="px-3 font-medium" aria-sort="none" data-col="name"><button class="font-medium" data-sort="name">Name</button></th>
+              <th class="px-3 font-medium">Email</th>
+              <th class="px-3 font-medium" aria-sort="none" data-col="role"><button class="font-medium" data-sort="role">Role</button></th>
+              <th class="px-3 font-medium">Status</th>
+              <th class="px-3 font-medium" aria-sort="descending" data-col="last"><button class="font-medium" data-sort="last">Last sign-in ↓</button></th>
+              <th class="px-3 font-medium text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="rows" class="divide-y divide-slate-100"><tr class="h-10 hover:bg-slate-50 ">
+        <td class="px-3"><input type="checkbox" class="h-4 w-4 align-middle" data-sel="u01" disabled="" aria-label="Select Priya Raman"></td>
+        <td class="px-3 font-medium">Priya Raman <span class="text-xs font-normal text-slate-600">(you)</span></td>
+        <td class="px-3 text-slate-700">priya.raman@northwind.example</td>
+        <td class="px-3">Administrator</td>
+        <td class="px-3"><span class="inline-flex items-center rounded-full border px-2 h-5 text-xs font-medium bg-green-50 text-green-800 border-green-200">Active</span></td>
+        <td class="px-3 tabular-nums">09 Dec 2026 07:36 <span class="text-slate-600">· 2 h ago</span></td>
+        <td class="px-3 text-right">
+          <button data-act="reset" data-id="u01" class="h-8 px-2 rounded text-blue-700 hover:bg-blue-50">Reset password</button>
+          <button data-menu="u01" aria-haspopup="menu" aria-label="Actions for Priya Raman" class="h-8 w-8 rounded hover:bg-slate-100 text-slate-700">⋯</button>
+        </td></tr><tr class="h-10 hover:bg-slate-50 ">
+        <td class="px-3"><input type="checkbox" class="h-4 w-4 align-middle" data-sel="u05" aria-label="Select Aisha Bello"></td>
+        <td class="px-3 font-medium">Aisha Bello</td>
+        <td class="px-3 text-slate-700">aisha.bello@northwind.example</td>
+        <td class="px-3">Editor</td>
+        <td class="px-3"><span class="inline-flex items-center rounded-full border px-2 h-5 text-xs font-medium bg-green-50 text-green-800 border-green-200">Active</span></td>
+        <td class="px-3 tabular-nums">09 Dec 2026 05:12 <span class="text-slate-600">· 5 h ago</span></td>
+        <td class="px-3 text-right">
+          <button data-act="reset" data-id="u05" class="h-8 px-2 rounded text-blue-700 hover:bg-blue-50">Reset password</button>
+          <button data-menu="u05" aria-haspopup="menu" aria-label="Actions for Aisha Bello" class="h-8 w-8 rounded hover:bg-slate-100 text-slate-700">⋯</button>
+        </td></tr><tr class="h-10 hover:bg-slate-50 ">
+        <td class="px-3"><input type="checkbox" class="h-4 w-4 align-middle" data-sel="u03" aria-label="Select Elena Kovacs"></td>
+        <td class="px-3 font-medium">Elena Kovacs</td>
+        <td class="px-3 text-slate-700">elena.kovacs@northwind.example</td>
+        <td class="px-3">Manager</td>
+        <td class="px-3"><span class="inline-flex items-center rounded-full border px-2 h-5 text-xs font-medium bg-green-50 text-green-800 border-green-200">Active</span></td>
+        <td class="px-3 tabular-nums">09 Dec 2026 02:48 <span class="text-slate-600">· 7 h ago</span></td>
+        <td class="px-3 text-right">
+          <button data-act="reset" data-id="u03" class="h-8 px-2 rounded text-blue-700 hover:bg-blue-50">Reset password</button>
+          <button data-menu="u03" aria-haspopup="menu" aria-label="Actions for Elena Kovacs" class="h-8 w-8 rounded hover:bg-slate-100 text-slate-700">⋯</button>
+        </td></tr><tr class="h-10 hover:bg-slate-50 ">
+        <td class="px-3"><input type="checkbox" class="h-4 w-4 align-middle" data-sel="u09" aria-label="Select Grace Nguyen"></td>
+        <td class="px-3 font-medium">Grace Nguyen</td>
+        <td class="px-3 text-slate-700">grace.nguyen@northwind.example</td>
+        <td class="px-3">Manager</td>
+        <td class="px-3"><span class="inline-flex items-center rounded-full border px-2 h-5 text-xs font-medium bg-green-50 text-green-800 border-green-200">Active</span></td>
+        <td class="px-3 tabular-nums">08 Dec 2026 22:00 <span class="text-slate-600">· 12 h ago</span></td>
+        <td class="px-3 text-right">
+          <button data-act="reset" data-id="u09" class="h-8 px-2 rounded text-blue-700 hover:bg-blue-50">Reset password</button>
+          <button data-menu="u09" aria-haspopup="menu" aria-label="Actions for Grace Nguyen" class="h-8 w-8 rounded hover:bg-slate-100 text-slate-700">⋯</button>
+        </td></tr><tr class="h-10 hover:bg-slate-50 ">
+        <td class="px-3"><input type="checkbox" class="h-4 w-4 align-middle" data-sel="u18" aria-label="Select Samuel Adeyemi"></td>
+        <td class="px-3 font-medium">Samuel Adeyemi</td>
+        <td class="px-3 text-slate-700">samuel.adeyemi@northwind.example</td>
+        <td class="px-3">Editor</td>
+        <td class="px-3"><span class="inline-flex items-center rounded-full border px-2 h-5 text-xs font-medium bg-green-50 text-green-800 border-green-200">Active</span></td>
+        <td class="px-3 tabular-nums">08 Dec 2026 14:48 <span class="text-slate-600">· 19 h ago</span></td>
+        <td class="px-3 text-right">
+          <button data-act="reset" data-id="u18" class="h-8 px-2 rounded text-blue-700 hover:bg-blue-50">Reset password</button>
+          <button data-menu="u18" aria-haspopup="menu" aria-label="Actions for Samuel Adeyemi" class="h-8 w-8 rounded hover:bg-slate-100 text-slate-700">⋯</button>
+        </td></tr><tr class="h-10 hover:bg-slate-50 ">
+        <td class="px-3"><input type="checkbox" class="h-4 w-4 align-middle" data-sel="u04" aria-label="Select Tomasz Nowak"></td>
+        <td class="px-3 font-medium">Tomasz Nowak</td>
+        <td class="px-3 text-slate-700">tomasz.nowak@northwind.example</td>
+        <td class="px-3">Manager</td>
+        <td class="px-3"><span class="inline-flex items-center rounded-full border px-2 h-5 text-xs font-medium bg-green-50 text-green-800 border-green-200">Active</span></td>
+        <td class="px-3 tabular-nums">08 Dec 2026 10:00 <span class="text-slate-600">· 1 day ago</span></td>
+        <td class="px-3 text-right">
+          <button data-act="reset" data-id="u04" class="h-8 px-2 rounded text-blue-700 hover:bg-blue-50">Reset password</button>
+          <button data-menu="u04" aria-haspopup="menu" aria-label="Actions for Tomasz Nowak" class="h-8 w-8 rounded hover:bg-slate-100 text-slate-700">⋯</button>
+        </td></tr><tr class="h-10 hover:bg-slate-50 ">
+        <td class="px-3"><input type="checkbox" class="h-4 w-4 align-middle" data-sel="u13" aria-label="Select Chloe Martin"></td>
+        <td class="px-3 font-medium">Chloe Martin</td>
+        <td class="px-3 text-slate-700">chloe.martin@northwind.example</td>
+        <td class="px-3">Editor</td>
+        <td class="px-3"><span class="inline-flex items-center rounded-full border px-2 h-5 text-xs font-medium bg-green-50 text-green-800 border-green-200">Active</span></td>
+        <td class="px-3 tabular-nums">07 Dec 2026 22:00 <span class="text-slate-600">· 2 days ago</span></td>
+        <td class="px-3 text-right">
+          <button data-act="reset" data-id="u13" class="h-8 px-2 rounded text-blue-700 hover:bg-blue-50">Reset password</button>
+          <button data-menu="u13" aria-haspopup="menu" aria-label="Actions for Chloe Martin" class="h-8 w-8 rounded hover:bg-slate-100 text-slate-700">⋯</button>
+        </td></tr><tr class="h-10 hover:bg-slate-50 ">
+        <td class="px-3"><input type="checkbox" class="h-4 w-4 align-middle" data-sel="u02" aria-label="Select Marcus Hale"></td>
+        <td class="px-3 font-medium">Marcus Hale</td>
+        <td class="px-3 text-slate-700">marcus.hale@northwind.example</td>
+        <td class="px-3">Administrator</td>
+        <td class="px-3"><span class="inline-flex items-center rounded-full border px-2 h-5 text-xs font-medium bg-green-50 text-green-800 border-green-200">Active</span></td>
+        <td class="px-3 tabular-nums">07 Dec 2026 10:00 <span class="text-slate-600">· 2 days ago</span></td>
+        <td class="px-3 text-right">
+          <button data-act="reset" data-id="u02" class="h-8 px-2 rounded text-blue-700 hover:bg-blue-50">Reset password</button>
+          <button data-menu="u02" aria-haspopup="menu" aria-label="Actions for Marcus Hale" class="h-8 w-8 rounded hover:bg-slate-100 text-slate-700">⋯</button>
+        </td></tr><tr class="h-10 hover:bg-slate-50 ">
+        <td class="px-3"><input type="checkbox" class="h-4 w-4 align-middle" data-sel="u15" aria-label="Select Olivia Brown"></td>
+        <td class="px-3 font-medium">Olivia Brown</td>
+        <td class="px-3 text-slate-700">olivia.brown@northwind.example</td>
+        <td class="px-3">Viewer</td>
+        <td class="px-3"><span class="inline-flex items-center rounded-full border px-2 h-5 text-xs font-medium bg-green-50 text-green-800 border-green-200">Active</span></td>
+        <td class="px-3 tabular-nums">07 Dec 2026 10:00 <span class="text-slate-600">· 2 days ago</span></td>
+        <td class="px-3 text-right">
+          <button data-act="reset" data-id="u15" class="h-8 px-2 rounded text-blue-700 hover:bg-blue-50">Reset password</button>
+          <button data-menu="u15" aria-haspopup="menu" aria-label="Actions for Olivia Brown" class="h-8 w-8 rounded hover:bg-slate-100 text-slate-700">⋯</button>
+        </td></tr><tr class="h-10 hover:bg-slate-50 ">
+        <td class="px-3"><input type="checkbox" class="h-4 w-4 align-middle" data-sel="u23" aria-label="Select Noah Williams"></td>
+        <td class="px-3 font-medium">Noah Williams</td>
+        <td class="px-3 text-slate-700">noah.williams@northwind.example</td>
+        <td class="px-3">Editor</td>
+        <td class="px-3"><span class="inline-flex items-center rounded-full border px-2 h-5 text-xs font-medium bg-green-50 text-green-800 border-green-200">Active</span></td>
+        <td class="px-3 tabular-nums">06 Dec 2026 22:00 <span class="text-slate-600">· 3 days ago</span></td>
+        <td class="px-3 text-right">
+          <button data-act="reset" data-id="u23" class="h-8 px-2 rounded text-blue-700 hover:bg-blue-50">Reset password</button>
+          <button data-menu="u23" aria-haspopup="menu" aria-label="Actions for Noah Williams" class="h-8 w-8 rounded hover:bg-slate-100 text-slate-700">⋯</button>
+        </td></tr></tbody>
+        </table>
+        <div id="stateBox" class="px-6 py-14 text-center" hidden=""></div>
+      </div>
+
+      <!-- Pager -->
+      <div id="pager" class="flex flex-wrap items-center justify-between gap-3 py-3 text-slate-700">
+        <span id="range">1–10 of 32 users</span>
+        <div class="flex items-center gap-3">
+          <label for="ps" class="flex items-center gap-2">Rows per page
+            <select id="ps" class="h-8 rounded border border-slate-300 bg-white px-2"><option>10</option><option>25</option><option>50</option></select>
+          </label>
+          <button id="prev" class="h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-50 disabled:hover:bg-white" disabled="">Previous</button>
+          <button id="next" class="h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-50 disabled:hover:bg-white">Next</button>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- Row overflow menu -->
+<div id="menu" role="menu" class="fixed z-30 w-52 rounded-md border border-slate-200 bg-white py-1 shadow-lg" hidden=""></div>
+
+<!-- Invite dialog -->
+<dialog id="dInvite" aria-labelledby="invT">
+  <form id="invForm" novalidate="">
+    <div class="p-5">
+      <h2 id="invT" class="text-lg font-semibold">Invite user</h2>
+      <p class="text-slate-600 mt-1">They get an email with a link valid for 7 days.</p>
+      <div id="invErr" role="alert" class="mt-3 text-red-700" hidden=""></div>
+      <label class="block mt-4 font-medium" for="iName">Full name *</label>
+      <input id="iName" class="mt-1 h-8 w-full rounded border border-slate-300 px-3 font-normal" autocomplete="off">
+      <p id="iNameE" class="text-red-700 mt-1" hidden=""></p>
+      <label class="block mt-4 font-medium" for="iEmail">Work email *</label>
+      <input id="iEmail" type="email" class="mt-1 h-8 w-full rounded border border-slate-300 px-3 font-normal" autocomplete="off">
+      <p id="iEmailE" class="text-red-700 mt-1" hidden=""></p>
+      <label class="block mt-4 font-medium" for="iRole">Role *</label>
+      <select id="iRole" class="mt-1 h-8 w-full rounded border border-slate-300 bg-white px-2 font-normal">
+        <option value="Viewer">Viewer</option><option>Editor</option><option>Manager</option><option>Administrator</option>
+      </select>
+      <p id="roleHelp" class="text-slate-600 mt-1"></p>
+    </div>
+    <div class="flex justify-end gap-2 border-t border-slate-200 px-5 py-3">
+      <button type="button" data-close="" class="h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50">Cancel</button>
+      <button id="invSend" type="submit" class="h-8 px-3 rounded bg-blue-700 text-white font-medium hover:bg-blue-800">Send invitation</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Confirm dialog -->
+<dialog id="dConfirm" aria-labelledby="cT" aria-describedby="cB">
+  <div class="p-5">
+    <h2 id="cT" class="text-lg font-semibold"></h2>
+    <p id="cB" class="text-slate-700 mt-2"></p>
+  </div>
+  <div class="flex justify-end gap-2 border-t border-slate-200 px-5 py-3">
+    <button id="cCancel" type="button" class="h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50">Cancel</button>
+    <button id="cOk" type="button" class="h-8 px-3 rounded bg-blue-700 text-white font-medium"></button>
+  </div>
+</dialog>
+
+<div id="toasts" class="fixed bottom-4 right-4 z-40 flex flex-col gap-2" role="status" aria-live="polite"></div>
+
+
+
+
+</body></html>

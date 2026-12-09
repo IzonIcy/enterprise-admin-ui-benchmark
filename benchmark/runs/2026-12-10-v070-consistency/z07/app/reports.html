@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Báo cáo · ChấmCông Pro</title>
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<aside class="sidebar">
+  <div class="logo">ChấmCông Pro</div>
+  <nav aria-label="Điều hướng chính">
+    <a href="employees.html">Nhân viên</a>
+    <a href="timesheets.html">Bảng chấm công</a>
+    <a href="leave-requests.html">Đơn nghỉ phép</a>
+    <a href="reports.html" aria-current="page">Báo cáo</a>
+    <a href="settings.html">Cài đặt</a>
+  </nav>
+</aside>
+<main>
+<header class="page-head">
+  <div><h1>Chuyên cần · Tháng <span id="mlabel">10/2026</span></h1></div>
+</header>
+<div class="filter-bar">
+  <select id="month" aria-label="Tháng"><option value="10">Tháng 10</option><option value="9">Tháng 9</option><option value="8">Tháng 8</option></select>
+  <select id="year" aria-label="Năm"><option>2026</option><option>2025</option></select>
+</div>
+<p class="basis">Tổng hợp theo phòng ban, đơn vị: ngày công, giờ và số lượt. So sánh với tháng trước. Số liệu mô phỏng.</p>
+<div id="rep">
+<section class="figures" aria-label="Tổng quan"></section>
+<h2 class="section-title">Chuyên cần theo phòng ban (%)</h2>
+<div class="hbars" id="bars" role="img" aria-label="Biểu đồ cột ngang tỷ lệ chuyên cần theo phòng ban"></div>
+<h2 class="section-title">Bảng tổng hợp</h2>
+<section aria-label="Bảng tổng hợp" class="table-wrap">
+  <table data-total-rows="12">
+    <caption class="sr-only">Tổng hợp chấm công theo phòng ban</caption>
+    <thead><tr><th scope="col">Phòng ban</th><th scope="col" class="num">Nhân sự</th><th scope="col" class="num">Ngày công</th><th scope="col" class="num">Đi muộn</th><th scope="col" class="num">Vắng</th><th scope="col" class="num">Nghỉ phép</th><th scope="col" class="num">Làm thêm (giờ)</th><th scope="col" class="num">Chuyên cần</th></tr></thead>
+    <tbody id="rows"></tbody>
+    <tfoot id="foot"></tfoot>
+  </table>
+</section>
+</div>
+<div id="rep-empty" hidden class="state-box"><p class="title">Chưa có dữ liệu chấm công cho kỳ này</p><p class="empty">Chọn tháng khác để xem báo cáo.</p><button type="button" class="btn" id="rep-reset">Về tháng 10/2026</button></div>
+<div id="rep-loading" hidden aria-busy="true" aria-label="Đang tải"><div class="skel-block"></div><div class="skel-block"></div><div class="skel-block"></div></div>
+<div id="rep-error" hidden class="state-error" role="alert"><strong>Không tải được báo cáo.</strong><div>Kiểm tra kết nối rồi thử lại.</div><button type="button" class="btn" id="rep-retry">Thử lại</button></div>
+</main>
+<script src="js/shared.js"></script>
+<script>
+const DEPTS = [{"d":"Kế toán","hc":4,"i":0},{"d":"Nhân sự","hc":4,"i":1},{"d":"Kinh doanh","hc":4,"i":2},{"d":"Marketing","hc":4,"i":3},{"d":"Kỹ thuật","hc":4,"i":4},{"d":"Vận hành","hc":4,"i":5},{"d":"Chăm sóc khách hàng","hc":4,"i":6},{"d":"Kho vận","hc":4,"i":7},{"d":"Pháp chế","hc":4,"i":8},{"d":"Mua hàng","hc":4,"i":9},{"d":"Sản xuất","hc":4,"i":10},{"d":"Hành chính","hc":4,"i":11}];
+const { $, esc } = EAUI;
+const pct = (n) => n.toFixed(1).replace('.', ',') + '%';
+function compute(m) {
+  return DEPTS.map((d) => {
+    const days = d.hc * (22 - (d.i + m) % 3), l = (d.i * 3 + m) % 9, v = (d.i + m) % 4, p = (d.i * 2 + m) % 5, o = (d.i * 7 + m * 3) % 40 + 4, rate = 100 - (l + v * 2) * 0.6;
+    return { d: d.d, hc: d.hc, days, l, v, p, o, rate };
+  });
+}
+function sum(rows, k) { return rows.reduce((a, r) => a + r[k], 0); }
+function render() {
+  const m = +$('month').value, y = $('year').value;
+  $('mlabel').textContent = m + '/' + y;
+  const rows = compute(m), prev = compute(m - 1 || 12);
+  const rate = (rs) => sum(rs, 'rate') / rs.length;
+  $('rows').innerHTML = rows.map((r) => '<tr><td>' + esc(r.d) + '</td><td class="num">' + r.hc + '</td><td class="num">' + r.days + '</td><td class="num">' + r.l + '</td><td class="num">' + r.v + '</td><td class="num">' + r.p + '</td><td class="num">' + r.o + '</td><td class="num">' + pct(r.rate) + '</td></tr>').join('');
+  $('foot').innerHTML = '<tr><td>Tổng</td><td class="num">' + sum(rows, 'hc') + '</td><td class="num">' + sum(rows, 'days') + '</td><td class="num">' + sum(rows, 'l') + '</td><td class="num">' + sum(rows, 'v') + '</td><td class="num">' + sum(rows, 'p') + '</td><td class="num">' + sum(rows, 'o') + '</td><td class="num">' + pct(rate(rows)) + '</td></tr>';
+  const delta = (a, b, unit) => { const x = a - b; return (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x).toFixed(unit ? 1 : 0).replace('.', ',') + (unit || '') + ' so với T' + (m - 1 || 12); };
+  const fig = (lbl, val, dl) => '<div><div class="lbl">' + lbl + '</div><div class="val" id="' + dl[0] + '">' + val + '</div><div class="delta">' + dl[1] + '</div></div>';
+  document.querySelector('.figures').innerHTML =
+    fig('Tỷ lệ chuyên cần', pct(rate(rows)), ['k1', delta(rate(rows), rate(prev), ' đ.%')]) +
+    fig('Ngày công chuẩn', '22', ['k2', 'Không đổi so với T' + (m - 1 || 12)]) +
+    fig('Giờ làm thêm', sum(rows, 'o'), ['k3', delta(sum(rows, 'o'), sum(prev, 'o'))]) +
+    fig('Lượt đi muộn', sum(rows, 'l'), ['k4', delta(sum(rows, 'l'), sum(prev, 'l'))]);
+  $('bars').innerHTML = rows.map((r) => '<span>' + esc(r.d) + '</span><span class="track"><span class="fill" style="width:' + r.rate + '%"></span></span><span class="num">' + pct(r.rate) + '</span>').join('') + '<span></span><span class="axis"><span>0%</span><span>50%</span><span>100%</span></span><span></span>';
+}
+$('month').addEventListener('change', render); $('year').addEventListener('change', render);
+const mode = new URLSearchParams(location.search).get('state');
+if (mode) {
+  $('rep').hidden = true;
+  $('rep-' + mode).hidden = false;
+  $('rep-retry').onclick = $('rep-reset').onclick = () => { location.href = location.pathname; };
+} else render();
+</script>
+</body>
+</html>

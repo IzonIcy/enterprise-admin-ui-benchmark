@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Báo cáo · ChấmCông Pro</title>
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<script src="shared.js"></script>
+<main>
+<header class="page-head">
+  <div><h1>Chuyên cần · Tháng <span id="mlabel">10/2026</span></h1><p class="sub">Tổng hợp theo phòng ban. Đơn vị: ngày công và giờ. Chuyên cần = 100% − (đi muộn + 2 × vắng) × 0,6.</p></div>
+  <div class="filters" style="padding:0"><select id="month" aria-label="Tháng"><option value="10">Tháng 10</option><option value="9">Tháng 9</option><option value="8">Tháng 8</option></select><select id="year" aria-label="Năm"><option>2026</option><option>2025</option></select></div>
+</header>
+<section class="card" aria-label="Bảng tổng hợp">
+  <p class="summary pad" id="summary" style="padding-bottom:0"></p>
+  <div id="region">
+    <div class="table-wrap"><table data-total-rows="12">
+      <thead><tr><th>Phòng ban</th><th class="num">Nhân sự</th><th class="num">Ngày công</th><th class="num">Đi muộn</th><th class="num">Vắng</th><th class="num">Nghỉ phép</th><th class="num">Làm thêm (giờ)</th><th class="num">Chuyên cần</th></tr></thead>
+      <tbody id="rows"></tbody>
+      <tfoot id="foot"></tfoot>
+    </table></div>
+    <div class="empty" id="empty" hidden><strong>Chưa có dữ liệu cho kỳ này</strong>Báo cáo hiển thị khi có dữ liệu chấm công của kỳ đã chọn.<br><button type="button" class="btn sec" id="pick">Chọn kỳ khác</button></div>
+  </div>
+  <div class="errbox" id="error" hidden></div>
+</section>
+<section class="card pad" aria-label="Biểu đồ" id="chartcard" style="margin-top:16px">
+  <h2 style="font-size:16px;line-height:24px;margin-bottom:12px">Chuyên cần theo phòng ban (%)</h2>
+  <div id="bars" role="img" aria-label="Biểu đồ cột ngang tỷ lệ chuyên cần theo phòng ban"></div>
+  <div class="axis" aria-hidden="true"><span></span><span class="ticks"><span>0%</span><span>50%</span><span>100%</span></span><span></span></div>
+</section>
+</main>
+<script>
+const DEPTS = [{"d":"Kế toán","hc":4,"i":0},{"d":"Nhân sự","hc":4,"i":1},{"d":"Kinh doanh","hc":4,"i":2},{"d":"Marketing","hc":4,"i":3},{"d":"Kỹ thuật","hc":4,"i":4},{"d":"Vận hành","hc":4,"i":5},{"d":"Chăm sóc khách hàng","hc":4,"i":6},{"d":"Kho vận","hc":4,"i":7},{"d":"Pháp chế","hc":4,"i":8},{"d":"Mua hàng","hc":4,"i":9},{"d":"Sản xuất","hc":4,"i":10},{"d":"Hành chính","hc":4,"i":11}];
+const E = EAUI, $ = E.$;
+const f1 = new Intl.NumberFormat('vi-VN', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+let forceEmpty = false;
+function render() {
+  const m = +$('month').value;
+  $('mlabel').textContent = m + '/' + $('year').value;
+  const t = { hc: 0, days: 0, l: 0, v: 0, p: 0, o: 0 };
+  const data = forceEmpty ? [] : DEPTS.map((d) => {
+    const days = d.hc * (22 - (d.i + m) % 3), l = (d.i * 3 + m) % 9, v = (d.i + m) % 4, p = (d.i * 2 + m) % 5, o = (d.i * 7 + m * 3) % 40 + 4, rate = 100 - (l + v * 2) * 0.6;
+    t.hc += d.hc; t.days += days; t.l += l; t.v += v; t.p += p; t.o += o;
+    return { d: d.d, hc: d.hc, days, l, v, p, o, rate };
+  });
+  $('rows').innerHTML = data.map((r) => '<tr><td>' + E.esc(r.d) + '</td><td class="num">' + r.hc + '</td><td class="num">' + r.days + '</td><td class="num">' + r.l + '</td><td class="num">' + r.v + '</td><td class="num">' + r.p + '</td><td class="num">' + r.o + '</td><td class="num">' + f1.format(r.rate) + '%</td></tr>').join('');
+  const avg = data.length ? data.reduce((a, r) => a + r.rate * r.hc, 0) / t.hc : 0;
+  $('foot').innerHTML = data.length ? '<tr><td>Tổng</td><td class="num">' + t.hc + '</td><td class="num">' + t.days + '</td><td class="num">' + t.l + '</td><td class="num">' + t.v + '</td><td class="num">' + t.p + '</td><td class="num">' + t.o + '</td><td class="num">' + f1.format(avg) + '%</td></tr>' : '';
+  $('empty').hidden = data.length > 0;
+  $('summary').textContent = data.length ? t.hc + ' nhân sự · ' + f1.format(avg) + '% chuyên cần · ' + t.o + ' giờ làm thêm · ' + t.l + ' lượt đi muộn · chưa có kỳ so sánh' : '';
+  $('chartcard').hidden = !data.length;
+  $('bars').innerHTML = data.map((r) => '<div class="hbar"><span>' + E.esc(r.d) + '</span><span class="track"><span class="fill" style="width:' + r.rate.toFixed(1) + '%"></span></span><span class="v">' + f1.format(r.rate) + '%</span></div>').join('');
+}
+const live = () => E.MODE !== 'loading' && E.MODE !== 'error';
+$('month').addEventListener('change', () => { if (live()) render(); }); $('year').addEventListener('change', () => { if (live()) render(); });
+$('pick').addEventListener('click', () => { forceEmpty = false; $('month').focus(); render(); });
+E.boot({ tbody: 'rows', cols: 8, region: 'region', error: 'error', render: (fe) => { forceEmpty = fe; render(); } });
+if (E.MODE === 'error' || E.MODE === 'loading') $('chartcard').hidden = true;
+</script>
+</body>
+</html>

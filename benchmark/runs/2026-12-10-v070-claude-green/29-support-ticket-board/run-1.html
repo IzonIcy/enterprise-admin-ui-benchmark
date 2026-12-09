@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ticket board · Helpdesk</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  [hidden]{display:none!important}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#0f172a}
+  .card:focus-within{outline:2px solid #1d4ed8;outline-offset:1px}
+  .card.picked{outline:2px solid #1d4ed8;box-shadow:0 4px 12px rgba(15,23,42,.18)}
+  .card.dragging{opacity:.5}
+  .col.drop-target{background:#dbeafe}
+  .sk{background:linear-gradient(90deg,#e2e8f0,#f1f5f9,#e2e8f0);background-size:200% 100%;animation:sk 1.2s infinite}
+  @keyframes sk{to{background-position:-200% 0}}
+  .tnum{font-variant-numeric:tabular-nums}
+  button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #1d4ed8;outline-offset:2px}
+</style>
+</head>
+<body class="bg-white text-slate-900 text-sm">
+<div class="flex h-screen overflow-hidden">
+  <!-- Sidebar -->
+  <aside class="hidden md:flex w-56 shrink-0 flex-col border-r border-slate-200 bg-slate-50">
+    <div class="h-14 flex items-center px-4 border-b border-slate-200 font-semibold">Northwind Helpdesk</div>
+    <nav class="p-2 text-sm" aria-label="Main">
+      <p class="px-2 pt-2 pb-1 text-xs text-slate-600">Support</p>
+      <a href="#" aria-current="page" class="block rounded px-2 py-1.5 bg-slate-200 font-medium text-blue-700">Ticket board</a>
+      <a href="#" class="block rounded px-2 py-1.5 text-slate-700 hover:bg-slate-100">Customers</a>
+      <a href="#" class="block rounded px-2 py-1.5 text-slate-700 hover:bg-slate-100">Knowledge base</a>
+      <p class="px-2 pt-4 pb-1 text-xs text-slate-600">Admin</p>
+      <a href="#" class="block rounded px-2 py-1.5 text-slate-700 hover:bg-slate-100">SLA policies</a>
+      <a href="#" class="block rounded px-2 py-1.5 text-slate-700 hover:bg-slate-100">Team &amp; roles</a>
+    </nav>
+    <div class="mt-auto p-3 border-t border-slate-200 text-xs text-slate-600">Signed in as <span class="font-medium text-slate-900">Priya Nair</span><br>Support agent</div>
+  </aside>
+
+  <main class="flex min-w-0 flex-1 flex-col">
+    <!-- Page header -->
+    <header class="shrink-0 border-b border-slate-200 px-4 py-3">
+      <nav aria-label="Breadcrumb" class="text-xs text-slate-600">Support / Tickets</nav>
+      <div class="mt-1 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h1 class="text-xl font-semibold">Ticket board</h1>
+          <p id="summary" class="text-slate-600 text-sm" aria-live="polite"></p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="exportBtn" class="h-8 rounded border border-slate-300 px-3 hover:bg-slate-50">Export CSV</button>
+          <button id="newBtn" class="h-8 rounded bg-blue-700 px-3 font-medium text-white hover:bg-blue-800">New ticket</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Toolbar -->
+    <div class="shrink-0 border-b border-slate-200 px-4 py-2">
+      <div class="flex flex-wrap items-center gap-2">
+        <label class="sr-only" for="q">Search tickets</label>
+        <input id="q" type="search" placeholder="Search code, subject or customer" class="h-8 w-64 max-w-full rounded border border-slate-300 px-2">
+        <label class="sr-only" for="fAssignee">Assignee</label>
+        <select id="fAssignee" class="h-8 rounded border border-slate-300 bg-white px-2"></select>
+        <label class="sr-only" for="fPriority">Priority</label>
+        <select id="fPriority" class="h-8 rounded border border-slate-300 bg-white px-2">
+          <option value="">All priorities</option><option>Urgent</option><option>High</option><option>Medium</option><option>Low</option>
+        </select>
+        <label class="sr-only" for="fSla">SLA</label>
+        <select id="fSla" class="h-8 rounded border border-slate-300 bg-white px-2">
+          <option value="">Any SLA</option><option value="breached">SLA breached</option><option value="risk">Due within 2 hours</option>
+        </select>
+        <label class="inline-flex h-8 items-center gap-2 rounded border border-slate-300 px-2 cursor-pointer">
+          <input id="mine" type="checkbox"> Assigned to me
+        </label>
+        <div class="ml-auto inline-flex rounded border border-slate-300 overflow-hidden" role="group" aria-label="View">
+          <button id="vBoard" class="h-8 px-3" aria-pressed="true">Board</button>
+          <button id="vList" class="h-8 px-3 border-l border-slate-300" aria-pressed="false">List</button>
+        </div>
+      </div>
+      <div id="chips" class="mt-2 flex flex-wrap items-center gap-2" hidden></div>
+    </div>
+
+    <!-- Content -->
+    <div id="content" class="min-h-0 flex-1 overflow-hidden relative"></div>
+  </main>
+</div>
+
+<!-- Details panel -->
+<div id="panelWrap" hidden class="fixed inset-0 z-30 pointer-events-none">
+  <aside id="panel" role="dialog" aria-modal="false" aria-labelledby="pTitle" class="pointer-events-auto absolute right-0 top-0 h-full w-full max-w-[520px] overflow-y-auto border-l border-slate-200 bg-white shadow-xl"></aside>
+</div>
+
+<!-- Transition dialog -->
+<div id="dlgWrap" hidden class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
+  <form id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgTitle" class="w-full max-w-md rounded-lg bg-white p-5 shadow-xl" novalidate>
+    <h2 id="dlgTitle" class="text-base font-semibold"></h2>
+    <p id="dlgDesc" class="mt-1 text-slate-600"></p>
+    <label class="mt-4 block font-medium" for="dlgNote">Resolution note <span aria-hidden="true">*</span></label>
+    <textarea id="dlgNote" rows="4" class="mt-1 w-full rounded border border-slate-300 p-2" aria-describedby="dlgErr"></textarea>
+    <p id="dlgErr" class="mt-1 text-red-700" role="alert"></p>
+    <div class="mt-4 flex justify-end gap-2">
+      <button type="button" id="dlgCancel" class="h-8 rounded border border-slate-300 px-3 hover:bg-slate-50">Cancel</button>
+      <button type="submit" class="h-8 rounded bg-blue-700 px-3 font-medium text-white hover:bg-blue-800">Resolve ticket</button>
+    </div>
+  </form>
+</div>
+
+<!-- Menu -->
+<div id="menu" hidden role="menu" class="fixed z-40 w-52 rounded-md border border-slate-200 bg-white py-1 shadow-lg"></div>
+
+<!-- Toast + live -->
+<div class="fixed bottom-4 left-1/2 z-50 -translate-x-1/2" id="toastBox"></div>
+<div id="live" class="sr-only" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  const ME = 'Priya Nair';
+  const AGENTS = ['Priya Nair','Marcus Webb','Elena Rossi','Tomasz Kowalski','Aiko Tanaka'];
+  const COLS = [
+    {id:'new', label:'New', limit:null},
+    {id:'progress', label:'In progress', limit:6},
+    {id:'waiting', label:'Waiting on customer', limit:null},
+    {id:'resolved', label:'Resolved', limit:null}
+  ];
+  const PRI = {Urgent:0, High:1, Medium:2, Low:3};
+  const PRI_TONE = {Urgent:'bg-red-50 text-red-700 border-red-200', High:'bg-amber-50 text-amber-800 border-amber-200', Medium:'bg-blue-50 text-blue-700 border-blue-200', Low:'bg-slate-100 text-slate-700 border-slate-200'};
+  const NOW = Date.now();
+  const M = 60000;
+  // sla: minutes until SLA deadline (negative = breached); null = n/a
+  const T = (code,customer,company,subject,priority,assignee,status,sla,openedMin,desc,extra={}) =>
+    ({code,customer,company,subject,priority,assignee,status,sla,opened:NOW-openedMin*M,desc,...extra});
+  let tickets = [
+    T('HD-4821','Laura Becker','Altus Logistics','Cannot log in after password reset — loop back to sign-in','Urgent',null,'new',25,95,'Customer resets password successfully but is returned to the sign-in page. Affects 14 dispatchers.'),
+    T('HD-4819','Daniel Ortiz','Brightpath Dental','Invoice INV-20931 charged twice for November','High',null,'new',140,210,'Two identical card charges on 28/11. Customer requests refund of the duplicate.'),
+    T('HD-4817','Sofia Marini','Veloce Cycles','Request: bulk export of order history as CSV','Low',null,'new',2400,480,'Wants to export 18 months of orders for accounting audit.'),
+    T('HD-4816','Henrik Dahl','Fjord Analytics','API returns 502 on /v2/reports during business hours','Urgent',null,'new',-35,330,'Intermittent 502 since 08:40. Customer has attached request IDs and timestamps.'),
+    T('HD-4812','Meera Iyer','Lumen Health','Add three seats to Team plan mid-cycle','Medium',null,'new',600,150,'Asks for pro-rated billing and updated invoice.'),
+    T('HD-4809','Carlos Mendes','Mendes & Filhos','Webhook signature validation fails for sandbox events','High','Marcus Webb','progress',55,720,'HMAC check fails only for sandbox. Production unaffected.'),
+    T('HD-4806','Grace Okafor','Okafor Textiles','Dashboard totals differ from exported report by 3.2%','High','Priya Nair','progress',-130,1500,'Difference appears for October. Investigating timezone cut-off.'),
+    T('HD-4803','Yuki Sato','Sato Robotics','SSO login fails for users with plus-addressed emails','Medium','Priya Nair','progress',320,1900,'SAML assertion NameID is stripped of the +tag.'),
+    T('HD-4801','Anna Lindqvist','Nordic Brew','Scheduled email digest arrives twice','Low','Elena Rossi','progress',1500,2600,'Duplicate sends at 07:00 and 07:01 UTC.'),
+    T('HD-4798','Peter Hall','Hall & Co Accounting','Unable to attach files larger than 10 MB','Medium','Aiko Tanaka','progress',210,3100,'Upload fails silently at 10 MB. Limit should be 25 MB on their plan.'),
+    T('HD-4795','Nadia Haddad','Cedar Pharmacy','Need DPA signed copy for compliance review','Medium','Elena Rossi','waiting',null,4200,'Sent unsigned DPA on 05/12. Waiting for countersigned copy.',{pausedFor:'Awaiting signed DPA'}),
+    T('HD-4790','Jonas Weber','Weber Bau','Mobile app crashes on opening scanned documents','High','Marcus Webb','waiting',null,5600,'Requested device model and OS version.',{pausedFor:'Awaiting device details'}),
+    T('HD-4786','Isabel Cruz','Cruz Interiors','Change billing contact and VAT number','Low','Tomasz Kowalski','waiting',null,6100,'Waiting for VAT certificate to verify new number.',{pausedFor:'Awaiting VAT certificate'}),
+    T('HD-4781','Oliver Grant','Grant Marine','Two-factor codes not delivered by SMS','High','Priya Nair','resolved',null,7400,'Carrier blocked short code. Switched to authenticator app.',{slaMet:true,resolution:'Carrier filtering confirmed; customer enrolled in authenticator app.'}),
+    T('HD-4777','Fatima Rahman','Rahman Foods','Duplicate customer records after import','Medium','Aiko Tanaka','resolved',null,8200,'Merged 37 duplicates and fixed matching key.',{slaMet:false,resolution:'Merged 37 duplicate records; import matching now uses email + tax ID.'})
+  ];
+  const state = {view:'board', q:'', assignee:'', priority:'', sla:'', mine:false, ticket:null, picked:null};
+  const qs = new URLSearchParams(location.search);
+  const mode = qs.get('state');
+  if (mode === 'empty') tickets = [];
+  if (qs.get('view') === 'list') state.view = 'list';
+  state.ticket = qs.get('ticket');
+  let loading = true, errored = mode === 'error';
+  let undoTimer = null, lastFocus = null;
+
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const fmtDT = t => new Date(t).toLocaleString('en-GB',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false});
+  const dur = m => { m=Math.abs(Math.round(m)); const d=Math.floor(m/1440), h=Math.floor(m%1440/60), mi=m%60; return d?`${d}d ${h}h`:h?`${h}h ${mi}m`:`${mi}m`; };
+  const announce = msg => { const l=$('#live'); l.textContent=''; setTimeout(()=>l.textContent=msg,30); };
+  const colLabel = id => COLS.find(c=>c.id===id).label;
+
+  function sla(t){
+    if (t.status==='resolved') return {text:t.slaMet?'Met':'Breached',tone:t.slaMet?'text-green-700':'text-red-700', badge:t.slaMet?'bg-green-50 text-green-800 border-green-200':'bg-red-50 text-red-700 border-red-200', sub:'Resolved'};
+    if (t.status==='waiting') return {text:'Paused',tone:'text-slate-700',badge:'bg-slate-100 text-slate-700 border-slate-200',sub:t.pausedFor};
+    const m = t.sla;
+    if (m<0) return {text:`Breached ${dur(m)} ago`,tone:'text-red-700',badge:'bg-red-50 text-red-700 border-red-200',sub:'Due '+fmtDT(NOW+m*M)};
+    if (m<=120) return {text:`Due in ${dur(m)}`,tone:'text-amber-800',badge:'bg-amber-50 text-amber-800 border-amber-200',sub:'Due '+fmtDT(NOW+m*M)};
+    return {text:`Due in ${dur(m)}`,tone:'text-slate-700',badge:'bg-slate-100 text-slate-700 border-slate-200',sub:'Due '+fmtDT(NOW+m*M)};
+  }
+  const slaKey = t => t.status==='resolved'||t.status==='waiting' ? 1e9 : t.sla;
+
+  function filtered(){
+    const q=state.q.trim().toLowerCase();
+    return tickets.filter(t =>
+      (!q || [t.code,t.subject,t.customer,t.company].some(v=>v.toLowerCase().includes(q))) &&
+      (!state.assignee || (state.assignee==='__none' ? !t.assignee : t.assignee===state.assignee)) &&
+      (!state.priority || t.priority===state.priority) &&
+      (!state.mine || t.assignee===ME) &&
+      (!state.sla || (state.sla==='breached' ? (t.status!=='resolved'&&t.status!=='waiting'&&t.sla<0) : (t.status!=='resolved'&&t.status!=='waiting'&&t.sla>=0&&t.sla<=120)))
+    );
+  }
+  const sorted = list => list.slice().sort((a,b)=>PRI[a.priority]-PRI[b.priority] || slaKey(a)-slaKey(b));
+  const filtersActive = () => !!(state.q||state.assignee||state.priority||state.sla||state.mine);
+
+  /* ---------- rendering ---------- */
+  function cardHTML(t){
+    const s = sla(t), picked = state.picked===t.code;
+    return `<li class="card rounded-md border border-slate-200 bg-white ${picked?'picked':''}" data-code="${t.code}" draggable="true">
+      <div class="flex items-start gap-1 p-2.5">
+        <button class="open min-w-0 flex-1 text-left" data-code="${t.code}" aria-label="${t.code} ${esc(t.subject)}. ${t.priority} priority. ${esc(t.assignee||'Unassigned')}. SLA ${s.text}. Press Space to pick up and move.">
+          <span class="flex items-center justify-between gap-2 text-xs">
+            <span class="text-slate-600 tnum">${t.code}</span>
+            <span class="rounded-full border px-2 py-0.5 font-medium ${PRI_TONE[t.priority]}">${t.priority}</span>
+          </span>
+          <span class="mt-1 block font-medium leading-snug line-clamp-2" title="${esc(t.subject)}">${esc(t.subject)}</span>
+          <span class="mt-1 block truncate text-slate-700" title="${esc(t.company)}">${esc(t.customer)} · <span class="text-slate-600">${esc(t.company)}</span></span>
+        </button>
+        <button class="kebab h-7 w-7 shrink-0 rounded text-slate-600 hover:bg-slate-100" data-code="${t.code}" aria-haspopup="menu" aria-label="Actions for ${t.code}">⋯</button>
+      </div>
+      <div class="flex items-center justify-between gap-2 border-t border-slate-100 px-2.5 py-2 text-xs">
+        <span class="flex min-w-0 items-center gap-1.5">${t.assignee
+          ? `<span aria-hidden="true" class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-200 text-[10px] font-medium text-slate-700">${t.assignee.split(' ').map(w=>w[0]).join('')}</span><span class="truncate text-slate-700">${esc(t.assignee)}</span>`
+          : `<button class="pick h-6 rounded border border-blue-700 px-2 font-medium text-blue-700 hover:bg-blue-50" data-code="${t.code}" aria-label="Pick up ${t.code}">Pick up</button>`}</span>
+        <span class="shrink-0 rounded-full border px-2 py-0.5 font-medium ${s.badge}" title="${esc(s.sub||'')}">SLA: ${s.text}</span>
+      </div>
+    </li>`;
+  }
+
+  function renderBoard(list){
+    const wrap = document.createElement('div');
+    wrap.className='flex h-full gap-3 overflow-x-auto p-4';
+    wrap.setAttribute('role','region'); wrap.setAttribute('aria-label','Ticket board');
+    wrap.innerHTML = COLS.map(c=>{
+      const all = tickets.filter(t=>t.status===c.id), items = sorted(list.filter(t=>t.status===c.id));
+      const over = c.limit && all.length>c.limit;
+      const count = filtersActive() ? `${items.length} of ${all.length}` : `${all.length}`;
+      return `<section class="col flex h-full w-[300px] shrink-0 flex-col rounded-md border border-slate-200 bg-slate-50" data-col="${c.id}" aria-labelledby="h-${c.id}">
+        <h2 id="h-${c.id}" class="sticky top-0 flex shrink-0 items-center justify-between gap-2 rounded-t-md border-b border-slate-200 bg-slate-50 px-3 py-2 text-sm font-medium">
+          <span>${c.label}</span>
+          <span class="flex items-center gap-1.5 tnum text-slate-700">${over?'<span class="rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800">Over limit</span>':''}${count}${c.limit?` / ${c.limit}`:''}</span>
+        </h2>
+        <ol class="min-h-0 flex-1 space-y-2 overflow-y-auto p-2">${items.length?items.map(cardHTML).join(''):`<li class="px-2 py-6 text-center text-slate-600">${filtersActive()?'No matching tickets':'No tickets in '+c.label.toLowerCase()}</li>`}</ol>
+      </section>`;
+    }).join('');
+    return wrap;
+  }
+
+  function renderList(list){
+    const wrap = document.createElement('div');
+    wrap.className='h-full overflow-auto px-4 py-3';
+    const rows = sorted(list).map(t=>{ const s=sla(t); return `<tr class="h-10 border-b border-slate-100 hover:bg-slate-50">
+      <td class="px-3 tnum text-slate-700 whitespace-nowrap">${t.code}</td>
+      <td class="px-3 whitespace-nowrap">${esc(t.customer)}</td>
+      <td class="max-w-[22rem] truncate px-3" title="${esc(t.subject)}"><button class="open text-left font-medium text-blue-700 hover:underline" data-code="${t.code}">${esc(t.subject)}</button></td>
+      <td class="px-3 whitespace-nowrap">${t.priority}</td>
+      <td class="px-3 whitespace-nowrap">${esc(t.assignee||'Unassigned')}</td>
+      <td class="px-3 whitespace-nowrap">${colLabel(t.status)}</td>
+      <td class="px-3 whitespace-nowrap ${s.tone}">${s.text}</td>
+      <td class="px-3 text-right"><button class="kebab h-7 w-7 rounded text-slate-600 hover:bg-slate-100" data-code="${t.code}" aria-haspopup="menu" aria-label="Actions for ${t.code}">⋯</button></td></tr>`;}).join('');
+    wrap.innerHTML = `<table class="w-full min-w-[900px] text-left text-sm"><thead class="sticky top-0 bg-white"><tr class="h-10 border-b border-slate-200 text-slate-700">
+      <th class="px-3 font-medium">Ticket</th><th class="px-3 font-medium">Customer</th><th class="px-3 font-medium">Subject</th><th class="px-3 font-medium">Priority</th><th class="px-3 font-medium">Assignee</th><th class="px-3 font-medium">Status</th><th class="px-3 font-medium">SLA</th><th class="px-3"><span class="sr-only">Actions</span></th></tr></thead><tbody>${rows}</tbody></table>`;
+    return wrap;
+  }
+
+  function skeleton(){
+    return `<div class="flex h-full gap-3 overflow-x-auto p-4" aria-busy="true" aria-label="Loading tickets">${COLS.map(c=>`<div class="flex w-[300px] shrink-0 flex-col rounded-md border border-slate-200 bg-slate-50"><div class="border-b border-slate-200 px-3 py-2 text-sm font-medium">${c.label}</div><div class="space-y-2 p-2">${[1,2,3].map(()=>`<div class="rounded-md border border-slate-200 bg-white p-3"><div class="sk h-3 w-1/3 rounded"></div><div class="sk mt-2 h-4 w-full rounded"></div><div class="sk mt-2 h-3 w-2/3 rounded"></div></div>`).join('')}</div></div>`).join('')}</div>`;
+  }
+
+  function render(){
+    const c = $('#content'), list = filtered();
+    $('#summary').textContent = loading||errored ? '' : `${list.length} of ${tickets.length} tickets · ${tickets.filter(t=>t.status!=='resolved'&&t.status!=='waiting'&&t.sla<0).length} past SLA`;
+    chips();
+    ['vBoard','vList'].forEach(id=>{ const on=(id==='vBoard')===(state.view==='board'); const b=$('#'+id); b.setAttribute('aria-pressed',on); b.className=`h-8 px-3 ${id==='vList'?'border-l border-slate-300':''} ${on?'bg-slate-200 font-medium':'bg-white hover:bg-slate-50'}`; });
+    c.innerHTML='';
+    if (loading) { c.innerHTML = skeleton(); return; }
+    if (errored) { c.innerHTML = `<div class="p-6"><div role="alert" class="max-w-xl rounded-md border border-red-200 bg-red-50 p-4"><p class="font-medium text-red-800">Tickets could not be loaded.</p><p class="mt-1 text-red-800">The helpdesk service did not respond. Your filters are kept.</p><button id="retry" class="mt-3 h-8 rounded border border-red-300 bg-white px-3 font-medium text-red-800 hover:bg-red-100">Retry</button></div></div>`; return; }
+    if (!tickets.length) { c.innerHTML = `<div class="p-10 text-center"><p class="text-base font-medium">No tickets yet</p><p class="mt-1 text-slate-600">New customer requests from email and the portal will appear here.</p><button class="mt-4 h-8 rounded bg-blue-700 px-3 font-medium text-white" id="newBtn2">New ticket</button></div>`; return; }
+    if (!list.length) { c.innerHTML = `<div class="p-10 text-center"><p class="text-base font-medium">No tickets match these filters</p><p class="mt-1 text-slate-600">Try a different search or remove a filter.</p><button class="mt-4 h-8 rounded border border-slate-300 px-3 font-medium hover:bg-slate-50" id="clearAll2">Clear filters</button></div>`; return; }
+    c.appendChild(state.view==='board' ? renderBoard(list) : renderList(list));
+  }
+
+  function chips(){
+    const arr=[];
+    if (state.q) arr.push(['q',`Search: “${state.q}”`]);
+    if (state.assignee) arr.push(['assignee','Assignee: '+(state.assignee==='__none'?'Unassigned':state.assignee)]);
+    if (state.priority) arr.push(['priority','Priority: '+state.priority]);
+    if (state.sla) arr.push(['sla',state.sla==='breached'?'SLA breached':'Due within 2 hours']);
+    if (state.mine) arr.push(['mine','Assigned to me']);
+    const el=$('#chips'); el.hidden=!arr.length;
+    el.innerHTML = arr.map(([k,l])=>`<span class="inline-flex items-center gap-1 rounded-full border border-slate-300 bg-slate-50 py-0.5 pl-2.5 pr-1">${esc(l)}<button class="chip-x h-5 w-5 rounded-full hover:bg-slate-200" data-k="${k}" aria-label="Remove filter ${esc(l)}">×</button></span>`).join('') + (arr.length?`<button id="clearAll" class="text-blue-700 hover:underline">Clear all</button>`:'');
+  }
+
+  /* ---------- moving ---------- */
+  function requestMove(code, to, opts={}){
+    const t = tickets.find(x=>x.code===code); if (!t || t.status===to) return;
+    if (to==='resolved') {
+      if (t.assignee && t.assignee!==ME) { toast(`Only ${t.assignee} can resolve ${code}. Reassign it to yourself first.`); announce('Move blocked.'); return; }
+      openDialog(t, note=>doMove(t,to,{...opts,note}));
+      return;
+    }
+    doMove(t,to,opts);
+  }
+  function doMove(t,to,opts={}){
+    const prev = {status:t.status, assignee:t.assignee, resolution:t.resolution, slaMet:t.slaMet, sla:t.sla};
+    if (to==='resolved') { t.resolution=opts.note; t.slaMet = t.sla>=0; }
+    if (to==='progress' && !t.assignee) t.assignee = ME;
+    t.status = to;
+    const msg = `${t.code} moved to ${colLabel(to)}`;
+    render(); if (state.ticket===t.code) renderPanel();
+    announce(msg+'.');
+    toast(msg, ()=>{ Object.assign(t,prev); render(); if(state.ticket===t.code) renderPanel(); announce(`${t.code} returned to ${colLabel(prev.status)}.`); });
+    focusCard(t.code);
+  }
+  function focusCard(code){ const b=document.querySelector(`.card[data-code="${code}"] .open`); if(b) b.focus(); }
+
+  function toast(msg, undo){
+    clearTimeout(undoTimer);
+    const box=$('#toastBox');
+    box.innerHTML=`<div role="status" class="flex items-center gap-3 rounded-md bg-slate-900 px-4 py-2.5 text-white shadow-lg"><span>${esc(msg)}</span>${undo?'<button id="undoBtn" class="font-medium underline">Undo</button>':''}</div>`;
+    if (undo) $('#undoBtn').onclick=()=>{ clearTimeout(undoTimer); box.innerHTML=''; undo(); };
+    undoTimer=setTimeout(()=>box.innerHTML='',5000);
+  }
+
+  /* ---------- dialog ---------- */
+  let dlgDone=null;
+  function openDialog(t, done){
+    lastFocus=document.activeElement; dlgDone=done;
+    $('#dlgTitle').textContent=`Resolve ${t.code}?`;
+    $('#dlgDesc').textContent=`“${t.subject}” will move to Resolved and the SLA clock stops. ${t.customer} is notified with your note.`;
+    $('#dlgNote').value=''; $('#dlgErr').textContent='';
+    $('#dlgWrap').hidden=false; $('#dlgCancel').focus();
+  }
+  function closeDialog(){ $('#dlgWrap').hidden=true; dlgDone=null; if(lastFocus&&lastFocus.focus) lastFocus.focus(); }
+  $('#dlgCancel').onclick=closeDialog;
+  $('#dlg').addEventListener('submit',e=>{
+    e.preventDefault(); const note=$('#dlgNote').value.trim();
+    if(!note){ $('#dlgErr').textContent='Enter a resolution note before resolving.'; $('#dlgNote').focus(); return; }
+    const d=dlgDone; $('#dlgWrap').hidden=true; dlgDone=null; d&&d(note);
+  });
+  // the done callback needs the note
+  const origSubmit = null;
+  $('#dlg').addEventListener('submit',()=>{},{once:false});
+
+  /* ---------- menu ---------- */
+  function openMenu(code, anchor){
+    const t=tickets.find(x=>x.code===code), m=$('#menu');
+    lastFocus=anchor;
+    m.innerHTML = `<p class="px-3 py-1 text-xs text-slate-600">Move ${code} to</p>` +
+      COLS.filter(c=>c.id!==t.status).map(c=>`<button role="menuitem" class="mi block w-full px-3 py-1.5 text-left hover:bg-slate-100" data-move="${c.id}" data-code="${code}">${c.label}</button>`).join('') +
+      `<div class="my-1 border-t border-slate-100"></div><button role="menuitem" class="mi block w-full px-3 py-1.5 text-left hover:bg-slate-100" data-detail="${code}">Open details</button>` +
+      (t.assignee===ME?'':`<button role="menuitem" class="mi block w-full px-3 py-1.5 text-left hover:bg-slate-100" data-assign="${code}">Assign to me</button>`);
+    m.hidden=false;
+    const r=anchor.getBoundingClientRect();
+    m.style.top=Math.min(r.bottom+4, innerHeight-m.offsetHeight-8)+'px';
+    m.style.left=Math.max(8,Math.min(r.right-208, innerWidth-216))+'px';
+    m.querySelector('.mi').focus();
+  }
+  function closeMenu(refocus=true){ const m=$('#menu'); if(m.hidden) return; m.hidden=true; if(refocus&&lastFocus&&lastFocus.focus) lastFocus.focus(); }
+  $('#menu').addEventListener('keydown',e=>{
+    const items=[...document.querySelectorAll('#menu .mi')], i=items.indexOf(document.activeElement);
+    if(e.key==='ArrowDown'){e.preventDefault();items[(i+1)%items.length].focus();}
+    if(e.key==='ArrowUp'){e.preventDefault();items[(i-1+items.length)%items.length].focus();}
+    if(e.key==='Escape'){e.preventDefault();closeMenu();}
+    if(e.key==='Tab') closeMenu(false);
+  });
+
+  /* ---------- panel ---------- */
+  function openTicket(code){
+    lastFocus = document.activeElement;
+    state.ticket=code; syncURL(true); renderPanel();
+  }
+  function closePanel(){ state.ticket=null; syncURL(true); $('#panelWrap').hidden=true; if(lastFocus&&lastFocus.isConnected) lastFocus.focus(); }
+  function renderPanel(){
+    const t=tickets.find(x=>x.code===state.ticket), w=$('#panelWrap');
+    if(!t){ w.hidden=true; return; }
+    const s=sla(t);
+    const hist = [
+      [fmtDT(t.opened), `${t.customer} opened the ticket`],
+      ...(t.assignee?[[fmtDT(t.opened+20*M), `Assigned to ${t.assignee}`]]:[]),
+      ...(t.resolution?[[fmtDT(NOW-30*M), `${t.assignee} resolved: ${t.resolution}`]]:[])
+    ];
+    $('#panel').innerHTML = `<div class="sticky top-0 flex items-start justify-between gap-3 border-b border-slate-200 bg-white px-5 py-4">
+        <div class="min-w-0"><p class="text-xs text-slate-600 tnum">${t.code} · ${esc(colLabel(t.status))}</p><h2 id="pTitle" class="mt-0.5 text-base font-semibold leading-snug">${esc(t.subject)}</h2></div>
+        <button id="pClose" class="h-8 w-8 shrink-0 rounded text-lg text-slate-700 hover:bg-slate-100" aria-label="Close details">×</button></div>
+      <div class="space-y-5 px-5 py-4">
+        <dl class="grid grid-cols-[8rem_1fr] gap-y-2">
+          <dt class="text-slate-600">Customer</dt><dd>${esc(t.customer)}, ${esc(t.company)}</dd>
+          <dt class="text-slate-600">Priority</dt><dd><span class="rounded-full border px-2 py-0.5 text-xs font-medium ${PRI_TONE[t.priority]}">${t.priority}</span></dd>
+          <dt class="text-slate-600">SLA</dt><dd><span class="font-medium ${s.tone}">${s.text}</span><span class="block text-xs text-slate-600">${esc(s.sub||'')}</span></dd>
+          <dt class="text-slate-600">Opened</dt><dd>${fmtDT(t.opened)} · ${dur((NOW-t.opened)/M)} ago</dd>
+        </dl>
+        <div class="space-y-3">
+          <div><label class="block font-medium" for="pStatus">Status</label>
+            <select id="pStatus" class="mt-1 h-8 w-full max-w-xs rounded border border-slate-300 bg-white px-2">${COLS.map(c=>`<option value="${c.id}" ${c.id===t.status?'selected':''}>${c.label}</option>`).join('')}</select></div>
+          <div><label class="block font-medium" for="pAssignee">Assignee</label>
+            <select id="pAssignee" class="mt-1 h-8 w-full max-w-xs rounded border border-slate-300 bg-white px-2"><option value="">Unassigned</option>${AGENTS.map(a=>`<option ${a===t.assignee?'selected':''}>${a}</option>`).join('')}</select></div>
+        </div>
+        <section><h3 class="font-medium">Description</h3><p class="mt-1 text-slate-700">${esc(t.desc)}</p></section>
+        <section><h3 class="font-medium">Activity</h3><ul class="mt-2 space-y-2 border-l border-slate-200 pl-3">${hist.map(h=>`<li><span class="block text-xs text-slate-600 tnum">${h[0]}</span>${esc(h[1])}</li>`).join('')}</ul></section>
+      </div>`;
+    w.hidden=false;
+    $('#pClose').onclick=closePanel;
+    $('#pStatus').onchange=e=>{ const to=e.target.value; requestMove(t.code,to); e.target.value=t.status; };
+    $('#pAssignee').onchange=e=>{ const prev=t.assignee; t.assignee=e.target.value||null; render(); renderPanel(); toast(t.assignee?`${t.code} assigned to ${t.assignee}`:`${t.code} unassigned`, ()=>{t.assignee=prev;render();renderPanel();}); };
+    if (!w.dataset.focused || w.dataset.focused!==t.code) { $('#pClose').focus(); w.dataset.focused=t.code; }
+  }
+  function syncURL(push){
+    const p=new URLSearchParams(location.search);
+    state.ticket?p.set('ticket',state.ticket):p.delete('ticket');
+    state.view==='list'?p.set('view','list'):p.delete('view');
+    const url=location.pathname+(p.toString()?'?'+p.toString():'');
+    try{ push?history.pushState(null,'',url):history.replaceState(null,'',url);}catch(e){}
+  }
+  window.addEventListener('popstate',()=>{ const p=new URLSearchParams(location.search); state.ticket=p.get('ticket'); state.view=p.get('view')==='list'?'list':'board'; if(!state.ticket)$('#panelWrap').dataset.focused=''; render(); renderPanel(); });
+
+  /* ---------- keyboard pick-up ---------- */
+  let pickedCol=null;
+  function pickUp(code){
+    const t=tickets.find(x=>x.code===code); state.picked=code; pickedCol=t.status; render(); focusCard(code);
+    const items=sorted(tickets.filter(x=>x.status===t.status));
+    announce(`Picked up ${code}. ${colLabel(t.status)}, position ${items.findIndex(x=>x.code===code)+1} of ${items.length}. Use left and right arrows to choose a column, Space to drop, Escape to cancel.`);
+  }
+  function cancelPick(){ if(!state.picked) return; const c=state.picked; state.picked=null; pickedCol=null; render(); focusCard(c); announce(`Move of ${c} cancelled.`); }
+
+  /* ---------- events ---------- */
+  document.addEventListener('click',e=>{
+    const el=e.target;
+    const kebab=el.closest('.kebab'); if(kebab){ e.stopPropagation(); openMenu(kebab.dataset.code,kebab); return; }
+    const mv=el.closest('[data-move]'); if(mv){ const c=mv.dataset.code,to=mv.dataset.move; closeMenu(false); requestMove(c,to); return; }
+    const det=el.closest('[data-detail]'); if(det){ closeMenu(false); openTicket(det.dataset.detail); return; }
+    const as=el.closest('[data-assign]'); if(as){ closeMenu(false); const t=tickets.find(x=>x.code===as.dataset.assign), prev=t.assignee; t.assignee=ME; render(); renderPanel(); toast(`${t.code} assigned to you`,()=>{t.assignee=prev;render();renderPanel();}); return; }
+    if(!$('#menu').hidden && !el.closest('#menu')) closeMenu(false);
+    const pk=el.closest('.pick'); if(pk){ const t=tickets.find(x=>x.code===pk.dataset.code); doMove(t,'progress'); return; }
+    const op=el.closest('.open'); if(op){ if(state.picked) return; openTicket(op.dataset.code); return; }
+    const cx=el.closest('.chip-x'); if(cx){ clearFilter(cx.dataset.k); return; }
+    if(el.closest('#clearAll')||el.closest('#clearAll2')){ clearAll(); return; }
+    if(el.closest('#retry')){ errored=false; loading=true; render(); setTimeout(()=>{loading=false;render();},500); return; }
+    if(el.closest('#newBtn')||el.closest('#newBtn2')){ toast('New ticket form is not part of this prototype.'); return; }
+    if(el.closest('#exportBtn')){ toast(`Exported ${filtered().length} tickets to CSV`); return; }
+  });
+  function clearFilter(k){ if(k==='q'){state.q='';$('#q').value='';} if(k==='assignee'){state.assignee='';$('#fAssignee').value='';} if(k==='priority'){state.priority='';$('#fPriority').value='';} if(k==='sla'){state.sla='';$('#fSla').value='';} if(k==='mine'){state.mine=false;$('#mine').checked=false;} render(); announce('Filter removed.'); }
+  function clearAll(){ state.q=state.assignee=state.priority=state.sla=''; state.mine=false; $('#q').value='';$('#fAssignee').value='';$('#fPriority').value='';$('#fSla').value='';$('#mine').checked=false; render(); announce('All filters cleared.'); }
+
+  $('#q').oninput=e=>{state.q=e.target.value;render();};
+  $('#fAssignee').innerHTML='<option value="">All assignees</option><option value="__none">Unassigned</option>'+AGENTS.map(a=>`<option>${a}</option>`).join('');
+  $('#fAssignee').onchange=e=>{state.assignee=e.target.value;render();};
+  $('#fPriority').onchange=e=>{state.priority=e.target.value;render();};
+  $('#fSla').onchange=e=>{state.sla=e.target.value;render();};
+  $('#mine').onchange=e=>{state.mine=e.target.checked;render();};
+  $('#vBoard').onclick=()=>{state.view='board';syncURL(false);render();};
+  $('#vList').onclick=()=>{state.view='list';syncURL(false);render();};
+
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){
+      if(!$('#dlgWrap').hidden){ closeDialog(); return; }
+      if(!$('#menu').hidden) return;
+      if(state.picked){ cancelPick(); return; }
+      if(state.ticket){ closePanel(); }
+      return;
+    }
+    if(!$('#dlgWrap').hidden && e.key==='Tab'){ // trap focus
+      const f=[...$('#dlg').querySelectorAll('textarea,button')]; const i=f.indexOf(document.activeElement);
+      if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus();} else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus();}
+    }
+    const card=e.target.closest&&e.target.closest('.card .open');
+    if(state.picked){
+      if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+        e.preventDefault(); const i=COLS.findIndex(c=>c.id===pickedCol), n=Math.max(0,Math.min(COLS.length-1,i+(e.key==='ArrowRight'?1:-1)));
+        pickedCol=COLS[n].id; const cnt=tickets.filter(x=>x.status===pickedCol&&x.code!==state.picked).length+1;
+        announce(`${COLS[n].label}, position ${cnt} of ${cnt}.`);
+        document.querySelectorAll('.col').forEach(c=>c.classList.toggle('drop-target',c.dataset.col===pickedCol));
+      } else if(e.key===' '||e.key==='Enter'){
+        e.preventDefault(); const code=state.picked, to=pickedCol; state.picked=null; pickedCol=null; document.querySelectorAll('.col').forEach(c=>c.classList.remove('drop-target'));
+        const t=tickets.find(x=>x.code===code);
+        if(to===t.status){ render(); focusCard(code); announce(`${code} dropped in ${colLabel(to)}, unchanged.`);} else { render(); requestMove(code,to); }
+      }
+      return;
+    }
+    if(card && e.key===' '){ e.preventDefault(); pickUp(card.dataset.code); }
+  });
+
+  // drag and drop
+  document.addEventListener('dragstart',e=>{ const c=e.target.closest&&e.target.closest('.card'); if(!c) return; e.dataTransfer.setData('text/plain',c.dataset.code); e.dataTransfer.effectAllowed='move'; c.classList.add('dragging'); });
+  document.addEventListener('dragend',e=>{ document.querySelectorAll('.dragging').forEach(c=>c.classList.remove('dragging')); document.querySelectorAll('.col').forEach(c=>c.classList.remove('drop-target')); });
+  document.addEventListener('dragover',e=>{ const col=e.target.closest&&e.target.closest('.col'); if(!col) return; e.preventDefault(); document.querySelectorAll('.col').forEach(c=>c.classList.toggle('drop-target',c===col)); });
+  document.addEventListener('drop',e=>{ const col=e.target.closest&&e.target.closest('.col'); if(!col) return; e.preventDefault(); const code=e.dataTransfer.getData('text/plain'); document.querySelectorAll('.col').forEach(c=>c.classList.remove('drop-target')); requestMove(code,col.dataset.col); });
+
+  // fix dialog callback to receive note
+  const form=$('#dlg');
+  form.addEventListener('submit',()=>{},true);
+
+  /* ---------- init ---------- */
+  render();
+  const delay = mode==='loading' ? null : 500;
+  if (mode==='loading') { /* held */ }
+  else setTimeout(()=>{ loading=false; render(); if(state.ticket) renderPanel(); }, errored?200:delay);
+})();
+</script>
+</body>
+</html>

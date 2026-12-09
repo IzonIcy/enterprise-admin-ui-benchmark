@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Organisation Structure</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  .node-row:focus-visible{outline:2px solid #4f46e5;outline-offset:-2px}
+  .chev{transition:transform .15s}
+  .chev.open{transform:rotate(90deg)}
+</style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+<div class="min-h-screen flex flex-col">
+  <header class="bg-white border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 class="text-xl font-semibold text-slate-900">Organisation Structure</h1>
+        <p class="text-sm text-slate-500">Northwind Group · Department hierarchy, managers and headcount</p>
+      </div>
+      <div class="flex items-center gap-4 text-sm">
+        <div class="text-right"><div class="text-xs text-slate-500">Total headcount</div><div id="totalHc" class="font-semibold text-slate-900"></div></div>
+        <div class="text-right"><div class="text-xs text-slate-500">Units</div><div id="totalUnits" class="font-semibold text-slate-900"></div></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-5 gap-6">
+    <section class="lg:col-span-3 bg-white border border-slate-200 rounded-lg shadow-sm flex flex-col min-w-0">
+      <div class="p-3 border-b border-slate-200 flex flex-wrap items-center gap-2">
+        <input id="search" type="search" placeholder="Search unit or manager…" aria-label="Search units or managers"
+          class="flex-1 min-w-[10rem] rounded-md border border-slate-300 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        <button id="expandAll" class="text-sm px-3 py-1.5 rounded-md border border-slate-300 hover:bg-slate-50">Expand all</button>
+        <button id="collapseAll" class="text-sm px-3 py-1.5 rounded-md border border-slate-300 hover:bg-slate-50">Collapse all</button>
+      </div>
+      <div class="hidden sm:grid grid-cols-[1fr_9rem_5rem] gap-2 px-4 py-2 text-xs font-medium uppercase tracking-wide text-slate-500 bg-slate-50 border-b border-slate-200">
+        <div>Unit</div><div>Manager</div><div class="text-right">Headcount</div>
+      </div>
+      <ul id="tree" role="tree" class="py-1 overflow-auto"></ul>
+      <p id="empty" class="hidden p-6 text-sm text-slate-500 text-center">No units match your search.</p>
+    </section>
+
+    <aside class="lg:col-span-2 min-w-0">
+      <div id="detail" class="bg-white border border-slate-200 rounded-lg shadow-sm p-5 lg:sticky lg:top-6"></div>
+    </aside>
+  </main>
+</div>
+
+<script>
+const data = {
+  id:'ceo', name:'Northwind Group', code:'NWG', manager:'Eleanor Whitfield', title:'Chief Executive Officer', email:'e.whitfield@northwind.example', location:'London HQ', cost:'CC-0001', founded:2004, desc:'Executive leadership and group governance.', own:4,
+  children:[
+    {id:'ops', name:'Operations', code:'OPS', manager:'Marcus Delgado', title:'Chief Operating Officer', email:'m.delgado@northwind.example', location:'London HQ', cost:'CC-1000', founded:2004, desc:'Delivery, logistics and customer fulfilment across all regions.', own:3, children:[
+      {id:'log', name:'Logistics', code:'OPS-LOG', manager:'Priya Raman', title:'Head of Logistics', email:'p.raman@northwind.example', location:'Rotterdam', cost:'CC-1100', founded:2009, desc:'Warehousing, freight and last-mile partners.', own:48, children:[
+        {id:'wh', name:'Warehousing', code:'OPS-LOG-WH', manager:'Tomasz Nowak', title:'Warehouse Manager', email:'t.nowak@northwind.example', location:'Rotterdam', cost:'CC-1110', founded:2011, desc:'Inventory management and fulfilment centres.', own:62, children:[]},
+        {id:'frt', name:'Freight & Transport', code:'OPS-LOG-FT', manager:'Hannah Berg', title:'Transport Lead', email:'h.berg@northwind.example', location:'Hamburg', cost:'CC-1120', founded:2012, desc:'Carrier contracts and route planning.', own:27, children:[]}]},
+      {id:'cs', name:'Customer Service', code:'OPS-CS', manager:'Olivia Grant', title:'Head of Customer Service', email:'o.grant@northwind.example', location:'Manchester', cost:'CC-1200', founded:2010, desc:'Support centre handling enquiries, claims and escalations.', own:21, children:[
+        {id:'t1', name:'Tier 1 Support', code:'OPS-CS-T1', manager:'Daniel Okafor', title:'Support Team Lead', email:'d.okafor@northwind.example', location:'Manchester', cost:'CC-1210', founded:2013, desc:'First-line support via phone, chat and email.', own:38, children:[]},
+        {id:'t2', name:'Tier 2 Support', code:'OPS-CS-T2', manager:'Sofia Marchetti', title:'Senior Support Lead', email:'s.marchetti@northwind.example', location:'Manchester', cost:'CC-1220', founded:2015, desc:'Technical escalations and complex cases.', own:16, children:[]}]},
+      {id:'qa', name:'Quality & Compliance', code:'OPS-QC', manager:'Ian McBride', title:'Quality Director', email:'i.mcbride@northwind.example', location:'London HQ', cost:'CC-1300', founded:2014, desc:'ISO certification, audits and regulatory compliance.', own:9, children:[]}]},
+    {id:'tech', name:'Technology', code:'TEC', manager:'Aisha Rahman', title:'Chief Technology Officer', email:'a.rahman@northwind.example', location:'London HQ', cost:'CC-2000', founded:2006, desc:'Software engineering, infrastructure and information security.', own:4, children:[
+      {id:'eng', name:'Engineering', code:'TEC-ENG', manager:'Lukas Meier', title:'VP Engineering', email:'l.meier@northwind.example', location:'Berlin', cost:'CC-2100', founded:2008, desc:'Product and platform engineering teams.', own:6, children:[
+        {id:'plat', name:'Platform', code:'TEC-ENG-PL', manager:'Chen Wei', title:'Engineering Manager', email:'c.wei@northwind.example', location:'Berlin', cost:'CC-2110', founded:2017, desc:'Core services, APIs and developer tooling.', own:24, children:[]},
+        {id:'app', name:'Applications', code:'TEC-ENG-AP', manager:'Rachel Lindqvist', title:'Engineering Manager', email:'r.lindqvist@northwind.example', location:'Stockholm', cost:'CC-2120', founded:2016, desc:'Customer-facing web and mobile applications.', own:31, children:[]},
+        {id:'data', name:'Data & Analytics', code:'TEC-ENG-DA', manager:'Vikram Shah', title:'Head of Data', email:'v.shah@northwind.example', location:'London HQ', cost:'CC-2130', founded:2018, desc:'Data warehouse, BI and machine learning.', own:15, children:[]}]},
+      {id:'infra', name:'IT Infrastructure', code:'TEC-INF', manager:'Grace Thompson', title:'IT Operations Manager', email:'g.thompson@northwind.example', location:'London HQ', cost:'CC-2200', founded:2007, desc:'Networks, cloud hosting and end-user IT.', own:19, children:[]},
+      {id:'sec', name:'Information Security', code:'TEC-SEC', manager:'Nikolai Petrov', title:'CISO', email:'n.petrov@northwind.example', location:'London HQ', cost:'CC-2300', founded:2016, desc:'Security operations, risk and awareness.', own:8, children:[]}]},
+    {id:'comm', name:'Commercial', code:'COM', manager:'Jonathan Hale', title:'Chief Commercial Officer', email:'j.hale@northwind.example', location:'London HQ', cost:'CC-3000', founded:2005, desc:'Revenue generation, brand and customer acquisition.', own:3, children:[
+      {id:'sales', name:'Sales', code:'COM-SAL', manager:'Amara Eze', title:'Sales Director', email:'a.eze@northwind.example', location:'London HQ', cost:'CC-3100', founded:2005, desc:'Enterprise and mid-market sales.', own:42, children:[]},
+      {id:'mkt', name:'Marketing', code:'COM-MKT', manager:'Camille Dupont', title:'Marketing Director', email:'c.dupont@northwind.example', location:'Paris', cost:'CC-3200', founded:2008, desc:'Brand, demand generation and communications.', own:18, children:[]}]},
+    {id:'corp', name:'Corporate Services', code:'COR', manager:'Margaret Osei', title:'Chief Financial Officer', email:'m.osei@northwind.example', location:'London HQ', cost:'CC-4000', founded:2004, desc:'Finance, people and legal functions.', own:3, children:[
+      {id:'fin', name:'Finance', code:'COR-FIN', manager:'Stefan Kowalski', title:'Financial Controller', email:'s.kowalski@northwind.example', location:'London HQ', cost:'CC-4100', founded:2004, desc:'Accounting, treasury, tax and FP&A.', own:22, children:[]},
+      {id:'hr', name:'Human Resources', code:'COR-HR', manager:'Elena Vasquez', title:'HR Director', email:'e.vasquez@northwind.example', location:'London HQ', cost:'CC-4200', founded:2006, desc:'Talent acquisition, people operations and reward.', own:14, children:[]},
+      {id:'legal', name:'Legal', code:'COR-LEG', manager:'David Armstrong', title:'General Counsel', email:'d.armstrong@northwind.example', location:'London HQ', cost:'CC-4300', founded:2010, desc:'Contracts, IP and regulatory affairs.', own:7, children:[]}]}
+  ]
+};
+
+const byId = {}, parentOf = {};
+(function index(n,p){ byId[n.id]=n; parentOf[n.id]=p; n.children.forEach(c=>index(c,n)); })(data,null);
+const total = n => n.own + n.children.reduce((s,c)=>s+total(c),0);
+const count = n => 1 + n.children.reduce((s,c)=>s+count(c),0);
+const expanded = new Set(['ceo','ops','tech']);
+let selected = 'ops', query = '';
+
+const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const initials = s => s.split(' ').map(w=>w[0]).slice(0,2).join('');
+const path = id => { const a=[]; for(let n=byId[id];n;n=parentOf[n.id]) a.unshift(n); return a; };
+
+function matches(n){
+  if(!query) return true;
+  const q=query.toLowerCase();
+  return n.name.toLowerCase().includes(q)||n.manager.toLowerCase().includes(q)||n.code.toLowerCase().includes(q)||n.children.some(matches);
+}
+
+function row(n,depth){
+  if(!matches(n)) return '';
+  const hasKids = n.children.length>0;
+  const open = query ? true : expanded.has(n.id);
+  const sel = n.id===selected;
+  let h = `<li role="treeitem" aria-expanded="${hasKids?open:''}" aria-selected="${sel}">
+    <div class="node-row grid grid-cols-[1fr_auto] sm:grid-cols-[1fr_9rem_5rem] gap-2 items-center pr-4 py-2 cursor-pointer border-l-4 ${sel?'bg-indigo-50 border-indigo-600':'border-transparent hover:bg-slate-50'}" tabindex="0" data-id="${n.id}" style="padding-left:${depth*20+12}px">
+      <div class="flex items-center gap-2 min-w-0">
+        ${hasKids?`<button class="tog shrink-0 w-5 h-5 grid place-items-center text-slate-500 hover:text-slate-800" data-tog="${n.id}" aria-label="Toggle ${esc(n.name)}"><svg class="chev ${open?'open':''} w-4 h-4" viewBox="0 0 20 20" fill="currentColor"><path d="M7 4l6 6-6 6V4z"/></svg></button>`:'<span class="w-5 shrink-0"></span>'}
+        <div class="min-w-0"><div class="text-sm font-medium text-slate-900 truncate">${esc(n.name)}</div><div class="text-xs text-slate-500 truncate">${esc(n.code)}<span class="sm:hidden"> · ${esc(n.manager)}</span></div></div>
+      </div>
+      <div class="hidden sm:flex items-center gap-2 min-w-0"><span class="shrink-0 w-6 h-6 rounded-full bg-slate-200 text-slate-600 text-[10px] font-semibold grid place-items-center">${initials(n.manager)}</span><span class="text-sm text-slate-700 truncate">${esc(n.manager)}</span></div>
+      <div class="text-sm text-right tabular-nums font-medium text-slate-800">${total(n)}</div>
+    </div></li>`;
+  if(hasKids && open) h += `<li role="none"><ul role="group">${n.children.map(c=>row(c,depth+1)).join('')}</ul></li>`;
+  return h;
+}
+
+function renderTree(){
+  const html = row(data,0);
+  document.getElementById('tree').innerHTML = html;
+  document.getElementById('empty').classList.toggle('hidden', !!html);
+}
+
+function renderDetail(){
+  const n = byId[selected], t = total(n), root = total(data);
+  const crumbs = path(n.id).map((p,i,a)=> i===a.length-1 ? `<span class="text-slate-700">${esc(p.name)}</span>` : `<button class="crumb hover:underline text-indigo-700" data-go="${p.id}">${esc(p.name)}</button>`).join(' <span class="text-slate-400">/</span> ');
+  const kids = n.children.map(c=>`<li><button data-go="${c.id}" class="w-full flex items-center justify-between gap-3 px-3 py-2 rounded-md hover:bg-slate-50 text-left">
+      <span class="min-w-0"><span class="block text-sm font-medium text-slate-900 truncate">${esc(c.name)}</span><span class="block text-xs text-slate-500 truncate">${esc(c.manager)}</span></span>
+      <span class="text-sm tabular-nums text-slate-700">${total(c)}</span></button></li>`).join('');
+  const f = (k,v)=>`<div><dt class="text-xs uppercase tracking-wide text-slate-500">${k}</dt><dd class="text-sm text-slate-900 mt-0.5 break-words">${v}</dd></div>`;
+  document.getElementById('detail').innerHTML = `
+    <nav class="text-xs mb-3 flex flex-wrap gap-x-1" aria-label="Breadcrumb">${crumbs}</nav>
+    <div class="flex items-start justify-between gap-3">
+      <div class="min-w-0"><h2 class="text-lg font-semibold text-slate-900">${esc(n.name)}</h2><p class="text-xs text-slate-500">${esc(n.code)}</p></div>
+      <span class="shrink-0 text-xs font-medium px-2 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Active</span>
+    </div>
+    <p class="text-sm text-slate-600 mt-3">${esc(n.desc)}</p>
+    <div class="grid grid-cols-3 gap-3 mt-4">
+      <div class="rounded-md bg-slate-50 border border-slate-200 p-3"><div class="text-xl font-semibold text-slate-900 tabular-nums">${t}</div><div class="text-xs text-slate-500">Total headcount</div></div>
+      <div class="rounded-md bg-slate-50 border border-slate-200 p-3"><div class="text-xl font-semibold text-slate-900 tabular-nums">${n.own}</div><div class="text-xs text-slate-500">Direct staff</div></div>
+      <div class="rounded-md bg-slate-50 border border-slate-200 p-3"><div class="text-xl font-semibold text-slate-900 tabular-nums">${n.children.length}</div><div class="text-xs text-slate-500">Sub-units</div></div>
+    </div>
+    <div class="mt-3"><div class="flex justify-between text-xs text-slate-500 mb-1"><span>Share of company</span><span>${(t/root*100).toFixed(1)}%</span></div>
+      <div class="h-1.5 bg-slate-200 rounded-full"><div class="h-1.5 bg-indigo-600 rounded-full" style="width:${Math.max(2,t/root*100)}%"></div></div></div>
+    <div class="mt-5 flex items-center gap-3 p-3 rounded-md border border-slate-200">
+      <span class="w-10 h-10 rounded-full bg-indigo-100 text-indigo-700 font-semibold grid place-items-center">${initials(n.manager)}</span>
+      <div class="min-w-0"><div class="text-sm font-medium text-slate-900">${esc(n.manager)}</div><div class="text-xs text-slate-500">${esc(n.title)}</div><div class="text-xs text-slate-500 truncate">${esc(n.email)}</div></div>
+    </div>
+    <dl class="grid grid-cols-2 gap-4 mt-5">
+      ${f('Location',esc(n.location))}${f('Cost centre',esc(n.cost))}${f('Established',n.founded)}${f('Reports to', parentOf[n.id]?esc(parentOf[n.id].name):'Board of Directors')}
+    </dl>
+    ${kids?`<h3 class="text-sm font-semibold text-slate-900 mt-5 mb-1">Sub-units</h3><ul class="divide-y divide-slate-100 -mx-3">${kids}</ul>`:''}`;
+}
+
+function select(id){ selected=id; renderTree(); renderDetail(); }
+
+document.getElementById('tree').addEventListener('click',e=>{
+  const t=e.target.closest('[data-tog]');
+  if(t){ const id=t.dataset.tog; expanded.has(id)?expanded.delete(id):expanded.add(id); renderTree(); return; }
+  const r=e.target.closest('[data-id]'); if(r) select(r.dataset.id);
+});
+document.getElementById('tree').addEventListener('keydown',e=>{
+  const r=e.target.closest('[data-id]'); if(!r) return;
+  const id=r.dataset.id, n=byId[id];
+  if(e.key==='Enter'||e.key===' '){ e.preventDefault(); select(id); }
+  else if(e.key==='ArrowRight'&&n.children.length){ expanded.add(id); renderTree(); focusRow(id); }
+  else if(e.key==='ArrowLeft'){ expanded.delete(id); renderTree(); focusRow(id); }
+  else if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+    e.preventDefault();
+    const rows=[...document.querySelectorAll('[data-id]')], i=rows.indexOf(r);
+    const nx=rows[i+(e.key==='ArrowDown'?1:-1)]; if(nx) nx.focus();
+  }
+});
+function focusRow(id){ const el=document.querySelector(`[data-id="${id}"]`); if(el) el.focus(); }
+document.getElementById('detail').addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]'); if(!g) return;
+  path(g.dataset.go).slice(0,-1).forEach(p=>expanded.add(p.id));
+  select(g.dataset.go);
+});
+document.getElementById('search').addEventListener('input',e=>{ query=e.target.value.trim(); renderTree(); });
+document.getElementById('expandAll').onclick=()=>{ Object.keys(byId).forEach(k=>expanded.add(k)); renderTree(); };
+document.getElementById('collapseAll').onclick=()=>{ expanded.clear(); expanded.add('ceo'); renderTree(); };
+
+document.getElementById('totalHc').textContent = total(data).toLocaleString();
+document.getElementById('totalUnits').textContent = count(data);
+renderTree(); renderDetail();
+</script>
+</body>
+</html>

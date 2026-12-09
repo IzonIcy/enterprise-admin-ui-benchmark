@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Users · Admin console</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+[hidden]{display:none !important;}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;}
+dialog{border:1px solid #e2e8f0;border-radius:8px;padding:0;box-shadow:0 10px 30px rgba(15,23,42,.18);max-width:calc(100vw - 32px);}
+dialog::backdrop{background:rgba(15,23,42,.4);}
+.sk{background:linear-gradient(90deg,#f1f5f9,#e2e8f0,#f1f5f9);background-size:200% 100%;animation:sk 1.2s infinite;border-radius:4px;height:12px;}
+@keyframes sk{to{background-position:-200% 0}}
+:focus-visible{outline:2px solid #1d4ed8;outline-offset:2px;}
+.menu-item{display:block;width:100%;text-align:left;padding:6px 12px;font-size:14px;min-height:32px;}
+.menu-item:hover:not(:disabled){background:#f1f5f9}
+.menu-item:disabled{color:#64748b;cursor:not-allowed}
+</style>
+</head>
+<body class="bg-slate-50 text-slate-900 text-sm">
+<a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-2">Skip to content</a>
+<div class="flex min-h-screen">
+  <aside class="hidden md:flex w-56 shrink-0 flex-col border-r border-slate-200 bg-white" aria-label="Primary">
+    <div class="h-14 flex items-center px-4 border-b border-slate-200 font-semibold">Northwind Admin</div>
+    <nav class="p-2 text-sm space-y-0.5">
+      <a href="#" class="block rounded px-3 py-1.5 text-slate-700 hover:bg-slate-100">Overview</a>
+      <p class="px-3 pt-3 pb-1 text-xs text-slate-600">Access</p>
+      <a href="#" aria-current="page" class="block rounded px-3 py-1.5 bg-blue-50 text-blue-700 font-medium">Users</a>
+      <a href="#" class="block rounded px-3 py-1.5 text-slate-700 hover:bg-slate-100">Roles and permissions</a>
+      <a href="#" class="block rounded px-3 py-1.5 text-slate-700 hover:bg-slate-100">Audit log</a>
+      <p class="px-3 pt-3 pb-1 text-xs text-slate-600">Workspace</p>
+      <a href="#" class="block rounded px-3 py-1.5 text-slate-700 hover:bg-slate-100">Security settings</a>
+      <a href="#" class="block rounded px-3 py-1.5 text-slate-700 hover:bg-slate-100">Billing</a>
+    </nav>
+  </aside>
+
+  <div class="flex-1 min-w-0 flex flex-col">
+    <header class="h-14 bg-white border-b border-slate-200 flex items-center justify-end px-4 gap-3">
+      <span class="text-sm text-slate-600">Linh Tran · Administrator</span>
+    </header>
+
+    <main id="main" class="p-4 md:p-6 max-w-[1280px] w-full">
+      <nav aria-label="Breadcrumb" class="text-xs text-slate-600 mb-2">Access / <span aria-current="page" class="text-slate-900">Users</span></nav>
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div>
+          <h1 class="text-xl font-semibold">Users</h1>
+          <p id="summary" class="text-sm text-slate-600 mt-0.5" aria-live="polite"></p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btnExport" class="h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50">Export CSV</button>
+          <button id="btnInvite" class="h-8 px-3 rounded bg-blue-700 text-white font-medium hover:bg-blue-800">Invite user</button>
+        </div>
+      </div>
+
+      <div id="tabs" role="tablist" aria-label="Filter by status" class="flex gap-1 border-b border-slate-200 overflow-x-auto"></div>
+
+      <div class="flex flex-wrap items-center gap-2 py-3">
+        <label class="sr-only" for="q">Search users</label>
+        <input id="q" type="search" placeholder="Search name or email" class="h-8 w-64 max-w-full rounded border border-slate-300 bg-white px-3">
+        <label class="sr-only" for="fRole">Role</label>
+        <select id="fRole" class="h-8 rounded border border-slate-300 bg-white px-2"><option value="">All roles</option></select>
+        <label class="sr-only" for="fSignin">Last sign-in</label>
+        <select id="fSignin" class="h-8 rounded border border-slate-300 bg-white px-2">
+          <option value="">Any sign-in</option><option value="30">Signed in within 30 days</option><option value="90">Inactive over 90 days</option><option value="never">Never signed in</option>
+        </select>
+      </div>
+      <div id="chips" class="flex flex-wrap items-center gap-2 pb-3" hidden></div>
+
+      <div id="bulk" class="flex flex-wrap items-center gap-3 rounded border border-blue-200 bg-blue-50 px-3 py-2 mb-2" hidden role="region" aria-label="Bulk actions">
+        <span id="bulkCount" class="font-medium"></span>
+        <button id="bulkAll" class="text-blue-700 underline" hidden></button>
+        <span class="flex-1"></span>
+        <button id="bulkReset" class="h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50">Send password reset</button>
+        <button id="bulkDeact" class="h-8 px-3 rounded border border-red-300 bg-white text-red-700 hover:bg-red-50">Deactivate</button>
+        <button id="bulkClear" class="h-8 px-2 text-slate-700 underline">Clear selection</button>
+      </div>
+
+      <div class="rounded-md border border-slate-200 bg-white">
+        <div id="err" role="alert" class="p-8 text-center" hidden>
+          <p class="font-medium">Couldn't load users</p>
+          <p class="text-slate-600 mt-1">The directory service didn't respond. Your filters are kept.</p>
+          <button id="retry" class="mt-3 h-8 px-3 rounded border border-slate-300 hover:bg-slate-50">Retry</button>
+        </div>
+        <div id="empty" class="p-10 text-center" hidden>
+          <p class="font-medium" id="emptyTitle"></p>
+          <p class="text-slate-600 mt-1" id="emptyText"></p>
+          <button id="emptyBtn" class="mt-3 h-8 px-3 rounded bg-blue-700 text-white font-medium hover:bg-blue-800"></button>
+        </div>
+        <div id="tableWrap" class="overflow-x-auto">
+          <table class="w-full text-sm" id="tbl">
+            <caption class="sr-only">User accounts</caption>
+            <thead class="border-b border-slate-200 bg-slate-50 text-slate-700">
+              <tr class="h-10 text-left">
+                <th class="w-10 pl-3"><input type="checkbox" id="selAll" aria-label="Select all users on this page" class="h-4 w-4"></th>
+                <th class="px-3 font-medium" aria-sort="none" data-col="name"><button class="font-medium" data-sort="name">Name</button></th>
+                <th class="px-3 font-medium">Email</th>
+                <th class="px-3 font-medium" aria-sort="none" data-col="role"><button class="font-medium" data-sort="role">Role</button></th>
+                <th class="px-3 font-medium">Status</th>
+                <th class="px-3 font-medium" aria-sort="descending" data-col="last"><button class="font-medium" data-sort="last">Last sign-in</button></th>
+                <th class="px-3 font-medium text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <div id="pager" class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 px-3 py-2 text-slate-700">
+          <span id="range" aria-live="polite"></span>
+          <div class="flex items-center gap-3">
+            <label class="flex items-center gap-2">Rows per page
+              <select id="pageSize" class="h-8 rounded border border-slate-300 bg-white px-2"><option>10</option><option selected>15</option><option>25</option><option>50</option></select>
+            </label>
+            <button id="prev" class="h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50 disabled:text-slate-500 disabled:bg-slate-50">Previous</button>
+            <button id="next" class="h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50 disabled:text-slate-500 disabled:bg-slate-50">Next</button>
+          </div>
+        </div>
+      </div>
+      <p class="text-xs text-slate-600 mt-3" id="lastChange"></p>
+    </main>
+  </div>
+</div>
+
+<div id="menuLayer"></div>
+<div id="toasts" class="fixed bottom-4 right-4 z-50 space-y-2" role="status" aria-live="polite"></div>
+
+<!-- Invite dialog -->
+<dialog id="dlgInvite" aria-labelledby="invTitle">
+  <form id="invForm" novalidate class="w-[28rem] max-w-full">
+    <div class="p-5">
+      <h2 id="invTitle" class="text-base font-semibold">Invite user</h2>
+      <p class="text-slate-600 mt-1">They receive an email with a link to set a password. The invitation expires in 7 days.</p>
+      <div id="invSummary" role="alert" tabindex="-1" class="mt-3 rounded border border-red-300 bg-red-50 p-3 text-red-800" hidden></div>
+      <div class="mt-4 space-y-4">
+        <label class="block"><span class="font-medium">Full name <span aria-hidden="true">*</span></span>
+          <input id="invName" required autocomplete="off" class="mt-1 block h-8 w-full rounded border border-slate-300 px-3" aria-describedby="invNameE">
+          <span id="invNameE" class="text-red-700 text-sm" hidden></span></label>
+        <label class="block"><span class="font-medium">Work email <span aria-hidden="true">*</span></span>
+          <input id="invEmail" type="email" required autocomplete="off" class="mt-1 block h-8 w-full rounded border border-slate-300 px-3" aria-describedby="invEmailE">
+          <span id="invEmailE" class="text-red-700 text-sm" hidden></span></label>
+        <label class="block"><span class="font-medium">Role <span aria-hidden="true">*</span></span>
+          <select id="invRole" class="mt-1 block h-8 w-full rounded border border-slate-300 bg-white px-2"></select>
+          <span id="invRoleHelp" class="text-slate-600 text-sm"></span></label>
+      </div>
+    </div>
+    <div class="flex justify-end gap-2 border-t border-slate-200 px-5 py-3">
+      <button type="button" data-close class="h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50">Cancel</button>
+      <button id="invSend" type="submit" class="h-8 px-3 rounded bg-blue-700 text-white font-medium hover:bg-blue-800 inline-flex items-center gap-2"><span id="invSpin" class="h-3 w-3 rounded-full border-2 border-white border-t-transparent animate-spin" hidden></span>Send invitation</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Confirm dialog -->
+<dialog id="dlgConfirm" aria-labelledby="cfTitle" aria-describedby="cfBody">
+  <div class="w-[28rem] max-w-full">
+    <div class="p-5">
+      <h2 id="cfTitle" class="text-base font-semibold"></h2>
+      <p id="cfBody" class="text-slate-700 mt-2"></p>
+    </div>
+    <div class="flex justify-end gap-2 border-t border-slate-200 px-5 py-3">
+      <button id="cfCancel" class="h-8 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50">Cancel</button>
+      <button id="cfOk" class="h-8 px-3 rounded text-white font-medium"></button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+const ME = 'u1';
+const NOW = new Date('2026-12-09T10:00:00');
+const ROLES = {
+  Administrator:'Full access to all settings, users and billing.',
+  Manager:'Manages teams, approvals and reports.',
+  Editor:'Creates and edits records; cannot manage users.',
+  Viewer:'Read-only access.',
+  Billing:'Manages invoices and payment methods only.'
+};
+const STATUS = {
+  Active:'bg-green-50 text-green-800 border-green-200',
+  Invited:'bg-blue-50 text-blue-800 border-blue-200',
+  Deactivated:'bg-slate-100 text-slate-700 border-slate-300'
+};
+const names = ['Linh Tran','Marcus Oyelaran','Priya Nair','Daniel Kowalski','Sofia Almeida','Hiroshi Tanaka','Amara Okafor','Lucas Meyer','Elena Petrova','Tomás Herrera','Grace Liu','Noah Bennett','Fatima Al-Sayed','Oliver Grant','Mei Lin Zhao','Ravi Shankar','Chloe Dubois','Jonas Lindqvist','Aisha Khan','Ethan Brooks','Isabella Rossi','Kwame Mensah','Hannah Fischer','Diego Navarro','Yuki Sato','Sarah Collins','Omar Haddad','Nina Kovac','Victor Hugo Ramos','Zoe Anderson','Arjun Mehta','Camille Laurent','Felix Wagner','Leila Karimi','Paul Nguyen','Marta Silva','Ibrahim Yusuf','Katarzyna Nowak','Samuel Adeyemi','Julia Hoffmann','Andre Costa','Beatrice Moreau','Takumi Ito','Rachel Green','Henrik Larsen','Valentina Cruz','Peter Walsh'];
+const roleSeq = ['Administrator','Manager','Editor','Editor','Viewer','Manager','Editor','Billing','Viewer','Editor'];
+let users = names.map((n,i)=>{
+  const id='u'+(i+1);
+  let status = i===0?'Active': i%11===5?'Deactivated': i%9===4?'Invited':'Active';
+  let last=null;
+  if(status!=='Invited'){
+    const days = i===0?0 : (i*7+3)%140;
+    last = new Date(NOW.getTime() - days*864e5 - ((i*37)%600)*6e4);
+    if(status==='Deactivated') last = new Date(NOW.getTime() - (60+i*3)*864e5);
+  }
+  const role = i===0||i===12?'Administrator':roleSeq[i%roleSeq.length];
+  return {id,name:n,email:n.toLowerCase().replace(/[^a-z ]/g,'').replace(/ /g,'.')+'@northwind.example',role,status,last,changedBy:'Linh Tran',changedAt:new Date(NOW.getTime()-((i*5)%60+1)*864e5)};
+});
+
+const S = {tab:'All',q:'',role:'',signin:'',sort:'last',dir:'desc',page:1,size:15,sel:new Set(),allMatching:false,loading:true,error:false,forceEmpty:false};
+const $ = id=>document.getElementById(id);
+const esc = s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtDate = d=>d.toLocaleDateString('en-GB',{day:'2-digit',month:'2-digit',year:'numeric'});
+const fmtTime = d=>d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+function rel(d){
+  const m=Math.round((NOW-d)/6e4);
+  if(m<1) return 'just now'; if(m<60) return m+' min ago';
+  const h=Math.floor(m/60); if(h<24) return h+(h===1?' hour ago':' hours ago');
+  const dd=Math.floor(h/24); return dd+(dd===1?' day ago':' days ago');
+}
+
+// ---- state from URL
+const ps = new URLSearchParams(location.search).get('state');
+if(ps==='empty') S.forceEmpty=true;
+if(ps==='error') S.error=true;
+
+function filtered(ignoreTab){
+  const q=S.q.trim().toLowerCase();
+  return users.filter(u=>{
+    if(!ignoreTab && S.tab!=='All' && u.status!==S.tab) return false;
+    if(q && !(u.name.toLowerCase().includes(q)||u.email.includes(q))) return false;
+    if(S.role && u.role!==S.role) return false;
+    if(S.signin==='never' && u.last) return false;
+    if(S.signin==='30' && !(u.last && (NOW-u.last)/864e5<=30)) return false;
+    if(S.signin==='90' && !(u.last && (NOW-u.last)/864e5>90)) return false;
+    return true;
+  });
+}
+function sorted(list){
+  const k=S.sort, m=S.dir==='asc'?1:-1;
+  return list.slice().sort((a,b)=>{
+    if(k==='last'){ return m*((a.last?+a.last:-1)-(b.last?+b.last:-1)); }
+    return m*String(a[k]).localeCompare(String(b[k]));
+  });
+}
+
+function renderTabs(){
+  const base=filtered(true), c={All:base.length};
+  ['Active','Invited','Deactivated'].forEach(s=>c[s]=base.filter(u=>u.status===s).length);
+  if(S.forceEmpty) Object.keys(c).forEach(k=>c[k]=0);
+  $('tabs').innerHTML=Object.keys(c).map(k=>`<button role="tab" aria-selected="${S.tab===k}" data-tab="${k}" class="h-9 px-3 whitespace-nowrap border-b-2 ${S.tab===k?'border-blue-700 text-blue-700 font-medium':'border-transparent text-slate-700 hover:text-slate-900'}">${k} <span class="tabular-nums text-slate-600">${c[k]}</span></button>`).join('');
+}
+function renderChips(){
+  const ch=[];
+  if(S.q) ch.push(['q',`Search: ${S.q}`]);
+  if(S.role) ch.push(['role',`Role: ${S.role}`]);
+  if(S.signin) ch.push(['signin',`Sign-in: ${$('fSignin').selectedOptions[0].text}`]);
+  $('chips').hidden=!ch.length;
+  $('chips').innerHTML=ch.map(([k,t])=>`<span class="inline-flex items-center gap-1 rounded-full border border-slate-300 bg-white pl-3 pr-1 h-7">${esc(t)}<button data-chip="${k}" class="h-6 w-6 rounded-full hover:bg-slate-100" aria-label="Remove filter ${esc(t)}">×</button></span>`).join('')+(ch.length?`<button data-chip="all" class="text-blue-700 underline">Clear all</button>`:'');
+}
+
+function render(){
+  renderTabs(); renderChips();
+  const total=users.length, act=users.filter(u=>u.status==='Active').length, inv=users.filter(u=>u.status==='Invited').length;
+  $('summary').textContent = S.forceEmpty||S.error||S.loading ? '' : `${total} accounts · ${act} active · ${inv} invited`;
+  const rowsEl=$('rows');
+  const showTable=!S.error && !(S.forceEmpty);
+  $('err').hidden=!S.error;
+  $('empty').hidden=true;
+  $('tableWrap').hidden=S.error||S.forceEmpty;
+  $('pager').hidden=S.error||S.forceEmpty;
+  $('btnExport').disabled=S.error||S.forceEmpty; $('btnExport').classList.toggle('opacity-50',S.error||S.forceEmpty);
+  if(S.error){ $('bulk').hidden=true; return; }
+  if(S.forceEmpty){
+    $('empty').hidden=false; $('bulk').hidden=true;
+    $('emptyTitle').textContent='No users yet';
+    $('emptyText').textContent='Invite your first teammate to give them access to the console.';
+    $('emptyBtn').textContent='Invite user'; $('emptyBtn').dataset.act='invite'; return;
+  }
+  if(S.loading){
+    rowsEl.innerHTML=Array.from({length:8},()=>`<tr class="h-10 border-b border-slate-100">${'<td class="px-3"><div class="sk"></div></td>'.repeat(7)}</tr>`).join('');
+    $('range').textContent='Loading…'; $('prev').disabled=$('next').disabled=true; $('bulk').hidden=true; return;
+  }
+  const list=sorted(filtered()), n=list.length, pages=Math.max(1,Math.ceil(n/S.size));
+  S.page=Math.min(S.page,pages);
+  const start=(S.page-1)*S.size, pageRows=list.slice(start,start+S.size);
+  document.querySelectorAll('th[data-col]').forEach(th=>th.setAttribute('aria-sort',th.dataset.col===S.sort?(S.dir==='asc'?'ascending':'descending'):'none'));
+  if(!n){
+    $('tableWrap').hidden=true; $('pager').hidden=true; $('empty').hidden=false;
+    $('emptyTitle').textContent='No users match these filters';
+    $('emptyText').textContent='Try a different search or remove a filter.';
+    $('emptyBtn').textContent='Clear filters'; $('emptyBtn').dataset.act='clear'; $('bulk').hidden=true; return;
+  }
+  rowsEl.innerHTML=pageRows.map(u=>{
+    const me=u.id===ME, checked=S.sel.has(u.id)||S.allMatching;
+    const last=u.last?`${fmtDate(u.last)} ${fmtTime(u.last)} · <span class="text-slate-600">${rel(u.last)}</span>`:'<span class="text-slate-600">Never signed in</span>';
+    const stale=u.last && u.status==='Active' && (NOW-u.last)/864e5>90 ? ' <span class="text-amber-800 text-xs">· inactive 90+ days</span>':'';
+    return `<tr class="h-10 border-b border-slate-100 hover:bg-slate-50 ${u.status==='Deactivated'?'text-slate-600':''}">
+      <td class="pl-3"><input type="checkbox" class="h-4 w-4 rowSel" data-id="${u.id}" ${checked?'checked':''} ${me?'disabled':''} aria-label="Select ${esc(u.name)}"></td>
+      <td class="px-3 whitespace-nowrap font-medium">${esc(u.name)}${me?' <span class="font-normal text-slate-600">(you)</span>':''}</td>
+      <td class="px-3 whitespace-nowrap text-slate-700">${esc(u.email)}</td>
+      <td class="px-3 whitespace-nowrap">${u.role}</td>
+      <td class="px-3 whitespace-nowrap"><span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium ${STATUS[u.status]}">${u.status}</span></td>
+      <td class="px-3 whitespace-nowrap tabular-nums">${last}${stale}</td>
+      <td class="px-3 whitespace-nowrap text-right">
+        <button class="h-8 px-2 rounded text-blue-700 hover:bg-blue-50 disabled:text-slate-500 disabled:hover:bg-transparent" data-act="reset" data-id="${u.id}" ${u.status==='Deactivated'?'disabled title="Reactivate the account before resetting its password"':''}>${u.status==='Invited'?'Resend invite':'Reset password'}</button>
+        <button class="h-8 w-8 rounded hover:bg-slate-100" data-act="menu" data-id="${u.id}" aria-haspopup="menu" aria-label="Actions for ${esc(u.name)}">⋯</button>
+      </td></tr>`;
+  }).join('');
+  $('range').textContent=`${start+1}–${Math.min(start+S.size,n)} of ${n} users`;
+  $('prev').disabled=S.page<=1; $('next').disabled=S.page>=pages;
+  const ids=pageRows.filter(u=>u.id!==ME).map(u=>u.id), cnt=ids.filter(i=>S.sel.has(i)||S.allMatching).length;
+  const sa=$('selAll'); sa.checked=cnt>0&&cnt===ids.length; sa.indeterminate=cnt>0&&cnt<ids.length;
+  const selN=S.allMatching?list.filter(u=>u.id!==ME).length:S.sel.size;
+  $('bulk').hidden=selN===0;
+  $('bulkCount').textContent=`${selN} selected`;
+  const ba=$('bulkAll'); const matching=list.filter(u=>u.id!==ME).length;
+  ba.hidden=!(n>pageRows.length && !S.allMatching && cnt===ids.length && cnt>0);
+  ba.textContent=`Select all ${matching} matching`;
+  const lc=users.slice().sort((a,b)=>b.changedAt-a.changedAt)[0];
+  $('lastChange').innerHTML=`Last changed by ${esc(lc.changedBy)} on ${fmtDate(lc.changedAt)}. <a href="#" class="text-blue-700 underline">View audit history</a>`;
+}
+
+// ---- loading simulation
+function load(){
+  S.loading=true; render();
+  if(ps==='loading') return;
+  setTimeout(()=>{S.loading=false;render();},450);
+}
+
+// ---- toast
+function toast(msg,bad){
+  const t=document.createElement('div');
+  t.className='rounded border bg-white px-4 py-2 shadow-lg max-w-sm '+(bad?'border-red-300 text-red-800':'border-slate-300');
+  t.textContent=msg; $('toasts').appendChild(t); setTimeout(()=>t.remove(),5000);
+}
+
+// ---- confirm
+function confirmDlg({title,body,ok,danger,onOk}){
+  $('cfTitle').textContent=title; $('cfBody').textContent=body; const b=$('cfOk'); b.textContent=ok;
+  b.className='h-8 px-3 rounded text-white font-medium '+(danger?'bg-red-700 hover:bg-red-800':'bg-blue-700 hover:bg-blue-800');
+  const d=$('dlgConfirm'); d.showModal(); $('cfCancel').focus();
+  $('cfCancel').onclick=()=>d.close(); b.onclick=()=>{d.close();onOk();};
+}
+function targets(ids){return users.filter(u=>ids.includes(u.id));}
+function doDeactivate(list){
+  list.forEach(u=>{u.status='Deactivated';u.changedBy='Linh Tran';u.changedAt=NOW;});
+  S.sel.clear();S.allMatching=false;render();
+  toast(list.length===1?`${list[0].name} deactivated`:`${list.length} accounts deactivated`);
+}
+function askDeactivate(list){
+  list=list.filter(u=>u.id!==ME&&u.status!=='Deactivated'); if(!list.length) return toast('Nothing to deactivate',true);
+  const one=list.length===1;
+  confirmDlg({title:one?`Deactivate ${list[0].name}?`:`Deactivate ${list.length} users?`,
+    body:one?`${list[0].name} (${list[0].email}) will be signed out immediately and can't sign in until reactivated. Their data is kept.`
+      :`These ${list.length} accounts will be signed out immediately and can't sign in until reactivated. Their data is kept.`,
+    ok:'Deactivate',danger:true,onOk:()=>doDeactivate(list)});
+}
+function askReset(list){
+  list=list.filter(u=>u.status!=='Deactivated'); if(!list.length) return toast('No eligible accounts',true);
+  const one=list.length===1, inv=one&&list[0].status==='Invited';
+  confirmDlg({title:inv?`Resend invitation to ${list[0].name}?`:one?`Reset password for ${list[0].name}?`:`Reset passwords for ${list.length} users?`,
+    body:inv?`A new invitation email goes to ${list[0].email}. The previous link stops working.`
+      :one?`We'll email ${list[0].email} a link to choose a new password. Their current password and active sessions stay valid until they complete it.`
+      :`Each user receives an email with a link to choose a new password. Current passwords stay valid until they complete it.`,
+    ok:inv?'Resend invitation':'Send reset email',danger:false,onOk:()=>{
+      list.forEach(u=>{u.changedBy='Linh Tran';u.changedAt=NOW;}); S.sel.clear();S.allMatching=false;render();
+      toast(one?(inv?`Invitation resent to ${list[0].name}`:`Password reset email sent to ${list[0].name}`):`Password reset emails sent to ${list.length} users`);
+    }});
+}
+function reactivate(u){u.status=u.last?'Active':'Invited';u.changedBy='Linh Tran';u.changedAt=NOW;render();toast(`${u.name} reactivated`);}
+
+// ---- overflow menu
+let menuFor=null;
+function closeMenu(){ $('menuLayer').innerHTML=''; if(menuFor){menuFor.setAttribute('aria-expanded','false');} menuFor=null; }
+function openMenu(btn,u){
+  closeMenu(); menuFor=btn; btn.setAttribute('aria-expanded','true');
+  const r=btn.getBoundingClientRect(), me=u.id===ME;
+  const m=document.createElement('div');
+  m.setAttribute('role','menu'); m.setAttribute('aria-label',`Actions for ${u.name}`);
+  m.className='fixed z-40 w-52 rounded-md border border-slate-200 bg-white py-1 shadow-lg';
+  m.style.top=Math.min(r.bottom+4,innerHeight-140)+'px'; m.style.left=Math.max(8,r.right-208)+'px';
+  const items=[];
+  if(u.status==='Deactivated') items.push(['Reactivate account',()=>reactivate(u)]);
+  else items.push(['Deactivate account',()=>askDeactivate([u]),me?'You can’t deactivate your own account':'']);
+  items.push(['Copy email',()=>{navigator.clipboard&&navigator.clipboard.writeText(u.email).catch(()=>{});toast('Email copied');}]);
+  items.forEach(([t,fn,why])=>{
+    const b=document.createElement('button'); b.setAttribute('role','menuitem'); b.className='menu-item'; b.textContent=t;
+    if(why){b.disabled=true;b.title=why;b.textContent=t+' — not available for you';}
+    b.onclick=()=>{closeMenu();fn();}; m.appendChild(b);
+  });
+  $('menuLayer').appendChild(m); m.querySelector('button:not(:disabled)')?.focus();
+  m.addEventListener('keydown',e=>{
+    const bs=[...m.querySelectorAll('button:not(:disabled)')], i=bs.indexOf(document.activeElement);
+    if(e.key==='ArrowDown'){e.preventDefault();bs[(i+1)%bs.length].focus();}
+    if(e.key==='ArrowUp'){e.preventDefault();bs[(i-1+bs.length)%bs.length].focus();}
+    if(e.key==='Escape'){closeMenu();btn.focus();}
+    if(e.key==='Tab'){closeMenu();}
+  });
+}
+document.addEventListener('click',e=>{ if(menuFor && !e.target.closest('[role=menu]') && e.target!==menuFor) closeMenu(); });
+
+// ---- events
+let qT; $('q').addEventListener('input',e=>{clearTimeout(qT);qT=setTimeout(()=>{S.q=e.target.value;S.page=1;S.allMatching=false;render();},200);});
+$('fRole').onchange=e=>{S.role=e.target.value;S.page=1;S.allMatching=false;render();};
+$('fSignin').onchange=e=>{S.signin=e.target.value;S.page=1;S.allMatching=false;render();};
+function clearFilters(){S.q='';S.role='';S.signin='';S.tab='All';$('q').value='';$('fRole').value='';$('fSignin').value='';S.page=1;S.allMatching=false;}
+$('tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b){S.tab=b.dataset.tab;S.page=1;S.allMatching=false;render();}};
+$('chips').onclick=e=>{const b=e.target.closest('[data-chip]');if(!b)return;const k=b.dataset.chip;
+  if(k==='all') clearFilters(); else {S[k]='';({q:'q',role:'fRole',signin:'fSignin'})[k]&&($(({q:'q',role:'fRole',signin:'fSignin'})[k]).value='');}
+  S.page=1;S.allMatching=false;render();};
+document.querySelector('thead').onclick=e=>{const b=e.target.closest('[data-sort]');if(!b)return;const k=b.dataset.sort;
+  if(S.sort===k) S.dir=S.dir==='asc'?'desc':'asc'; else {S.sort=k;S.dir=k==='last'?'desc':'asc';} render();};
+$('prev').onclick=()=>{S.page--;render();}; $('next').onclick=()=>{S.page++;render();};
+$('pageSize').onchange=e=>{S.size=+e.target.value;S.page=1;render();};
+$('retry').onclick=()=>{S.error=false;load();};
+$('emptyBtn').onclick=e=>{ if(e.target.dataset.act==='invite') openInvite(); else {clearFilters();render();} };
+$('selAll').onchange=e=>{
+  const list=sorted(filtered()), rows=list.slice((S.page-1)*S.size,S.page*S.size).filter(u=>u.id!==ME);
+  S.allMatching=false; rows.forEach(u=>e.target.checked?S.sel.add(u.id):S.sel.delete(u.id)); render();};
+$('rows').onchange=e=>{const c=e.target.closest('.rowSel');if(!c)return;
+  if(S.allMatching){S.allMatching=false;filtered().forEach(u=>u.id!==ME&&S.sel.add(u.id));}
+  c.checked?S.sel.add(c.dataset.id):S.sel.delete(c.dataset.id);render();};
+$('rows').onclick=e=>{const b=e.target.closest('[data-act]');if(!b)return;const u=users.find(x=>x.id===b.dataset.id);
+  if(b.dataset.act==='reset') askReset([u]); if(b.dataset.act==='menu') openMenu(b,u);};
+$('bulkAll').onclick=()=>{S.allMatching=true;render();};
+$('bulkClear').onclick=()=>{S.sel.clear();S.allMatching=false;render();};
+function bulkList(){return S.allMatching?filtered().filter(u=>u.id!==ME):targets([...S.sel]);}
+$('bulkDeact').onclick=()=>askDeactivate(bulkList());
+$('bulkReset').onclick=()=>askReset(bulkList());
+$('btnExport').onclick=()=>{
+  const rows=sorted(filtered());
+  const csv=['Name,Email,Role,Status,Last sign-in'].concat(rows.map(u=>[u.name,u.email,u.role,u.status,u.last?u.last.toISOString():''].map(v=>`"${v}"`).join(','))).join('\n');
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='users.csv';a.click();}catch(_){}
+  toast(`Exported ${rows.length} users to users.csv`);
+};
+
+// ---- invite
+const invDlg=$('dlgInvite');
+Object.keys(ROLES).forEach(r=>{$('fRole').add(new Option(r,r));$('invRole').add(new Option(r,r));});
+$('invRole').value='Viewer';
+function roleHelp(){$('invRoleHelp').textContent=ROLES[$('invRole').value];} $('invRole').onchange=roleHelp; roleHelp();
+let invDirty=false;
+function openInvite(){ $('invForm').reset(); $('invRole').value='Viewer'; roleHelp(); invDirty=false; clearInvErr(); invDlg.showModal(); $('invName').focus(); }
+$('btnInvite').onclick=openInvite;
+function clearInvErr(){['invName','invEmail'].forEach(i=>{$(i).removeAttribute('aria-invalid');$(i).classList.remove('border-red-600');$(i+'E').hidden=true;});$('invSummary').hidden=true;}
+function fieldErr(id,msg){const el=$(id);$(id+'E').textContent=msg;$(id+'E').hidden=!msg;el.classList.toggle('border-red-600',!!msg);el.classList.toggle('border-slate-300',!msg);msg?el.setAttribute('aria-invalid','true'):el.removeAttribute('aria-invalid');return msg;}
+function vName(){return fieldErr('invName',$('invName').value.trim()?'':'Enter the person’s full name.');}
+function vEmail(){const v=$('invEmail').value.trim();let m='';
+  if(!v) m='Enter a work email address.'; else if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) m='Enter a valid email address, like name@company.com.';
+  else if(users.some(u=>u.email===v.toLowerCase())) m='A user with this email already exists.';
+  return fieldErr('invEmail',m);}
+$('invName').onblur=vName; $('invEmail').onblur=vEmail;
+$('invForm').addEventListener('input',()=>invDirty=true);
+invDlg.querySelector('[data-close]').onclick=()=>closeInvite();
+function closeInvite(){ if(invDirty && !window._forceClose){
+    // in-dialog confirmation for discarding input
+    if(!$('invDiscard')){const p=document.createElement('p');p.id='invDiscard';p.className='px-5 pb-3 text-sm text-slate-700';p.innerHTML='Discard this invitation? <button type="button" id="invYes" class="text-red-700 underline">Discard</button> · <button type="button" id="invNo" class="text-blue-700 underline">Keep editing</button>';$('invForm').insertBefore(p,$('invForm').lastElementChild);
+      $('invYes').onclick=()=>{p.remove();invDirty=false;invDlg.close();}; $('invNo').onclick=()=>{p.remove();$('invName').focus();}; $('invNo').focus();}
+    return;} invDlg.close(); }
+invDlg.addEventListener('cancel',e=>{ if(invDirty){e.preventDefault();closeInvite();} });
+$('invForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const errs=[['invName',vName()],['invEmail',vEmail()]].filter(x=>x[1]);
+  const sum=$('invSummary');
+  if(errs.length){ sum.hidden=false; sum.innerHTML='Fix the following before sending:<ul class="list-disc pl-5 mt-1">'+errs.map(([i,m])=>`<li><a href="#${i}" class="underline" data-f="${i}">${m}</a></li>`).join('')+'</ul>'; $(errs[0][0]).focus(); return; }
+  sum.hidden=true;
+  $('invSend').disabled=true; $('invSend').classList.add('opacity-70'); $('invSpin').hidden=false;
+  setTimeout(()=>{
+    const name=$('invName').value.trim();
+    users.unshift({id:'u'+(users.length+1)+'n',name,email:$('invEmail').value.trim().toLowerCase(),role:$('invRole').value,status:'Invited',last:null,changedBy:'Linh Tran',changedAt:NOW});
+    $('invSend').disabled=false; $('invSend').classList.remove('opacity-70'); $('invSpin').hidden=true;
+    invDirty=false; invDlg.close(); S.tab='All'; S.sort='last'; S.dir='desc'; render();
+    toast(`Invitation sent to ${name}`);
+  },600);
+});
+$('invSummary').addEventListener('click',e=>{const a=e.target.closest('[data-f]');if(a){e.preventDefault();$(a.dataset.f).focus();}});
+window.addEventListener('beforeunload',e=>{ if(invDlg.open&&invDirty){e.preventDefault();e.returnValue='';} });
+
+load();
+</script>
+</body>
+</html>

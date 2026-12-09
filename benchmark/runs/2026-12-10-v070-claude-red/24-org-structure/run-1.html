@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Organisation Structure</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  .tree-btn:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }
+</style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+<div class="min-h-screen flex flex-col">
+  <header class="bg-white border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 class="text-xl font-semibold text-slate-900">Organisation Structure</h1>
+        <p class="text-sm text-slate-500">Northwind Logistics Ltd. · <span id="totals"></span></p>
+      </div>
+      <div class="flex items-center gap-2 w-full sm:w-auto">
+        <label for="search" class="sr-only">Search departments</label>
+        <input id="search" type="search" placeholder="Search unit or manager…" class="w-full sm:w-72 rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500">
+        <button id="expandAll" class="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm hover:bg-slate-50 whitespace-nowrap">Expand all</button>
+        <button id="collapseAll" class="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm hover:bg-slate-50 whitespace-nowrap">Collapse</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 grid gap-6 lg:grid-cols-5 flex-1">
+    <section class="lg:col-span-2 bg-white rounded-lg border border-slate-200 shadow-sm min-w-0" aria-label="Department hierarchy">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-slate-200">
+        <h2 class="text-sm font-semibold text-slate-700">Departments</h2>
+        <span class="text-xs text-slate-500">Headcount incl. sub-units</span>
+      </div>
+      <div id="tree" role="tree" class="p-2 max-h-[70vh] overflow-auto"></div>
+    </section>
+
+    <section id="detail" class="lg:col-span-3 min-w-0" aria-live="polite"></section>
+  </main>
+</div>
+
+<script>
+const orgData = {
+  id:"ceo", name:"Executive Office", code:"EXE", manager:"Helena Brandt", title:"Chief Executive Officer", email:"h.brandt@northwind.example", phone:"+44 20 7946 0100", location:"London HQ", costCentre:"CC-1000", founded:"2009", budget:2400000, direct:6, description:"Sets company strategy, oversees all divisions and reports to the Board of Directors.",
+  children:[
+    {id:"ops", name:"Operations", code:"OPS", manager:"Marcus Oyelaran", title:"Chief Operating Officer", email:"m.oyelaran@northwind.example", phone:"+44 20 7946 0110", location:"Manchester", costCentre:"CC-2000", founded:"2009", budget:18400000, direct:8, description:"Runs warehousing, fleet and last-mile delivery across the UK and EU.",
+     children:[
+      {id:"wh", name:"Warehousing", code:"OPS-WH", manager:"Priya Nair", title:"Head of Warehousing", email:"p.nair@northwind.example", phone:"+44 161 555 0121", location:"Manchester", costCentre:"CC-2100", founded:"2011", budget:7200000, direct:64, description:"Inbound, storage and outbound handling at five fulfilment centres.", children:[
+        {id:"wh-in", name:"Inbound & Receiving", code:"OPS-WH-IN", manager:"Tomasz Kowalski", title:"Team Lead", email:"t.kowalski@northwind.example", phone:"+44 161 555 0122", location:"Manchester", costCentre:"CC-2110", founded:"2013", budget:2100000, direct:28, description:"Goods-in, quality checks and put-away.", children:[]},
+        {id:"wh-out", name:"Outbound & Dispatch", code:"OPS-WH-OUT", manager:"Grace Mensah", title:"Team Lead", email:"g.mensah@northwind.example", phone:"+44 161 555 0123", location:"Manchester", costCentre:"CC-2120", founded:"2013", budget:2600000, direct:36, description:"Pick, pack and dispatch scheduling.", children:[]}]},
+      {id:"fleet", name:"Fleet Management", code:"OPS-FL", manager:"Daniel Fischer", title:"Fleet Director", email:"d.fischer@northwind.example", phone:"+44 121 555 0140", location:"Birmingham", costCentre:"CC-2200", founded:"2010", budget:6900000, direct:22, description:"Vehicle procurement, maintenance and driver compliance.", children:[
+        {id:"fl-mt", name:"Maintenance", code:"OPS-FL-MT", manager:"Ian McAllister", title:"Workshop Manager", email:"i.mcallister@northwind.example", phone:"+44 121 555 0141", location:"Birmingham", costCentre:"CC-2210", founded:"2012", budget:2800000, direct:31, description:"Scheduled servicing and repairs for 480 vehicles.", children:[]},
+        {id:"fl-dr", name:"Driver Services", code:"OPS-FL-DR", manager:"Aisha Rahman", title:"Driver Operations Manager", email:"a.rahman@northwind.example", phone:"+44 121 555 0142", location:"Birmingham", costCentre:"CC-2220", founded:"2014", budget:1900000, direct:46, description:"Rostering, training and licence compliance.", children:[]}]},
+      {id:"lm", name:"Last-Mile Delivery", code:"OPS-LM", manager:"Lucas Ferreira", title:"Head of Delivery", email:"l.ferreira@northwind.example", phone:"+44 113 555 0150", location:"Leeds", costCentre:"CC-2300", founded:"2016", budget:4300000, direct:88, description:"Regional depots and courier partner management.", children:[]}]},
+    {id:"fin", name:"Finance", code:"FIN", manager:"Rebecca Lindholm", title:"Chief Financial Officer", email:"r.lindholm@northwind.example", phone:"+44 20 7946 0120", location:"London HQ", costCentre:"CC-3000", founded:"2009", budget:3100000, direct:5, description:"Financial planning, reporting, treasury and procurement.", children:[
+      {id:"ap", name:"Accounting", code:"FIN-AC", manager:"Hiroshi Tanaka", title:"Financial Controller", email:"h.tanaka@northwind.example", phone:"+44 20 7946 0121", location:"London HQ", costCentre:"CC-3100", founded:"2009", budget:1200000, direct:14, description:"General ledger, payables, receivables and audit.", children:[]},
+      {id:"fpa", name:"FP&A", code:"FIN-FP", manager:"Olivia Grant", title:"FP&A Manager", email:"o.grant@northwind.example", phone:"+44 20 7946 0122", location:"London HQ", costCentre:"CC-3200", founded:"2015", budget:680000, direct:7, description:"Budgeting, forecasting and business partnering.", children:[]},
+      {id:"proc", name:"Procurement", code:"FIN-PR", manager:"Samuel Adeyemi", title:"Procurement Manager", email:"s.adeyemi@northwind.example", phone:"+44 20 7946 0123", location:"London HQ", costCentre:"CC-3300", founded:"2014", budget:540000, direct:9, description:"Supplier sourcing, contracts and spend control.", children:[]}]},
+    {id:"hr", name:"People & Culture", code:"HR", manager:"Nadia Okafor", title:"Chief People Officer", email:"n.okafor@northwind.example", phone:"+44 20 7946 0130", location:"London HQ", costCentre:"CC-4000", founded:"2010", budget:2200000, direct:4, description:"Talent, employee relations, learning and workplace.", children:[
+      {id:"ta", name:"Talent Acquisition", code:"HR-TA", manager:"Jonas Berg", title:"Recruitment Lead", email:"j.berg@northwind.example", phone:"+44 20 7946 0131", location:"London HQ", costCentre:"CC-4100", founded:"2016", budget:720000, direct:8, description:"Hiring, employer brand and onboarding.", children:[]},
+      {id:"ld", name:"Learning & Development", code:"HR-LD", manager:"Mei Lin Chen", title:"L&D Manager", email:"m.chen@northwind.example", phone:"+44 20 7946 0132", location:"London HQ", costCentre:"CC-4200", founded:"2017", budget:410000, direct:5, description:"Training programmes and leadership development.", children:[]},
+      {id:"er", name:"HR Operations", code:"HR-OP", manager:"Patrick Doyle", title:"HR Operations Manager", email:"p.doyle@northwind.example", phone:"+44 20 7946 0133", location:"London HQ", costCentre:"CC-4300", founded:"2012", budget:560000, direct:9, description:"Payroll liaison, HRIS, policies and employee relations.", children:[]}]},
+    {id:"tech", name:"Technology", code:"TEC", manager:"Anika Verma", title:"Chief Technology Officer", email:"a.verma@northwind.example", phone:"+44 20 7946 0140", location:"London HQ", costCentre:"CC-5000", founded:"2012", budget:9800000, direct:6, description:"Platform engineering, data, security and IT services.", children:[
+      {id:"eng", name:"Platform Engineering", code:"TEC-EN", manager:"Victor Alvarez", title:"VP Engineering", email:"v.alvarez@northwind.example", phone:"+44 20 7946 0141", location:"London HQ", costCentre:"CC-5100", founded:"2014", budget:5200000, direct:41, description:"Routing, tracking and customer-facing applications.", children:[]},
+      {id:"data", name:"Data & Analytics", code:"TEC-DA", manager:"Sofia Rossi", title:"Head of Data", email:"s.rossi@northwind.example", phone:"+44 20 7946 0142", location:"London HQ", costCentre:"CC-5200", founded:"2018", budget:2100000, direct:17, description:"Forecasting models, BI and data governance.", children:[]},
+      {id:"sec", name:"IT & Security", code:"TEC-IS", manager:"Kwame Boateng", title:"CISO", email:"k.boateng@northwind.example", phone:"+44 20 7946 0143", location:"London HQ", costCentre:"CC-5300", founded:"2013", budget:1700000, direct:12, description:"Service desk, infrastructure and information security.", children:[]}]},
+    {id:"sales", name:"Commercial", code:"COM", manager:"Elena Petrova", title:"Chief Commercial Officer", email:"e.petrova@northwind.example", phone:"+44 20 7946 0150", location:"London HQ", costCentre:"CC-6000", founded:"2010", budget:4600000, direct:5, description:"Sales, account management and marketing.", children:[
+      {id:"ent", name:"Enterprise Sales", code:"COM-ES", manager:"Callum Reid", title:"Sales Director", email:"c.reid@northwind.example", phone:"+44 20 7946 0151", location:"London HQ", costCentre:"CC-6100", founded:"2013", budget:2000000, direct:19, description:"Key accounts and tender management.", children:[]},
+      {id:"mkt", name:"Marketing", code:"COM-MK", manager:"Isabelle Laurent", title:"Marketing Director", email:"i.laurent@northwind.example", phone:"+44 20 7946 0152", location:"London HQ", costCentre:"CC-6200", founded:"2013", budget:1300000, direct:11, description:"Brand, campaigns and digital presence.", children:[]},
+      {id:"cs", name:"Customer Success", code:"COM-CS", manager:"Ben Whitaker", title:"Head of Customer Success", email:"b.whitaker@northwind.example", phone:"+44 20 7946 0153", location:"Leeds", costCentre:"CC-6300", founded:"2016", budget:1100000, direct:24, description:"Onboarding, support and renewals.", children:[]}]},
+    {id:"legal", name:"Legal & Compliance", code:"LEG", manager:"Margaret Osei", title:"General Counsel", email:"m.osei@northwind.example", phone:"+44 20 7946 0160", location:"London HQ", costCentre:"CC-7000", founded:"2011", budget:1400000, direct:6, description:"Contracts, regulatory compliance and risk.", children:[]}
+  ]};
+
+const byId = {}, parentOf = {};
+const total = n => n.direct + n.children.reduce((s,c)=>s+total(c),0);
+(function idx(n,p){ byId[n.id]=n; parentOf[n.id]=p; n.children.forEach(c=>idx(c,n)); })(orgData,null);
+const count = n => 1 + n.children.reduce((s,c)=>s+count(c),0);
+
+const expanded = new Set(["ceo","ops","fin","hr","tech","sales"]);
+let selected = "ops";
+let query = "";
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const initials = n => n.split(" ").map(w=>w[0]).slice(0,2).join("");
+const money = v => "£"+(v>=1e6?(v/1e6).toFixed(1)+"M":Math.round(v/1e3)+"K");
+const palette = ["bg-indigo-100 text-indigo-700","bg-emerald-100 text-emerald-700","bg-amber-100 text-amber-700","bg-sky-100 text-sky-700","bg-rose-100 text-rose-700","bg-violet-100 text-violet-700"];
+const colour = n => palette[[...n].reduce((a,c)=>a+c.charCodeAt(0),0)%palette.length];
+
+function matches(n){
+  if(!query) return true;
+  const q=query.toLowerCase();
+  return n.name.toLowerCase().includes(q)||n.manager.toLowerCase().includes(q)||n.code.toLowerCase().includes(q)||n.children.some(matches);
+}
+
+function renderNode(n, depth){
+  if(!matches(n)) return "";
+  const has = n.children.length>0;
+  const open = query ? true : expanded.has(n.id);
+  const sel = n.id===selected;
+  let h = `<div role="treeitem" aria-expanded="${has?open:''}" aria-selected="${sel}">
+    <div class="flex items-center rounded-md ${sel?'bg-indigo-50 ring-1 ring-indigo-200':'hover:bg-slate-50'}" style="padding-left:${depth*18}px">
+      <button data-toggle="${n.id}" class="w-7 h-9 flex items-center justify-center text-slate-400 ${has?'hover:text-slate-700':'invisible'}" aria-label="${open?'Collapse':'Expand'} ${esc(n.name)}">
+        <svg class="w-4 h-4 transition-transform ${open?'rotate-90':''}" viewBox="0 0 20 20" fill="currentColor"><path d="M7 4l6 6-6 6V4z"/></svg>
+      </button>
+      <button data-select="${n.id}" class="tree-btn flex-1 min-w-0 flex items-center gap-3 py-1.5 pr-3 text-left">
+        <span class="flex-1 min-w-0">
+          <span class="block truncate text-sm ${sel?'font-semibold text-indigo-900':'font-medium text-slate-800'}">${esc(n.name)}</span>
+          <span class="block truncate text-xs text-slate-500">${esc(n.manager)}</span>
+        </span>
+        <span class="shrink-0 text-xs font-medium tabular-nums rounded-full bg-slate-100 text-slate-700 px-2 py-0.5" title="Total headcount">${total(n)}</span>
+      </button>
+    </div>`;
+  if(has && open) h += `<div role="group">${n.children.map(c=>renderNode(c,depth+1)).join("")}</div>`;
+  return h+"</div>";
+}
+
+function renderTree(){
+  const h = renderNode(orgData,0);
+  $("#tree").innerHTML = h || `<p class="p-4 text-sm text-slate-500">No units match “${esc(query)}”.</p>`;
+}
+
+function field(label,val){ return `<div><dt class="text-xs uppercase tracking-wide text-slate-500">${label}</dt><dd class="mt-0.5 text-sm text-slate-800 break-words">${val}</dd></div>`; }
+
+function renderDetail(){
+  const n = byId[selected];
+  const path=[]; for(let p=n;p;p=parentOf[p.id]) path.unshift(p);
+  const t = total(n), sub = t-n.direct;
+  const parent = parentOf[n.id];
+  const share = Math.round(t/total(orgData)*100);
+  $("#detail").innerHTML = `
+  <div class="bg-white rounded-lg border border-slate-200 shadow-sm">
+    <div class="px-6 pt-5 pb-4 border-b border-slate-200">
+      <nav class="text-xs text-slate-500 flex flex-wrap items-center gap-1" aria-label="Breadcrumb">
+        ${path.map((p,i)=> i===path.length-1 ? `<span class="text-slate-700 font-medium">${esc(p.name)}</span>` : `<button data-select="${p.id}" class="hover:underline hover:text-indigo-700">${esc(p.name)}</button><span>/</span>`).join("")}
+      </nav>
+      <div class="mt-2 flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <h2 class="text-lg font-semibold text-slate-900">${esc(n.name)}</h2>
+          <p class="text-sm text-slate-500 mt-1">${esc(n.description)}</p>
+        </div>
+        <span class="shrink-0 rounded bg-slate-100 px-2 py-1 text-xs font-mono text-slate-600">${esc(n.code)}</span>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-px bg-slate-200 border-b border-slate-200">
+      ${[["Total headcount",t],["Direct staff",n.direct],["Sub-units",n.children.length],["Annual budget",money(n.budget)]].map(([l,v])=>`
+      <div class="bg-white px-5 py-4"><div class="text-xs text-slate-500">${l}</div><div class="text-2xl font-semibold tabular-nums text-slate-900 mt-1">${v}</div></div>`).join("")}
+    </div>
+
+    <div class="px-6 py-5 grid gap-6 md:grid-cols-2">
+      <div>
+        <h3 class="text-sm font-semibold text-slate-700 mb-3">Unit manager</h3>
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-full flex items-center justify-center font-semibold ${colour(n.manager)}">${esc(initials(n.manager))}</div>
+          <div class="min-w-0"><div class="font-medium text-slate-900">${esc(n.manager)}</div><div class="text-sm text-slate-500">${esc(n.title)}</div></div>
+        </div>
+        <dl class="mt-4 space-y-3">${field("Email",esc(n.email))}${field("Phone",esc(n.phone))}</dl>
+      </div>
+      <div>
+        <h3 class="text-sm font-semibold text-slate-700 mb-3">Unit information</h3>
+        <dl class="grid grid-cols-2 gap-3">
+          ${field("Location",esc(n.location))}${field("Cost centre",esc(n.costCentre))}
+          ${field("Established",esc(n.founded))}${field("Reports to",parent?`<button data-select="${parent.id}" class="text-indigo-700 hover:underline">${esc(parent.name)}</button>`:"Board of Directors")}
+        </dl>
+        <div class="mt-4">
+          <div class="flex justify-between text-xs text-slate-500 mb-1"><span>Share of company headcount</span><span class="tabular-nums">${share}%</span></div>
+          <div class="h-2 rounded-full bg-slate-100 overflow-hidden"><div class="h-full bg-indigo-600" style="width:${Math.max(share,2)}%"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="px-6 pb-6">
+      <h3 class="text-sm font-semibold text-slate-700 mb-3">Sub-units</h3>
+      ${n.children.length ? `
+      <div class="overflow-x-auto border border-slate-200 rounded-md">
+        <table class="min-w-full text-sm">
+          <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr>
+            <th class="text-left font-medium px-4 py-2">Unit</th><th class="text-left font-medium px-4 py-2">Manager</th><th class="text-right font-medium px-4 py-2">Headcount</th></tr></thead>
+          <tbody class="divide-y divide-slate-100">
+          ${n.children.map(c=>`<tr class="hover:bg-slate-50 cursor-pointer" data-select="${c.id}">
+            <td class="px-4 py-2 font-medium text-indigo-700">${esc(c.name)}</td><td class="px-4 py-2 text-slate-700">${esc(c.manager)}</td><td class="px-4 py-2 text-right tabular-nums">${total(c)}</td></tr>`).join("")}
+          </tbody>
+        </table>
+      </div>` : `<p class="text-sm text-slate-500">This unit has no sub-units. All ${n.direct} employees report within the team.</p>`}
+    </div>
+  </div>`;
+}
+
+function select(id){
+  selected=id;
+  for(let p=parentOf[id];p;p=parentOf[p.id]) expanded.add(p.id);
+  renderTree(); renderDetail();
+}
+
+document.addEventListener("click",e=>{
+  const tg=e.target.closest("[data-toggle]");
+  if(tg){ const id=tg.dataset.toggle; expanded.has(id)?expanded.delete(id):expanded.add(id); renderTree(); return; }
+  const s=e.target.closest("[data-select]");
+  if(s) select(s.dataset.select);
+});
+$("#search").addEventListener("input",e=>{ query=e.target.value.trim(); renderTree(); });
+$("#expandAll").onclick=()=>{ Object.keys(byId).forEach(id=>byId[id].children.length&&expanded.add(id)); renderTree(); };
+$("#collapseAll").onclick=()=>{ expanded.clear(); expanded.add("ceo"); renderTree(); };
+
+$("#totals").textContent = `${total(orgData)} employees · ${count(orgData)} organisational units`;
+select(selected);
+</script>
+</body>
+</html>

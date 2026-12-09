@@ -1,0 +1,54 @@
+{
+  "brief": "20-ar-aging-report",
+  "run": 1,
+  "items": [
+    {
+      "item": "Balances are split into Current (not yet due) and past-due buckets of 1–30, 31–60, 61–90 and over 90 days, with no gaps or overlaps between ranges, and the page states whether days are counted from the due date or the invoice date",
+      "pass": false,
+      "evidence": "bucketFor() gives <=0 current, <=30, <=60, <=90, else 90+ with no gaps, and columns Current/1–30/31–60/61–90/90+ exist. But #basis-line only reads 'Amounts in USD · As of … · Updated …'; nowhere states days are counted from the due date vs invoice date."
+    },
+    {
+      "item": "Each customer's row total equals the sum of its buckets, and a grand-total row, set apart from the customer rows, equals the sum of every bucket column and of the total column",
+      "pass": true,
+      "evidence": "buildRows(): total = round2(current+b1+b2+b3+b4). #table-foot (tfoot, border-t-2, bg-slate-50, label 'Total') sums each bucket and total over the displayed rows."
+    },
+    {
+      "item": "An as-of date control is present, and the heading or a summary line states the as-of date, the currency, the total receivable and the total overdue (such as \"As of 31 Oct 2026 · VND\")",
+      "pass": false,
+      "evidence": "#f-asof select (Today / end of last month / end of last quarter) exists and #basis-line shows 'Amounts in USD · As of 11/06/2026'. #summary-line gives '$639,972.42 outstanding' plus bucket amounts, but no explicit total overdue figure; and both lines are no-print."
+    },
+    {
+      "item": "Money columns are right-aligned with fixed-width digits, thousand separators and one decimal convention, and credit balances such as overpayments carry a leading minus or brackets instead of being signalled by red text alone",
+      "pass": false,
+      "evidence": "td.text-right.tabular-nums with Intl.NumberFormat en-US 2 decimals, thousands separators (audit: 0 misaligned, 0 nonTabular). However there is no credit/overpayment handling: cell() shows '—' for v<=0.004, so negatives are hidden; no minus or bracket format is implemented."
+    },
+    {
+      "item": "Users can search by customer name or code, filter by at least one of salesperson, customer group or branch, and restrict the list to customers with overdue balances, with the number of customers shown",
+      "pass": true,
+      "evidence": "#f-search matches name + id (CUST-xxxx) + email; #f-group customer group select; 'Aging status' checkboxes (1–30…90+) restrict to overdue buckets; #summary-line '30 of 30 customers'."
+    },
+    {
+      "item": "Each customer row expands, through a keyboard-operable control such as a button with aria-expanded, into its open invoices (invoice number, invoice date, due date, days overdue, open amount), and those amounts add up to the customer's row",
+      "pass": false,
+      "evidence": "Rows do not expand: button.row-open opens a modal #drawer. Its invoice table has only Invoice #, Due date, Status bucket, Amount; no invoice date or days-overdue column, and no aria-expanded on the row control (only on the ⋯ menu)."
+    },
+    {
+      "item": "Clicking a column header re-orders the customers and the header in use carries aria-sort; by default customers are ordered by their over-90 amount (or total balance), largest first",
+      "pass": true,
+      "evidence": "th button[data-sort] click toggles state.sortKey/sortDir; render() sets th aria-sort ascending/descending; default sortKey 'total', sortDir 'desc' (th for Total due has aria-sort=\"descending\")."
+    },
+    {
+      "item": "An Excel or CSV export is offered, and an @media print style removes navigation, filters and buttons while keeping the as-of date, column headings and grand total on paper",
+      "pass": false,
+      "evidence": "Export dialog gives CSV and Excel (.xls). Print: .no-print hides the filter bar and buttons, thead/tfoot repeat so headings and grand total remain. But the as-of date lives in #basis-line inside header.no-print, so it is removed from paper (and the summary line is no-print); the breadcrumb nav stays."
+    },
+    {
+      "item": "Filters that leave no balances show a message saying so instead of an empty grid or a row of zeros, and both a loading state and an error state with a retry action are built in",
+      "pass": true,
+      "evidence": "rows.length===0 renders 'No customers match these filters' with Clear filters button; skeletonRows() loading with aria-busy; pageState 'error' renders 'Couldn’t load the aging report' with #retry-btn (?state=error)."
+    }
+  ],
+  "tells": [],
+  "notes": "Clean, restrained enterprise table with no template tells; status pills use sky/amber/red/emerald tones but are meaningful bucket severity, not rainbow. Audit score 90 with one error: text-slate-400 '—' placeholders at 2.56:1 contrast (78 instances). Main gaps: no days-basis statement, no credit-balance handling, drawer instead of inline expansion lacking invoice date/days overdue, as-of date dropped from print, no explicit total overdue figure. Mock currency is USD (brief hint mentioned VND but not mandated).",
+  "blind": true
+}

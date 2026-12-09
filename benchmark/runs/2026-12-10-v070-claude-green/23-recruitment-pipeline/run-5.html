@@ -1,0 +1,593 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recruitment pipeline</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  [hidden] { display: none !important; }
+  body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #0f172a; }
+  :focus-visible { outline: 2px solid #1d4ed8; outline-offset: 2px; }
+  .skel { background: linear-gradient(90deg,#e2e8f0,#f1f5f9,#e2e8f0); background-size: 200% 100%; animation: sk 1.2s infinite; border-radius: 4px; }
+  @keyframes sk { to { background-position: -200% 0; } }
+  .card.dragging { opacity: .5; }
+  .card.picked { outline: 2px solid #1d4ed8; box-shadow: 0 4px 12px rgba(15,23,42,.18); }
+  .col.target { outline: 2px dashed #1d4ed8; outline-offset: -2px; background: #eff6ff; }
+  .col.collapsed .colbody { display: none; }
+</style>
+</head>
+<body class="bg-white text-sm text-slate-900">
+<div class="flex h-screen overflow-hidden">
+  <!-- Sidebar -->
+  <nav class="hidden w-56 shrink-0 flex-col border-r border-slate-200 bg-slate-50 md:flex" aria-label="Main">
+    <div class="flex h-14 items-center border-b border-slate-200 px-4 text-base font-semibold">Northwind HR</div>
+    <ul class="space-y-0.5 p-2">
+      <li><a class="block rounded px-3 py-1.5 text-slate-700 hover:bg-slate-100" href="#">Dashboard</a></li>
+      <li><a class="block rounded px-3 py-1.5 text-slate-700 hover:bg-slate-100" href="#">Job openings</a></li>
+      <li><a class="block rounded bg-blue-50 px-3 py-1.5 font-medium text-blue-700" href="#" aria-current="page">Recruitment</a></li>
+      <li><a class="block rounded px-3 py-1.5 text-slate-700 hover:bg-slate-100" href="#">Employees</a></li>
+      <li><a class="block rounded px-3 py-1.5 text-slate-700 hover:bg-slate-100" href="#">Time off</a></li>
+      <li><a class="block rounded px-3 py-1.5 text-slate-700 hover:bg-slate-100" href="#">Reports</a></li>
+      <li><a class="block rounded px-3 py-1.5 text-slate-700 hover:bg-slate-100" href="#">Settings</a></li>
+    </ul>
+    <div class="mt-auto border-t border-slate-200 p-3 text-xs text-slate-600">Signed in as <span class="font-medium text-slate-900">Priya Nair</span><br>Recruiter</div>
+  </nav>
+
+  <div class="flex min-w-0 flex-1 flex-col">
+    <!-- Page header -->
+    <header class="shrink-0 border-b border-slate-200 bg-white px-4 py-3 md:px-6">
+      <nav aria-label="Breadcrumb" class="text-xs text-slate-600"><a href="#" class="hover:underline">Recruitment</a> / <span id="crumb">Senior Backend Engineer</span></nav>
+      <div class="mt-1 flex flex-wrap items-center justify-between gap-3">
+        <div class="min-w-0">
+          <h1 class="text-xl font-semibold">Candidates</h1>
+          <p id="jobline" class="text-xs text-slate-600"></p>
+        </div>
+        <div class="flex items-center gap-2">
+          <label class="flex items-center gap-2 text-sm"><span class="text-slate-700">Job opening</span>
+            <select id="job" class="h-8 rounded border border-slate-300 bg-white px-2 text-sm"></select></label>
+          <button id="add" class="h-8 rounded bg-blue-700 px-3 font-medium text-white hover:bg-blue-800">Add candidate</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Toolbar -->
+    <div class="shrink-0 border-b border-slate-200 bg-white px-4 py-2 md:px-6">
+      <div class="flex flex-wrap items-center gap-2">
+        <label class="relative"><span class="sr-only">Search candidates</span>
+          <svg class="pointer-events-none absolute left-2 top-2 h-4 w-4 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="q" type="search" placeholder="Search name, code or email" class="h-8 w-64 rounded border border-slate-300 pl-8 pr-2 text-sm placeholder:text-slate-500"></label>
+        <label><span class="sr-only">Recruiter</span><select id="recruiter" class="h-8 rounded border border-slate-300 bg-white px-2 text-sm"></select></label>
+        <label><span class="sr-only">Source</span><select id="source" class="h-8 rounded border border-slate-300 bg-white px-2 text-sm"></select></label>
+        <label><span class="sr-only">Fit</span><select id="fit" class="h-8 rounded border border-slate-300 bg-white px-2 text-sm"></select></label>
+        <label class="flex h-8 items-center gap-2 rounded border border-slate-300 px-2"><input id="mine" type="checkbox" class="h-4 w-4"> Assigned to me</label>
+        <div class="ml-auto inline-flex overflow-hidden rounded border border-slate-300" role="group" aria-label="View">
+          <button id="vBoard" class="h-8 px-3" aria-pressed="true">Board</button>
+          <button id="vList" class="h-8 border-l border-slate-300 px-3" aria-pressed="false">List</button>
+        </div>
+      </div>
+      <div id="chips" class="mt-2 flex flex-wrap items-center gap-2" hidden></div>
+    </div>
+
+    <main id="main" class="relative min-h-0 flex-1 bg-white"></main>
+  </div>
+</div>
+
+<!-- Side panel -->
+<aside id="panel" role="dialog" aria-modal="false" aria-labelledby="panelTitle" class="fixed inset-y-0 right-0 z-30 flex w-full max-w-[520px] flex-col border-l border-slate-200 bg-white shadow-xl" hidden></aside>
+
+<!-- Dialog -->
+<div id="dlgWrap" class="fixed inset-0 z-40 flex items-center justify-center bg-slate-900/40 p-4" hidden>
+  <div id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgTitle" class="w-full max-w-md rounded-lg border border-slate-200 bg-white p-5 shadow-xl"></div>
+</div>
+
+<!-- Menu -->
+<div id="menu" role="menu" class="fixed z-50 w-52 rounded-md border border-slate-200 bg-white py-1 shadow-lg" hidden></div>
+
+<!-- Toasts and live region -->
+<div id="toasts" class="fixed bottom-4 left-1/2 z-50 flex -translate-x-1/2 flex-col gap-2"></div>
+<div id="live" class="sr-only" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  const TODAY = new Date(2026, 11, 9);
+  const ME = 'Priya Nair';
+  const STAGES = [
+    { id: 'applied', label: 'Applied', tone: 'neutral', limit: null },
+    { id: 'screening', label: 'Screening', tone: 'info', limit: null },
+    { id: 'interview', label: 'Interview', tone: 'info', limit: 6 },
+    { id: 'assessment', label: 'Assessment', tone: 'info', limit: null },
+    { id: 'offer', label: 'Offer', tone: 'info', limit: 3 },
+    { id: 'hired', label: 'Hired', tone: 'success', limit: 'heads' },
+    { id: 'rejected', label: 'Rejected', tone: 'danger', limit: null },
+  ];
+  const TONES = {
+    neutral: 'bg-slate-100 text-slate-700 border-slate-200',
+    info: 'bg-blue-50 text-blue-800 border-blue-200',
+    success: 'bg-green-50 text-green-800 border-green-200',
+    warning: 'bg-amber-50 text-amber-800 border-amber-200',
+    danger: 'bg-red-50 text-red-800 border-red-200',
+  };
+  const FIT_RANK = { Strong: 0, Good: 1, Fair: 2 };
+  const FIT_TONE = { Strong: 'success', Good: 'info', Fair: 'neutral' };
+  const RECRUITERS = ['Priya Nair', 'Marcus Webb', 'Elena Rossi'];
+  const SOURCES = ['LinkedIn', 'Referral', 'Careers site', 'Agency', 'Job board'];
+  const JOBS = [
+    { id: 'J-204', title: 'Senior Backend Engineer', dept: 'Engineering', heads: 2, manager: 'Daniel Okafor', opened: '2026-11-03', n: 34 },
+    { id: 'J-211', title: 'Product Designer', dept: 'Design', heads: 1, manager: 'Sofia Lindqvist', opened: '2026-11-17', n: 15 },
+    { id: 'J-198', title: 'Financial Accountant', dept: 'Finance', heads: 1, manager: 'Hannah Brooks', opened: '2026-10-12', n: 11 },
+  ];
+  const NAMES = ['Amara Osei','Liam Fischer','Mei Tanaka','Carlos Ortega','Nadia Haddad','Oliver Grant','Yusuf Demir','Isabella Conti','Noah Bergstrom','Ananya Iyer','Tomás Silva','Hannah Weiss','Kenji Mori','Fatima Zahra','Lucas Dubois','Chloe Martin','Rahul Mehta','Sara Johansson','Ibrahim Kamara','Elise Moreau','Dmitri Volkov','Grace Adeyemi','Mateo Rojas','Julia Novak','Samuel Park','Leila Karimi','Ethan Brooks','Priyanka Das','Viktor Horvat','Zoe Campbell','Andre Costa','Mina Kovacs','Jonas Lindholm','Aisha Rahman','Felix Wagner','Camila Duarte','Henry Zhao','Olga Petrova','Daniel Reyes','Nora Eklund','Ravi Shankar','Tessa Morgan','Hugo Laurent','Lina Sato','Peter Nyman','Amélie Garnier','Jin Ho Kim','Beatriz Alves','Omar Khalil','Clara Hoffmann'];
+  const PATTERN = ['applied','applied','applied','applied','applied','applied','screening','screening','screening','screening','screening','interview','interview','interview','interview','interview','interview','interview','assessment','assessment','assessment','offer','offer','hired','rejected','rejected','rejected','rejected','applied','screening','interview','rejected','applied','interview'];
+
+  // ---- date helpers
+  const pad = n => String(n).padStart(2, '0');
+  const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+  const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+  const days = (a, b) => Math.round((parse(a) - parse(b)) / 86400000);
+  const fmt = s => { const d = parse(s); return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`; };
+  const fmtShort = s => { const d = parse(s); return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}`; };
+  const money = n => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(n);
+  const todayIso = iso(TODAY);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const stageOf = id => STAGES.find(s => s.id === id);
+  const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+
+  // ---- data
+  let seq = 1001;
+  const candidates = [];
+  JOBS.forEach((job, j) => {
+    for (let i = 0; i < job.n; i++) {
+      const name = NAMES[(i * 3 + j * 17) % NAMES.length] ;
+      const stage = PATTERN[(i + j * 5) % PATTERN.length];
+      const active = !['hired', 'rejected'].includes(stage);
+      const applied = iso(addDays(TODAY, -(9 + (i * 2 + j) % 38)));
+      const last = iso(addDays(TODAY, -((i * 5 + j) % 9)));
+      const slug = name.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z ]/g, '').replace(' ', '.');
+      candidates.push({
+        id: 'CAN-' + (seq++), job: job.id, name, stage,
+        fit: ['Strong', 'Good', 'Fair'][(i * 7 + j) % 3],
+        recruiter: RECRUITERS[(i + j) % 3], source: SOURCES[(i * 2 + j) % 5],
+        applied, last: last < applied ? applied : last,
+        due: active && stage !== 'applied' || (active && i % 2) ? iso(addDays(TODAY, ((i * 3) % 9) - 3)) : null,
+        email: `${slug}@example.com`, phone: `+1 555 01${pad((i * 7 + j * 3) % 100)}`,
+        salary: 90000 + ((i * 3500 + j * 9000) % 60000),
+        reason: stage === 'rejected' ? ['Skills mismatch', 'Salary expectations', 'Withdrew application', 'Position filled'][i % 4] : '',
+        log: [],
+      });
+    }
+  });
+  candidates.forEach(c => {
+    c.log.push({ at: `${c.applied} 09:00`, text: `Applied via ${c.source}` });
+    if (c.stage !== 'applied') c.log.push({ at: `${c.last} 10:30`, text: `Moved to ${stageOf(c.stage).label} by ${c.recruiter}` + (c.reason ? ` · ${c.reason}` : '') });
+  });
+  const fmtAt = at => { const [d, t] = at.split(' '); return `${fmt(d)} ${t}`; };
+
+  // ---- state
+  const P = new URLSearchParams(location.search);
+  const st = {
+    job: P.get('job') || JOBS[0].id, q: P.get('q') || '', recruiter: P.get('recruiter') || '', source: P.get('source') || '',
+    fit: P.get('fit') || '', mine: P.get('mine') === '1', view: P.get('view') === 'list' ? 'list' : 'board',
+    page: 1, per: 10, candidate: P.get('candidate') || '', mode: P.get('state') || '', loading: true, collapsed: { rejected: true },
+  };
+  let kb = null, lastFocus = null;
+  const $ = id => document.getElementById(id);
+
+  function syncUrl(push) {
+    const p = new URLSearchParams();
+    if (st.mode) p.set('state', st.mode);
+    if (st.job !== JOBS[0].id) p.set('job', st.job);
+    if (st.q) p.set('q', st.q);
+    if (st.recruiter) p.set('recruiter', st.recruiter);
+    if (st.source) p.set('source', st.source);
+    if (st.fit) p.set('fit', st.fit);
+    if (st.mine) p.set('mine', '1');
+    if (st.view === 'list') p.set('view', 'list');
+    if (st.candidate) p.set('candidate', st.candidate);
+    const url = location.pathname + (p.toString() ? '?' + p : '');
+    try { history[push ? 'pushState' : 'replaceState']({}, '', url); } catch (e) {}
+  }
+
+  const jobCands = () => st.mode === 'empty' ? [] : candidates.filter(c => c.job === st.job);
+  const filtersOn = () => !!(st.q || st.recruiter || st.source || st.fit || st.mine);
+  function filtered() {
+    const q = st.q.trim().toLowerCase();
+    return jobCands().filter(c =>
+      (!q || [c.name, c.id, c.email].some(v => v.toLowerCase().includes(q))) &&
+      (!st.recruiter || c.recruiter === st.recruiter) && (!st.source || c.source === st.source) &&
+      (!st.fit || c.fit === st.fit) && (!st.mine || c.recruiter === ME));
+  }
+  // overdue first, then fit, then due date
+  function attention(a, b) {
+    const ao = a.due && a.due < todayIso ? 0 : 1, bo = b.due && b.due < todayIso ? 0 : 1;
+    return ao - bo || FIT_RANK[a.fit] - FIT_RANK[b.fit] || (a.due || '9').localeCompare(b.due || '9') || a.name.localeCompare(b.name);
+  }
+  const badge = (t, tone) => `<span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium ${TONES[tone]}">${esc(t)}</span>`;
+  const job = () => JOBS.find(j => j.id === st.job);
+
+  function flags(c) {
+    if (['hired', 'rejected'].includes(c.stage)) return '';
+    if (c.due && c.due < todayIso) return badge(`Overdue ${plural(days(todayIso, c.due), 'day')}`, 'danger');
+    const age = days(todayIso, c.last);
+    if (age >= 5) return badge(`No update ${age} days`, 'warning');
+    return '';
+  }
+  function nextStep(c) {
+    if (!c.due || ['hired', 'rejected'].includes(c.stage)) return '—';
+    return `Next step ${fmtShort(c.due)}`;
+  }
+
+  // ---- render
+  function renderControls() {
+    $('job').innerHTML = JOBS.map(j => `<option value="${j.id}" ${j.id === st.job ? 'selected' : ''}>${esc(j.title)} (${j.id})</option>`).join('');
+    const opt = (all, arr, v) => `<option value="">${all}</option>` + arr.map(x => `<option ${x === v ? 'selected' : ''}>${esc(x)}</option>`).join('');
+    $('recruiter').innerHTML = opt('All recruiters', RECRUITERS, st.recruiter);
+    $('source').innerHTML = opt('All sources', SOURCES, st.source);
+    $('fit').innerHTML = opt('Any fit', ['Strong', 'Good', 'Fair'], st.fit);
+    $('mine').checked = st.mine;
+    if ($('q') !== document.activeElement) $('q').value = st.q;
+    $('vBoard').setAttribute('aria-pressed', st.view === 'board');
+    $('vList').setAttribute('aria-pressed', st.view === 'list');
+    $('vBoard').className = 'h-8 px-3 ' + (st.view === 'board' ? 'bg-blue-50 font-medium text-blue-700' : 'bg-white text-slate-700');
+    $('vList').className = 'h-8 border-l border-slate-300 px-3 ' + (st.view === 'list' ? 'bg-blue-50 font-medium text-blue-700' : 'bg-white text-slate-700');
+    const j = job();
+    $('crumb').textContent = j.title;
+    const all = jobCands();
+    const open = all.filter(c => !['hired', 'rejected'].includes(c.stage)).length;
+    $('jobline').textContent = `${j.id} · ${j.dept} · ${plural(all.length, 'candidate')} (${open} active) · ${plural(j.heads, 'opening')} · Opened ${fmt(j.opened)} · Hiring manager ${j.manager}`;
+    const chips = [];
+    if (st.q) chips.push(['q', `Search: “${st.q}”`]);
+    if (st.recruiter) chips.push(['recruiter', `Recruiter: ${st.recruiter}`]);
+    if (st.source) chips.push(['source', `Source: ${st.source}`]);
+    if (st.fit) chips.push(['fit', `Fit: ${st.fit}`]);
+    if (st.mine) chips.push(['mine', 'Assigned to me']);
+    $('chips').hidden = !chips.length;
+    $('chips').innerHTML = chips.map(([k, t]) => `<span class="inline-flex items-center gap-1 rounded-full border border-slate-300 bg-slate-50 py-0.5 pl-2.5 pr-1 text-xs text-slate-800">${esc(t)}<button data-chip="${k}" class="flex h-5 w-5 items-center justify-center rounded-full hover:bg-slate-200" aria-label="Remove filter ${esc(t)}">×</button></span>`).join('') +
+      (chips.length ? `<button id="clearAll" class="text-xs font-medium text-blue-700 hover:underline">Clear all</button>` : '');
+  }
+
+  function skeleton() {
+    $('main').innerHTML = `<div class="flex h-full gap-3 overflow-hidden p-4 md:px-6" aria-busy="true" aria-label="Loading candidates">` +
+      STAGES.slice(0, 5).map(s => `<section class="w-[300px] shrink-0 rounded-md border border-slate-200 bg-slate-50"><div class="px-3 py-2 font-medium">${s.label}</div><div class="space-y-2 px-2 pb-2">${'<div class="skel h-[92px]"></div>'.repeat(3)}</div></section>`).join('') + `</div>`;
+  }
+  function errorView() {
+    $('main').innerHTML = `<div class="m-6 max-w-xl rounded-md border border-red-200 bg-red-50 p-4" role="alert"><p class="font-medium text-red-800">Candidates could not be loaded.</p><p class="mt-1 text-slate-700">The recruitment service did not respond. Your changes elsewhere are not affected.</p><button id="retry" class="mt-3 h-8 rounded border border-slate-300 bg-white px-3 font-medium hover:bg-slate-50">Retry</button></div>`;
+  }
+  function emptyView(kind) {
+    $('main').innerHTML = kind === 'first'
+      ? `<div class="mx-auto mt-16 max-w-md text-center"><p class="text-base font-medium">No candidates yet for ${esc(job().title)}</p><p class="mt-1 text-slate-600">Candidates appear here as they apply or when you add them. They move left to right from Applied to Hired.</p><button data-act="add" class="mt-4 h-8 rounded bg-blue-700 px-3 font-medium text-white hover:bg-blue-800">Add candidate</button></div>`
+      : `<div class="mx-auto mt-16 max-w-md text-center"><p class="text-base font-medium">No candidates match these filters</p><p class="mt-1 text-slate-600">Try a different search or remove a filter.</p><button id="clearAll2" class="mt-4 h-8 rounded border border-slate-300 bg-white px-3 font-medium hover:bg-slate-50">Clear filters</button></div>`;
+  }
+
+  function cardHtml(c) {
+    const fl = flags(c);
+    return `<li class="card rounded-md border border-slate-200 bg-white" draggable="true" data-id="${c.id}">
+      <div class="flex items-start gap-1 p-2.5">
+        <button class="cardbtn min-w-0 flex-1 rounded text-left" data-open="${c.id}" aria-label="${c.id} ${esc(c.name)}, fit ${c.fit}, stage ${stageOf(c.stage).label}">
+          <span class="flex items-center gap-2 text-xs"><span class="text-slate-600">${c.id}</span><span class="font-medium ${c.fit === 'Strong' ? 'text-green-800' : c.fit === 'Good' ? 'text-blue-800' : 'text-slate-700'}">${c.fit} fit</span></span>
+          <span class="mt-0.5 block truncate font-medium" title="${esc(c.name)}">${esc(c.name)}</span>
+          <span class="block truncate text-xs text-slate-600" title="${esc(job().title)} · ${esc(c.source)}">${esc(c.source)} · applied ${fmtShort(c.applied)}</span>
+          <span class="mt-1 flex items-center gap-1.5 text-xs text-slate-700"><span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-200 text-[10px] font-semibold text-slate-700" aria-hidden="true">${c.recruiter.split(' ').map(x => x[0]).join('')}</span><span class="truncate">${esc(c.recruiter)}</span><span class="ml-auto shrink-0">${nextStep(c)}</span></span>
+          ${fl ? `<span class="mt-1.5 block">${fl}</span>` : ''}
+        </button>
+        <button class="kebab flex h-8 w-8 shrink-0 items-center justify-center rounded text-slate-600 hover:bg-slate-100" data-menu="${c.id}" aria-haspopup="menu" aria-label="Actions for ${c.id} ${esc(c.name)}"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg></button>
+      </div></li>`;
+  }
+
+  function boardView(list) {
+    const filt = filtersOn(), base = jobCands();
+    const html = STAGES.map(s => {
+      const items = list.filter(c => c.stage === s.id).sort(attention);
+      const total = base.filter(c => c.stage === s.id).length;
+      const limit = s.limit === 'heads' ? job().heads : s.limit;
+      const over = limit && total > limit;
+      const count = filt ? `${items.length} of ${total}` : `${total}`;
+      const collapsed = !!st.collapsed[s.id];
+      return `<section class="col flex w-[296px] shrink-0 flex-col rounded-md border border-slate-200 bg-slate-50 ${collapsed ? 'collapsed' : ''}" data-col="${s.id}" aria-labelledby="h-${s.id}">
+        <h2 id="h-${s.id}" class="sticky top-0 flex items-center gap-2 rounded-t-md bg-slate-50 px-3 py-2 text-sm font-medium">
+          <span>${s.label}</span>
+          <span class="tabular-nums text-slate-700">${count}${limit ? ` / ${limit}` : ''}</span>
+          ${over ? badge('Over limit', 'warning') : ''}
+          ${['rejected', 'hired'].includes(s.id) ? `<button class="ml-auto rounded px-1.5 text-xs font-normal text-blue-700 hover:underline" data-collapse="${s.id}" aria-expanded="${!collapsed}">${collapsed ? 'Show' : 'Hide'}</button>` : ''}
+        </h2>
+        <ol class="colbody min-h-0 flex-1 space-y-2 overflow-y-auto px-2 pb-2" aria-label="${s.label} candidates">
+          ${items.length ? items.map(cardHtml).join('') : `<li class="rounded border border-dashed border-slate-300 px-3 py-4 text-center text-xs text-slate-600">No candidates in ${s.label.toLowerCase()}</li>`}
+        </ol></section>`;
+    }).join('');
+    $('main').innerHTML = `<div class="flex h-full min-h-0 gap-3 overflow-x-auto p-4 md:px-6" role="region" aria-label="Candidate board" tabindex="0">${html}</div>`;
+    if (kb) markKb();
+  }
+
+  function listView(list) {
+    const rows = [...list].sort((a, b) => STAGES.findIndex(s => s.id === a.stage) - STAGES.findIndex(s => s.id === b.stage) || attention(a, b));
+    const pages = Math.max(1, Math.ceil(rows.length / st.per));
+    st.page = Math.min(st.page, pages);
+    const from = (st.page - 1) * st.per, slice = rows.slice(from, from + st.per);
+    $('main').innerHTML = `<div class="flex h-full flex-col">
+      <div class="min-h-0 flex-1 overflow-auto px-4 md:px-6">
+        <table class="w-full min-w-[880px] text-left">
+          <thead class="sticky top-0 bg-white"><tr class="border-b border-slate-200 text-slate-700">
+            ${['Candidate', 'Code', 'Stage', 'Fit', 'Recruiter', 'Source', 'Applied', 'Next step'].map(h => `<th class="h-10 px-3 font-medium">${h}</th>`).join('')}<th class="h-10 px-3 text-right font-medium">Expected salary</th><th class="h-10 w-12 px-3"><span class="sr-only">Actions</span></th></tr></thead>
+          <tbody>${slice.map(c => `<tr class="h-10 border-b border-slate-100 hover:bg-slate-50">
+            <td class="max-w-[200px] truncate px-3 font-medium"><button class="text-left text-blue-700 hover:underline" data-open="${c.id}">${esc(c.name)}</button></td>
+            <td class="px-3 text-slate-700">${c.id}</td>
+            <td class="px-3">${badge(stageOf(c.stage).label, stageOf(c.stage).tone)}</td>
+            <td class="px-3">${c.fit}</td><td class="px-3">${esc(c.recruiter)}</td><td class="px-3">${esc(c.source)}</td>
+            <td class="px-3 tabular-nums">${fmt(c.applied)}</td>
+            <td class="whitespace-nowrap px-3">${c.due && !['hired', 'rejected'].includes(c.stage) ? `${fmt(c.due)} ${c.due < todayIso ? badge('Overdue ' + plural(days(todayIso, c.due), 'day'), 'danger') : ''}` : '—'}</td>
+            <td class="px-3 text-right tabular-nums">${money(c.salary)}</td>
+            <td class="px-1"><button class="kebab flex h-8 w-8 items-center justify-center rounded text-slate-600 hover:bg-slate-100" data-menu="${c.id}" aria-haspopup="menu" aria-label="Actions for ${c.id} ${esc(c.name)}"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg></button></td></tr>`).join('')}</tbody>
+        </table></div>
+      <div class="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-slate-200 px-4 py-2 md:px-6">
+        <p class="text-slate-700">${from + 1}–${from + slice.length} of ${rows.length} candidates</p>
+        <div class="flex items-center gap-2">
+          <label class="flex items-center gap-2 text-slate-700">Rows per page <select id="per" class="h-8 rounded border border-slate-300 bg-white px-2">${[10, 25, 50].map(n => `<option ${n === st.per ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+          <button data-page="-1" class="h-8 rounded border border-slate-300 bg-white px-3 disabled:text-slate-400" ${st.page <= 1 ? 'disabled' : ''}>Previous</button>
+          <button data-page="1" class="h-8 rounded border border-slate-300 bg-white px-3 disabled:text-slate-400" ${st.page >= pages ? 'disabled' : ''}>Next</button>
+        </div></div></div>`;
+  }
+
+  function render() {
+    renderControls();
+    if (st.loading) { skeleton(); return; }
+    if (st.mode === 'error') { errorView(); renderPanel(); return; }
+    const base = jobCands();
+    if (!base.length) { emptyView('first'); renderPanel(); return; }
+    const list = filtered();
+    if (!list.length) { emptyView('none'); renderPanel(); return; }
+    st.view === 'board' ? boardView(list) : listView(list);
+    renderPanel();
+  }
+
+  // ---- panel
+  function renderPanel() {
+    const c = candidates.find(x => x.id === st.candidate && x.job === st.job);
+    const p = $('panel');
+    if (!c) { if (!p.hidden) { p.hidden = true; p.innerHTML = ''; } return; }
+    const wasHidden = p.hidden;
+    p.hidden = false;
+    const s = stageOf(c.stage), fl = flags(c);
+    p.innerHTML = `<div class="flex items-start justify-between gap-3 border-b border-slate-200 px-5 py-4">
+        <div class="min-w-0"><p class="text-xs text-slate-600">${c.id} · ${esc(job().title)}</p><h2 id="panelTitle" class="truncate text-lg font-semibold">${esc(c.name)}</h2>
+        <div class="mt-1 flex flex-wrap items-center gap-2">${badge(s.label, s.tone)}${fl}</div></div>
+        <button id="closePanel" class="h-8 rounded border border-slate-300 px-3 hover:bg-slate-50">Close</button></div>
+      <div class="min-h-0 flex-1 space-y-6 overflow-y-auto px-5 py-4">
+        <section><label class="block"><span class="font-medium">Stage</span>
+          <select id="panelStage" class="mt-1 block h-8 w-56 rounded border border-slate-300 bg-white px-2">${STAGES.map(x => `<option value="${x.id}" ${x.id === c.stage ? 'selected' : ''}>${x.label}</option>`).join('')}</select></label>
+          ${c.reason ? `<p class="mt-2 text-slate-700">Reason: ${esc(c.reason)}</p>` : ''}</section>
+        <section><h3 class="mb-2 font-medium">Profile</h3>
+          <dl class="grid grid-cols-[130px_1fr] gap-y-2">
+            <dt class="text-slate-600">Email</dt><dd><a class="text-blue-700 hover:underline" href="mailto:${esc(c.email)}">${esc(c.email)}</a></dd>
+            <dt class="text-slate-600">Phone</dt><dd><a class="text-blue-700 hover:underline" href="tel:${c.phone.replace(/\s/g, '')}">${c.phone}</a></dd>
+            <dt class="text-slate-600">Fit</dt><dd>${c.fit}</dd>
+            <dt class="text-slate-600">Recruiter</dt><dd>${esc(c.recruiter)}</dd>
+            <dt class="text-slate-600">Source</dt><dd>${esc(c.source)}</dd>
+            <dt class="text-slate-600">Applied</dt><dd>${fmt(c.applied)} · ${plural(days(todayIso, c.applied), 'day')} ago</dd>
+            <dt class="text-slate-600">Next step</dt><dd>${c.due && !['hired', 'rejected'].includes(c.stage) ? `${fmt(c.due)} · ${c.due < todayIso ? plural(days(todayIso, c.due), 'day') + ' overdue' : c.due === todayIso ? 'today' : 'in ' + plural(days(c.due, todayIso), 'day')}` : '—'}</dd>
+            <dt class="text-slate-600">Expected salary</dt><dd class="tabular-nums">${money(c.salary)} / year</dd>
+            <dt class="text-slate-600">Last updated</dt><dd>${fmt(c.last)}</dd>
+          </dl></section>
+        <section><h3 class="mb-2 font-medium">Activity</h3>
+          <ol class="space-y-3 border-l border-slate-200 pl-4">${[...c.log].reverse().map(l => `<li><p>${esc(l.text)}</p><p class="text-xs text-slate-600">${fmtAt(l.at)}</p></li>`).join('')}</ol></section>
+      </div>`;
+    if (wasHidden) $('closePanel').focus();
+  }
+  function openPanel(id, from) {
+    lastFocus = from || document.activeElement;
+    st.candidate = id; syncUrl(true); renderPanel();
+  }
+  function closePanel() {
+    st.candidate = ''; syncUrl(true); renderPanel();
+    if (lastFocus && document.contains(lastFocus)) lastFocus.focus();
+  }
+
+  // ---- live + toast
+  const say = t => { $('live').textContent = ''; setTimeout(() => $('live').textContent = t, 30); };
+  function toast(text, undo) {
+    const el = document.createElement('div');
+    el.className = 'flex items-center gap-3 rounded-md border border-slate-700 bg-slate-900 px-4 py-2 text-white shadow-lg';
+    el.innerHTML = `<span>${esc(text)}</span>`;
+    if (undo) {
+      const b = document.createElement('button');
+      b.className = 'rounded px-2 font-medium text-blue-200 underline hover:text-white'; b.textContent = 'Undo';
+      b.onclick = () => { undo(); el.remove(); };
+      el.appendChild(b);
+    }
+    $('toasts').appendChild(el);
+    setTimeout(() => el.remove(), 5000);
+  }
+
+  // ---- moves
+  function requestMove(id, to) {
+    const c = candidates.find(x => x.id === id);
+    if (!c || c.stage === to) return;
+    if (to === 'hired' && c.stage !== 'offer') {
+      toast(`${c.name} can only be hired from the Offer stage. Move to Offer first.`);
+      say(`Blocked: ${c.name} can only be hired from the Offer stage.`);
+      renderPanel(); return;
+    }
+    if (to === 'rejected') return openDialog({
+      title: `Reject ${c.name}?`, body: `${c.id} will move to Rejected and leave the active pipeline for ${job().title}.`,
+      field: { label: 'Reason for rejection', type: 'select', options: ['Skills mismatch', 'Salary expectations', 'Withdrew application', 'Position filled', 'Failed assessment', 'Other'] },
+      confirm: 'Reject candidate', danger: true, onOk: v => doMove(c, to, v), onCancel: renderPanel,
+    });
+    if (to === 'hired') return openDialog({
+      title: `Hire ${c.name}?`, body: `${c.id} will be marked as hired for ${job().title}.`,
+      field: { label: 'Start date', type: 'date', value: iso(addDays(TODAY, 30)) },
+      confirm: 'Confirm hire', onOk: v => doMove(c, to, v), onCancel: renderPanel,
+    });
+    doMove(c, to);
+  }
+  function doMove(c, to, extra) {
+    const prev = { stage: c.stage, last: c.last, reason: c.reason, logLen: c.log.length, due: c.due };
+    c.stage = to; c.last = todayIso;
+    c.reason = to === 'rejected' ? extra : '';
+    if (['hired', 'rejected'].includes(to)) c.due = null;
+    const label = stageOf(to).label;
+    c.log.push({ at: `${todayIso} 16:30`, text: `Moved to ${label} by ${ME}` + (to === 'rejected' ? ` · ${extra}` : '') + (to === 'hired' ? ` · start date ${fmt(extra)}` : '') });
+    render();
+    const msg = `${c.id} ${c.name} moved to ${label}`;
+    say(msg + '.');
+    toast(msg, () => {
+      c.stage = prev.stage; c.last = prev.last; c.reason = prev.reason; c.due = prev.due; c.log.length = prev.logLen;
+      render(); say(`${c.id} moved back to ${stageOf(prev.stage).label}.`);
+    });
+  }
+
+  // ---- dialog
+  let dlgReturn = null;
+  function openDialog(o) {
+    dlgReturn = document.activeElement;
+    const f = o.field;
+    $('dlg').innerHTML = `<h2 id="dlgTitle" class="text-base font-semibold">${esc(o.title)}</h2>
+      ${o.body ? `<p class="mt-1 text-slate-700">${esc(o.body)}</p>` : ''}
+      <form id="dlgForm" class="mt-4" novalidate>${o.html || ''}
+        ${f ? `<label class="block"><span class="font-medium">${f.label} *</span>${f.type === 'select'
+          ? `<select id="dlgField" class="mt-1 block h-8 w-full rounded border border-slate-300 bg-white px-2">${f.options.map(x => `<option>${x}</option>`).join('')}</select>`
+          : `<input id="dlgField" type="${f.type}" value="${f.value || ''}" min="${todayIso}" class="mt-1 block h-8 w-48 rounded border border-slate-300 px-2">`}</label>
+          <p id="dlgErr" class="mt-1 text-sm text-red-700" role="alert"></p>` : ''}
+        <div class="mt-5 flex justify-end gap-2">
+          <button type="button" id="dlgCancel" class="h-8 rounded border border-slate-300 bg-white px-3 hover:bg-slate-50">Cancel</button>
+          <button type="submit" class="h-8 rounded px-3 font-medium text-white ${o.danger ? 'bg-red-700 hover:bg-red-800' : 'bg-blue-700 hover:bg-blue-800'}">${esc(o.confirm)}</button>
+        </div></form>`;
+    $('dlgWrap').hidden = false;
+    const close = cancelled => { $('dlgWrap').hidden = true; if (cancelled && o.onCancel) o.onCancel(); if (dlgReturn && document.contains(dlgReturn)) dlgReturn.focus(); };
+    $('dlgCancel').onclick = () => close(true);
+    $('dlgForm').onsubmit = e => {
+      e.preventDefault();
+      if (o.validate) { const r = o.validate(); if (!r) return; $('dlgWrap').hidden = true; o.onOk(r); return; }
+      const v = f ? $('dlgField').value : null;
+      if (f && !v) { $('dlgErr').textContent = `${f.label} is required.`; $('dlgField').focus(); return; }
+      close(false); o.onOk(v);
+    };
+    $('dlgWrap')._cancel = () => close(true);
+    setTimeout(() => $('dlgCancel').focus(), 0);
+  }
+
+  function addCandidateDialog() {
+    openDialog({
+      title: `Add candidate to ${job().title}`, confirm: 'Add candidate',
+      html: `<div id="addSummary" class="mb-3 rounded border border-red-200 bg-red-50 p-2 text-red-800" role="alert" hidden></div>
+        <label class="mb-3 block"><span class="font-medium">Full name *</span><input id="aName" class="mt-1 block h-8 w-full rounded border border-slate-300 px-2" autocomplete="off"><span class="err text-red-700"></span></label>
+        <label class="mb-3 block"><span class="font-medium">Email *</span><input id="aEmail" type="email" class="mt-1 block h-8 w-full rounded border border-slate-300 px-2"><span class="err text-red-700"></span></label>
+        <label class="mb-3 block"><span class="font-medium">Source</span><select id="aSource" class="mt-1 block h-8 w-48 rounded border border-slate-300 bg-white px-2">${SOURCES.map(x => `<option>${x}</option>`).join('')}</select></label>
+        <label class="block"><span class="font-medium">Recruiter</span><select id="aRec" class="mt-1 block h-8 w-48 rounded border border-slate-300 bg-white px-2">${RECRUITERS.map(x => `<option>${x}</option>`).join('')}</select></label>`,
+      validate: () => {
+        const n = $('aName'), m = $('aEmail'); const errs = [];
+        [[n, !n.value.trim(), 'Full name is required.'], [m, !/^\S+@\S+\.\S+$/.test(m.value), 'Enter a valid email address.']].forEach(([el, bad, msg]) => {
+          el.parentNode.querySelector('.err').textContent = bad ? msg : '';
+          el.setAttribute('aria-invalid', bad); if (bad) errs.push(el);
+        });
+        if (errs.length) { errs[0].focus(); return null; }
+        return { name: n.value.trim(), email: m.value.trim(), source: $('aSource').value, recruiter: $('aRec').value };
+      },
+      onCancel: () => {},
+      onOk: v => {
+        const c = { id: 'CAN-' + (seq++), job: st.job, name: v.name, stage: 'applied', fit: 'Fair', recruiter: v.recruiter, source: v.source,
+          applied: todayIso, last: todayIso, due: iso(addDays(TODAY, 3)), email: v.email, phone: '—', salary: 0, reason: '',
+          log: [{ at: `${todayIso} 16:30`, text: `Added by ${ME} · ${v.source}` }] };
+        candidates.push(c); st.mode = st.mode === 'empty' ? '' : st.mode; syncUrl(); render();
+        toast(`Candidate ${c.id} ${c.name} added to Applied`); say(`${c.name} added to Applied.`);
+      },
+    });
+    // Cancel button & validate flow use dlgCancel; make Cancel always close
+    $('dlgCancel').onclick = () => { $('dlgWrap').hidden = true; if (dlgReturn) dlgReturn.focus(); };
+  }
+
+  // ---- menu
+  function openMenu(id, btn) {
+    const c = candidates.find(x => x.id === id), m = $('menu');
+    m.innerHTML = `<p class="px-3 py-1 text-xs text-slate-600">Move ${esc(c.id)} to</p>` +
+      STAGES.filter(s => s.id !== c.stage).map(s => `<button role="menuitem" class="block w-full px-3 py-1.5 text-left hover:bg-slate-100" data-move="${s.id}" data-id="${id}">${s.label}</button>`).join('') +
+      `<div class="my-1 border-t border-slate-200"></div><button role="menuitem" class="block w-full px-3 py-1.5 text-left hover:bg-slate-100" data-open="${id}">Open details</button>`;
+    const r = btn.getBoundingClientRect();
+    m.hidden = false;
+    m.style.left = Math.max(8, Math.min(innerWidth - 216, r.right - 208)) + 'px';
+    m.style.top = Math.min(innerHeight - m.offsetHeight - 8, r.bottom + 4) + 'px';
+    m._btn = btn;
+    m.querySelector('button').focus();
+  }
+  const closeMenu = (refocus) => { const m = $('menu'); if (!m.hidden) { m.hidden = true; if (refocus && m._btn && document.contains(m._btn)) m._btn.focus(); } };
+
+  // ---- keyboard move
+  function markKb() {
+    document.querySelectorAll('.card').forEach(el => el.classList.toggle('picked', kb && el.dataset.id === kb.id));
+    document.querySelectorAll('.col').forEach(el => el.classList.toggle('target', kb && el.dataset.col === STAGES[kb.col].id));
+  }
+  function kbAnnounce() {
+    const s = STAGES[kb.col], n = filtered().filter(c => c.stage === s.id).length;
+    say(`${s.label}, ${n} candidate${n === 1 ? '' : 's'}. Press Space to drop, Escape to cancel.`);
+  }
+
+  // ---- events
+  document.addEventListener('click', e => {
+    const t = e.target;
+    const mv = t.closest('[data-move]');
+    if (mv) { const id = mv.dataset.id; closeMenu(false); requestMove(id, mv.dataset.move); return; }
+    const mn = t.closest('[data-menu]');
+    if (mn) { e.stopPropagation(); const wasOpen = !$('menu').hidden && $('menu')._btn === mn; closeMenu(); if (!wasOpen) openMenu(mn.dataset.menu, mn); return; }
+    if (!t.closest('#menu')) closeMenu();
+    const op = t.closest('[data-open]');
+    if (op) { closeMenu(); openPanel(op.dataset.open, document.querySelector(`[data-open="${op.dataset.open}"]`)); return; }
+    const chip = t.closest('[data-chip]');
+    if (chip) { const k = chip.dataset.chip; st[k] = k === 'mine' ? false : ''; st.page = 1; syncUrl(); render(); return; }
+    if (t.id === 'clearAll' || t.id === 'clearAll2') { Object.assign(st, { q: '', recruiter: '', source: '', fit: '', mine: false, page: 1 }); syncUrl(); render(); say('Filters cleared.'); return; }
+    if (t.id === 'retry') { st.mode = ''; st.loading = true; syncUrl(); render(); setTimeout(() => { st.loading = false; render(); }, 500); return; }
+    if (t.id === 'add' || t.closest('[data-act="add"]')) { addCandidateDialog(); return; }
+    if (t.id === 'closePanel') { closePanel(); return; }
+    if (t.id === 'vBoard' || t.id === 'vList') { st.view = t.id === 'vList' ? 'list' : 'board'; syncUrl(); render(); return; }
+    const pg = t.closest('[data-page]');
+    if (pg) { st.page += Number(pg.dataset.page); render(); return; }
+    const co = t.closest('[data-collapse]');
+    if (co) { const k = co.dataset.collapse; st.collapsed[k] = !st.collapsed[k]; render(); return; }
+  });
+  $('q').addEventListener('input', e => { st.q = e.target.value; st.page = 1; syncUrl(); render(); });
+  ['recruiter', 'source', 'fit'].forEach(k => $(k).addEventListener('change', e => { st[k] = e.target.value; st.page = 1; syncUrl(); render(); }));
+  $('mine').addEventListener('change', e => { st.mine = e.target.checked; st.page = 1; syncUrl(); render(); });
+  $('job').addEventListener('change', e => { st.job = e.target.value; st.candidate = ''; st.page = 1; syncUrl(); render(); say(`Showing ${job().title}.`); });
+  document.addEventListener('change', e => {
+    if (e.target.id === 'per') { st.per = Number(e.target.value); st.page = 1; render(); }
+    if (e.target.id === 'panelStage') requestMove(st.candidate, e.target.value);
+  });
+  window.addEventListener('popstate', () => { const p = new URLSearchParams(location.search); st.candidate = p.get('candidate') || ''; renderPanel(); });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      if (!$('dlgWrap').hidden) { $('dlgWrap')._cancel ? $('dlgWrap')._cancel() : ($('dlgWrap').hidden = true); return; }
+      if (!$('menu').hidden) { closeMenu(true); return; }
+      if (kb) { kb = null; markKb(); say('Move cancelled.'); return; }
+      if (!$('panel').hidden) { closePanel(); return; }
+    }
+    const m = $('menu');
+    if (!m.hidden && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+      e.preventDefault(); const items = [...m.querySelectorAll('button')], i = items.indexOf(document.activeElement);
+      items[(i + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length].focus(); return;
+    }
+    // keyboard pick-up on cards
+    const cb = e.target.closest && e.target.closest('.cardbtn');
+    if (kb && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
+      e.preventDefault(); kb.col = Math.max(0, Math.min(STAGES.length - 1, kb.col + (e.key === 'ArrowRight' ? 1 : -1))); markKb(); kbAnnounce(); return;
+    }
+    if (cb && e.key === ' ') {
+      e.preventDefault();
+      const id = cb.dataset.open;
+      if (!kb) { const c = candidates.find(x => x.id === id); kb = { id, col: STAGES.findIndex(s => s.id === c.stage) }; markKb(); say(`Picked up ${c.id} ${c.name}. ${STAGES[kb.col].label}. Use left and right arrows to choose a stage, Space to drop, Escape to cancel.`); }
+      else { const { id: kid, col } = kb; kb = null; markKb(); requestMove(kid, STAGES[col].id); }
+    }
+  });
+
+  // drag and drop
+  document.addEventListener('dragstart', e => { const c = e.target.closest && e.target.closest('.card'); if (!c) return; e.dataTransfer.setData('text/plain', c.dataset.id); c.classList.add('dragging'); });
+  document.addEventListener('dragend', e => { document.querySelectorAll('.dragging').forEach(x => x.classList.remove('dragging')); document.querySelectorAll('.col.target').forEach(x => x.classList.remove('target')); });
+  document.addEventListener('dragover', e => { const col = e.target.closest && e.target.closest('.col'); if (!col) return; e.preventDefault(); document.querySelectorAll('.col.target').forEach(x => x !== col && x.classList.remove('target')); col.classList.add('target'); });
+  document.addEventListener('drop', e => { const col = e.target.closest && e.target.closest('.col'); if (!col) return; e.preventDefault(); const id = e.dataTransfer.getData('text/plain'); col.classList.remove('target'); if (id) requestMove(id, col.dataset.col); });
+
+  // ---- init
+  render();
+  if (st.mode === 'loading') { st.loading = true; render(); }
+  else setTimeout(() => { st.loading = false; render(); }, st.mode === 'error' || st.mode === 'empty' ? 150 : 450);
+})();
+</script>
+</body>
+</html>

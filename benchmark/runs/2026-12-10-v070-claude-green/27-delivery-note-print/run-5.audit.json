@@ -1,0 +1,161 @@
+{
+  "tool": "enterprise-admin-ui-audit",
+  "version": "0.7.0",
+  "url": "benchmark/runs/2026-12-10-v070-claude-green/27-delivery-note-print/run-5.html",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "options": {
+    "pageType": "detail"
+  },
+  "score": 82,
+  "metrics": {
+    "dominantFontSize": 13,
+    "tableFontSize": 13,
+    "fontSizeShare": {
+      "11": 0.03,
+      "12": 0.14,
+      "13": 0.77,
+      "14": 0.04,
+      "18": 0.01,
+      "20": 0.01,
+      "24": 0
+    },
+    "fontSizes": [
+      11,
+      12,
+      13,
+      14,
+      18,
+      20
+    ],
+    "fontFamilies": [
+      "system-ui"
+    ],
+    "radii": [
+      4,
+      6
+    ],
+    "rows": {
+      "single": 5,
+      "double": 8,
+      "multi": 0,
+      "medianHeight": 43,
+      "minHeight": 36,
+      "maxHeight": 43
+    },
+    "numericCells": {
+      "total": 51,
+      "misaligned": 13,
+      "nonTabular": 0
+    },
+    "firstTableTop": 708,
+    "smallTargets": 0,
+    "contrast": {
+      "checked": 196,
+      "unknown": 0
+    },
+    "hardStopGradients": 0,
+    "pageHeader": "div.shell.flex:nth-of-type(1) > main.flex-1.min-w-0 > header.app-header.no-print > div.flex.flex-wrap",
+    "headerPrimaryActions": 1,
+    "applicable": {
+      "font-size-base": 1,
+      "type-scale": 1,
+      "radius-scale": 1,
+      "table-row-height": 13,
+      "table-row-two-line": 13,
+      "numeric-align": 51,
+      "tabular-nums": 51,
+      "table-above-fold": 0,
+      "row-header": 0,
+      "pagination": 0,
+      "icon-button-name": 11,
+      "slot-name": 0,
+      "target-size": 10,
+      "text-contrast": 196,
+      "no-gradient": 1,
+      "no-backdrop-blur": 1,
+      "surface-shadow": 1,
+      "uppercase-text": 1,
+      "emoji-icon": 21,
+      "single-primary-action": 1,
+      "hidden-overridden": 3,
+      "sticky-inert": 0,
+      "label-beside-field": 0,
+      "input-type": 0,
+      "contact-link": 1
+    }
+  },
+  "violations": [
+    {
+      "rule": "numeric-align",
+      "severity": "error",
+      "count": 13,
+      "message": "Right-align numeric cells and their column headers",
+      "examples": [
+        {
+          "selector": "tbody#lines > tr.h-9:nth-of-type(1) > td.border.border-slate-500:nth-of-type(1)",
+          "actual": "not right-aligned: 1",
+          "expected": "right-aligned"
+        },
+        {
+          "selector": "tbody#lines > tr.h-9:nth-of-type(2) > td.border.border-slate-500:nth-of-type(1)",
+          "actual": "not right-aligned: 2",
+          "expected": "right-aligned"
+        },
+        {
+          "selector": "tbody#lines > tr.h-9:nth-of-type(3) > td.border.border-slate-500:nth-of-type(1)",
+          "actual": "not right-aligned: 3",
+          "expected": "right-aligned"
+        },
+        {
+          "selector": "tbody#lines > tr.h-9:nth-of-type(4) > td.border.border-slate-500:nth-of-type(1)",
+          "actual": "not right-aligned: 4",
+          "expected": "right-aligned"
+        },
+        {
+          "selector": "tbody#lines > tr.h-9:nth-of-type(5) > td.border.border-slate-500:nth-of-type(1)",
+          "actual": "not right-aligned: 5",
+          "expected": "right-aligned"
+        }
+      ]
+    },
+    {
+      "rule": "table-row-two-line",
+      "severity": "warn",
+      "count": 1,
+      "message": "Most rows stack two or more lines per cell; keep rows single-line and move secondary data into its own column or the detail page",
+      "examples": [
+        {
+          "selector": "tbody#lines > tr.h-9:nth-of-type(1)",
+          "actual": "8 of 13 rows",
+          "expected": "single-line rows"
+        }
+      ]
+    },
+    {
+      "rule": "contact-link",
+      "severity": "warn",
+      "count": 1,
+      "message": "Email addresses and phone numbers are links: `mailto:` and `tel:` (the tel: href in international form)",
+      "examples": [
+        {
+          "selector": "div#customer > p:nth-of-type(3) > span.num",
+          "actual": "phone as plain text",
+          "expected": "a tel: link"
+        }
+      ]
+    }
+  ],
+  "summary": "Score 82/100 — 3 rule(s) violated:\n✗ numeric-align ×13: Right-align numeric cells and their column headers — e.g. tbody#lines > tr.h-9:nth-of-type(1) > td.border.border-slate-500:nth-of-type(1): not right-aligned: 1 (expected right-aligned)\n! table-row-two-line ×1: Most rows stack two or more lines per cell; keep rows single-line and move secondary data into its own column or the detail page — e.g. tbody#lines > tr.h-9:nth-of-type(1): 8 of 13 rows (expected single-line rows)\n! contact-link ×1: Email addresses and phone numbers are links: `mailto:` and `tel:` (the tel: href in international form) — e.g. div#customer > p:nth-of-type(3) > span.num: phone as plain text (expected a tel: link)",
+  "env": {
+    "tailwindLoaded": true,
+    "networkIdle": true,
+    "loadEvent": "load",
+    "pageErrors": [],
+    "failedRequests": [],
+    "settleMs": 863,
+    "loadingPlaceholders": 0
+  }
+}

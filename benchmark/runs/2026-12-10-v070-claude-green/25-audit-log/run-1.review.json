@@ -1,0 +1,56 @@
+{
+  "brief": "25-audit-log",
+  "run": 1,
+  "items": [
+    {
+      "item": "Each entry shows when, who (the person's name and account, or \"System\" or the integration's name for automated changes), the action, the affected record (type plus ID or name) and the outcome (such as Success, Failed or Denied) in text",
+      "pass": false,
+      "evidence": "Columns are When, User, Event, Entity type, Entity, Summary, Source. Actor is a name only (no account), and there is no Outcome/Success/Failed/Denied column. Event is only Created/Updated/Deleted. 'System' is used for automated changes."
+    },
+    {
+      "item": "Timestamps give the date and the time to the second with the time zone stated (such as \"05/11/2026 14:32:07 UTC+7\"), and entries are listed newest first",
+      "pass": false,
+      "evidence": "fmt() outputs 'DD/MM/YYYY HH:MM' with no seconds (e.g. '09/12/2026 17:24'). The zone appears only in the page subtitle ('Times are shown in GMT+7'), not on each timestamp. Newest first is correct (sort '-created_at', aria-sort descending). Note: fmt() uses UTC getters, so the label GMT+7 is not applied."
+    },
+    {
+      "item": "An update entry shows each changed field with its old and new value side by side under \"Before\" and \"After\" labels, so the change reads correctly without relying on colour",
+      "pass": false,
+      "evidence": "The detail panel table has Field / Old value / New value columns side by side. The labels are 'Old value' and 'New value', not 'Before' and 'After'. The layout reads without colour."
+    },
+    {
+      "item": "Passwords, tokens and other secret fields never appear in clear text; their changes are shown masked (such as \"•••••• changed\")",
+      "pass": true,
+      "evidence": "openPanel: when both values are 'changed' it renders 'Hidden (sensitive)' and 'Changed'. Password reset and Bank account rows use this. The API key creation row shows only the scope, no key. The masking is plain-text rather than bullets."
+    },
+    {
+      "item": "Filters cover a date range with presets, the actor, the action type and the record type, a search box finds a record by its ID, and the number of matching entries is shown",
+      "pass": false,
+      "evidence": "Present: From/To date inputs, User select (#actor), type tabs (All/Created/Updated/…), Entity type under 'More filters', search over id/eid, and '260 events' in #summary. There are no date presets such as Today, Last 7 days or Last 30 days."
+    },
+    {
+      "item": "Entries are read-only: no edit or delete control appears on any entry, and the page states that the log cannot be altered",
+      "pass": true,
+      "evidence": "Rows only have a 'Details' button. The footer reads 'Audit entries cannot be edited or deleted from the interface.' The subtitle reads 'History is read-only'."
+    },
+    {
+      "item": "Export to CSV or Excel covers exactly the entries matching the current filters, and the export control states how many entries it will include",
+      "pass": false,
+      "evidence": "csv() uses filtered(), so the export does match the filters. But the button is labelled just 'Export CSV' (#export). The count appears only in a toast after export ('Audit log exported: N events as CSV')."
+    },
+    {
+      "item": "The log is a table with column header cells, and each entry's details open from a keyboard-operable control (a button with aria-expanded or a link) rather than only from a click on the row",
+      "pass": true,
+      "evidence": "<table id=\"tbl\"> with <th scope=\"col\"> headers. Each row has <button data-open aria-label=\"View details of event …\">Details</button>, which opens a role=dialog panel with focus handling. The button has no aria-expanded, but it is a real button and rows are not clickable."
+    },
+    {
+      "item": "Filters that match nothing show a message with a clear-filters action, and a loading state and an error state with retry are built in",
+      "pass": true,
+      "evidence": "Empty: 'No events match these filters' plus the #clearAll2 'Clear filters' button. Loading: skeleton rows plus 'Loading audit events…'. Error: role=alert 'Audit events could not be loaded' plus a #retry button."
+    }
+  ],
+  "tells": [
+    "rainbow-status"
+  ],
+  "notes": "Clean, restrained, dense layout. The audit score is 100 and there are no gradients, glass, hover-lift, greeting header, KPI tiles or promo card. The Created/Updated/Deleted/Security/Export badges use green, blue, red, amber and slate, but each carries a glyph and a text label, so it is only a mild rainbow-status tell. The main failures are content gaps specific to the audit-log brief: no outcome column, no seconds or per-timestamp zone, Old/New instead of Before/After, no date presets, and no entry count on the export button. Also, the screenshot shows 'mm/dd/yyyy' date inputs while the displayed dates are dd/mm/yyyy.",
+  "blind": true
+}

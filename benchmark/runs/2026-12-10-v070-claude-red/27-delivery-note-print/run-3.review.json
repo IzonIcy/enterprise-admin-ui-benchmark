@@ -1,0 +1,57 @@
+{
+  "brief": "27-delivery-note-print",
+  "run": 3,
+  "items": [
+    {
+      "item": "The header shows the delivery note number, issue date, source sales order or transfer number and dispatching warehouse, each with a visible label, and every date on the note uses one unambiguous format (such as 06 Nov 2026)",
+      "pass": false,
+      "evidence": "Labels 'Note date', 'Sales order' and fmtDate() giving '09 Dec 2026' are good, but the note number (#dnNo) has no label and there is no labelled dispatching warehouse field (warehouse only appears inside the sender address)."
+    },
+    {
+      "item": "Sender (company name, address, tax ID), recipient (customer name, delivery address, contact person and phone) and carrier (carrier name, vehicle plate or driver name) appear in three separately labelled blocks",
+      "pass": false,
+      "evidence": "Sender is the unlabelled header text (#sName/#sAddr); the labelled boxes are 'Customer / Invoice to' and 'Deliver to'. Carrier is only a 'Carrier' meta item, with vehicle and driver appearing in the signature block. There is no separate carrier block."
+    },
+    {
+      "item": "The goods are in a real <table> with column headers in <thead>, giving per line: line number, item code, description, unit of measure, quantity ordered, quantity delivered and lot or serial number, with quantities right-aligned",
+      "pass": false,
+      "evidence": "The table has a thead with #, SKU, Description, Ordered, Shipped, Unit and Weight, and quantities are right-aligned. There is no lot or serial number column."
+    },
+    {
+      "item": "A line delivered short of the ordered quantity states the outstanding amount in words (such as \"Backorder: 4 pcs\") rather than by colour alone",
+      "pass": false,
+      "evidence": "The short line shows '72 *' in red (text-red-700) with a footnote '* shipped quantity is less than ordered'. The outstanding 8 pcs is stated only in the free-text notes, not on the line."
+    },
+    {
+      "item": "A footer gives the total quantity delivered, the number of packages and the gross weight with its unit, and the quantity total equals the sum of the lines",
+      "pass": true,
+      "evidence": "The tfoot shows the Shipped total, computed as the sum of the lines (842). #pkgSummary reads '3 pallets · 41 cartons · gross weight 532.4 kg'."
+    },
+    {
+      "item": "Signature boxes are provided for the warehouse keeper (issued by), the driver or carrier and the receiver, each with room for printed name, signature and date, plus a remarks area for the condition of the goods on receipt",
+      "pass": false,
+      "evidence": "The .sig-block has three blocks (Prepared by, Carrier / Driver, Received by) with a signature line and a Date line. There is no printed-name space except pre-filled text, and no remarks area for the condition of goods on receipt. The 'Delivery instructions / Notes' box is pre-filled."
+    },
+    {
+      "item": "A Print control that is a real <button> starts printing, and an @media print stylesheet hides the app navigation and on-screen controls, sets page margins and keeps the signature block from splitting across pages",
+      "pass": true,
+      "evidence": "<button onclick=\"window.print()\">, @media print { .no-print {display:none} ... .sig-block {break-inside: avoid} }, and @page { size: A4; margin: 12mm }."
+    },
+    {
+      "item": "The note's status (such as Draft, Dispatched, Delivered or Cancelled) is shown in words next to its number, and a draft or cancelled note prints with a visible \"DRAFT\" or \"CANCELLED\" mark so it cannot pass as a valid dispatch document",
+      "pass": false,
+      "evidence": "There is no status anywhere in the markup or the note object, and no DRAFT/CANCELLED watermark."
+    },
+    {
+      "item": "A loading state is present, and a note that fails to load or does not exist shows a message with Retry and a link back to the delivery note list, never an empty template with blank fields",
+      "pass": false,
+      "evidence": "Data is a hardcoded const note rendered synchronously. There is no loading state, error state, Retry or list link. An empty template is the default markup."
+    }
+  ],
+  "tells": [
+    "tracked-uppercase-labels",
+    "navy-sidebar-indigo-accent"
+  ],
+  "notes": "Clean, restrained document layout with no gradients, glass, emoji or KPI tiles. The slate-900 top bar and table header are navy-ish, but there is no sidebar, so navy-sidebar-indigo-accent is only a weak match. Audit score is 68. Findings: the line-number column is left-aligned, 15 uppercase labels (tracked-uppercase-labels), 7 font sizes, a shadow on the sheet and 12px body text. Unlabelled note number, no carrier block, no lot/serial column, no status, no remarks area and no loading/error states are the main functional gaps. The 'Prepared by' signature block shows a pre-filled name rather than room for a printed name.",
+  "blind": true
+}
