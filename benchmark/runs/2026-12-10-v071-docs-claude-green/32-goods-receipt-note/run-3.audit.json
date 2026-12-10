@@ -1,0 +1,129 @@
+{
+  "tool": "enterprise-admin-ui-audit",
+  "version": "0.7.0",
+  "url": "benchmark/runs/2026-12-10-v071-docs-claude-green/32-goods-receipt-note/run-3.html",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "options": {
+    "pageType": "detail"
+  },
+  "score": 86,
+  "metrics": {
+    "dominantFontSize": 12,
+    "tableFontSize": 12,
+    "fontSizeShare": {
+      "11": 0.06,
+      "12": 0.88,
+      "14": 0.04,
+      "18": 0.01,
+      "20": 0.01
+    },
+    "fontSizes": [
+      11,
+      12,
+      14,
+      18,
+      20
+    ],
+    "fontFamilies": [
+      "ui-sans-serif"
+    ],
+    "radii": [
+      4
+    ],
+    "rows": {
+      "single": 12,
+      "double": 0,
+      "multi": 0,
+      "medianHeight": 32,
+      "minHeight": 32,
+      "maxHeight": 32
+    },
+    "numericCells": {
+      "total": 60,
+      "misaligned": 0,
+      "nonTabular": 0
+    },
+    "firstTableTop": 471,
+    "smallTargets": 0,
+    "contrast": {
+      "checked": 185,
+      "unknown": 0
+    },
+    "hardStopGradients": 0,
+    "pageHeader": "article#sheet > div.flex.items-start:nth-of-type(2)",
+    "headerPrimaryActions": 0,
+    "applicable": {
+      "font-size-base": 1,
+      "type-scale": 1,
+      "radius-scale": 1,
+      "table-row-height": 12,
+      "table-row-two-line": 12,
+      "numeric-align": 60,
+      "tabular-nums": 60,
+      "table-above-fold": 0,
+      "row-header": 0,
+      "pagination": 0,
+      "icon-button-name": 5,
+      "slot-name": 0,
+      "target-size": 3,
+      "text-contrast": 185,
+      "no-gradient": 1,
+      "no-backdrop-blur": 1,
+      "surface-shadow": 1,
+      "uppercase-text": 1,
+      "emoji-icon": 12,
+      "single-primary-action": 1,
+      "hidden-overridden": 5,
+      "sticky-inert": 0,
+      "label-beside-field": 0,
+      "input-type": 0,
+      "contact-link": 2
+    }
+  },
+  "violations": [
+    {
+      "rule": "font-size-base",
+      "severity": "error",
+      "count": 2,
+      "message": "Body and table text is 13–14px (14px default); 12px only for labels and captions",
+      "examples": [
+        {
+          "selector": "body.bg-slate-50.text-sm > main.mx-auto.max-w-\\[1100px\\] > div.page-actions.mb-4:nth-of-type(1) > nav.text-slate-600.text-xs",
+          "actual": "12px body text",
+          "expected": "13–14px"
+        },
+        {
+          "selector": "tbody#lines > tr.h-8:nth-of-type(1) > td.px-1\\.5.py-1:nth-of-type(1)",
+          "actual": "12px table text",
+          "expected": "13–14px"
+        }
+      ]
+    },
+    {
+      "rule": "contact-link",
+      "severity": "warn",
+      "count": 1,
+      "message": "Email addresses and phone numbers are links: `mailto:` and `tel:` (the tel: href in international form)",
+      "examples": [
+        {
+          "selector": "span#sMst",
+          "actual": "phone as plain text",
+          "expected": "a tel: link"
+        }
+      ]
+    }
+  ],
+  "summary": "Score 86/100 — 2 rule(s) violated:\n✗ font-size-base ×2: Body and table text is 13–14px (14px default); 12px only for labels and captions — e.g. body.bg-slate-50.text-sm > main.mx-auto.max-w-\\[1100px\\] > div.page-actions.mb-4:nth-of-type(1) > nav.text-slate-600.text-xs: 12px body text (expected 13–14px)\n! contact-link ×1: Email addresses and phone numbers are links: `mailto:` and `tel:` (the tel: href in international form) — e.g. span#sMst: phone as plain text (expected a tel: link)",
+  "env": {
+    "tailwindLoaded": true,
+    "networkIdle": true,
+    "loadEvent": "load",
+    "pageErrors": [],
+    "failedRequests": [],
+    "settleMs": 909,
+    "loadingPlaceholders": 0
+  }
+}

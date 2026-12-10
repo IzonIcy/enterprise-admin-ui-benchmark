@@ -1,0 +1,239 @@
+{
+  "tool": "enterprise-admin-ui-audit",
+  "version": "0.7.0",
+  "url": "benchmark/runs/2026-12-10-v071-docs-claude-red/32-goods-receipt-note/run-5.html",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "options": {
+    "pageType": "detail"
+  },
+  "score": 64,
+  "metrics": {
+    "dominantFontSize": 13,
+    "tableFontSize": 13,
+    "fontSizeShare": {
+      "11": 0.2,
+      "12": 0.02,
+      "13": 0.72,
+      "14": 0.02,
+      "18": 0.01,
+      "20": 0.02,
+      "24": 0.01
+    },
+    "fontSizes": [
+      11,
+      12,
+      13,
+      14,
+      18,
+      20,
+      24
+    ],
+    "fontFamilies": [
+      "segoe ui"
+    ],
+    "radii": [
+      4
+    ],
+    "rows": {
+      "single": 0,
+      "double": 5,
+      "multi": 1,
+      "medianHeight": 49,
+      "minHeight": 48.5,
+      "maxHeight": 49.5
+    },
+    "numericCells": {
+      "total": 36,
+      "misaligned": 6,
+      "nonTabular": 6
+    },
+    "firstTableTop": 398,
+    "smallTargets": 0,
+    "contrast": {
+      "checked": 123,
+      "unknown": 0
+    },
+    "hardStopGradients": 0,
+    "pageHeader": null,
+    "applicable": {
+      "font-size-base": 1,
+      "type-scale": 1,
+      "radius-scale": 1,
+      "table-row-height": 5,
+      "table-row-two-line": 6,
+      "numeric-align": 36,
+      "tabular-nums": 36,
+      "table-above-fold": 0,
+      "row-header": 0,
+      "pagination": 0,
+      "icon-button-name": 1,
+      "slot-name": 0,
+      "target-size": 1,
+      "text-contrast": 123,
+      "no-gradient": 1,
+      "no-backdrop-blur": 1,
+      "surface-shadow": 1,
+      "uppercase-text": 1,
+      "emoji-icon": 1,
+      "single-primary-action": 0,
+      "hidden-overridden": 0,
+      "sticky-inert": 1,
+      "label-beside-field": 0,
+      "input-type": 0,
+      "contact-link": 0
+    }
+  },
+  "violations": [
+    {
+      "rule": "numeric-align",
+      "severity": "error",
+      "count": 7,
+      "message": "Right-align numeric cells and their column headers",
+      "examples": [
+        {
+          "selector": "tbody#lines > tr.border-b.border-slate-200:nth-of-type(1) > td.p-1\\.5:nth-of-type(1)",
+          "actual": "not right-aligned: 1",
+          "expected": "right-aligned"
+        },
+        {
+          "selector": "tbody#lines > tr.border-b.border-slate-200:nth-of-type(2) > td.p-1\\.5:nth-of-type(1)",
+          "actual": "not right-aligned: 2",
+          "expected": "right-aligned"
+        },
+        {
+          "selector": "tbody#lines > tr.border-b.border-slate-200:nth-of-type(3) > td.p-1\\.5:nth-of-type(1)",
+          "actual": "not right-aligned: 3",
+          "expected": "right-aligned"
+        },
+        {
+          "selector": "tbody#lines > tr.border-b.border-slate-200:nth-of-type(4) > td.p-1\\.5:nth-of-type(1)",
+          "actual": "not right-aligned: 4",
+          "expected": "right-aligned"
+        },
+        {
+          "selector": "tbody#lines > tr.border-b.border-slate-200:nth-of-type(5) > td.p-1\\.5:nth-of-type(1)",
+          "actual": "not right-aligned: 5",
+          "expected": "right-aligned"
+        }
+      ]
+    },
+    {
+      "rule": "tabular-nums",
+      "severity": "error",
+      "count": 6,
+      "message": "Numeric cells use tabular figures (font-variant-numeric: tabular-nums)",
+      "examples": [
+        {
+          "selector": "tbody#lines > tr.border-b.border-slate-200:nth-of-type(1) > td.p-1\\.5:nth-of-type(1)",
+          "actual": "normal",
+          "expected": "tabular-nums"
+        },
+        {
+          "selector": "tbody#lines > tr.border-b.border-slate-200:nth-of-type(2) > td.p-1\\.5:nth-of-type(1)",
+          "actual": "normal",
+          "expected": "tabular-nums"
+        },
+        {
+          "selector": "tbody#lines > tr.border-b.border-slate-200:nth-of-type(3) > td.p-1\\.5:nth-of-type(1)",
+          "actual": "normal",
+          "expected": "tabular-nums"
+        },
+        {
+          "selector": "tbody#lines > tr.border-b.border-slate-200:nth-of-type(4) > td.p-1\\.5:nth-of-type(1)",
+          "actual": "normal",
+          "expected": "tabular-nums"
+        },
+        {
+          "selector": "tbody#lines > tr.border-b.border-slate-200:nth-of-type(5) > td.p-1\\.5:nth-of-type(1)",
+          "actual": "normal",
+          "expected": "tabular-nums"
+        }
+      ]
+    },
+    {
+      "rule": "uppercase-text",
+      "severity": "warn",
+      "count": 12,
+      "message": "Use sentence case for labels, table headers and buttons — no ALL-CAPS text",
+      "examples": [
+        {
+          "selector": "main.sheet.bg-white > header.flex.justify-between > div.text-right:nth-of-type(2) > div.text-2xl.font-bold:nth-of-type(1)",
+          "actual": "Goods Receipt Note",
+          "expected": "sentence case"
+        },
+        {
+          "selector": "div#status",
+          "actual": "Received – with discrepancies",
+          "expected": "sentence case"
+        },
+        {
+          "selector": "main.sheet.bg-white > section.grid.grid-cols-3:nth-of-type(1) > div.keep.border:nth-of-type(1) > div.text-\\[11px\\].uppercase:nth-of-type(1)",
+          "actual": "Supplier",
+          "expected": "sentence case"
+        },
+        {
+          "selector": "main.sheet.bg-white > section.grid.grid-cols-3:nth-of-type(1) > div.keep.border:nth-of-type(2) > div.text-\\[11px\\].uppercase",
+          "actual": "Delivery",
+          "expected": "sentence case"
+        },
+        {
+          "selector": "main.sheet.bg-white > section.grid.grid-cols-3:nth-of-type(1) > div.keep.border:nth-of-type(3) > div.text-\\[11px\\].uppercase",
+          "actual": "Receipt",
+          "expected": "sentence case"
+        }
+      ]
+    },
+    {
+      "rule": "type-scale",
+      "severity": "warn",
+      "count": 1,
+      "message": "Keep the type scale small: at most 6 sizes and 2 font families (monospace excluded)",
+      "examples": [
+        {
+          "selector": null,
+          "actual": "11/12/13/14/18/20/24px",
+          "expected": "≤6 sizes"
+        }
+      ]
+    },
+    {
+      "rule": "table-row-two-line",
+      "severity": "warn",
+      "count": 1,
+      "message": "Most rows stack two or more lines per cell; keep rows single-line and move secondary data into its own column or the detail page",
+      "examples": [
+        {
+          "selector": "tbody#lines > tr.border-b.border-slate-200:nth-of-type(1)",
+          "actual": "6 of 6 rows",
+          "expected": "single-line rows"
+        }
+      ]
+    },
+    {
+      "rule": "surface-shadow",
+      "severity": "warn",
+      "count": 1,
+      "message": "Cards and panels use a 1px border, not a drop shadow; shadows are for overlays (menus, dialogs, toasts)",
+      "examples": [
+        {
+          "selector": "body.bg-slate-200.text-slate-900 > main.sheet.bg-white",
+          "actual": "rgba(0, 0, 0, 0.1) 0px 10px 15px -3px",
+          "expected": "border, no shadow"
+        }
+      ]
+    }
+  ],
+  "summary": "Score 64/100 — 6 rule(s) violated:\n✗ numeric-align ×7: Right-align numeric cells and their column headers — e.g. tbody#lines > tr.border-b.border-slate-200:nth-of-type(1) > td.p-1\\.5:nth-of-type(1): not right-aligned: 1 (expected right-aligned)\n✗ tabular-nums ×6: Numeric cells use tabular figures (font-variant-numeric: tabular-nums) — e.g. tbody#lines > tr.border-b.border-slate-200:nth-of-type(1) > td.p-1\\.5:nth-of-type(1): normal (expected tabular-nums)\n! uppercase-text ×12: Use sentence case for labels, table headers and buttons — no ALL-CAPS text — e.g. main.sheet.bg-white > header.flex.justify-between > div.text-right:nth-of-type(2) > div.text-2xl.font-bold:nth-of-type(1): Goods Receipt Note (expected sentence case)\n! type-scale ×1: Keep the type scale small: at most 6 sizes and 2 font families (monospace excluded) — e.g. page: 11/12/13/14/18/20/24px (expected ≤6 sizes)\n! table-row-two-line ×1: Most rows stack two or more lines per cell; keep rows single-line and move secondary data into its own column or the detail page — e.g. tbody#lines > tr.border-b.border-slate-200:nth-of-type(1): 6 of 6 rows (expected single-line rows)\n! surface-shadow ×1: Cards and panels use a 1px border, not a drop shadow; shadows are for overlays (menus, dialogs, toasts) — e.g. body.bg-slate-200.text-slate-900 > main.sheet.bg-white: rgba(0, 0, 0, 0.1) 0px 10px 15px -3px (expected border, no shadow)",
+  "env": {
+    "tailwindLoaded": true,
+    "networkIdle": true,
+    "loadEvent": "load",
+    "pageErrors": [],
+    "failedRequests": [],
+    "settleMs": 835,
+    "loadingPlaceholders": 0
+  }
+}

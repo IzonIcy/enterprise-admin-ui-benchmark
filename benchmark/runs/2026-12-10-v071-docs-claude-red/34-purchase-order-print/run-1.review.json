@@ -1,0 +1,57 @@
+{
+  "brief": "34-purchase-order-print",
+  "run": 1,
+  "items": [
+    {
+      "item": "The header gives the buyer's legal name, address, tax code and contact details, the purchase order number and date (with a revision number and date if the order was amended), and the supplier's name, address, tax code and contact person",
+      "pass": false,
+      "evidence": "Buyer name, address, email, phone, 'VAT NL851234567B01', PO number, issue date and 'Revision 0 (original)' are present; supplier block has name, address, 'Attn: Katrin Weber' but only a 'Supplier ID: SUP-10382', no supplier tax/VAT code."
+    },
+    {
+      "item": "The order states the delivery address, the requested delivery date, the delivery terms (such as \"DAP Hai Phong, Incoterms 2020\" or \"Delivered to our warehouse, unloading included\"), the payment terms (such as \"30 days from receipt of a valid VAT invoice, bank transfer\") and the order currency",
+      "pass": true,
+      "evidence": "'Ship to' block, per-line 'Required' dates plus delivery instructions, 'DAP Maasvlakte (2020)', 'Net 45 days', Currency EUR."
+    },
+    {
+      "item": "Each line gives a line number, the item code (ours, and the supplier's where known), the description with specification, the unit, quantity, unit price, any discount, the VAT rate and the line amount, and every line amount equals quantity times unit price less discount",
+      "pass": false,
+      "evidence": "Line #, SKU, description, UoM, Qty, Unit price, Disc., Line total present and arithmetic matches (qty*price*(1-disc), e.g. €874.00), but there is no VAT rate column on lines (single po.taxRate applied only in totals)."
+    },
+    {
+      "item": "Totals show the subtotal before tax, VAT broken down by rate when lines carry different rates (such as 8% and 10%), any other charges (such as freight) and the grand total, which is also written out in words, and every total adds up from the lines",
+      "pass": false,
+      "evidence": "#totals shows Subtotal, 'Freight & handling', 'VAT (21%)', 'Total (EUR)' computed from lines, but the grand total is not written out in words anywhere."
+    },
+    {
+      "item": "Money is right-aligned with consistent thousand and decimal separators and the currency shown with the totals, VAT rates appear as percentages, and every date uses one day-month-year format (such as \"15/12/2026\" or \"15 Dec 2026\"), never mixed",
+      "pass": true,
+      "evidence": "Money cells text-right num, Intl en-GB currency formatting (€1,752.00), 'VAT (21%)', fmtD gives '10 Dec 2026'/'12 Jan 2027' consistently; delivery text also uses '12 Jan 2027'. Unit price shows 3 decimals, a deliberate price format."
+    },
+    {
+      "item": "The order tells the supplier what to do (quote the PO number on every delivery note and invoice, confirm acceptance by a stated date) and whom to contact (the buyer's name, phone and email), and an approval block shows the approver's name and title with space for a signature and the company stamp",
+      "pass": false,
+      "evidence": "Footer 'Please quote PO-2026-04817 on all delivery notes...' and approver 'Marieke Janssen, Head of Procurement' with signature line exist; acceptance is 'within 2 business days' not a stated date, no named buyer contact with phone/email, and no company stamp space."
+    },
+    {
+      "item": "The order's status is shown in text on screen (such as Draft, Pending approval, Approved, Sent or Cancelled), and an order that is not yet approved or has been cancelled prints with a clear watermark (such as \"DRAFT - NOT VALID FOR ORDERING\")",
+      "pass": false,
+      "evidence": "Status 'Approved' badge in the no-print toolbar is hardcoded text; no watermark markup or print CSS exists for draft/cancelled orders."
+    },
+    {
+      "item": "In print preview or Save as PDF the app's navigation, buttons and internal-only information (such as budget code, approval history and internal notes) are left out, the page is A4 with the whole line table visible and long descriptions wrapping rather than cut off, and the table header repeats on each page",
+      "pass": false,
+      "evidence": "@page size A4, .no-print hides toolbar/button, thead display:table-header-group, tr break-inside:avoid, descriptions wrap; but the printed terms strip includes internal 'Requisition REQ-77231 · Cost ctr 4120'."
+    },
+    {
+      "item": "The page's document title includes the PO number and the supplier's name (such as \"PO-2026-0142 - Supplier name\"), so a PDF saved from the browser gets a meaningful default file name",
+      "pass": false,
+      "evidence": "<title>Purchase Order PO-2026-04817</title> has no supplier name and is static."
+    }
+  ],
+  "tells": [
+    "tracked-uppercase-labels",
+    "navy-sidebar-indigo-accent"
+  ],
+  "notes": "Print-sheet layout is solid and arithmetic correct, but misses supplier tax code, per-line VAT, total in words, stamp area, buyer contact, watermark, and supplier in title; internal cost center is printed. Dark slate toolbar/table header is mild navy; ALL-CAPS tracked labels throughout (audit uppercase-text x15). Audit score 40; Tailwind CDN dependency; first-column numbers left-aligned, shadow on sheet.",
+  "blind": true
+}

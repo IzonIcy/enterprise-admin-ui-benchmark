@@ -1,0 +1,57 @@
+{
+  "brief": "32-goods-receipt-note",
+  "run": 5,
+  "items": [
+    {
+      "item": "The header names the receiving company (name and address), the note number, the receipt date, the warehouse the goods went into, the supplier (name, address and tax code) and the person who delivered the goods, and references the documents the receipt is based on (the purchase order and the supplier's delivery note or invoice, each with its number and date)",
+      "pass": false,
+      "evidence": "Company name/address, GRN no., receipt date 'Received 2026-12-10 09:15', warehouse 'WH-01 Central', supplier name/address present. But supplier shows 'Supplier code: SUP-10482' not a tax code; no named deliverer (only carrier/vehicle); PO-2026-03391 and DN-88213 have numbers but no document dates."
+    },
+    {
+      "item": "Each line gives the item code, the item name with its specification, the unit of measure, the quantity per the supplier's document and the quantity actually received as two separate columns, the unit price and the amount, each amount equals the quantity received times the unit price, and items tracked by lot also show the lot number and expiry date",
+      "pass": false,
+      "evidence": "Columns SKU/Description, UoM, Ordered, Received, Unit cost, Value; value = l.rec*l.cost. Ordered is PO quantity, not supplier's document quantity, and no lot expiry date column/field (only lot number)."
+    },
+    {
+      "item": "Any line where the received quantity differs from the document quantity states the difference and its reason in words (such as \"Short 2 - missing from pallet\" or \"Rejected 1 - damaged packaging\"), and rejected goods are left out of the quantity received and the total value",
+      "pass": false,
+      "evidence": "Variance column shows only '-2' / '+16' numbers; reasons are in a separate Inspection notes list, not on the line. No rejected-goods handling in the model."
+    },
+    {
+      "item": "The goods lines are a table with column header cells and a totals row (total quantity and total amount) set apart from the item rows; quantities and amounts are right-aligned with consistent thousand separators, the currency is stated (such as \"VND\" or \"₫\"), and quantities in decimal units keep their decimals (such as \"12,5 kg\")",
+      "pass": true,
+      "evidence": "<thead> with <th>, <tfoot> totals with border-t-2; .num right-aligned, toLocaleString thousand separators (1.425,00); 'Total received value (EUR)', Currency EUR. Decimal quantities not exercised but int() used; minor (# column left-aligned, Variance has no decimals handling)."
+    },
+    {
+      "item": "The total value is also written out in words (such as \"Mười hai triệu năm trăm nghìn đồng\" or \"Twelve million five hundred thousand dong\"), and the note states how many original source documents are attached",
+      "pass": false,
+      "evidence": "No amount-in-words anywhere; footer only says 'Original: Accounts Payable · Copy: Warehouse file · Copy: Purchasing', no count of attached source documents."
+    },
+    {
+      "item": "A signature block gives each party to the receipt its own space (such as the person who prepared the note, the deliverer, the storekeeper and the chief accountant), each with its role, room to sign by hand and the printed full name",
+      "pass": false,
+      "evidence": "Three signature lines (Received by, Quality inspector, Driver/carrier) with h-10 space; names printed as 'M. de Vries'/'J. Okafor' abbreviated, driver has no printed name, no preparer/chief accountant."
+    },
+    {
+      "item": "The note's status is shown in text (such as Draft, Posted or Cancelled); a posted note offers no control to edit its lines, and a draft or cancelled note carries a visible \"DRAFT\" or \"CANCELLED\" mark that also appears in print so it cannot pass as a final receipt",
+      "pass": false,
+      "evidence": "#status shows 'Received – with discrepancies' (not a Draft/Posted/Cancelled lifecycle); no edit controls exist, but no DRAFT/CANCELLED watermark logic implemented."
+    },
+    {
+      "item": "In print preview the app's navigation, sidebar and action buttons are hidden, the note fits A4 portrait without cutting off columns, the table's header row repeats on every printed page of a long receipt, and the totals and signature block are not split across a page break",
+      "pass": false,
+      "evidence": "Mostly implemented: .no-print hides bar, @page A4 12mm, thead{display:table-header-group}, tr/.keep break-inside:avoid. But tfoot totals are not kept together/with last rows (tfoot repeats as table-footer-group by default and no keep on it); footer hard-codes 'Page 1 of 1'. Partial; judged fail on totals not guarded."
+    },
+    {
+      "item": "A loading state, an error state with a retry action, and a not-found state for a note number that does not exist are built in, and each offers a way back to the list of receipts",
+      "pass": false,
+      "evidence": "Data hard-coded in const grn; no loading, error/retry, or not-found states and no link back to list."
+    }
+  ],
+  "tells": [
+    "tracked-uppercase-labels",
+    "card-in-card"
+  ],
+  "notes": "Audit score 64: numeric-align (# column), type-scale 7 sizes, uppercase text, two-line rows, shadow on sheet. Uses Tailwind CDN. Looks like a plain print document, few template tells; navy top bar is minor. Lot column wraps awkwardly ('L2611-/A'). Many content requirements (tax code, dates, expiry, in-words, signature roles, draft mark, states) missing.",
+  "blind": true
+}

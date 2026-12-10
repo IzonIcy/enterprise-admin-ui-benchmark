@@ -1,0 +1,54 @@
+{
+  "brief": "27-delivery-note-print",
+  "run": 5,
+  "items": [
+    {
+      "item": "The header shows the delivery note number, issue date, source sales order or transfer number and dispatching warehouse, each with a visible label, and every date on the note uses one unambiguous format (such as 06 Nov 2026)",
+      "pass": false,
+      "evidence": "Number, 'Issue date', 'Sales order' are labelled in the dl, but the dispatching warehouse is only an unlabelled line 'Warehouse KHO-02 Tân Bình' under the sender name. Dates are numeric and ambiguous: issued '10/12/2026', deliveryDate '11/12/2026', remarks '13/12/2026', history '10/12/2026 07:42'."
+    },
+    {
+      "item": "Sender (company name, address, tax ID), recipient (customer name, delivery address, contact person and phone) and carrier (carrier name, vehicle plate or driver name) appear in three separately labelled blocks",
+      "pass": false,
+      "evidence": "section.parties has headed blocks 'Sender', 'Customer' (with contact and phone) and 'Deliver to'. The carrier is not a headed block: section[aria-label=Transport] holds only inline 'Carrier:', 'Vehicle:' and 'Driver:' lines with no visible heading, so the three-block requirement is not met."
+    },
+    {
+      "item": "The goods are in a real <table> with column headers in <thead>, giving per line: line number, item code, description, unit of measure, quantity ordered, quantity delivered and lot or serial number, with quantities right-aligned",
+      "pass": false,
+      "evidence": "table.doc-table has a thead with No., Item code, Description, Unit, Ordered, Delivered, Packages and Weight (kg), and quantities use text-right. There is no lot or serial number column and the line data has no lot field."
+    },
+    {
+      "item": "A line delivered short of the ordered quantity states the outstanding amount in words (such as \"Backorder: 4 pcs\") rather than by colour alone",
+      "pass": true,
+      "evidence": "The rows template adds '(short ' + (l.ordered - l.shipped) + ')' as text, which renders '24 (short 6)' for CAB-0315. It has no unit and does not say 'backorder', but it states the amount in words, not by colour."
+    },
+    {
+      "item": "A footer gives the total quantity delivered, the number of packages and the gross weight with its unit, and the quantity total equals the sum of the lines",
+      "pass": true,
+      "evidence": "section.totals shows 'Total quantity delivered: 510', 'Packages: 56' and 'Gross weight: 256.2 kg', and the tfoot repeats them. totQty is computed by reduce over the lines: 120+40+24+16+200+60+50 = 510."
+    },
+    {
+      "item": "Signature boxes are provided for the warehouse keeper (issued by), the driver or carrier and the receiver, each with room for printed name, signature and date, plus a remarks area for the condition of the goods on receipt",
+      "pass": true,
+      "evidence": "sig('Issued by','Warehouse keeper'), sig('Delivered by','Driver') and sig('Received by','Customer representative') each have a 24mm signature space, a 'Printed name' line and a 'Date: ____' line. There is also a \"Receiver's remarks (condition of goods on receipt)\" box with ruled lines."
+    },
+    {
+      "item": "A Print control that is a real <button> starts printing, and an @media print stylesheet hides the app navigation and on-screen controls, sets page margins and keeps the signature block from splitting across pages",
+      "pass": true,
+      "evidence": "<button id=\"btnPrint\"> calls window.print(). @media print hides nav, header.app-header, .page-actions and [role=status], and sets break-inside:avoid on .signatures. @page sets size A4 and margins 14mm 12mm 16mm."
+    },
+    {
+      "item": "The note's status (such as Draft, Dispatched, Delivered or Cancelled) is shown in words next to its number, and a draft or cancelled note prints with a visible \"DRAFT\" or \"CANCELLED\" mark so it cannot pass as a valid dispatch document",
+      "pass": true,
+      "evidence": "'Status: Dispatched' sits under the h1 number. render() sets mark = 'DRAFT' or 'CANCELLED' and emits .sheet-mark, a large rotated 96px watermark at 30% opacity. It is inside .sheet, which is kept in print, with print-color-adjust exact."
+    },
+    {
+      "item": "A loading state is present, and a note that fails to load or does not exist shows a message with Retry and a link back to the delivery note list, never an empty template with blank fields",
+      "pass": false,
+      "evidence": "The #loading skeleton and the #error alert exist (the error case has Retry and 'Back to delivery notes'). In the missing case, el('btnRetry').hidden = true, so a note that does not exist has no Retry. The back link is href=\"#\", not a real list URL."
+    }
+  ],
+  "tells": [],
+  "notes": "The page is a restrained, document-like layout with no obvious template tells: no gradients, glass, KPI tiles, emoji, greeting header or oversized radius, and radii are 4px. The status badges use blue, green and red, but they are labelled with text and are not a rainbow set. The main failures are the missing lot/serial column, the ambiguous dd/mm/yyyy dates, the unlabelled dispatching warehouse, the carrier having no headed block, and the missing Retry on the not-found state. Smaller issues are 12px table text and phone numbers that are not tel: links (from the audit, score 86), and the 'Download PDF' button just calls window.print().",
+  "blind": true
+}

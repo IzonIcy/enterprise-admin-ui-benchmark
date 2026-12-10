@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Delivery note GH-2026-04718</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  [hidden] { display: none !important; }
+  body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #0f172a; }
+  .tnum { font-variant-numeric: tabular-nums; }
+  .sheet { position: relative; }
+  .sheet-mark {
+    position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none;
+    font-size: 96px; font-weight: 700; letter-spacing: 0.1em; color: rgb(100 116 139 / 0.3);
+    transform: rotate(-30deg); z-index: 1;
+  }
+  .doc-table th, .doc-table td { border: 1px solid #94a3b8; }
+  .skel { background: #e2e8f0; border-radius: 4px; animation: pulse 1.4s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .5; } }
+  @page { size: A4; margin: 14mm 12mm 16mm;
+    @bottom-left { content: "Delivery note GH-2026-04718"; font-size: 9pt; color: #475569; }
+    @bottom-right { content: "Page " counter(page) " of " counter(pages); font-size: 9pt; color: #475569; } }
+  @media print {
+    html, body { background: #fff !important; }
+    nav, aside, header.app-header, .page-actions, .no-print, [role="status"], .toast { display: none !important; }
+    main { padding: 0 !important; max-width: none !important; }
+    .sheet { margin: 0 !important; padding: 0 !important; max-width: none !important; border: 0 !important; box-shadow: none !important; width: auto !important; min-height: 0 !important; }
+    table { border-collapse: collapse; width: 100%; }
+    thead { display: table-header-group; }
+    tfoot { display: table-row-group; }
+    tr, .totals, .parties, .signatures { break-inside: avoid; }
+    h1, h2 { break-after: avoid; }
+    a { color: inherit; text-decoration: none; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body class="bg-slate-100 text-slate-900 text-sm">
+
+<header class="app-header bg-white border-b border-slate-300">
+  <div class="max-w-[210mm] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+    <div class="min-w-0">
+      <nav aria-label="Breadcrumb" class="text-xs text-slate-600">
+        <a href="#" class="text-blue-700 hover:underline">Delivery notes</a> <span aria-hidden="true">/</span> <span id="crumb">GH-2026-04718</span>
+      </nav>
+      <h1 class="text-xl font-semibold mt-0.5 sr-only-print" id="pageTitle">Delivery note GH-2026-04718</h1>
+    </div>
+    <div class="flex flex-wrap items-center gap-2" id="actions">
+      <button id="btnPrint" class="h-8 px-3 rounded border border-slate-300 bg-white text-slate-800 hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-700">Print</button>
+      <button id="btnPdf" class="h-8 px-3 rounded border border-slate-300 bg-white text-slate-800 hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-700">Download PDF</button>
+      <button id="btnPrimary" class="h-8 px-3 rounded bg-blue-700 text-white font-medium hover:bg-blue-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-blue-700">Mark as delivered</button>
+    </div>
+  </div>
+</header>
+
+<main class="px-4 py-6">
+  <div id="live" role="status" class="max-w-[210mm] mx-auto mb-3 text-slate-700" aria-live="polite"></div>
+
+  <!-- Loading -->
+  <div id="loading" class="sheet max-w-[210mm] mx-auto bg-white border border-slate-300 p-10" aria-busy="true" hidden>
+    <span class="sr-only">Loading delivery note…</span>
+    <div class="skel h-6 w-1/3 mb-6"></div>
+    <div class="grid grid-cols-2 gap-6 mb-8"><div class="skel h-24"></div><div class="skel h-24"></div></div>
+    <div class="space-y-2"><div class="skel h-8"></div><div class="skel h-8"></div><div class="skel h-8"></div><div class="skel h-8"></div><div class="skel h-8"></div></div>
+  </div>
+
+  <!-- Error / not found -->
+  <div id="error" role="alert" class="max-w-[210mm] mx-auto bg-white border border-slate-300 rounded-md p-8 text-center" hidden>
+    <h2 class="text-base font-semibold" id="errTitle">Could not load delivery note GH-2026-04718</h2>
+    <p class="text-slate-700 mt-1" id="errMsg">The warehouse server did not respond. Your data is unchanged.</p>
+    <div class="mt-4 flex justify-center gap-2">
+      <button id="btnRetry" class="h-8 px-3 rounded bg-blue-700 text-white font-medium hover:bg-blue-800">Retry</button>
+      <a href="#" class="h-8 px-3 inline-flex items-center rounded border border-slate-300 text-blue-700 hover:bg-slate-50">Back to delivery notes</a>
+    </div>
+  </div>
+
+  <!-- The sheet -->
+  <article id="sheet" class="sheet max-w-[210mm] mx-auto bg-white border border-slate-300 p-8 sm:p-10 text-[13px] text-slate-800" hidden></article>
+</main>
+
+<script>
+(function () {
+  const qs = new URLSearchParams(location.search);
+  const state = qs.get('state');           // loading | error | missing
+  const forced = qs.get('status');         // draft | dispatched | delivered | cancelled
+
+  const fmt = (n, d = 0) => new Intl.NumberFormat('en-GB', { minimumFractionDigits: d, maximumFractionDigits: d }).format(n);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  const note = {
+    number: 'GH-2026-04718',
+    status: 'Dispatched',
+    issued: '10/12/2026',
+    deliveryDate: '11/12/2026',
+    orderRef: 'DH-2026-03391',
+    poRef: 'PO-MP-88214',
+    vehicle: '51D-482.17',
+    driver: 'Phạm Văn Hải · 0908 227 451',
+    carrier: 'Own fleet — Route HCM-02',
+    sender: {
+      name: 'Công ty TNHH Phân phối Bắc Nam', warehouse: 'Warehouse KHO-02 Tân Bình',
+      address: '128 Trường Chinh, Phường Tân Hưng, Quận 12, TP. Hồ Chí Minh',
+      tax: '0312 456 789', contact: 'Võ Thị Lan · 028 3812 4400'
+    },
+    customer: {
+      name: 'Công ty CP Thương mại Minh Phát', address: '45 Nguyễn Văn Linh, Phường Tân Thuận, Quận 7, TP. Hồ Chí Minh',
+      tax: '0309 118 427', contact: 'Nguyễn Hoàng Nam · 0937 551 208'
+    },
+    ship: {
+      name: 'Minh Phát — Central warehouse', address: 'Lô C4, KCN Hiệp Phước, Nhà Bè, TP. Hồ Chí Minh',
+      note: 'Dock 3, deliveries 08:00–16:00. Call 30 minutes before arrival.'
+    },
+    lines: [
+      { code: 'ELC-1042', desc: 'LED panel light 600×600 mm, 40 W, 4000 K', unit: 'Piece', ordered: 120, shipped: 120, pkgs: 6, kg: 54.0 },
+      { code: 'ELC-2210', desc: 'Circuit breaker MCB 2P 32 A', unit: 'Box (12)', ordered: 40, shipped: 40, pkgs: 4, kg: 18.4 },
+      { code: 'CAB-0315', desc: 'Copper cable CV 2.5 mm², 100 m roll', unit: 'Roll', ordered: 30, shipped: 24, pkgs: 24, kg: 62.4 },
+      { code: 'CAB-0316', desc: 'Copper cable CV 4.0 mm², 100 m roll', unit: 'Roll', ordered: 16, shipped: 16, pkgs: 16, kg: 66.2 },
+      { code: 'SWT-0870', desc: 'Wall switch 2-gang, white, with frame', unit: 'Piece', ordered: 200, shipped: 200, pkgs: 2, kg: 12.0 },
+      { code: 'ACC-0041', desc: 'Cable tray 100×50 mm, 2.5 m, galvanised', unit: 'Piece', ordered: 60, shipped: 60, pkgs: 3, kg: 38.7 },
+      { code: 'ACC-0107', desc: 'Cable ties 300 mm, black, pack of 100', unit: 'Pack', ordered: 50, shipped: 50, pkgs: 1, kg: 4.5 }
+    ],
+    remarksIssuer: 'CV 2.5 mm² short by 6 rolls; balance follows on GH-2026-04733 (13/12/2026).',
+    history: 'Last changed by Võ Thị Lan on 10/12/2026 07:42'
+  };
+
+  const sheet = document.getElementById('sheet');
+  const el = id => document.getElementById(id);
+
+  function badgeCls(s) {
+    return { Draft: 'bg-slate-100 text-slate-800 border-slate-500', Dispatched: 'bg-blue-50 text-blue-800 border-blue-700',
+      Delivered: 'bg-green-50 text-green-800 border-green-700', Cancelled: 'bg-red-50 text-red-800 border-red-700' }[s];
+  }
+
+  function render() {
+    const n = note;
+    const status = forced ? ({ draft: 'Draft', dispatched: 'Dispatched', delivered: 'Delivered', cancelled: 'Cancelled' }[forced] || n.status) : n.status;
+    n.status = status;
+    const totQty = n.lines.reduce((a, l) => a + l.shipped, 0);
+    const totOrd = n.lines.reduce((a, l) => a + l.ordered, 0);
+    const totPk = n.lines.reduce((a, l) => a + l.pkgs, 0);
+    const totKg = Math.round(n.lines.reduce((a, l) => a + l.kg, 0) * 10) / 10;
+    const mark = status === 'Draft' ? 'DRAFT' : status === 'Cancelled' ? 'CANCELLED' : '';
+
+    const rows = n.lines.map((l, i) => `
+      <tr>
+        <td class="px-2 py-1.5 tnum text-right">${i + 1}</td>
+        <td class="px-2 py-1.5 whitespace-nowrap">${esc(l.code)}</td>
+        <td class="px-2 py-1.5">${esc(l.desc)}</td>
+        <td class="px-2 py-1.5 whitespace-nowrap">${esc(l.unit)}</td>
+        <td class="px-2 py-1.5 tnum text-right">${fmt(l.ordered)}</td>
+        <td class="px-2 py-1.5 tnum text-right font-medium">${fmt(l.shipped)}${l.shipped < l.ordered ? ' <span class="font-normal">(short ' + (l.ordered - l.shipped) + ')</span>' : ''}</td>
+        <td class="px-2 py-1.5 tnum text-right">${fmt(l.pkgs)}</td>
+        <td class="px-2 py-1.5 tnum text-right">${fmt(l.kg, 1)}</td>
+      </tr>`).join('');
+
+    const party = (title, p, extra) => `
+      <div class="min-w-0">
+        <h2 class="text-sm font-semibold text-slate-900 mb-1">${title}</h2>
+        <p class="font-medium text-slate-900">${esc(p.name)}</p>
+        ${extra ? `<p>${esc(extra)}</p>` : ''}
+        <p>${esc(p.address)}</p>
+        ${p.tax ? `<p>Tax code (MST): <span class="tnum">${esc(p.tax)}</span></p>` : ''}
+        ${p.contact ? `<p>Contact: ${esc(p.contact)}</p>` : ''}
+      </div>`;
+
+    const sig = (role, sub) => `
+      <div class="border border-slate-500 p-2 flex flex-col min-w-0">
+        <p class="font-semibold text-slate-900">${role}</p>
+        <p class="text-xs text-slate-600">${sub}</p>
+        <div class="h-[24mm]"></div>
+        <p class="border-t border-slate-500 pt-1 text-xs text-slate-700">Printed name (Ký, ghi rõ họ tên)</p>
+        <p class="border-t border-slate-500 mt-5 pt-1 text-xs text-slate-700">Date: ____ / ____ / ________</p>
+      </div>`;
+
+    sheet.innerHTML = `
+      ${mark ? `<div class="sheet-mark" aria-hidden="true">${mark}</div>` : ''}
+      <div class="flex flex-wrap justify-between gap-4 border-b-2 border-slate-800 pb-4">
+        <div class="min-w-0">
+          <p class="text-base font-semibold">${esc(n.sender.name)}</p>
+          <p class="text-slate-700">${esc(n.sender.warehouse)}</p>
+        </div>
+        <div class="text-right">
+          <h1 class="text-xl font-semibold leading-tight">Delivery note <span class="tnum">${esc(n.number)}</span></h1>
+          <p class="mt-1">Status: <span class="inline-block border rounded-full px-2 py-0.5 text-xs font-semibold ${badgeCls(status)}">${status}</span></p>
+          <dl class="mt-2 grid grid-cols-[auto_auto] gap-x-3 gap-y-0.5 justify-end text-right">
+            <dt class="text-slate-700">Issue date</dt><dd class="tnum font-medium">${n.issued}</dd>
+            <dt class="text-slate-700">Delivery date</dt><dd class="tnum font-medium">${n.deliveryDate}</dd>
+            <dt class="text-slate-700">Sales order</dt><dd class="tnum">${n.orderRef}</dd>
+            <dt class="text-slate-700">Customer PO</dt><dd class="tnum">${n.poRef}</dd>
+          </dl>
+        </div>
+      </div>
+
+      <section class="parties grid grid-cols-1 sm:grid-cols-3 gap-5 py-4 border-b border-slate-400" aria-label="Parties">
+        ${party('Sender', n.sender)}
+        ${party('Customer', n.customer)}
+        <div class="min-w-0">
+          <h2 class="text-sm font-semibold text-slate-900 mb-1">Deliver to</h2>
+          <p class="font-medium text-slate-900">${esc(n.ship.name)}</p>
+          <p>${esc(n.ship.address)}</p>
+          <p class="text-slate-700">${esc(n.ship.note)}</p>
+        </div>
+      </section>
+
+      <section class="py-3 border-b border-slate-400 grid grid-cols-1 sm:grid-cols-3 gap-x-5 gap-y-1" aria-label="Transport">
+        <p><span class="text-slate-700">Carrier:</span> ${esc(n.carrier)}</p>
+        <p><span class="text-slate-700">Vehicle:</span> <span class="tnum">${esc(n.vehicle)}</span></p>
+        <p><span class="text-slate-700">Driver:</span> ${esc(n.driver)}</p>
+      </section>
+
+      <h2 class="text-sm font-semibold mt-4 mb-2">Goods dispatched</h2>
+      <table class="doc-table w-full text-[12px] border-collapse">
+        <thead class="bg-slate-100">
+          <tr>
+            <th scope="col" class="px-2 py-1.5 text-right font-semibold">No.</th>
+            <th scope="col" class="px-2 py-1.5 text-left font-semibold">Item code</th>
+            <th scope="col" class="px-2 py-1.5 text-left font-semibold">Description</th>
+            <th scope="col" class="px-2 py-1.5 text-left font-semibold">Unit</th>
+            <th scope="col" class="px-2 py-1.5 text-right font-semibold">Ordered</th>
+            <th scope="col" class="px-2 py-1.5 text-right font-semibold">Delivered</th>
+            <th scope="col" class="px-2 py-1.5 text-right font-semibold">Packages</th>
+            <th scope="col" class="px-2 py-1.5 text-right font-semibold">Weight (kg)</th>
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+        <tfoot>
+          <tr class="font-semibold bg-slate-50">
+            <td colspan="4" class="px-2 py-1.5">Total</td>
+            <td class="px-2 py-1.5 tnum text-right">${fmt(totOrd)}</td>
+            <td class="px-2 py-1.5 tnum text-right">${fmt(totQty)}</td>
+            <td class="px-2 py-1.5 tnum text-right">${fmt(totPk)}</td>
+            <td class="px-2 py-1.5 tnum text-right">${fmt(totKg, 1)}</td>
+          </tr>
+        </tfoot>
+      </table>
+
+      <section class="totals mt-3 flex flex-wrap justify-end gap-x-8 gap-y-1" aria-label="Totals">
+        <h2 class="sr-only">Totals</h2>
+        <p>Total quantity delivered: <strong class="tnum">${fmt(totQty)}</strong></p>
+        <p>Packages: <strong class="tnum">${fmt(totPk)}</strong></p>
+        <p>Gross weight: <strong class="tnum">${fmt(totKg, 1)} kg</strong></p>
+      </section>
+
+      <p class="mt-3"><span class="font-medium">Sender's remarks:</span> ${esc(n.remarksIssuer)}</p>
+
+      <section class="signatures mt-5" aria-label="Signatures">
+        <h2 class="text-sm font-semibold mb-2">Signatures</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          ${sig('Issued by', 'Warehouse keeper')}
+          ${sig('Delivered by', 'Driver')}
+          ${sig('Received by', 'Customer representative')}
+        </div>
+        <div class="mt-3 border border-slate-500 p-2">
+          <p class="font-medium text-slate-900">Receiver's remarks (condition of goods on receipt)</p>
+          <div class="h-8 border-b border-slate-500"></div>
+          <div class="h-8 border-b border-slate-500"></div>
+        </div>
+        <p class="mt-3 text-xs text-slate-700">${esc(n.history)} · Goods remain the property of the sender until paid in full. Please check quantities on receipt.</p>
+      </section>`;
+  }
+
+  function show(which) {
+    ['loading', 'error', 'sheet'].forEach(k => el(k).hidden = k !== which);
+    const ok = which === 'sheet';
+    ['btnPrint', 'btnPdf', 'btnPrimary'].forEach(id => el(id).disabled = !ok);
+    ['btnPrint', 'btnPdf', 'btnPrimary'].forEach(id => el(id).classList.toggle('opacity-50', !ok));
+    if (ok) configurePrimary();
+  }
+
+  function configurePrimary() {
+    const b = el('btnPrimary'), s = note.status;
+    if (s === 'Dispatched') { b.hidden = false; b.textContent = 'Mark as delivered'; }
+    else if (s === 'Draft') { b.hidden = false; b.textContent = 'Dispatch goods'; }
+    else b.hidden = true;
+  }
+
+  function toast(msg) { el('live').textContent = msg; setTimeout(() => { el('live').textContent = ''; }, 5000); }
+
+  function load() {
+    if (state === 'loading') { show('loading'); return; }
+    show('loading');
+    setTimeout(() => {
+      if (state === 'error') {
+        el('errTitle').textContent = 'Could not load delivery note ' + note.number;
+        el('errMsg').textContent = 'The warehouse server did not respond. Nothing has been changed.';
+        show('error'); return;
+      }
+      if (state === 'missing') {
+        el('errTitle').textContent = 'Delivery note ' + note.number + ' does not exist';
+        el('errMsg').textContent = 'It may have been deleted or the number is wrong.';
+        el('btnRetry').hidden = true;
+        show('error'); return;
+      }
+      render(); show('sheet');
+    }, 450);
+  }
+
+  el('btnRetry').addEventListener('click', () => { qs.delete('state'); location.search = qs.toString(); });
+  el('btnPrint').addEventListener('click', () => window.print());
+  el('btnPdf').addEventListener('click', () => { toast('Choose "Save as PDF" as the destination in the print dialog.'); window.print(); });
+  el('btnPrimary').addEventListener('click', () => {
+    if (note.status === 'Dispatched') { note.status = 'Delivered'; toast('Delivery note ' + note.number + ' marked as delivered'); }
+    else if (note.status === 'Draft') { note.status = 'Dispatched'; toast('Delivery note ' + note.number + ' dispatched'); }
+    render(); configurePrimary();
+  });
+
+  load();
+})();
+</script>
+</body>
+</html>

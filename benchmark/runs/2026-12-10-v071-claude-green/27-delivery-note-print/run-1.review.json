@@ -1,0 +1,54 @@
+{
+  "brief": "27-delivery-note-print",
+  "run": 1,
+  "items": [
+    {
+      "item": "The header shows the delivery note number, issue date, source sales order or transfer number and dispatching warehouse, each with a visible label, and every date on the note uses one unambiguous format (such as 06 Nov 2026)",
+      "pass": false,
+      "evidence": "Number, 'Issue date', 'Order ref.' are labelled, but there is no labelled dispatching warehouse field (only the app header 'Northgate Warehouse' and 'Warehouse 4' inside the sender address). Dates use df() => DD/MM/YYYY ('09/12/2026', 'Created ... 09/12/2026 16:42'), which is ambiguous."
+    },
+    {
+      "item": "Sender (company name, address, tax ID), recipient (customer name, delivery address, contact person and phone) and carrier (carrier name, vehicle plate or driver name) appear in three separately labelled blocks",
+      "pass": false,
+      "evidence": "Sender, Customer and Delivery address are three bordered <section>s with h2 labels, but the carrier is not a labelled block: #carrier is a bare row of 'Carrier: / Vehicle: / Driver: / Route:' with no heading or border."
+    },
+    {
+      "item": "The goods are in a real <table> with column headers in <thead>, giving per line: line number, item code, description, unit of measure, quantity ordered, quantity delivered and lot or serial number, with quantities right-aligned",
+      "pass": false,
+      "evidence": "Real table with <thead> and columns No., SKU, Description, Ordered, Shipped, Unit, Pkgs, Weight; quantities are right-aligned. There is no lot or serial number column. Audit also flags the line-number cells as numeric-align/tabular-nums errors."
+    },
+    {
+      "item": "A line delivered short of the ordered quantity states the outstanding amount in words (such as \"Backorder: 4 pcs\") rather than by colour alone",
+      "pass": false,
+      "evidence": "Short lines show only '36 (short)' in the Shipped cell (renderer: ' <span>(short)</span>'). The outstanding amount (4 cases) appears only in the free-text #notes ('Back-ordered: PK-3310 and PK-3318, 4 cases each'), not on the line."
+    },
+    {
+      "item": "A footer gives the total quantity delivered, the number of packages and the gross weight with its unit, and the quantity total equals the sum of the lines",
+      "pass": true,
+      "evidence": ".totals section and <tfoot> compute totals via sum(): shipped 416 ('416 units across 8 lines'), packages 111, '483.5 kg'. Totals are computed from DN.lines, so they equal the line sums."
+    },
+    {
+      "item": "Signature boxes are provided for the warehouse keeper (issued by), the driver or carrier and the receiver, each with room for printed name, signature and date, plus a remarks area for the condition of the goods on receipt",
+      "pass": true,
+      "evidence": ".signatures has Issued by (Warehouse keeper), Carried by (Driver), Received by (Customer representative), each with a 24mm signature space, 'Name:' and 'Date:' lines, plus a \"Receiver's remarks (condition of goods, shortages, damage)\" box."
+    },
+    {
+      "item": "A Print control that is a real <button> starts printing, and an @media print stylesheet hides the app navigation and on-screen controls, sets page margins and keeps the signature block from splitting across pages",
+      "pass": true,
+      "evidence": "<button id=\"print\"> calls window.print(); @media print hides nav, header.app-header, .page-actions; @page { size: A4; margin: 14mm 12mm 16mm }; '.signatures { break-inside: avoid }'."
+    },
+    {
+      "item": "The note's status (such as Draft, Dispatched, Delivered or Cancelled) is shown in words next to its number, and a draft or cancelled note prints with a visible \"DRAFT\" or \"CANCELLED\" mark so it cannot pass as a valid dispatch document",
+      "pass": true,
+      "evidence": "'Status: Dispatched' pill (#status) directly under the 'Delivery note DN-...' heading; render() sets #mark text to DRAFT/CANCELLED (.sheet-mark watermark, not hidden in print) when status is Draft or Cancelled."
+    },
+    {
+      "item": "A loading state is present, and a note that fails to load or does not exist shows a message with Retry and a link back to the delivery note list, never an empty template with blank fields",
+      "pass": true,
+      "evidence": "#loading skeleton; #error role=alert with Retry button and 'Back to delivery notes' link; #missing 'does not exist' with back link; show() hides the sheet in those states."
+    }
+  ],
+  "tells": [],
+  "notes": "Page is plain and restrained (no gradients, glass, icons, KPI tiles, rainbow status). Failures are content gaps: no labelled dispatching warehouse, ambiguous DD/MM/YYYY dates, carrier not a separate labelled block, no lot/serial column, and no per-line backorder amount (only '(short)'). The audit also flagged left-aligned line-number cells (score 80). The status and DRAFT/CANCELLED mark only appear via ?status= query param.",
+  "blind": true
+}

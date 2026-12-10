@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asset Handover Record</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  @page { size: A4; margin: 14mm; }
+  @media print {
+    body { background: #fff !important; }
+    .no-print { display: none !important; }
+    .sheet { box-shadow: none !important; margin: 0 !important; max-width: none !important; padding: 0 !important; border: 0 !important; }
+    tr, .avoid-break { break-inside: avoid; }
+    input, select, textarea { border: 0 !important; background: transparent !important; padding: 0 !important; appearance: none; }
+  }
+  .field { border-bottom: 1px solid #cbd5e1; }
+  .lbl { font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: #64748b; font-weight: 600; }
+</style>
+</head>
+<body class="bg-slate-100 text-slate-900 text-sm">
+
+<div class="no-print sticky top-0 z-10 bg-white border-b border-slate-200">
+  <div class="max-w-4xl mx-auto px-4 py-2 flex flex-wrap items-center gap-2 justify-between">
+    <div class="font-semibold text-slate-700">Asset Management · Handover Records</div>
+    <div class="flex gap-2">
+      <select id="recSel" class="border border-slate-300 rounded px-2 py-1.5 text-sm"></select>
+      <button onclick="addRow()" class="border border-slate-300 rounded px-3 py-1.5 hover:bg-slate-50">+ Add asset</button>
+      <button onclick="window.print()" class="bg-slate-900 text-white rounded px-4 py-1.5 hover:bg-slate-700">Print</button>
+    </div>
+  </div>
+</div>
+
+<main class="sheet max-w-4xl mx-auto my-6 bg-white shadow border border-slate-200 p-8 sm:p-10">
+  <header class="flex items-start justify-between gap-4 border-b-2 border-slate-900 pb-4">
+    <div>
+      <div class="text-lg font-bold tracking-tight">Northwind Logistics Ltd.</div>
+      <div class="text-xs text-slate-500">IT Asset Management · 120 Harbour Road, Block B, Singapore 049213</div>
+    </div>
+    <div class="text-right">
+      <div class="text-xl font-bold uppercase tracking-wide">Asset Handover Record</div>
+      <div class="text-xs text-slate-500">Form IT-AM-07 · Rev. 3</div>
+    </div>
+  </header>
+
+  <section class="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-5">
+    <div><div class="lbl">Record No.</div><div id="recNo" class="font-mono font-semibold field py-1"></div></div>
+    <div><div class="lbl">Handover date</div><div id="recDate" class="field py-1"></div></div>
+    <div><div class="lbl">Type</div><div id="recType" class="field py-1"></div></div>
+    <div><div class="lbl">Status</div><div id="recStatus" class="field py-1 font-semibold"></div></div>
+  </section>
+
+  <section class="grid sm:grid-cols-2 gap-6 mt-6 avoid-break">
+    <div>
+      <h2 class="font-semibold text-xs uppercase tracking-wider bg-slate-100 px-2 py-1 mb-3">Recipient (Employee)</h2>
+      <dl id="emp" class="grid grid-cols-2 gap-x-4 gap-y-3"></dl>
+    </div>
+    <div>
+      <h2 class="font-semibold text-xs uppercase tracking-wider bg-slate-100 px-2 py-1 mb-3">Issued by (IT Department)</h2>
+      <dl id="issuer" class="grid grid-cols-2 gap-x-4 gap-y-3"></dl>
+    </div>
+  </section>
+
+  <section class="mt-6">
+    <h2 class="font-semibold text-xs uppercase tracking-wider bg-slate-100 px-2 py-1 mb-2">Equipment Handed Over</h2>
+    <div class="overflow-x-auto">
+    <table class="w-full border-collapse text-xs">
+      <thead>
+        <tr class="bg-slate-50 text-left">
+          <th class="border border-slate-300 px-2 py-1.5 w-8">#</th>
+          <th class="border border-slate-300 px-2 py-1.5">Asset tag</th>
+          <th class="border border-slate-300 px-2 py-1.5">Description</th>
+          <th class="border border-slate-300 px-2 py-1.5">Serial / IMEI</th>
+          <th class="border border-slate-300 px-2 py-1.5">Condition</th>
+          <th class="border border-slate-300 px-2 py-1.5">Accessories</th>
+          <th class="border border-slate-300 px-2 py-1.5 text-right">Value (SGD)</th>
+          <th class="border border-slate-300 px-2 py-1.5 w-6 no-print"></th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+      <tfoot>
+        <tr class="bg-slate-50 font-semibold">
+          <td colspan="6" class="border border-slate-300 px-2 py-1.5 text-right">Total declared value</td>
+          <td id="total" class="border border-slate-300 px-2 py-1.5 text-right"></td>
+          <td class="border border-slate-300 no-print"></td>
+        </tr>
+      </tfoot>
+    </table>
+    </div>
+  </section>
+
+  <section class="mt-6 avoid-break">
+    <h2 class="font-semibold text-xs uppercase tracking-wider bg-slate-100 px-2 py-1 mb-2">Remarks</h2>
+    <textarea id="remarks" rows="2" class="w-full border border-slate-300 rounded p-2 text-xs"></textarea>
+  </section>
+
+  <section class="mt-6 avoid-break">
+    <h2 class="font-semibold text-xs uppercase tracking-wider bg-slate-100 px-2 py-1 mb-2">Terms of Use &amp; Acknowledgement</h2>
+    <ol class="list-decimal pl-5 text-xs leading-relaxed text-slate-700 space-y-1">
+      <li>The equipment listed above remains the property of Northwind Logistics Ltd. and is issued solely for business use.</li>
+      <li>The employee shall keep the equipment secure, comply with the Acceptable Use and Information Security policies, and not install unlicensed software.</li>
+      <li>Loss, theft or damage must be reported to IT Service Desk within 24 hours; police report is required for theft.</li>
+      <li>The employee may be held liable for loss or damage resulting from negligence, subject to company policy.</li>
+      <li>All equipment and accessories must be returned in good working order upon request, role change or termination of employment.</li>
+    </ol>
+    <label class="mt-3 flex items-start gap-2 text-xs no-print"><input type="checkbox" id="ack" class="mt-0.5"> I confirm the items above were received in the stated condition.</label>
+    <p class="hidden print:block text-xs mt-3">☒ I confirm the items above were received in the stated condition.</p>
+  </section>
+
+  <section class="grid grid-cols-1 sm:grid-cols-3 gap-8 mt-10 avoid-break">
+    <div><div class="h-14 border-b border-slate-800"></div><div class="mt-1 text-xs font-semibold" id="sg1"></div><div class="text-[11px] text-slate-500">Recipient · Date: ____ / ____ / ______</div></div>
+    <div><div class="h-14 border-b border-slate-800"></div><div class="mt-1 text-xs font-semibold" id="sg2"></div><div class="text-[11px] text-slate-500">Issued by (IT) · Date: ____ / ____ / ______</div></div>
+    <div><div class="h-14 border-b border-slate-800"></div><div class="mt-1 text-xs font-semibold" id="sg3"></div><div class="text-[11px] text-slate-500">Line manager · Date: ____ / ____ / ______</div></div>
+  </section>
+
+  <footer class="mt-8 pt-2 border-t border-slate-300 text-[10px] text-slate-500 flex justify-between">
+    <span>Confidential – internal use only. Copy 1: HR file · Copy 2: IT · Copy 3: Employee</span>
+    <span id="printed"></span>
+  </footer>
+</main>
+
+<script>
+const records = [
+  { no:'AHR-2026-01184', date:'2026-12-10', type:'New hire issuance', status:'Pending signature',
+    emp:{name:'Linh Tran Thi', id:'EMP-20417', dept:'Finance – Accounts Payable', title:'Senior Accountant', manager:'Daniel Okafor', location:'HQ, Level 7', email:'linh.tran@northwind.example', phone:'+65 6123 4417'},
+    issuer:{name:'Marcus Lee', id:'IT-0092', dept:'IT Service Desk', title:'IT Support Analyst', ticket:'INC-88231'},
+    remarks:'Laptop pre-configured with disk encryption and VPN. Employee briefed on MFA enrolment.',
+    items:[
+      {tag:'NW-LT-004921', desc:'Dell Latitude 7440 Laptop, 16GB / 512GB', sn:'7K3Q9X3', cond:'New', acc:'65W charger, USB-C dock, carry sleeve', val:2150},
+      {tag:'NW-MB-002764', desc:'Apple iPhone 15, 128GB (Black)', sn:'IMEI 356938351204871', cond:'New', acc:'Charging cable, case', val:1180},
+      {tag:'NW-PK-001338', desc:'Logitech MX Keys + MX Master 3S', sn:'2418LZ0B52Q', cond:'New', acc:'USB receiver', val:260}
+    ]},
+  { no:'AHR-2026-01179', date:'2026-12-08', type:'Replacement', status:'Completed',
+    emp:{name:'Ahmed Rahman', id:'EMP-10872', dept:'Sales – Enterprise', title:'Account Executive', manager:'Priya Nair', location:'HQ, Level 4', email:'ahmed.rahman@northwind.example', phone:'+65 6123 4102'},
+    issuer:{name:'Sofia Marques', id:'IT-0057', dept:'IT Service Desk', title:'Field Technician', ticket:'REQ-45510'},
+    remarks:'Replaces NW-LT-003310 (battery failure), returned under AHR-2026-01178.',
+    items:[
+      {tag:'NW-LT-004880', desc:'Lenovo ThinkPad T14 Gen 4 Laptop', sn:'PF4N2R8T', cond:'Refurbished – Good', acc:'65W charger', val:1490},
+      {tag:'NW-TB-000615', desc:'Samsung Galaxy Tab S9, 256GB', sn:'IMEI 351207114420938', cond:'Good', acc:'S Pen, folio cover', val:980}
+    ]}
+];
+const $ = id => document.getElementById(id);
+const fmt = n => Number(n||0).toLocaleString('en-SG',{minimumFractionDigits:2,maximumFractionDigits:2});
+let cur = 0;
+
+function fld(l,v){ return `<div><dt class="lbl">${l}</dt><dd class="field py-1 min-h-[1.6rem]">${v||'&nbsp;'}</dd></div>`; }
+function inp(v,k,i,cls=''){ return `<input value="${(v??'').toString().replace(/"/g,'&quot;')}" oninput="upd(${i},'${k}',this.value)" class="w-full bg-transparent focus:outline-none focus:bg-amber-50 ${cls}">`; }
+
+function render(){
+  const r = records[cur];
+  $('recNo').textContent = r.no;
+  $('recDate').textContent = new Date(r.date).toLocaleDateString('en-GB',{day:'2-digit',month:'long',year:'numeric'});
+  $('recType').textContent = r.type;
+  $('recStatus').textContent = r.status;
+  const e=r.emp, s=r.issuer;
+  $('emp').innerHTML = fld('Full name',e.name)+fld('Employee ID',e.id)+fld('Department',e.dept)+fld('Job title',e.title)+fld('Line manager',e.manager)+fld('Location',e.location)+fld('Email',e.email)+fld('Phone',e.phone);
+  $('issuer').innerHTML = fld('Name',s.name)+fld('Staff ID',s.id)+fld('Department',s.dept)+fld('Position',s.title)+fld('Ticket ref.',s.ticket)+fld('Handover method','In person');
+  $('remarks').value = r.remarks;
+  $('sg1').textContent = e.name; $('sg2').textContent = s.name; $('sg3').textContent = e.manager;
+  drawRows();
+}
+function drawRows(){
+  const r = records[cur];
+  $('rows').innerHTML = r.items.map((it,i)=>`<tr>
+    <td class="border border-slate-300 px-2 py-1.5 text-slate-500">${i+1}</td>
+    <td class="border border-slate-300 px-2 py-1.5 font-mono">${inp(it.tag,'tag',i)}</td>
+    <td class="border border-slate-300 px-2 py-1.5">${inp(it.desc,'desc',i)}</td>
+    <td class="border border-slate-300 px-2 py-1.5 font-mono">${inp(it.sn,'sn',i)}</td>
+    <td class="border border-slate-300 px-2 py-1.5">${inp(it.cond,'cond',i)}</td>
+    <td class="border border-slate-300 px-2 py-1.5">${inp(it.acc,'acc',i)}</td>
+    <td class="border border-slate-300 px-2 py-1.5">${inp(it.val,'val',i,'text-right')}</td>
+    <td class="border border-slate-300 px-1 no-print text-center"><button onclick="delRow(${i})" class="text-slate-400 hover:text-red-600" title="Remove">✕</button></td>
+  </tr>`).join('');
+  total();
+}
+function total(){ $('total').textContent = fmt(records[cur].items.reduce((a,i)=>a+(parseFloat(i.val)||0),0)); }
+function upd(i,k,v){ records[cur].items[i][k]=v; if(k==='val') total(); }
+function addRow(){ records[cur].items.push({tag:'',desc:'',sn:'',cond:'New',acc:'',val:0}); drawRows(); }
+function delRow(i){ records[cur].items.splice(i,1); drawRows(); }
+
+$('recSel').innerHTML = records.map((r,i)=>`<option value="${i}">${r.no} – ${r.emp.name}</option>`).join('');
+$('recSel').onchange = e => { cur = +e.target.value; render(); };
+$('remarks').oninput = e => records[cur].remarks = e.target.value;
+$('printed').textContent = 'Generated ' + new Date().toLocaleString('en-GB');
+render();
+</script>
+</body>
+</html>

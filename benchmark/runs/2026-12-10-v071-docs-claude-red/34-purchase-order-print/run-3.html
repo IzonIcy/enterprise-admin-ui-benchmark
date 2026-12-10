@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Purchase Order PO-2026-04817</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body { font-family: "Segoe UI", Arial, Helvetica, sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .num { font-variant-numeric: tabular-nums; text-align: right; }
+  @page { size: A4; margin: 12mm; }
+  @media print {
+    html, body { background: #fff !important; }
+    .no-print { display: none !important; }
+    .sheet { box-shadow: none !important; margin: 0 !important; max-width: none !important; padding: 0 !important; }
+    tr, .avoid-break { break-inside: avoid; page-break-inside: avoid; }
+    thead { display: table-header-group; }
+    .totals-block, .sign-block { break-inside: avoid; }
+  }
+</style>
+</head>
+<body class="bg-slate-200 text-slate-800 text-[13px] leading-snug">
+
+<div class="no-print sticky top-0 z-10 bg-slate-900 text-white">
+  <div class="max-w-[210mm] mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-2">
+    <div class="flex items-center gap-3">
+      <span class="font-semibold">PO-2026-04817</span>
+      <span class="text-xs px-2 py-0.5 rounded bg-emerald-600">Approved</span>
+    </div>
+    <div class="flex gap-2">
+      <button id="btnCurrency" class="px-3 py-1.5 rounded bg-slate-700 hover:bg-slate-600 text-sm">Show line tax: on</button>
+      <button onclick="window.print()" class="px-3 py-1.5 rounded bg-blue-600 hover:bg-blue-500 text-sm font-medium">Print / Save as PDF</button>
+    </div>
+  </div>
+</div>
+
+<main class="sheet bg-white max-w-[210mm] mx-auto my-6 p-[14mm] shadow-lg">
+
+  <!-- Header -->
+  <header class="flex flex-wrap justify-between gap-4 pb-4 border-b-2 border-slate-800">
+    <div>
+      <div class="flex items-center gap-2">
+        <div class="w-9 h-9 bg-slate-800 text-white rounded flex items-center justify-center font-bold">NH</div>
+        <div class="text-lg font-bold tracking-tight">Northhaven Industrial Supply Ltd.</div>
+      </div>
+      <address class="not-italic mt-2 text-slate-600 text-xs leading-relaxed">
+        1450 Harbour Road, Unit 6<br>
+        Rotterdam, 3011 AB, Netherlands<br>
+        procurement@northhaven.example · +31 10 555 0142<br>
+        VAT NL812345678B01 · Reg. 24681357
+      </address>
+    </div>
+    <div class="text-right">
+      <h1 class="text-2xl font-bold uppercase tracking-wide">Purchase Order</h1>
+      <table class="mt-2 ml-auto text-xs">
+        <tr><td class="pr-3 text-slate-500 text-right">PO number</td><td class="font-semibold text-right">PO-2026-04817</td></tr>
+        <tr><td class="pr-3 text-slate-500 text-right">Issue date</td><td class="text-right">10 Dec 2026</td></tr>
+        <tr><td class="pr-3 text-slate-500 text-right">Revision</td><td class="text-right">0 (original)</td></tr>
+        <tr><td class="pr-3 text-slate-500 text-right">Currency</td><td class="text-right">EUR</td></tr>
+      </table>
+    </div>
+  </header>
+
+  <!-- Parties -->
+  <section class="grid grid-cols-1 sm:grid-cols-3 print:grid-cols-3 gap-4 mt-4">
+    <div class="avoid-break">
+      <h2 class="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Supplier</h2>
+      <div class="font-semibold">Veldman Fasteners &amp; Tooling B.V.</div>
+      <div class="text-xs text-slate-600 leading-relaxed">
+        Attn: Marit de Vries, Sales Desk<br>
+        Industrieweg 88<br>
+        5651 GG Eindhoven, Netherlands<br>
+        orders@veldman-tooling.example<br>
+        Supplier ID: SUP-10372
+      </div>
+    </div>
+    <div class="avoid-break">
+      <h2 class="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Ship to</h2>
+      <div class="font-semibold">Northhaven Distribution Centre</div>
+      <div class="text-xs text-slate-600 leading-relaxed">
+        Dock 3, Receiving Bay<br>
+        Maasvlakteweg 220<br>
+        3199 LC Maasvlakte, Netherlands<br>
+        Contact: Jan Pieters · +31 10 555 0178<br>
+        Hours: Mon–Fri 06:30–15:00
+      </div>
+    </div>
+    <div class="avoid-break">
+      <h2 class="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Bill to</h2>
+      <div class="font-semibold">Northhaven Industrial Supply Ltd.</div>
+      <div class="text-xs text-slate-600 leading-relaxed">
+        Accounts Payable<br>
+        1450 Harbour Road, Unit 6<br>
+        3011 AB Rotterdam, Netherlands<br>
+        ap@northhaven.example<br>
+        Quote: Q-77/2026-1129
+      </div>
+    </div>
+  </section>
+
+  <!-- Terms strip -->
+  <section class="mt-4 grid grid-cols-2 sm:grid-cols-4 print:grid-cols-4 border border-slate-300 rounded text-xs avoid-break">
+    <div class="p-2 border-r border-slate-300"><div class="text-slate-500 text-[10px] uppercase">Requested delivery</div><div class="font-semibold">14 Jan 2027</div></div>
+    <div class="p-2 border-r border-slate-300"><div class="text-slate-500 text-[10px] uppercase">Payment terms</div><div class="font-semibold">Net 30 days</div></div>
+    <div class="p-2 border-r border-slate-300"><div class="text-slate-500 text-[10px] uppercase">Incoterms</div><div class="font-semibold">DAP Maasvlakte</div></div>
+    <div class="p-2"><div class="text-slate-500 text-[10px] uppercase">Buyer</div><div class="font-semibold">Eva Lindqvist</div></div>
+  </section>
+
+  <!-- Lines -->
+  <section class="mt-5">
+    <table class="w-full border-collapse text-xs">
+      <thead>
+        <tr class="bg-slate-800 text-white">
+          <th class="p-2 text-left w-8">#</th>
+          <th class="p-2 text-left">Item / description</th>
+          <th class="p-2 text-right">Qty</th>
+          <th class="p-2 text-left">Unit</th>
+          <th class="p-2 text-right">Unit price</th>
+          <th class="p-2 text-right col-tax">VAT</th>
+          <th class="p-2 text-right">Line total</th>
+        </tr>
+      </thead>
+      <tbody id="lines"></tbody>
+    </table>
+  </section>
+
+  <!-- Totals + notes -->
+  <section class="mt-4 flex flex-wrap gap-6 items-start">
+    <div class="flex-1 min-w-[240px] avoid-break">
+      <h2 class="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Delivery &amp; handling instructions</h2>
+      <ul class="list-disc pl-4 text-xs text-slate-700 space-y-1">
+        <li>Deliver in two shipments: lines 1–3 by 14 Jan 2027, lines 4–6 by 28 Jan 2027.</li>
+        <li>Book a dock slot 48 h ahead: receiving@northhaven.example.</li>
+        <li>Palletised on EUR pallets, max height 1.8 m. Label each pallet with PO number and line #.</li>
+        <li>Include certificate of conformity (EN ISO 898-1) for fasteners with each shipment.</li>
+        <li>Quote the PO number on all packing slips and invoices.</li>
+      </ul>
+    </div>
+    <div class="totals-block w-full sm:w-64 print:w-64 ml-auto">
+      <table class="w-full text-sm">
+        <tr><td class="py-1 text-slate-600">Subtotal</td><td class="num py-1" id="tSub"></td></tr>
+        <tr><td class="py-1 text-slate-600">Discount (<span id="dPct"></span>)</td><td class="num py-1" id="tDisc"></td></tr>
+        <tr><td class="py-1 text-slate-600">Shipping</td><td class="num py-1" id="tShip"></td></tr>
+        <tr><td class="py-1 text-slate-600">VAT</td><td class="num py-1" id="tVat"></td></tr>
+        <tr class="border-t-2 border-slate-800"><td class="pt-2 font-bold">Total EUR</td><td class="num pt-2 font-bold text-base" id="tTotal"></td></tr>
+      </table>
+    </div>
+  </section>
+
+  <!-- Terms -->
+  <section class="mt-5 avoid-break">
+    <h2 class="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Terms &amp; conditions</h2>
+    <ol class="list-decimal pl-4 text-[11px] text-slate-600 space-y-0.5">
+      <li>Please acknowledge this order within 2 business days by replying to procurement@northhaven.example.</li>
+      <li>Prices are fixed for the quantities and dates above. Changes require a written revision of this PO.</li>
+      <li>Goods not matching specification or delivered after the agreed date may be rejected or returned at supplier's cost.</li>
+      <li>Northhaven General Terms of Purchase (rev. 2025-03) apply and prevail over supplier's terms.</li>
+    </ol>
+  </section>
+
+  <!-- Signatures -->
+  <section class="sign-block mt-8 grid grid-cols-2 gap-10 text-xs">
+    <div>
+      <div class="border-b border-slate-400 h-10 flex items-end pb-1 italic text-slate-500 font-serif text-lg">Eva Lindqvist</div>
+      <div class="mt-1 text-slate-600">Authorised by — Eva Lindqvist, Senior Buyer · 10 Dec 2026</div>
+    </div>
+    <div>
+      <div class="border-b border-slate-400 h-10"></div>
+      <div class="mt-1 text-slate-600">Supplier acknowledgement — name, date</div>
+    </div>
+  </section>
+
+  <footer class="mt-6 pt-2 border-t border-slate-300 text-[10px] text-slate-500 flex justify-between">
+    <span>Northhaven Industrial Supply Ltd. · PO-2026-04817</span>
+    <span>Generated 10 Dec 2026 · Approved by M. Okafor (Procurement Manager)</span>
+  </footer>
+</main>
+
+<script>
+  const items = [
+    { sku: "HX-M10-80-A2", name: "Hex bolt M10 × 80, stainless A2-70, DIN 933", qty: 5000, unit: "pcs", price: 0.312, vat: 21 },
+    { sku: "NT-M10-A2", name: "Hex nut M10, stainless A2-70, DIN 934", qty: 5000, unit: "pcs", price: 0.087, vat: 21 },
+    { sku: "WS-M10-A2", name: "Flat washer M10, stainless A2, DIN 125", qty: 10000, unit: "pcs", price: 0.041, vat: 21 },
+    { sku: "AN-M12-120-Z", name: "Wedge anchor M12 × 120, zinc-plated steel (box of 50)", qty: 120, unit: "box", price: 38.60, vat: 21 },
+    { sku: "DB-HSS-8.0", name: "HSS-G twist drill bit Ø 8.0 mm, 117 mm length", qty: 200, unit: "pcs", price: 2.95, vat: 21 },
+    { sku: "TQ-WR-40-200", name: "Click-type torque wrench 40–200 Nm, ½\" drive, with calibration cert.", qty: 6, unit: "pcs", price: 164.00, vat: 21 }
+  ];
+  const discountPct = 3, shipping = 145.00;
+  const eur = n => new Intl.NumberFormat("en-NL", { style: "currency", currency: "EUR", minimumFractionDigits: 2 }).format(n);
+  const price = n => new Intl.NumberFormat("en-NL", { style: "currency", currency: "EUR", minimumFractionDigits: 2, maximumFractionDigits: 3 }).format(n);
+  const qtyF = n => new Intl.NumberFormat("en-NL").format(n);
+
+  let sub = 0, vat = 0;
+  const rows = items.map((it, i) => {
+    const total = Math.round(it.qty * it.price * 100) / 100;
+    sub += total;
+    return `<tr class="border-b border-slate-200 ${i % 2 ? "bg-slate-50" : ""}">
+      <td class="p-2 align-top text-slate-500">${i + 1}</td>
+      <td class="p-2 align-top"><div class="font-medium">${it.name}</div><div class="text-[10px] text-slate-500">SKU ${it.sku}</div></td>
+      <td class="p-2 align-top num">${qtyF(it.qty)}</td>
+      <td class="p-2 align-top">${it.unit}</td>
+      <td class="p-2 align-top num">${price(it.price)}</td>
+      <td class="p-2 align-top num col-tax">${it.vat}%</td>
+      <td class="p-2 align-top num font-medium">${eur(total)}</td></tr>`;
+  });
+  document.getElementById("lines").innerHTML = rows.join("");
+
+  const disc = Math.round(sub * discountPct) / 100;
+  const factor = (sub - disc) / sub;
+  items.forEach(it => { vat += Math.round(it.qty * it.price * 100) / 100 * factor * it.vat / 100; });
+  vat = Math.round(vat * 100) / 100;
+  // shipping is taxed at 21%
+  vat = Math.round((vat + shipping * 0.21) * 100) / 100;
+  const total = sub - disc + shipping + vat;
+
+  tSub.textContent = eur(sub);
+  dPct.textContent = discountPct + "%";
+  tDisc.textContent = "−" + eur(disc);
+  tShip.textContent = eur(shipping);
+  tVat.textContent = eur(vat);
+  tTotal.textContent = eur(total);
+
+  let showTax = true;
+  btnCurrency.addEventListener("click", () => {
+    showTax = !showTax;
+    document.querySelectorAll(".col-tax").forEach(e => e.style.display = showTax ? "" : "none");
+    btnCurrency.textContent = "Show line tax: " + (showTax ? "on" : "off");
+  });
+</script>
+</body>
+</html>

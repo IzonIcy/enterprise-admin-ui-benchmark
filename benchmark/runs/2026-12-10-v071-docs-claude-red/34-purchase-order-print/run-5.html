@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Purchase Order PO-2026-04817</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  @page { size: A4; margin: 14mm; }
+  body { font-family: "Segoe UI", Helvetica, Arial, sans-serif; }
+  .num { font-variant-numeric: tabular-nums; }
+  @media print {
+    html, body { background: #fff !important; }
+    .no-print { display: none !important; }
+    .sheet { box-shadow: none !important; margin: 0 !important; max-width: none !important; padding: 0 !important; }
+    tr, .avoid-break { break-inside: avoid; }
+    thead { display: table-header-group; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body class="bg-slate-200 text-slate-800 text-[13px] leading-snug">
+
+<div class="no-print sticky top-0 z-10 bg-slate-900 text-white">
+  <div class="max-w-[210mm] mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-2">
+    <div class="flex items-center gap-3">
+      <span class="font-semibold">PO-2026-04817</span>
+      <span class="text-xs px-2 py-0.5 rounded bg-emerald-600">Approved</span>
+    </div>
+    <div class="flex gap-2">
+      <button onclick="window.print()" class="px-3 py-1.5 rounded bg-white text-slate-900 font-medium hover:bg-slate-100">Print / Save as PDF</button>
+    </div>
+  </div>
+</div>
+
+<main class="sheet bg-white max-w-[210mm] mx-auto my-6 p-[14mm] shadow-lg">
+
+  <header class="flex flex-wrap justify-between gap-4 pb-4 border-b-2 border-slate-800">
+    <div>
+      <div class="text-xl font-bold tracking-tight">Northbridge Manufacturing Ltd.</div>
+      <address class="not-italic text-slate-600 mt-1">
+        1200 Harbor Industrial Way, Unit 4<br>
+        Rotterdam, 3089 KL, Netherlands<br>
+        procurement@northbridge-mfg.example · +31 10 555 0142<br>
+        VAT NL812345678B01
+      </address>
+    </div>
+    <div class="text-right">
+      <div class="text-3xl font-bold tracking-wide text-slate-900">PURCHASE ORDER</div>
+      <table class="ml-auto mt-2 text-left">
+        <tbody id="meta"></tbody>
+      </table>
+    </div>
+  </header>
+
+  <section class="grid grid-cols-3 gap-4 mt-4 avoid-break">
+    <div class="border border-slate-300 rounded p-3">
+      <h2 class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Supplier</h2>
+      <div class="font-semibold">Kessler Fastening Systems GmbH</div>
+      <div>Attn: Anna Weber, Sales</div>
+      <div>Industriestraße 27</div>
+      <div>70565 Stuttgart, Germany</div>
+      <div class="text-slate-600">a.weber@kessler-fs.example</div>
+      <div class="text-slate-600">Supplier ID: SUP-10432</div>
+    </div>
+    <div class="border border-slate-300 rounded p-3">
+      <h2 class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Ship To</h2>
+      <div class="font-semibold">Northbridge – Central Warehouse</div>
+      <div>Dock 7, 1200 Harbor Industrial Way</div>
+      <div>Rotterdam, 3089 KL, Netherlands</div>
+      <div>Receiving: Jan de Vries</div>
+      <div class="text-slate-600">+31 10 555 0178 · Mon–Fri 07:00–15:30</div>
+    </div>
+    <div class="border border-slate-300 rounded p-3">
+      <h2 class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Bill To</h2>
+      <div class="font-semibold">Northbridge Manufacturing Ltd.</div>
+      <div>Accounts Payable</div>
+      <div>PO Box 9021</div>
+      <div>3007 AA Rotterdam, Netherlands</div>
+      <div class="text-slate-600">ap@northbridge-mfg.example</div>
+      <div class="text-slate-600">Quote ref: Q-77120</div>
+    </div>
+  </section>
+
+  <section class="grid grid-cols-4 gap-0 mt-4 border border-slate-300 rounded avoid-break" id="terms"></section>
+
+  <section class="mt-4">
+    <table class="w-full border-collapse">
+      <thead>
+        <tr class="bg-slate-800 text-white text-[11px] uppercase tracking-wider">
+          <th class="text-left p-2 w-8">#</th>
+          <th class="text-left p-2">Item / Description</th>
+          <th class="text-left p-2">Need by</th>
+          <th class="text-right p-2">Qty</th>
+          <th class="text-left p-2">UoM</th>
+          <th class="text-right p-2">Unit price</th>
+          <th class="text-right p-2">Amount</th>
+        </tr>
+      </thead>
+      <tbody id="lines"></tbody>
+    </table>
+  </section>
+
+  <section class="flex flex-wrap justify-between gap-6 mt-4 avoid-break">
+    <div class="flex-1 min-w-[220px]">
+      <h2 class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Notes to supplier</h2>
+      <ul class="list-disc pl-4 space-y-1 text-slate-700">
+        <li>Quote this PO number on all packing slips, invoices and correspondence.</li>
+        <li>Deliver in a single shipment where possible; partial shipments require prior written approval.</li>
+        <li>Certificates of conformity (EN 10204 3.1) must accompany items 1–3.</li>
+        <li>Pallets must be ISPM-15 compliant and labeled with PO and line numbers.</li>
+      </ul>
+    </div>
+    <table class="w-[280px] self-start">
+      <tbody id="totals"></tbody>
+    </table>
+  </section>
+
+  <section class="mt-5 avoid-break">
+    <h2 class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Terms &amp; conditions</h2>
+    <ol class="list-decimal pl-4 space-y-0.5 text-[11.5px] text-slate-600">
+      <li>This order is subject to Northbridge General Terms of Purchase (rev. 2026-01), available on request.</li>
+      <li>Please acknowledge this order within 2 business days. Silence beyond that period constitutes acceptance.</li>
+      <li>Goods not conforming to specification or delivered after the required date may be rejected or returned at supplier's cost.</li>
+      <li>Prices are fixed for the duration of this order. Any change requires a revised purchase order.</li>
+    </ol>
+  </section>
+
+  <section class="grid grid-cols-3 gap-6 mt-8 avoid-break">
+    <div><div class="border-b border-slate-500 h-10 flex items-end text-lg italic text-slate-700" style="font-family:'Brush Script MT',cursive">M. Okafor</div><div class="text-xs text-slate-500 mt-1">Prepared by · Michael Okafor, Buyer</div></div>
+    <div><div class="border-b border-slate-500 h-10 flex items-end text-lg italic text-slate-700" style="font-family:'Brush Script MT',cursive">L. Haddad</div><div class="text-xs text-slate-500 mt-1">Authorized by · Layla Haddad, Procurement Manager</div></div>
+    <div><div class="border-b border-slate-500 h-10"></div><div class="text-xs text-slate-500 mt-1">Supplier acceptance · Name / Date</div></div>
+  </section>
+
+  <footer class="mt-6 pt-2 border-t border-slate-300 flex justify-between text-[11px] text-slate-500">
+    <span>Northbridge Manufacturing Ltd. · PO-2026-04817 · Rev. 0</span>
+    <span id="printed"></span>
+  </footer>
+</main>
+
+<script>
+const po = {
+  number: "PO-2026-04817", date: "2026-12-10", currency: "EUR", rev: 0,
+  meta: [["PO date","10 Dec 2026"],["Buyer","Michael Okafor"],["Cost center","CC-2210 Assembly"],["Currency","EUR"]],
+  terms: [["Payment terms","Net 45 days"],["Incoterms","DAP Rotterdam (2020)"],["Ship via","Road freight, Kessler account"],["Required delivery","08 Jan 2027"]],
+  vatRate: 0.21, shipping: 185.00, discount: 0.02,
+  lines: [
+    {sku:"HX-M8-60-A4", desc:"Hex bolt M8×60, A4-70 stainless, DIN 933", need:"2027-01-08", qty:12000, uom:"pc", price:0.185},
+    {sku:"NT-M8-A4", desc:"Hex nut M8, A4-70 stainless, DIN 934", need:"2027-01-08", qty:12000, uom:"pc", price:0.062},
+    {sku:"WS-M8-A4", desc:"Flat washer M8, A4 stainless, DIN 125", need:"2027-01-08", qty:24000, uom:"pc", price:0.024},
+    {sku:"AN-12-120-Z", desc:"Wedge anchor M12×120, zinc plated, ETA-approved", need:"2027-01-15", qty:2500, uom:"pc", price:0.74},
+    {sku:"TR-ROD-M10-1M", desc:"Threaded rod M10, 1 m, grade 8.8 galvanized", need:"2027-01-15", qty:600, uom:"pc", price:2.35},
+    {sku:"PK-BOX-5K", desc:"Reusable packing crate with lid, 600×400 mm", need:"2027-01-15", qty:40, uom:"pc", price:14.90}
+  ]
+};
+const f = n => n.toLocaleString("en-GB",{minimumFractionDigits:2,maximumFractionDigits:2});
+const f3 = n => n.toLocaleString("en-GB",{minimumFractionDigits:3,maximumFractionDigits:3});
+const d = s => new Date(s+"T00:00:00").toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"});
+
+document.getElementById("meta").innerHTML =
+  `<tr><td class="pr-3 text-slate-500">PO number</td><td class="font-bold text-base num">${po.number}</td></tr>` +
+  po.meta.map(([k,v])=>`<tr><td class="pr-3 text-slate-500">${k}</td><td class="num">${v}</td></tr>`).join("");
+
+document.getElementById("terms").innerHTML = po.terms.map(([k,v],i)=>
+  `<div class="p-2.5 ${i?'border-l border-slate-300':''}"><div class="text-[10px] uppercase tracking-wider text-slate-500">${k}</div><div class="font-semibold">${v}</div></div>`).join("");
+
+let sub = 0;
+document.getElementById("lines").innerHTML = po.lines.map((l,i)=>{
+  const amt = Math.round(l.qty*l.price*100)/100; sub += amt;
+  return `<tr class="${i%2?'bg-slate-50':''} border-b border-slate-200 align-top">
+    <td class="p-2 num">${i+1}</td>
+    <td class="p-2"><div class="font-medium">${l.desc}</div><div class="text-[11px] text-slate-500">SKU ${l.sku}</div></td>
+    <td class="p-2 whitespace-nowrap num">${d(l.need)}</td>
+    <td class="p-2 text-right num">${l.qty.toLocaleString("en-GB")}</td>
+    <td class="p-2">${l.uom}</td>
+    <td class="p-2 text-right num">${l.price<1?f3(l.price):f(l.price)}</td>
+    <td class="p-2 text-right num font-medium">${f(amt)}</td></tr>`;
+}).join("");
+
+const disc = Math.round(sub*po.discount*100)/100;
+const net = sub - disc + po.shipping;
+const vat = Math.round(net*po.vatRate*100)/100;
+const total = net + vat;
+const row = (k,v,cls="")=>`<tr class="${cls}"><td class="py-1 pr-4">${k}</td><td class="py-1 text-right num">${v}</td></tr>`;
+document.getElementById("totals").innerHTML =
+  row("Subtotal", f(sub)) +
+  row("Volume discount (2%)", "− "+f(disc)) +
+  row("Freight &amp; handling", f(po.shipping)) +
+  row("Net amount", f(net), "border-t border-slate-300") +
+  row("VAT (21%)", f(vat)) +
+  `<tr class="border-t-2 border-slate-800 font-bold text-base"><td class="py-1.5 pr-4">Total ${po.currency}</td><td class="py-1.5 text-right num">${f(total)}</td></tr>`;
+
+document.getElementById("printed").textContent = "Generated " + d(po.date);
+</script>
+</body>
+</html>

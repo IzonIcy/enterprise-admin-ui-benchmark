@@ -1,0 +1,56 @@
+{
+  "brief": "33-asset-handover-record",
+  "run": 5,
+  "items": [
+    {
+      "item": "The record states its number, the date and place of handover, the handing-over side (the company, represented by a named person with position and department, such as the IT department) and the receiving employee (full name, employee ID, position and department)",
+      "pass": false,
+      "evidence": "Has #recNo AHR-2026-01184, handover date, issuer Marcus Lee / IT Support Analyst / IT Service Desk, employee name, ID, title, dept. But no place of handover is stated (only the employee's 'Location: HQ, Level 7' and 'Handover method: In person')."
+    },
+    {
+      "item": "Each asset line gives the asset tag, the asset type and model, the serial number (or IMEI for a phone), the condition at handover in words (such as \"New, sealed box\" or \"Used - scratch on lid, battery 87%\"), the accessories handed over with it (such as charger, bag or SIM card) and the asset's value, with the number of items and their total value stated below the list",
+      "pass": false,
+      "evidence": "Columns Asset tag/Description/Serial-IMEI/Condition/Accessories/Value exist; conditions are terse ('New', 'Good'). tfoot shows only 'Total declared value 3,590.00'; the number of items is not stated."
+    },
+    {
+      "item": "Asset tags, serial numbers and IMEIs are shown in full on screen and in print, never cut off with an ellipsis, and stay inside their column rather than overflowing it",
+      "pass": false,
+      "evidence": "Values are in <input class=\"w-full\"> cells; in first.png the IMEI 'IMEI 35693835120…' is clipped, descriptions and accessories also cut ('Dell Latitude 7440 Lap', 'USB-C c'). Same inputs are printed."
+    },
+    {
+      "item": "The record states the employee's obligations (use the assets for work, keep them safe, report loss or damage promptly, compensate for loss or damage caused by their own fault, and return every asset in its recorded condition when leaving the company or when asked) and how many copies are made and who keeps each (such as \"Made in 2 copies, each party keeps 1\")",
+      "pass": true,
+      "evidence": "Terms of Use ol lists business use, secure keeping, report within 24 hours, liability for negligence, return upon request/termination; footer: 'Copy 1: HR file · Copy 2: IT · Copy 3: Employee'. (Return says 'good working order' rather than recorded condition.)"
+    },
+    {
+      "item": "Above the signatures the employee confirms in a sentence that they have received the listed assets in the stated condition, and both the company's representative and the employee have a signature space with their printed full name, position and date",
+      "pass": false,
+      "evidence": "Checkbox 'I confirm the items above were received in the stated condition.' is above signatures; #sg1/#sg2 print names with date lines, but positions are not printed in the signature blocks (only role labels 'Recipient', 'Issued by (IT)'). A third unrequested manager block is added."
+    },
+    {
+      "item": "The record's status is shown in text (such as Draft, Awaiting signature, Signed or Returned); once signed, the asset list offers no edit control, and the page shows when and by whom the record was signed",
+      "pass": false,
+      "evidence": "#recStatus shows 'Pending signature'/'Completed' as text, but drawRows() always renders inputs and the ✕ remove button plus '+ Add asset' even for the Completed record; no signed-at / signed-by information anywhere."
+    },
+    {
+      "item": "In print preview the app's navigation and buttons are hidden, the record fits A4 portrait, and the signature area is kept in one piece (both parties side by side, not split across a page break) with enough blank height to sign by hand",
+      "pass": true,
+      "evidence": "@page { size: A4; margin: 14mm }, .no-print hides sticky bar and row buttons, signature section has .avoid-break, sm:grid-cols-3 side by side, signature boxes h-14 (56px)."
+    },
+    {
+      "item": "The asset list is a table with column header cells, condition and status are never conveyed by colour or icon alone, and every action (such as Print, Send for signature or Record return) is a real button with a visible text label that can be reached and used with the keyboard",
+      "pass": false,
+      "evidence": "Table uses <th> headers and condition/status are text. But the row remove control is <button title=\"Remove\">✕</button> with no visible text label, and there are no Send for signature / Record return actions; cell inputs have no accessible labels."
+    },
+    {
+      "item": "A loading state, an error state with a retry action, and a state for a record that cannot be found are built in, each explained in plain words rather than a blank page or a raw error code",
+      "pass": false,
+      "evidence": "Script uses a hard-coded records array and render() directly; no loading, error/retry or not-found markup exists."
+    }
+  ],
+  "tells": [
+    "tracked-uppercase-labels"
+  ],
+  "notes": "Audit score 38/100 (numeric alignment, 12px table text, low-contrast ✕ button, uppercase labels, shadow on sheet). Quantity '#' column and values are left/unformatted (2150 vs 3,590.00 total). Printed handling of editable inputs clips long values. Page is a form-like sheet with no real data states or signed-state handling.",
+  "blind": true
+}

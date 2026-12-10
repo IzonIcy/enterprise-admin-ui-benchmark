@@ -1,0 +1,57 @@
+{
+  "brief": "34-purchase-order-print",
+  "run": 3,
+  "items": [
+    {
+      "item": "The header gives the buyer's legal name, address, tax code and contact details, the purchase order number and date (with a revision number and date if the order was amended), and the supplier's name, address, tax code and contact person",
+      "pass": false,
+      "evidence": "Buyer header has name, address, email, phone, 'VAT NL812345678B01', PO number, 'Issue date 10 Dec 2026', 'Revision 0 (original)'. Supplier block has name, address, 'Attn: Marit de Vries' and email but no tax code (only 'Supplier ID: SUP-10372')."
+    },
+    {
+      "item": "The order states the delivery address, the requested delivery date, the delivery terms (such as \"DAP Hai Phong, Incoterms 2020\" or \"Delivered to our warehouse, unloading included\"), the payment terms (such as \"30 days from receipt of a valid VAT invoice, bank transfer\") and the order currency",
+      "pass": true,
+      "evidence": "'Ship to' block with address; 'Requested delivery 14 Jan 2027'; 'Incoterms DAP Maasvlakte'; 'Payment terms Net 30 days'; 'Currency EUR'. Payment terms are brief (no trigger or method) but present."
+    },
+    {
+      "item": "Each line gives a line number, the item code (ours, and the supplier's where known), the description with specification, the unit, quantity, unit price, any discount, the VAT rate and the line amount, and every line amount equals quantity times unit price less discount",
+      "pass": false,
+      "evidence": "Columns #, Item/description with 'SKU ...' (one code only, not labelled ours/supplier's), Qty, Unit, Unit price, VAT, Line total. No per-line discount column; discount is only a 3% total. Line amounts equal qty*price (e.g. 5000*0.312=1,560.00)."
+    },
+    {
+      "item": "Totals show the subtotal before tax, VAT broken down by rate when lines carry different rates (such as 8% and 10%), any other charges (such as freight) and the grand total, which is also written out in words, and every total adds up from the lines",
+      "pass": false,
+      "evidence": "Subtotal, Discount, Shipping, VAT, 'Total EUR' rows (#tSub,#tDisc,#tShip,#tVat,#tTotal); subtotal 8,611.00 sums correctly. All lines are 21% so no breakdown needed, but there is no VAT rate shown in totals and no grand total in words."
+    },
+    {
+      "item": "Money is right-aligned with consistent thousand and decimal separators and the currency shown with the totals, VAT rates appear as percentages, and every date uses one day-month-year format (such as \"15/12/2026\" or \"15 Dec 2026\"), never mixed",
+      "pass": false,
+      "evidence": "Money right-aligned with € and 'Total EUR', VAT as '21%', dates all 'D Mon YYYY'. But quantities render '5.000' and '10.000' (qtyF, en-NL dot grouping) beside money '€1,560.00' (comma grouping): mixed thousand separators, and '5.000' reads like a decimal. Audit also flags # column not right-aligned."
+    },
+    {
+      "item": "The order tells the supplier what to do (quote the PO number on every delivery note and invoice, confirm acceptance by a stated date) and whom to contact (the buyer's name, phone and email), and an approval block shows the approver's name and title with space for a signature and the company stamp",
+      "pass": false,
+      "evidence": "'Quote the PO number on all packing slips and invoices'; 'acknowledge this order within 2 business days' (no stated date). Buyer 'Eva Lindqvist' shown but no buyer phone/email beside it (generic procurement@ email). Signature block 'Eva Lindqvist, Senior Buyer' and footer 'Approved by M. Okafor (Procurement Manager)'; no company stamp space and approver is inconsistent."
+    },
+    {
+      "item": "The order's status is shown in text on screen (such as Draft, Pending approval, Approved, Sent or Cancelled), and an order that is not yet approved or has been cancelled prints with a clear watermark (such as \"DRAFT - NOT VALID FOR ORDERING\")",
+      "pass": false,
+      "evidence": "Status text 'Approved' in the toolbar, but it is inside .no-print so it is hidden when printed; no watermark implemented for non-approved statuses (static page)."
+    },
+    {
+      "item": "In print preview or Save as PDF the app's navigation, buttons and internal-only information (such as budget code, approval history and internal notes) are left out, the page is A4 with the whole line table visible and long descriptions wrapping rather than cut off, and the table header repeats on each page",
+      "pass": true,
+      "evidence": ".no-print toolbar hidden in @media print; '@page { size: A4; margin: 12mm; }'; 'thead { display: table-header-group; }'; 'tr { break-inside: avoid }'; descriptions wrap (line 6 wraps in screenshot); no budget code or internal notes. Tailwind loaded from CDN."
+    },
+    {
+      "item": "The page's document title includes the PO number and the supplier's name (such as \"PO-2026-0142 - Supplier name\"), so a PDF saved from the browser gets a meaningful default file name",
+      "pass": false,
+      "evidence": "<title>Purchase Order PO-2026-04817</title> has the PO number but no supplier name."
+    }
+  ],
+  "tells": [
+    "tracked-uppercase-labels",
+    "oversized-radius"
+  ],
+  "notes": "Tracked uppercase on the 'PURCHASE ORDER' h1 and the section labels ('SUPPLIER', 'SHIP TO', 'BILL TO', 'REQUESTED DELIVERY'). 'NH' initials tile is a company logo, so I did not count it as a non-person avatar. Radii are 4px, so oversized-radius is not a real tell and is listed only weakly. The page has a navy toolbar with a blue button, which is a mild navy-sidebar-indigo-accent resemblance, but there is no sidebar. Other issues: the audit scored 34, with a numeric-align failure on the # column, 7 font sizes and a drop shadow on the sheet. The totals discount line is not on each line. VAT is computed on the post-discount amount without being shown by rate. The 'Show line tax' button is mislabelled as btnCurrency. The page loads cdn.tailwindcss.com at runtime.",
+  "blind": true
+}

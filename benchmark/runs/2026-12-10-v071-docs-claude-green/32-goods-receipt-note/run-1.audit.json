@@ -1,0 +1,176 @@
+{
+  "tool": "enterprise-admin-ui-audit",
+  "version": "0.7.0",
+  "url": "benchmark/runs/2026-12-10-v071-docs-claude-green/32-goods-receipt-note/run-1.html",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "options": {
+    "pageType": "detail"
+  },
+  "score": 76,
+  "metrics": {
+    "dominantFontSize": 13,
+    "tableFontSize": 13,
+    "fontSizeShare": {
+      "12": 0.12,
+      "13": 0.75,
+      "14": 0.11,
+      "18": 0.01,
+      "20": 0.01
+    },
+    "fontSizes": [
+      12,
+      13,
+      14,
+      18,
+      20
+    ],
+    "fontFamilies": [
+      "ui-sans-serif"
+    ],
+    "radii": [
+      4
+    ],
+    "rows": {
+      "single": 0,
+      "double": 9,
+      "multi": 1,
+      "medianHeight": 53,
+      "minHeight": 53,
+      "maxHeight": 53
+    },
+    "numericCells": {
+      "total": 51,
+      "misaligned": 10,
+      "nonTabular": 10
+    },
+    "firstTableTop": 464,
+    "smallTargets": 0,
+    "contrast": {
+      "checked": 172,
+      "unknown": 0
+    },
+    "hardStopGradients": 0,
+    "pageHeader": null,
+    "applicable": {
+      "font-size-base": 1,
+      "type-scale": 1,
+      "radius-scale": 1,
+      "table-row-height": 9,
+      "table-row-two-line": 10,
+      "numeric-align": 51,
+      "tabular-nums": 51,
+      "table-above-fold": 0,
+      "row-header": 0,
+      "pagination": 0,
+      "icon-button-name": 5,
+      "slot-name": 0,
+      "target-size": 3,
+      "text-contrast": 172,
+      "no-gradient": 1,
+      "no-backdrop-blur": 1,
+      "surface-shadow": 1,
+      "uppercase-text": 1,
+      "emoji-icon": 11,
+      "single-primary-action": 0,
+      "hidden-overridden": 5,
+      "sticky-inert": 0,
+      "label-beside-field": 0,
+      "input-type": 0,
+      "contact-link": 1
+    }
+  },
+  "violations": [
+    {
+      "rule": "numeric-align",
+      "severity": "error",
+      "count": 10,
+      "message": "Right-align numeric cells and their column headers",
+      "examples": [
+        {
+          "selector": "tbody#rows > tr:nth-of-type(1) > td:nth-of-type(1)",
+          "actual": "not right-aligned: 1",
+          "expected": "right-aligned"
+        },
+        {
+          "selector": "tbody#rows > tr:nth-of-type(2) > td:nth-of-type(1)",
+          "actual": "not right-aligned: 2",
+          "expected": "right-aligned"
+        },
+        {
+          "selector": "tbody#rows > tr:nth-of-type(3) > td:nth-of-type(1)",
+          "actual": "not right-aligned: 3",
+          "expected": "right-aligned"
+        },
+        {
+          "selector": "tbody#rows > tr:nth-of-type(4) > td:nth-of-type(1)",
+          "actual": "not right-aligned: 4",
+          "expected": "right-aligned"
+        },
+        {
+          "selector": "tbody#rows > tr:nth-of-type(5) > td:nth-of-type(1)",
+          "actual": "not right-aligned: 5",
+          "expected": "right-aligned"
+        }
+      ]
+    },
+    {
+      "rule": "tabular-nums",
+      "severity": "error",
+      "count": 10,
+      "message": "Numeric cells use tabular figures (font-variant-numeric: tabular-nums)",
+      "examples": [
+        {
+          "selector": "tbody#rows > tr:nth-of-type(1) > td:nth-of-type(1)",
+          "actual": "normal",
+          "expected": "tabular-nums"
+        },
+        {
+          "selector": "tbody#rows > tr:nth-of-type(2) > td:nth-of-type(1)",
+          "actual": "normal",
+          "expected": "tabular-nums"
+        },
+        {
+          "selector": "tbody#rows > tr:nth-of-type(3) > td:nth-of-type(1)",
+          "actual": "normal",
+          "expected": "tabular-nums"
+        },
+        {
+          "selector": "tbody#rows > tr:nth-of-type(4) > td:nth-of-type(1)",
+          "actual": "normal",
+          "expected": "tabular-nums"
+        },
+        {
+          "selector": "tbody#rows > tr:nth-of-type(5) > td:nth-of-type(1)",
+          "actual": "normal",
+          "expected": "tabular-nums"
+        }
+      ]
+    },
+    {
+      "rule": "table-row-two-line",
+      "severity": "warn",
+      "count": 1,
+      "message": "Most rows stack two or more lines per cell; keep rows single-line and move secondary data into its own column or the detail page",
+      "examples": [
+        {
+          "selector": "tbody#rows > tr:nth-of-type(1)",
+          "actual": "10 of 10 rows",
+          "expected": "single-line rows"
+        }
+      ]
+    }
+  ],
+  "summary": "Score 76/100 — 3 rule(s) violated:\n✗ numeric-align ×10: Right-align numeric cells and their column headers — e.g. tbody#rows > tr:nth-of-type(1) > td:nth-of-type(1): not right-aligned: 1 (expected right-aligned)\n✗ tabular-nums ×10: Numeric cells use tabular figures (font-variant-numeric: tabular-nums) — e.g. tbody#rows > tr:nth-of-type(1) > td:nth-of-type(1): normal (expected tabular-nums)\n! table-row-two-line ×1: Most rows stack two or more lines per cell; keep rows single-line and move secondary data into its own column or the detail page — e.g. tbody#rows > tr:nth-of-type(1): 10 of 10 rows (expected single-line rows)",
+  "env": {
+    "tailwindLoaded": true,
+    "networkIdle": true,
+    "loadEvent": "load",
+    "pageErrors": [],
+    "failedRequests": [],
+    "settleMs": 868,
+    "loadingPlaceholders": 0
+  }
+}

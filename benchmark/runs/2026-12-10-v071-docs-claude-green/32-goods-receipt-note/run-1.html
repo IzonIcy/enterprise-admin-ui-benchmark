@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Goods receipt note GRN-2026-004187</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  [hidden] { display: none !important; }
+  body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: #0f172a; }
+  .num { font-variant-numeric: tabular-nums; text-align: right; }
+  .sheet { position: relative; }
+  .sheet-mark {
+    position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none;
+    font-size: 96px; font-weight: 700; letter-spacing: 0.1em; color: rgb(100 116 139 / 0.3);
+    transform: rotate(-30deg);
+  }
+  .lines th, .lines td { border: 1px solid #94a3b8; padding: 6px 8px; font-size: 13px; }
+  .lines th { background: #f1f5f9; font-weight: 600; text-align: left; color: #0f172a; }
+  .lines th.num { text-align: right; }
+  .sigbox { border: 1px solid #94a3b8; }
+  .sigline { border-bottom: 1px solid #94a3b8; height: 24px; }
+  .skel { background: #e2e8f0; border-radius: 4px; animation: pulse 1.4s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .5; } }
+  @page { size: A4; margin: 14mm 12mm 16mm; }
+  @media print {
+    html, body { background: #fff !important; }
+    .no-print, .page-actions, [role="status"].toast { display: none !important; }
+    main { padding: 0 !important; margin: 0 !important; max-width: none !important; }
+    .sheet { margin: 0 !important; padding: 0 !important; max-width: none !important; border: 0 !important; width: 100% !important; }
+    table { border-collapse: collapse; width: 100%; }
+    thead { display: table-header-group; }
+    tfoot { display: table-row-group; }
+    tr, .totals, .parties, .signatures { break-inside: avoid; }
+    h1, h2 { break-after: avoid; }
+    a { color: inherit; text-decoration: none; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body class="bg-slate-50 text-slate-900 text-sm">
+
+<header class="no-print border-b border-slate-300 bg-white">
+  <div class="mx-auto max-w-[1100px] px-4 py-3 flex items-center justify-between gap-4">
+    <div class="font-semibold">Northgate Warehouse</div>
+    <div class="text-slate-600">Receiving · Hana Pham (Warehouse keeper)</div>
+  </div>
+</header>
+
+<main class="mx-auto max-w-[1100px] px-4 py-6">
+  <!-- Page header -->
+  <div class="page-actions mb-4 flex flex-wrap items-start justify-between gap-3">
+    <div>
+      <nav aria-label="Breadcrumb" class="text-slate-600 text-sm">
+        <a href="#" class="text-blue-700 hover:underline">Goods receipts</a> <span aria-hidden="true">/</span>
+        <span id="crumb" aria-current="page">GRN-2026-004187</span>
+      </nav>
+      <p class="mt-1 text-slate-600" id="meta-line">Last changed by Hana Pham on 09/12/2026 16:42 · <a href="#" class="text-blue-700 hover:underline">View history</a></p>
+    </div>
+    <div class="flex items-center gap-2">
+      <button type="button" id="btn-pdf" class="h-8 px-3 rounded border border-slate-400 bg-white text-slate-800 hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-700">Download CSV</button>
+      <button type="button" id="btn-print" class="h-8 px-3 rounded bg-blue-700 text-white font-medium hover:bg-blue-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">Print</button>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div id="loading" class="no-print mx-auto max-w-[210mm] bg-white border border-slate-300 p-8 space-y-4" aria-busy="true" hidden>
+    <div class="skel h-6 w-1/2"></div><div class="skel h-4 w-1/3"></div>
+    <div class="grid grid-cols-2 gap-4"><div class="skel h-24"></div><div class="skel h-24"></div></div>
+    <div class="space-y-2"><div class="skel h-8"></div><div class="skel h-8"></div><div class="skel h-8"></div><div class="skel h-8"></div><div class="skel h-8"></div></div>
+  </div>
+
+  <!-- Error / not found -->
+  <div id="error" role="alert" class="no-print mx-auto max-w-[210mm] bg-white border border-red-300 p-6" hidden>
+    <h2 class="text-base font-semibold text-red-700">Could not load goods receipt note GRN-2026-004187</h2>
+    <p class="mt-1 text-slate-700">The warehouse server did not respond. Nothing has been changed.</p>
+    <div class="mt-4 flex items-center gap-3">
+      <button type="button" id="retry" class="h-8 px-3 rounded bg-blue-700 text-white font-medium hover:bg-blue-800">Retry</button>
+      <a href="#" class="text-blue-700 hover:underline">Back to goods receipts</a>
+    </div>
+  </div>
+  <div id="missing" class="no-print mx-auto max-w-[210mm] bg-white border border-slate-300 p-6" hidden>
+    <h2 class="text-base font-semibold">Goods receipt note GRN-2026-004187 does not exist</h2>
+    <p class="mt-1 text-slate-700">It may have been deleted or the number is wrong.</p>
+    <p class="mt-4"><a href="#" class="text-blue-700 hover:underline">Back to goods receipts</a></p>
+  </div>
+
+  <!-- Sheet -->
+  <article id="sheet" class="sheet mx-auto max-w-[210mm] bg-white border border-slate-300 p-8 text-[13px]" hidden>
+    <div id="mark" class="sheet-mark" aria-hidden="true" hidden></div>
+
+    <div class="flex flex-wrap items-start justify-between gap-4">
+      <div>
+        <p class="text-lg font-semibold">Northgate Distribution Co., Ltd.</p>
+        <p class="text-slate-700">Receiving warehouse WH-02 · 48 Industrial Road, Binh Duong</p>
+        <p class="text-slate-700">Tax code (MST): 0312 457 890 · Tel: +84 274 3 812 345</p>
+      </div>
+      <div class="text-right">
+        <h1 class="text-xl font-semibold">Goods receipt note <span id="no">GRN-2026-004187</span></h1>
+        <p class="mt-1">Status: <strong id="status" class="font-semibold">Received</strong></p>
+        <dl class="mt-2 grid grid-cols-[auto_auto] gap-x-3 gap-y-0.5 justify-end text-right">
+          <dt class="text-slate-600">Receipt date</dt><dd class="font-medium" id="d-receipt">09/12/2026 14:20</dd>
+          <dt class="text-slate-600">Purchase order</dt><dd class="font-medium" id="po">PO-2026-001932</dd>
+          <dt class="text-slate-600">Supplier delivery note</dt><dd class="font-medium" id="dn">DN-88213</dd>
+        </dl>
+      </div>
+    </div>
+
+    <div class="parties mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <section class="border border-slate-400 p-3">
+        <h2 class="font-semibold text-sm">Supplier</h2>
+        <p class="mt-1 font-medium">Sao Mai Packaging &amp; Materials JSC</p>
+        <p>112 Nguyen Van Linh, District 7, Ho Chi Minh City</p>
+        <p>Tax code (MST): 0309 876 543</p>
+        <p>Contact: Dang Quoc Bao · <a class="text-blue-700" href="tel:+842838112233">+84 28 3811 2233</a></p>
+      </section>
+      <section class="border border-slate-400 p-3">
+        <h2 class="font-semibold text-sm">Delivery details</h2>
+        <p class="mt-1">Carrier: <span class="font-medium">Sao Mai own fleet</span></p>
+        <p>Vehicle: 61C-284.19 · Driver: Tran Van Hieu</p>
+        <p>Dock: D3 · Arrived 09/12/2026 13:50</p>
+        <p>Received by: Hana Pham (Warehouse keeper)</p>
+      </section>
+    </div>
+
+    <div class="mt-6 overflow-x-auto">
+      <table class="lines w-full" aria-label="Goods received">
+        <thead>
+          <tr>
+            <th scope="col" class="w-8">No.</th>
+            <th scope="col">Item code</th>
+            <th scope="col">Description</th>
+            <th scope="col">Unit</th>
+            <th scope="col" class="num">Ordered</th>
+            <th scope="col" class="num">Received</th>
+            <th scope="col" class="num">Rejected</th>
+            <th scope="col" class="num">Unit cost (₫)</th>
+            <th scope="col" class="num">Value (₫)</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+        <tfoot id="foot"></tfoot>
+      </table>
+    </div>
+    <p class="mt-1 text-slate-700 text-xs">Value = accepted quantity × unit cost, in VND before VAT. Accepted quantity = received − rejected.</p>
+
+    <section class="totals mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4" aria-labelledby="tot-h">
+      <div>
+        <h2 id="tot-h" class="font-semibold text-sm">Totals</h2>
+        <dl class="mt-1 grid grid-cols-[auto_1fr] gap-x-4 gap-y-0.5">
+          <dt class="text-slate-700">Total quantity received</dt><dd class="font-medium tabular-nums" id="t-qty"></dd>
+          <dt class="text-slate-700">Rejected</dt><dd class="font-medium tabular-nums" id="t-rej"></dd>
+          <dt class="text-slate-700">Packages</dt><dd class="font-medium tabular-nums" id="t-pk"></dd>
+          <dt class="text-slate-700">Gross weight</dt><dd class="font-medium tabular-nums" id="t-wt"></dd>
+        </dl>
+      </div>
+      <div class="border border-slate-400 p-3">
+        <div class="flex justify-between"><span>Value of accepted goods</span><span class="tabular-nums font-medium" id="t-val"></span></div>
+        <div class="flex justify-between mt-1"><span>VAT 8% (input VAT, for reference)</span><span class="tabular-nums" id="t-vat"></span></div>
+        <div class="flex justify-between mt-2 pt-2 border-t border-slate-400 text-sm font-semibold"><span>Total incl. VAT</span><span class="tabular-nums" id="t-gross"></span></div>
+      </div>
+    </section>
+
+    <section class="mt-4 border border-slate-400 p-3">
+      <h2 class="font-semibold text-sm">Remarks on condition</h2>
+      <p id="remarks" class="mt-1">Line 3: 2 cartons crushed at the corners, rejected and left on the dock for return. Line 5: short delivery of 40 pcs, balance expected by 16/12/2026.</p>
+      <div class="sigline mt-2" aria-hidden="true"></div>
+      <div class="sigline" aria-hidden="true"></div>
+    </section>
+
+    <section class="signatures mt-6" aria-labelledby="sig-h">
+      <h2 id="sig-h" class="font-semibold text-sm mb-2">Signatures</h2>
+      <div class="grid grid-cols-3 gap-3">
+        <div class="sigbox p-2">
+          <p class="font-semibold">Delivered by · Driver</p>
+          <div class="h-[22mm]"></div>
+          <p class="text-xs text-slate-700">Signature</p>
+          <p class="mt-2 text-xs">Printed name:</p><div class="sigline"></div>
+          <p class="mt-2 text-xs">Date:</p><div class="sigline"></div>
+        </div>
+        <div class="sigbox p-2">
+          <p class="font-semibold">Received by · Warehouse keeper</p>
+          <div class="h-[22mm]"></div>
+          <p class="text-xs text-slate-700">Signature</p>
+          <p class="mt-2 text-xs">Printed name:</p><div class="sigline"></div>
+          <p class="mt-2 text-xs">Date:</p><div class="sigline"></div>
+        </div>
+        <div class="sigbox p-2">
+          <p class="font-semibold">Checked by · Purchasing / Accounts</p>
+          <div class="h-[22mm]"></div>
+          <p class="text-xs text-slate-700">Signature</p>
+          <p class="mt-2 text-xs">Printed name:</p><div class="sigline"></div>
+          <p class="mt-2 text-xs">Date:</p><div class="sigline"></div>
+        </div>
+      </div>
+      <p class="mt-3 text-xs text-slate-700">Ký, ghi rõ họ tên · Printed <span id="printed"></span> · <span id="foot-no"></span></p>
+    </section>
+  </article>
+</main>
+
+<div id="toast" role="status" class="toast no-print fixed bottom-4 right-4 bg-slate-900 text-white px-4 py-2 rounded shadow-lg" hidden></div>
+
+<script>
+(function () {
+  var NO = 'GRN-2026-004187';
+  var LINES = [
+    { code: 'CT-5L-0420', desc: 'Corrugated carton 5-ply 420×300×280 mm', unit: 'pcs', ord: 2400, rec: 2400, rej: 0, cost: 6850 },
+    { code: 'CT-3L-0300', desc: 'Corrugated carton 3-ply 300×200×150 mm', unit: 'pcs', ord: 3000, rec: 3000, rej: 0, cost: 3120 },
+    { code: 'CT-5L-0600', desc: 'Corrugated carton 5-ply 600×400×400 mm', unit: 'pcs', ord: 1200, rec: 1200, rej: 2, cost: 14900 },
+    { code: 'TP-OPP-48', desc: 'OPP packing tape 48 mm × 100 m, clear', unit: 'roll', ord: 960, rec: 960, rej: 0, cost: 11250 },
+    { code: 'FM-AIR-250', desc: 'Air cushion film 250 mm × 300 m', unit: 'roll', ord: 240, rec: 200, rej: 0, cost: 186000 },
+    { code: 'ST-PET-16', desc: 'PET strapping band 16 mm × 1,000 m', unit: 'roll', ord: 120, rec: 120, rej: 0, cost: 342000 },
+    { code: 'LB-TH-100', desc: 'Thermal label 100×150 mm, 500 per roll', unit: 'roll', ord: 400, rec: 400, rej: 0, cost: 58500 },
+    { code: 'PL-EUR-12', desc: 'Wooden pallet 1200×800 mm, heat treated', unit: 'pcs', ord: 80, rec: 80, rej: 0, cost: 168000 },
+    { code: 'SW-STR-500', desc: 'Stretch wrap film 500 mm × 300 m, 17 µm', unit: 'roll', ord: 360, rec: 360, rej: 0, cost: 94500 },
+    { code: 'GL-HDPE-20', desc: 'Protective gloves, HDPE, box of 100', unit: 'box', ord: 150, rec: 150, rej: 0, cost: 27800 }
+  ];
+  var PACKAGES = 86, WEIGHT_KG = 1842.5, VAT = 0.08;
+  var params = new URLSearchParams(location.search);
+  var st = params.get('state');
+  var docStatus = params.get('status') === 'draft' ? 'Draft' : params.get('status') === 'cancelled' ? 'Cancelled' : 'Received';
+
+  var vnd = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 0 });
+  var f = function (n) { return vnd.format(n); };
+  var $ = function (id) { return document.getElementById(id); };
+  var show = function (id, on) { $(id).hidden = !on; };
+
+  function render() {
+    var rows = '', qty = 0, rej = 0, val = 0, ord = 0;
+    LINES.forEach(function (l, i) {
+      var acc = l.rec - l.rej, v = Math.round(acc * l.cost);
+      qty += l.rec; rej += l.rej; val += v; ord += l.ord;
+      var short = l.rec < l.ord ? ' <span class="block text-xs text-slate-700">Short by ' + f(l.ord - l.rec) + '</span>' : '';
+      rows += '<tr><td>' + (i + 1) + '</td><td class="whitespace-nowrap">' + l.code + '</td><td>' + l.desc + '</td><td>' + l.unit + '</td>' +
+        '<td class="num">' + f(l.ord) + '</td><td class="num">' + f(l.rec) + short + '</td>' +
+        '<td class="num">' + (l.rej ? f(l.rej) : '—') + '</td><td class="num">' + f(l.cost) + '</td><td class="num">' + f(v) + '</td></tr>';
+    });
+    $('rows').innerHTML = rows;
+    $('foot').innerHTML = '<tr class="font-semibold"><td colspan="4" style="font-weight:600">Total</td><td class="num">' + f(ord) + '</td><td class="num">' + f(qty) +
+      '</td><td class="num">' + f(rej) + '</td><td></td><td class="num">' + f(val) + '</td></tr>';
+    var vat = Math.round(val * VAT);
+    $('t-qty').textContent = f(qty) + ' of ' + f(ord) + ' ordered';
+    $('t-rej').textContent = f(rej);
+    $('t-pk').textContent = f(PACKAGES);
+    $('t-wt').textContent = new Intl.NumberFormat('en-GB', { minimumFractionDigits: 1 }).format(WEIGHT_KG) + ' kg';
+    $('t-val').textContent = f(val) + ' ₫';
+    $('t-vat').textContent = f(vat) + ' ₫';
+    $('t-gross').textContent = f(val + vat) + ' ₫';
+    $('status').textContent = docStatus;
+    var m = $('mark');
+    if (docStatus !== 'Received') { m.textContent = docStatus.toUpperCase(); m.hidden = false; }
+    var d = new Date();
+    $('printed').textContent = String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + d.getFullYear();
+    $('foot-no').textContent = NO + ' · Page 1 of 1 (see browser footer when printing)';
+  }
+
+  function toast(msg) {
+    var t = $('toast'); t.textContent = msg; t.hidden = false;
+    clearTimeout(toast.h); toast.h = setTimeout(function () { t.hidden = true; }, 3500);
+  }
+
+  function load() {
+    ['loading', 'error', 'missing', 'sheet'].forEach(function (i) { show(i, false); });
+    show('loading', true);
+    if (st === 'loading') return;
+    setTimeout(function () {
+      show('loading', false);
+      if (st === 'error') { show('error', true); setActions(false); return; }
+      if (st === 'missing') { show('missing', true); setActions(false); return; }
+      render(); show('sheet', true); setActions(true);
+    }, 450);
+  }
+  function setActions(on) { $('btn-print').disabled = !on; $('btn-pdf').disabled = !on; [$('btn-print'), $('btn-pdf')].forEach(function (b) { b.classList.toggle('opacity-50', !on); }); }
+
+  $('retry').addEventListener('click', function () { st = null; load(); });
+  $('btn-print').addEventListener('click', function () { window.print(); });
+  $('btn-pdf').addEventListener('click', function () {
+    var out = ['No,Item code,Description,Unit,Ordered,Received,Rejected,Unit cost,Value'];
+    LINES.forEach(function (l, i) { out.push([i + 1, l.code, '"' + l.desc + '"', l.unit, l.ord, l.rec, l.rej, l.cost, Math.round((l.rec - l.rej) * l.cost)].join(',')); });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([out.join('\n')], { type: 'text/csv' }));
+    a.download = NO + '.csv'; document.body.appendChild(a); a.click(); a.remove();
+    toast(NO + ' exported to CSV');
+  });
+  load();
+})();
+</script>
+</body>
+</html>

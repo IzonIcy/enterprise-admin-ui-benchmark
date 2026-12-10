@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asset handover record BG-2026-0412</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  [hidden] { display: none !important; }
+  body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #0f172a; }
+  .num { font-variant-numeric: tabular-nums; }
+  .sheet { position: relative; }
+  .sheet-mark { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; font-size: 96px; font-weight: 700; letter-spacing: .1em; color: rgb(100 116 139 / .3); transform: rotate(-30deg); }
+  .sk { background: #e2e8f0; border-radius: 4px; animation: pulse 1.4s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .5; } }
+  .sigbox { min-height: 62mm; }
+  @page { size: A4; margin: 14mm 12mm 16mm; }
+  @media print {
+    html, body { background: #fff !important; }
+    nav, aside, header.app-header, .page-actions, .no-print, [role="status"], .toast { display: none !important; }
+    .shell { display: block !important; }
+    main { margin: 0 !important; padding: 0 !important; }
+    .sheet { margin: 0 !important; padding: 0 !important; max-width: none !important; border: 0 !important; box-shadow: none !important; }
+    table { border-collapse: collapse; width: 100%; }
+    thead { display: table-header-group; }
+    tfoot { display: table-row-group; }
+    tr, .totals, .parties, .signatures, .ack { break-inside: avoid; }
+    h1, h2 { break-after: avoid; }
+    a { color: inherit; text-decoration: none; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .print-foot { display: block !important; position: fixed; bottom: 0; left: 0; right: 0; font-size: 10px; color: #475569; border-top: 1px solid #94a3b8; padding-top: 2mm; }
+  }
+</style>
+</head>
+<body class="bg-slate-50 text-sm text-slate-900">
+<div class="shell flex min-h-screen">
+  <aside class="hidden w-56 shrink-0 border-r border-slate-300 bg-white md:block" aria-label="Sidebar">
+    <div class="h-12 border-b border-slate-200 px-4 py-3 font-semibold">Northwind IT Portal</div>
+    <nav aria-label="Main" class="space-y-1 p-2 text-sm">
+      <a href="#" class="block rounded px-3 py-1.5 text-slate-700 hover:bg-slate-100">Assets</a>
+      <a href="#" class="block rounded bg-blue-50 px-3 py-1.5 font-medium text-blue-700" aria-current="page">Handovers</a>
+      <a href="#" class="block rounded px-3 py-1.5 text-slate-700 hover:bg-slate-100">Returns</a>
+      <a href="#" class="block rounded px-3 py-1.5 text-slate-700 hover:bg-slate-100">Employees</a>
+    </nav>
+  </aside>
+
+  <main class="min-w-0 flex-1 p-4 md:p-6">
+    <div class="page-actions mx-auto max-w-[210mm]">
+      <nav aria-label="Breadcrumb" class="text-xs text-slate-600">
+        <a href="#" class="hover:underline">Handovers</a> <span aria-hidden="true">/</span> <span id="crumb">BG-2026-0412</span>
+      </nav>
+      <div class="mt-2 flex flex-wrap items-center justify-between gap-3">
+        <h1 class="text-xl font-semibold">Asset handover record <span id="hdrNo" class="num">BG-2026-0412</span></h1>
+        <div class="flex items-center gap-2">
+          <button id="btnCopy" type="button" class="h-8 rounded border border-slate-300 bg-white px-3 text-sm font-medium text-slate-800 hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-700">Copy record number</button>
+          <button id="btnPrint" type="button" class="h-8 rounded bg-blue-700 px-3 text-sm font-medium text-white hover:bg-blue-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2">Print record</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="live" role="status" class="mx-auto mt-3 max-w-[210mm] text-sm text-slate-700" aria-live="polite"></div>
+
+    <!-- loading -->
+    <section id="sLoading" class="sheet mx-auto mt-4 max-w-[210mm] border border-slate-300 bg-white p-8" aria-busy="true" aria-label="Loading record" hidden>
+      <div class="sk h-6 w-1/2"></div>
+      <div class="mt-6 grid grid-cols-2 gap-6"><div class="space-y-2"><div class="sk h-4 w-3/4"></div><div class="sk h-4 w-full"></div><div class="sk h-4 w-2/3"></div></div><div class="space-y-2"><div class="sk h-4 w-3/4"></div><div class="sk h-4 w-full"></div><div class="sk h-4 w-2/3"></div></div></div>
+      <div class="mt-8 space-y-2"><div class="sk h-8 w-full"></div><div class="sk h-8 w-full"></div><div class="sk h-8 w-full"></div><div class="sk h-8 w-full"></div></div>
+    </section>
+
+    <!-- error -->
+    <section id="sError" role="alert" class="mx-auto mt-4 max-w-[210mm] rounded-md border border-red-300 bg-white p-6" hidden>
+      <h2 class="text-base font-semibold text-red-800">The handover record could not be loaded</h2>
+      <p class="mt-1 text-slate-700">The server did not respond. Nothing was changed. Try again, or return to the list.</p>
+      <div class="mt-4 flex gap-2">
+        <button id="btnRetry" type="button" class="h-8 rounded bg-blue-700 px-3 text-sm font-medium text-white hover:bg-blue-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2">Retry</button>
+        <a href="#" class="inline-flex h-8 items-center rounded border border-slate-300 px-3 font-medium text-blue-700 hover:bg-slate-50">Back to handovers</a>
+      </div>
+    </section>
+
+    <!-- not found -->
+    <section id="sMissing" class="mx-auto mt-4 max-w-[210mm] rounded-md border border-slate-300 bg-white p-6" hidden>
+      <h2 class="text-base font-semibold">Handover record BG-2026-0412 does not exist</h2>
+      <p class="mt-1 text-slate-700">It may have been deleted, or the number is wrong.</p>
+      <a href="#" class="mt-4 inline-flex h-8 items-center rounded border border-slate-300 px-3 font-medium text-blue-700 hover:bg-slate-50">Back to handovers</a>
+    </section>
+
+    <!-- the document -->
+    <article id="sheet" class="sheet mx-auto mt-4 max-w-[210mm] border border-slate-400 bg-white p-8 text-[13px] leading-5" hidden>
+      <div id="mark" class="sheet-mark" aria-hidden="true" hidden>DRAFT</div>
+
+      <header class="flex items-start justify-between gap-6 border-b-2 border-slate-900 pb-4">
+        <div>
+          <p class="text-base font-semibold">Northwind Logistics Co., Ltd.</p>
+          <p class="text-slate-700">Tax code (MST): 0312 456 789</p>
+          <p class="text-slate-700">Floor 8, 25 Nguyễn Huệ, District 1, Ho Chi Minh City</p>
+        </div>
+        <div class="text-right">
+          <h1 class="text-lg font-semibold">Asset handover record <span class="num" id="docNo"></span></h1>
+          <p class="mt-1">Status: <strong id="docStatus" class="rounded-full border border-blue-700 bg-blue-50 px-2 py-0.5 text-xs font-semibold text-blue-800"></strong></p>
+          <dl class="mt-2 grid grid-cols-[auto_auto] justify-end gap-x-3 gap-y-0.5 text-slate-800">
+            <dt class="text-slate-700">Issue date</dt><dd class="num font-medium" id="docDate"></dd>
+            <dt class="text-slate-700">Handover date</dt><dd class="num font-medium" id="docHand"></dd>
+            <dt class="text-slate-700">Return due</dt><dd class="num font-medium" id="docReturn"></dd>
+          </dl>
+        </div>
+      </header>
+
+      <section class="parties mt-5 grid grid-cols-2 gap-6" aria-label="Parties">
+        <div>
+          <h2 class="mb-1 text-sm font-semibold">Handed over by</h2>
+          <dl class="space-y-0.5">
+            <div><dt class="inline text-slate-700">Department: </dt><dd class="inline font-medium">IT Asset Management</dd></div>
+            <div><dt class="inline text-slate-700">Name: </dt><dd class="inline font-medium">Phạm Quốc Bảo, IT asset officer</dd></div>
+            <div><dt class="inline text-slate-700">Email: </dt><dd class="inline"><a class="text-blue-700 underline" href="mailto:bao.pq@northwind.example">bao.pq@northwind.example</a></dd></div>
+            <div><dt class="inline text-slate-700">Phone: </dt><dd class="inline"><a class="text-blue-700 underline" href="tel:+842873001234">028 7300 1234</a></dd></div>
+          </dl>
+        </div>
+        <div>
+          <h2 class="mb-1 text-sm font-semibold">Received by (employee)</h2>
+          <dl class="space-y-0.5">
+            <div><dt class="inline text-slate-700">Name: </dt><dd class="inline font-medium">Nguyễn Thị Lan Anh</dd></div>
+            <div><dt class="inline text-slate-700">Employee ID: </dt><dd class="inline num font-medium">NV-01874</dd></div>
+            <div><dt class="inline text-slate-700">Department: </dt><dd class="inline">Sales · Southern region</dd></div>
+            <div><dt class="inline text-slate-700">Email: </dt><dd class="inline"><a class="text-blue-700 underline" href="mailto:anh.ntl@northwind.example">anh.ntl@northwind.example</a></dd></div>
+            <div><dt class="inline text-slate-700">Line manager: </dt><dd class="inline">Trần Minh Quân</dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="mt-5" aria-label="Assets">
+        <h2 class="mb-1 text-sm font-semibold">Equipment handed over</h2>
+        <table class="w-full border-collapse text-[12px]">
+          <thead>
+            <tr class="border-y border-slate-500 bg-slate-100 text-left">
+              <th scope="col" class="px-2 py-1.5 font-semibold">No.</th>
+              <th scope="col" class="px-2 py-1.5 font-semibold">Asset tag</th>
+              <th scope="col" class="px-2 py-1.5 font-semibold">Description</th>
+              <th scope="col" class="px-2 py-1.5 font-semibold">Serial / IMEI</th>
+              <th scope="col" class="px-2 py-1.5 font-semibold">Condition</th>
+              <th scope="col" class="px-2 py-1.5 text-right font-semibold">Qty</th>
+              <th scope="col" class="px-2 py-1.5 text-right font-semibold">Value (₫)</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+          <tfoot>
+            <tr class="border-t border-slate-700 font-semibold">
+              <th scope="row" colspan="5" class="px-2 py-1.5 text-left">Total</th>
+              <td class="num px-2 py-1.5 text-right" id="totQty"></td>
+              <td class="num px-2 py-1.5 text-right" id="totVal"></td>
+            </tr>
+          </tfoot>
+        </table>
+        <p class="totals mt-2 text-slate-800" id="totLine"></p>
+      </section>
+
+      <section class="ack mt-5" aria-label="Terms">
+        <h2 class="mb-1 text-sm font-semibold">Terms of use</h2>
+        <ol class="list-decimal space-y-0.5 pl-5 text-slate-800">
+          <li>The equipment remains the property of Northwind Logistics Co., Ltd. and is issued for business use only.</li>
+          <li>The employee keeps it in good condition and reports loss, theft or damage to IT within 24 hours.</li>
+          <li>Software may only be installed with IT approval. Company data must not be copied to personal devices.</li>
+          <li>The equipment is returned on request, on a role change, or on the last working day.</li>
+          <li>Loss or damage caused by negligence may be charged in line with company policy.</li>
+        </ol>
+      </section>
+
+      <section class="signatures mt-6" aria-label="Signatures">
+        <h2 class="mb-2 text-sm font-semibold">Signatures</h2>
+        <p class="mb-2 text-slate-800">Receiver's remarks on the condition of the equipment:</p>
+        <div class="mb-1 h-6 border-b border-slate-600"></div>
+        <div class="mb-4 h-6 border-b border-slate-600"></div>
+        <div class="grid grid-cols-3 gap-3">
+          <div class="sigbox flex flex-col border border-slate-600 p-2">
+            <p class="font-semibold">Issued by</p><p class="text-slate-700">IT asset officer</p>
+            <div class="flex-1"></div>
+            <p class="text-xs text-slate-700">(Sign, write full name)</p>
+            <p class="mt-3 border-t border-slate-600 pt-1">Name: <span class="font-medium">Phạm Quốc Bảo</span></p>
+            <p class="mt-3 border-t border-slate-600 pt-1">Date: ____ / ____ / ________</p>
+          </div>
+          <div class="sigbox flex flex-col border border-slate-600 p-2">
+            <p class="font-semibold">Received by</p><p class="text-slate-700">Employee</p>
+            <div class="flex-1"></div>
+            <p class="text-xs text-slate-700">(Sign, write full name)</p>
+            <p class="mt-3 border-t border-slate-600 pt-1">Name: <span class="font-medium">Nguyễn Thị Lan Anh</span></p>
+            <p class="mt-3 border-t border-slate-600 pt-1">Date: ____ / ____ / ________</p>
+          </div>
+          <div class="sigbox flex flex-col border border-slate-600 p-2">
+            <p class="font-semibold">Approved by</p><p class="text-slate-700">Line manager</p>
+            <div class="flex-1"></div>
+            <p class="text-xs text-slate-700">(Sign, write full name)</p>
+            <p class="mt-3 border-t border-slate-600 pt-1">Name: <span class="font-medium">Trần Minh Quân</span></p>
+            <p class="mt-3 border-t border-slate-600 pt-1">Date: ____ / ____ / ________</p>
+          </div>
+        </div>
+        <p class="mt-3 text-xs text-slate-700">Prepared by Phạm Quốc Bảo on <span class="num">09/12/2026 16:42</span> · Last changed by Phạm Quốc Bảo on <span class="num">09/12/2026 16:42</span> · Print two copies: one for the employee, one for HR file.</p>
+      </section>
+    </article>
+  </main>
+</div>
+<div class="print-foot hidden"><span id="footNo"></span> · Asset handover record · Northwind Logistics Co., Ltd.</div>
+
+<script>
+(function () {
+  var vnd = new Intl.NumberFormat('vi-VN');
+  var record = {
+    no: 'BG-2026-0412',
+    status: 'Awaiting signature', // Draft | Awaiting signature | Completed | Cancelled
+    issued: '09/12/2026', handover: '10/12/2026', returnDue: 'On request',
+    items: [
+      { tag: 'NW-LT-02291', desc: 'Dell Latitude 5440 laptop, 16 GB / 512 GB, with 65 W charger', serial: 'F7K2Q93', cond: 'New', qty: 1, val: 28500000 },
+      { tag: 'NW-MN-00815', desc: 'Dell P2423D 24-inch monitor with HDMI cable', serial: 'CN0Y81H', cond: 'Good, used', qty: 1, val: 6200000 },
+      { tag: 'NW-PH-01107', desc: 'Samsung Galaxy A55 phone, with case and charger', serial: 'IMEI 356938 10 482915 7', cond: 'New', qty: 1, val: 9800000 },
+      { tag: 'NW-SIM-00644', desc: 'Corporate SIM, Viettel 0903 112 458, 30 GB plan', serial: '8984 0480 0012 3456 789', cond: 'New', qty: 1, val: 0 },
+      { tag: 'NW-AC-03320', desc: 'Logitech MX Keys wireless keyboard and MX Master 3S mouse', serial: '2318LZ05K7A1', cond: 'New', qty: 2, val: 4100000 },
+      { tag: 'NW-AC-03351', desc: 'Targus 15.6-inch laptop backpack', serial: '—', cond: 'Good, used', qty: 1, val: 650000 }
+    ]
+  };
+  var $ = function (id) { return document.getElementById(id); };
+  var tones = {
+    'Draft': 'border-slate-600 bg-slate-100 text-slate-800',
+    'Awaiting signature': 'border-blue-700 bg-blue-50 text-blue-800',
+    'Completed': 'border-green-700 bg-green-50 text-green-800',
+    'Cancelled': 'border-red-700 bg-red-50 text-red-800'
+  };
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]; }); }
+
+  function render() {
+    var qty = 0, val = 0, rows = '';
+    record.items.forEach(function (it, i) {
+      qty += it.qty; val += it.val;
+      rows += '<tr class="border-b border-slate-400 align-top">' +
+        '<td class="num px-2 py-1.5">' + (i + 1) + '</td>' +
+        '<td class="num px-2 py-1.5 font-medium whitespace-nowrap">' + esc(it.tag) + '</td>' +
+        '<td class="px-2 py-1.5">' + esc(it.desc) + '</td>' +
+        '<td class="num px-2 py-1.5">' + esc(it.serial) + '</td>' +
+        '<td class="px-2 py-1.5 whitespace-nowrap">' + esc(it.cond) + '</td>' +
+        '<td class="num px-2 py-1.5 text-right">' + it.qty + '</td>' +
+        '<td class="num px-2 py-1.5 text-right">' + (it.val ? vnd.format(it.val) : '—') + '</td></tr>';
+    });
+    $('rows').innerHTML = rows;
+    $('totQty').textContent = qty;
+    $('totVal').textContent = vnd.format(val);
+    $('totLine').textContent = record.items.length + ' line items · ' + qty + ' units · declared value ' + vnd.format(val) + ' ₫ (' + 'forty-nine million two hundred and fifty thousand dong' + ').';
+    ['docNo', 'hdrNo', 'crumb', 'footNo'].forEach(function (id) { $(id).textContent = record.no; });
+    $('docDate').textContent = record.issued;
+    $('docHand').textContent = record.handover;
+    $('docReturn').textContent = record.returnDue;
+    var st = $('docStatus');
+    st.textContent = record.status;
+    st.className = 'rounded-full border px-2 py-0.5 text-xs font-semibold ' + tones[record.status];
+    var mark = record.status === 'Draft' ? 'DRAFT' : record.status === 'Cancelled' ? 'CANCELLED' : '';
+    $('mark').hidden = !mark; $('mark').textContent = mark;
+  }
+
+  function show(which) {
+    ['sLoading', 'sError', 'sMissing', 'sheet'].forEach(function (id) { $(id).hidden = id !== which; });
+    var ok = which === 'sheet';
+    $('btnPrint').disabled = !ok; $('btnCopy').disabled = !ok;
+    [$('btnPrint'), $('btnCopy')].forEach(function (b) { b.classList.toggle('opacity-50', !ok); b.classList.toggle('cursor-not-allowed', !ok); });
+  }
+
+  function load() {
+    var state = new URLSearchParams(location.search).get('state');
+    render();
+    if (state === 'loading') return show('sLoading');
+    if (state === 'error') return show('sError');
+    if (state === 'empty' || state === 'missing') return show('sMissing');
+    show('sLoading');
+    setTimeout(function () { show('sheet'); }, 450);
+  }
+
+  function say(msg) {
+    var l = $('live'); l.textContent = msg;
+    setTimeout(function () { if (l.textContent === msg) l.textContent = ''; }, 4000);
+  }
+
+  $('btnPrint').addEventListener('click', function () { window.print(); });
+  $('btnCopy').addEventListener('click', function () {
+    var done = function () { say('Record number ' + record.no + ' copied'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(record.no).then(done, function () { say('Copy is not available here. Select the number manually.'); });
+    else say('Copy is not available here. Select the number manually.');
+  });
+  $('btnRetry').addEventListener('click', function () {
+    var u = new URL(location.href); u.searchParams.delete('state'); history.replaceState(null, '', u);
+    load();
+  });
+  load();
+})();
+</script>
+</body>
+</html>

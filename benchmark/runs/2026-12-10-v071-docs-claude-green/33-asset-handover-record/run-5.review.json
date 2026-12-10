@@ -1,0 +1,54 @@
+{
+  "brief": "33-asset-handover-record",
+  "run": 5,
+  "items": [
+    {
+      "item": "The record states its number, the date and place of handover, the handing-over side (the company, represented by a named person with position and department, such as the IT department) and the receiving employee (full name, employee ID, position and department)",
+      "pass": false,
+      "evidence": "Number BG-2026-0412, 'Handover date: 10/12/2026', representative Phạm Quốc Bảo / IT asset keeper / IT Operations, employee Nguyễn Thị Lan Anh / NV-02318 / Senior accountant / Finance & Accounting are all present. But no place of handover is stated (only the company's registered address in the header)."
+    },
+    {
+      "item": "Each asset line gives the asset tag, the asset type and model, the serial number (or IMEI for a phone), the condition at handover in words (such as \"New, sealed box\" or \"Used - scratch on lid, battery 87%\"), the accessories handed over with it (such as charger, bag or SIM card) and the asset's value, with the number of items and their total value stated below the list",
+      "pass": false,
+      "evidence": "Table columns: No., Asset tag, Equipment, Serial / IMEI, Condition, Qty, Value (₫); tfoot 'Total 4 50.350.000'. Accessories are not a column or part of each line; they are in a separate 'Accessories and notes' list (#acc), and the keyboard/mouse set has none. Conditions are mostly a bare 'New'."
+    },
+    {
+      "item": "Asset tags, serial numbers and IMEIs are shown in full on screen and in print, never cut off with an ellipsis, and stay inside their column rather than overflowing it",
+      "pass": true,
+      "evidence": "No truncate/ellipsis CSS; values are plain td text. In first.png they wrap inside their cells ('PH-/00322', 'IMEI 356938 21 / 458302 7') rather than being clipped. Wrapping the tag at its hyphen is untidy but nothing is cut off."
+    },
+    {
+      "item": "The record states the employee's obligations (use the assets for work, keep them safe, report loss or damage promptly, compensate for loss or damage caused by their own fault, and return every asset in its recorded condition when leaving the company or when asked) and how many copies are made and who keeps each (such as \"Made in 2 copies, each party keeps 1\")",
+      "pass": false,
+      "evidence": "'Terms of use' ol covers work purposes, good condition, report within 24 hours, return on leaving or when asked, and charge 'may be' made for negligence. It does not require return in recorded condition. No statement of the number of copies or who keeps each."
+    },
+    {
+      "item": "Above the signatures the employee confirms in a sentence that they have received the listed assets in the stated condition, and both the company's representative and the employee have a signature space with their printed full name, position and date",
+      "pass": false,
+      "evidence": "No confirmation sentence of receipt appears before the 'Signatures' section. The signature boxes (#sigs: h-24 space, 'Printed name:', 'Date:') exist, but the printed name is a blank line and the position is only a role label."
+    },
+    {
+      "item": "The record's status is shown in text (such as Draft, Awaiting signature, Signed or Returned); once signed, the asset list offers no edit control, and the page shows when and by whom the record was signed",
+      "pass": false,
+      "evidence": "Status badge #docStatus shows 'Awaiting signatures' in text. There is no signed state, and no signed-at or signed-by information; the only line is 'Last changed by Phạm Quốc Bảo on 10/12/2026 08:42'. There is no signing flow at all, and no Send for signature action."
+    },
+    {
+      "item": "In print preview the app's navigation and buttons are hidden, the record fits A4 portrait, and the signature area is kept in one piece (both parties side by side, not split across a page break) with enough blank height to sign by hand",
+      "pass": true,
+      "evidence": "@page size A4; @media print hides nav, header.app-header and .page-actions, and sets .sheet to max-width none; '.signatures { break-inside: avoid }'; the signature boxes sit in a 3-column grid with h-24 (96px) blank space."
+    },
+    {
+      "item": "The asset list is a table with column header cells, condition and status are never conveyed by colour or icon alone, and every action (such as Print, Send for signature or Record return) is a real button with a visible text label that can be reached and used with the keyboard",
+      "pass": true,
+      "evidence": "th scope=col headers; the tfoot uses th scope=row. Condition is text ('New', 'Good, used 8 months') and status is text in a badge. Actions are <button> elements ('Print record', 'Retry', 'Keep record', 'Cancel record') with focus-visible rings. The '⋯' menu button has an aria-label but a symbol-only visible label. Send for signature and Record return are missing."
+    },
+    {
+      "item": "A loading state, an error state with a retry action, and a state for a record that cannot be found are built in, each explained in plain words rather than a blank page or a raw error code",
+      "pass": true,
+      "evidence": "#stLoading skeleton with aria-label 'Loading handover record'; #stError 'The handover record could not be loaded… timed out' with #btnRetry; #stEmpty 'Handover record BG-2026-0412 does not exist… It may have been deleted'. They are reachable through ?state=loading, error or empty."
+    }
+  ],
+  "tells": [],
+  "notes": "The layout is plain and form-like, with no template tells. The page is mostly a presentable document but lacks several required content elements: place of handover, per-line accessories, copies clause, receipt confirmation sentence, and signed state with when/by whom. The audit flagged the No. column as not right-aligned (minor) and phone numbers not as tel: links. The Tailwind CDN is used.",
+  "blind": true
+}

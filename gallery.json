@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-09",
+ "generated": "2026-12-10",
  "suites": [
   {
    "id": "v070",
@@ -1942,6 +1942,550 @@
      "checklistPass": 196,
      "checklistTotal": 324,
      "medianScore": 90
+    }
+   }
+  },
+  {
+   "id": "v071docs",
+   "label": "v0.7.1 documents (blind)",
+   "red": "2026-12-10-v071-docs-claude-red",
+   "green": "2026-12-10-v071-docs-claude-green",
+   "note": "Three printed document screens (goods receipt note, asset handover record, purchase order) written by an agent that never read the skill, three pages per brief and side (runs 1, 3, 5, English prompts), reviewed blind. v0.7.1, Claude Sonnet 5.5, single HTML file.",
+   "briefs": [
+    {
+     "id": "32-goods-receipt-note",
+     "title": "Goods receipt note (warehouse management)",
+     "pageType": "detail",
+     "runs": [
+      {
+       "run": 1,
+       "lang": "en",
+       "red": {
+        "score": 58,
+        "auditVersion": "0.7.0",
+        "rules": [
+         "numeric-align",
+         "tabular-nums",
+         "text-contrast",
+         "uppercase-text",
+         "table-row-two-line",
+         "surface-shadow"
+        ],
+        "checklist": {
+         "pass": 2,
+         "total": 9
+        },
+        "tells": [
+         "tracked-uppercase-labels",
+         "navy-sidebar-indigo-accent"
+        ],
+        "files": {
+         "html": "benchmark/runs/2026-12-10-v071-docs-claude-red/32-goods-receipt-note/run-1.html",
+         "png": "benchmark/runs/2026-12-10-v071-docs-claude-red/32-goods-receipt-note/run-1.png",
+         "full": "benchmark/runs/2026-12-10-v071-docs-claude-red/32-goods-receipt-note/run-1.full.png",
+         "audit": "benchmark/runs/2026-12-10-v071-docs-claude-red/32-goods-receipt-note/run-1.audit.json",
+         "review": "benchmark/runs/2026-12-10-v071-docs-claude-red/32-goods-receipt-note/run-1.review.json",
+         "src": null
+        }
+       },
+       "green": {
+        "score": 76,
+        "auditVersion": "0.7.0",
+        "rules": [
+         "numeric-align",
+         "tabular-nums",
+         "table-row-two-line"
+        ],
+        "checklist": {
+         "pass": 4,
+         "total": 9
+        },
+        "tells": [],
+        "files": {
+         "html": "benchmark/runs/2026-12-10-v071-docs-claude-green/32-goods-receipt-note/run-1.html",
+         "png": "benchmark/runs/2026-12-10-v071-docs-claude-green/32-goods-receipt-note/run-1.png",
+         "full": "benchmark/runs/2026-12-10-v071-docs-claude-green/32-goods-receipt-note/run-1.full.png",
+         "audit": "benchmark/runs/2026-12-10-v071-docs-claude-green/32-goods-receipt-note/run-1.audit.json",
+         "review": "benchmark/runs/2026-12-10-v071-docs-claude-green/32-goods-receipt-note/run-1.review.json",
+         "src": null
+        }
+       }
+      },
+      {
+       "run": 3,
+       "lang": "en",
+       "red": {
+        "score": 44,
+        "auditVersion": "0.7.0",
+        "rules": [
+         "numeric-align",
+         "tabular-nums",
+         "text-contrast",
+         "table-row-height",
+         "uppercase-text",
+         "row-header",
+         "table-row-two-line",
+         "surface-shadow"
+        ],
+        "checklist": {
+         "pass": 3,
+         "total": 9
+        },
+        "tells": [
+         "tracked-uppercase-labels"
+        ],
+        "files": {
+         "html": "benchmark/runs/2026-12-10-v071-docs-claude-red/32-goods-receipt-note/run-3.html",
+         "png": "benchmark/runs/2026-12-10-v071-docs-claude-red/32-goods-receipt-note/run-3.png",
+         "full": "benchmark/runs/2026-12-10-v071-docs-claude-red/32-goods-receipt-note/run-3.full.png",
+         "audit": "benchmark/runs/2026-12-10-v071-docs-claude-red/32-goods-receipt-note/run-3.audit.json",
+         "review": "benchmark/runs/2026-12-10-v071-docs-claude-red/32-goods-receipt-note/run-3.review.json",
+         "src": null
+        }
+       },
+       "green": {
+        "score": 86,
+        "auditVersion": "0.7.0",
+        "rules": [
+         "font-size-base",
+         "contact-link"
+        ],
+        "checklist": {
+         "pass": 4,
+         "total": 9
+        },
+        "tells": [],
+        "files": {
+         "html": "benchmark/runs/2026-12-10-v071-docs-claude-green/32-goods-receipt-note/run-3.html",
+         "png": "benchmark/runs/2026-12-10-v071-docs-claude-green/32-goods-receipt-note/run-3.png",
+         "full": "benchmark/runs/2026-12-10-v071-docs-claude-green/32-goods-receipt-note/run-3.full.png",
+         "audit": "benchmark/runs/2026-12-10-v071-docs-claude-green/32-goods-receipt-note/run-3.audit.json",
+         "review": "benchmark/runs/2026-12-10-v071-docs-claude-green/32-goods-receipt-note/run-3.review.json",
+         "src": null
+        }
+       }
+      },
+      {
+       "run": 5,
+       "lang": "en",
+       "red": {
+        "score": 64,
+        "auditVersion": "0.7.0",
+        "rules": [
+         "numeric-align",
+         "tabular-nums",
+         "uppercase-text",
+         "type-scale",
+         "table-row-two-line",
+         "surface-shadow"
+        ],
+        "checklist": {
+         "pass": 1,
+         "total": 9
+        },
+        "tells": [
+         "tracked-uppercase-labels",
+         "card-in-card"
+        ],
+        "files": {
+         "html": "benchmark/runs/2026-12-10-v071-docs-claude-red/32-goods-receipt-note/run-5.html",
+         "png": "benchmark/runs/2026-12-10-v071-docs-claude-red/32-goods-receipt-note/run-5.png",
+         "full": "benchmark/runs/2026-12-10-v071-docs-claude-red/32-goods-receipt-note/run-5.full.png",
+         "audit": "benchmark/runs/2026-12-10-v071-docs-claude-red/32-goods-receipt-note/run-5.audit.json",
+         "review": "benchmark/runs/2026-12-10-v071-docs-claude-red/32-goods-receipt-note/run-5.review.json",
+         "src": null
+        }
+       },
+       "green": {
+        "score": 76,
+        "auditVersion": "0.7.0",
+        "rules": [
+         "numeric-align",
+         "tabular-nums",
+         "table-row-two-line"
+        ],
+        "checklist": {
+         "pass": 4,
+         "total": 9
+        },
+        "tells": [],
+        "files": {
+         "html": "benchmark/runs/2026-12-10-v071-docs-claude-green/32-goods-receipt-note/run-5.html",
+         "png": "benchmark/runs/2026-12-10-v071-docs-claude-green/32-goods-receipt-note/run-5.png",
+         "full": "benchmark/runs/2026-12-10-v071-docs-claude-green/32-goods-receipt-note/run-5.full.png",
+         "audit": "benchmark/runs/2026-12-10-v071-docs-claude-green/32-goods-receipt-note/run-5.audit.json",
+         "review": "benchmark/runs/2026-12-10-v071-docs-claude-green/32-goods-receipt-note/run-5.review.json",
+         "src": null
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "33-asset-handover-record",
+     "title": "Asset handover record (IT asset management)",
+     "pageType": "detail",
+     "runs": [
+      {
+       "run": 1,
+       "lang": "en",
+       "red": {
+        "score": 60,
+        "auditVersion": "0.7.0",
+        "rules": [
+         "tabular-nums",
+         "font-size-base",
+         "uppercase-text",
+         "type-scale",
+         "table-row-two-line",
+         "surface-shadow",
+         "contact-link"
+        ],
+        "checklist": {
+         "pass": 2,
+         "total": 9
+        },
+        "tells": [
+         "tracked-uppercase-labels"
+        ],
+        "files": {
+         "html": "benchmark/runs/2026-12-10-v071-docs-claude-red/33-asset-handover-record/run-1.html",
+         "png": "benchmark/runs/2026-12-10-v071-docs-claude-red/33-asset-handover-record/run-1.png",
+         "full": "benchmark/runs/2026-12-10-v071-docs-claude-red/33-asset-handover-record/run-1.full.png",
+         "audit": "benchmark/runs/2026-12-10-v071-docs-claude-red/33-asset-handover-record/run-1.audit.json",
+         "review": "benchmark/runs/2026-12-10-v071-docs-claude-red/33-asset-handover-record/run-1.review.json",
+         "src": null
+        }
+       },
+       "green": {
+        "score": 82,
+        "auditVersion": "0.7.0",
+        "rules": [
+         "font-size-base",
+         "table-row-two-line",
+         "contact-link"
+        ],
+        "checklist": {
+         "pass": 5,
+         "total": 9
+        },
+        "tells": [
+         "tracked-uppercase-labels: none seen (labels are sentence case; only the diagonal DRAFT/CANCELLED watermark is uppercase)"
+        ],
+        "files": {
+         "html": "benchmark/runs/2026-12-10-v071-docs-claude-green/33-asset-handover-record/run-1.html",
+         "png": "benchmark/runs/2026-12-10-v071-docs-claude-green/33-asset-handover-record/run-1.png",
+         "full": "benchmark/runs/2026-12-10-v071-docs-claude-green/33-asset-handover-record/run-1.full.png",
+         "audit": "benchmark/runs/2026-12-10-v071-docs-claude-green/33-asset-handover-record/run-1.audit.json",
+         "review": "benchmark/runs/2026-12-10-v071-docs-claude-green/33-asset-handover-record/run-1.review.json",
+         "src": null
+        }
+       }
+      },
+      {
+       "run": 3,
+       "lang": "en",
+       "red": {
+        "score": 58,
+        "auditVersion": "0.7.0",
+        "rules": [
+         "tabular-nums",
+         "numeric-align",
+         "font-size-base",
+         "uppercase-text",
+         "surface-shadow",
+         "contact-link"
+        ],
+        "checklist": {
+         "pass": 3,
+         "total": 9
+        },
+        "tells": [
+         "tracked-uppercase-labels",
+         "navy-sidebar-indigo-accent"
+        ],
+        "files": {
+         "html": "benchmark/runs/2026-12-10-v071-docs-claude-red/33-asset-handover-record/run-3.html",
+         "png": "benchmark/runs/2026-12-10-v071-docs-claude-red/33-asset-handover-record/run-3.png",
+         "full": "benchmark/runs/2026-12-10-v071-docs-claude-red/33-asset-handover-record/run-3.full.png",
+         "audit": "benchmark/runs/2026-12-10-v071-docs-claude-red/33-asset-handover-record/run-3.audit.json",
+         "review": "benchmark/runs/2026-12-10-v071-docs-claude-red/33-asset-handover-record/run-3.review.json",
+         "src": null
+        }
+       },
+       "green": {
+        "score": 76,
+        "auditVersion": "0.7.0",
+        "rules": [
+         "numeric-align",
+         "font-size-base",
+         "table-row-two-line"
+        ],
+        "checklist": {
+         "pass": 4,
+         "total": 9
+        },
+        "tells": [],
+        "files": {
+         "html": "benchmark/runs/2026-12-10-v071-docs-claude-green/33-asset-handover-record/run-3.html",
+         "png": "benchmark/runs/2026-12-10-v071-docs-claude-green/33-asset-handover-record/run-3.png",
+         "full": "benchmark/runs/2026-12-10-v071-docs-claude-green/33-asset-handover-record/run-3.full.png",
+         "audit": "benchmark/runs/2026-12-10-v071-docs-claude-green/33-asset-handover-record/run-3.audit.json",
+         "review": "benchmark/runs/2026-12-10-v071-docs-claude-green/33-asset-handover-record/run-3.review.json",
+         "src": null
+        }
+       }
+      },
+      {
+       "run": 5,
+       "lang": "en",
+       "red": {
+        "score": 38,
+        "auditVersion": "0.7.0",
+        "rules": [
+         "numeric-align",
+         "table-row-height",
+         "tabular-nums",
+         "text-contrast",
+         "font-size-base",
+         "uppercase-text",
+         "contact-link",
+         "surface-shadow"
+        ],
+        "checklist": {
+         "pass": 2,
+         "total": 9
+        },
+        "tells": [
+         "tracked-uppercase-labels"
+        ],
+        "files": {
+         "html": "benchmark/runs/2026-12-10-v071-docs-claude-red/33-asset-handover-record/run-5.html",
+         "png": "benchmark/runs/2026-12-10-v071-docs-claude-red/33-asset-handover-record/run-5.png",
+         "full": "benchmark/runs/2026-12-10-v071-docs-claude-red/33-asset-handover-record/run-5.full.png",
+         "audit": "benchmark/runs/2026-12-10-v071-docs-claude-red/33-asset-handover-record/run-5.audit.json",
+         "review": "benchmark/runs/2026-12-10-v071-docs-claude-red/33-asset-handover-record/run-5.review.json",
+         "src": null
+        }
+       },
+       "green": {
+        "score": 82,
+        "auditVersion": "0.7.0",
+        "rules": [
+         "numeric-align",
+         "contact-link",
+         "table-row-two-line"
+        ],
+        "checklist": {
+         "pass": 4,
+         "total": 9
+        },
+        "tells": [],
+        "files": {
+         "html": "benchmark/runs/2026-12-10-v071-docs-claude-green/33-asset-handover-record/run-5.html",
+         "png": "benchmark/runs/2026-12-10-v071-docs-claude-green/33-asset-handover-record/run-5.png",
+         "full": "benchmark/runs/2026-12-10-v071-docs-claude-green/33-asset-handover-record/run-5.full.png",
+         "audit": "benchmark/runs/2026-12-10-v071-docs-claude-green/33-asset-handover-record/run-5.audit.json",
+         "review": "benchmark/runs/2026-12-10-v071-docs-claude-green/33-asset-handover-record/run-5.review.json",
+         "src": null
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "34-purchase-order-print",
+     "title": "Purchase order (procurement)",
+     "pageType": "detail",
+     "runs": [
+      {
+       "run": 1,
+       "lang": "en",
+       "red": {
+        "score": 40,
+        "auditVersion": "0.7.0",
+        "rules": [
+         "table-row-height",
+         "numeric-align",
+         "tabular-nums",
+         "text-contrast",
+         "uppercase-text",
+         "row-header",
+         "contact-link",
+         "type-scale",
+         "surface-shadow"
+        ],
+        "checklist": {
+         "pass": 2,
+         "total": 9
+        },
+        "tells": [
+         "tracked-uppercase-labels",
+         "navy-sidebar-indigo-accent"
+        ],
+        "files": {
+         "html": "benchmark/runs/2026-12-10-v071-docs-claude-red/34-purchase-order-print/run-1.html",
+         "png": "benchmark/runs/2026-12-10-v071-docs-claude-red/34-purchase-order-print/run-1.png",
+         "full": "benchmark/runs/2026-12-10-v071-docs-claude-red/34-purchase-order-print/run-1.full.png",
+         "audit": "benchmark/runs/2026-12-10-v071-docs-claude-red/34-purchase-order-print/run-1.audit.json",
+         "review": "benchmark/runs/2026-12-10-v071-docs-claude-red/34-purchase-order-print/run-1.review.json",
+         "src": null
+        }
+       },
+       "green": {
+        "score": 72,
+        "auditVersion": "0.7.0",
+        "rules": [
+         "numeric-align",
+         "table-row-height",
+         "table-row-two-line",
+         "contact-link"
+        ],
+        "checklist": {
+         "pass": 5,
+         "total": 9
+        },
+        "tells": [
+         "tracked-uppercase-labels (only watermark letter-spacing; minor)"
+        ],
+        "files": {
+         "html": "benchmark/runs/2026-12-10-v071-docs-claude-green/34-purchase-order-print/run-1.html",
+         "png": "benchmark/runs/2026-12-10-v071-docs-claude-green/34-purchase-order-print/run-1.png",
+         "full": "benchmark/runs/2026-12-10-v071-docs-claude-green/34-purchase-order-print/run-1.full.png",
+         "audit": "benchmark/runs/2026-12-10-v071-docs-claude-green/34-purchase-order-print/run-1.audit.json",
+         "review": "benchmark/runs/2026-12-10-v071-docs-claude-green/34-purchase-order-print/run-1.review.json",
+         "src": null
+        }
+       }
+      },
+      {
+       "run": 3,
+       "lang": "en",
+       "red": {
+        "score": 34,
+        "auditVersion": "0.7.0",
+        "rules": [
+         "table-row-height",
+         "numeric-align",
+         "tabular-nums",
+         "font-size-base",
+         "text-contrast",
+         "uppercase-text",
+         "row-header",
+         "type-scale",
+         "surface-shadow"
+        ],
+        "checklist": {
+         "pass": 2,
+         "total": 9
+        },
+        "tells": [
+         "tracked-uppercase-labels",
+         "oversized-radius"
+        ],
+        "files": {
+         "html": "benchmark/runs/2026-12-10-v071-docs-claude-red/34-purchase-order-print/run-3.html",
+         "png": "benchmark/runs/2026-12-10-v071-docs-claude-red/34-purchase-order-print/run-3.png",
+         "full": "benchmark/runs/2026-12-10-v071-docs-claude-red/34-purchase-order-print/run-3.full.png",
+         "audit": "benchmark/runs/2026-12-10-v071-docs-claude-red/34-purchase-order-print/run-3.audit.json",
+         "review": "benchmark/runs/2026-12-10-v071-docs-claude-red/34-purchase-order-print/run-3.review.json",
+         "src": null
+        }
+       },
+       "green": {
+        "score": 72,
+        "auditVersion": "0.7.0",
+        "rules": [
+         "numeric-align",
+         "table-row-height",
+         "row-header",
+         "contact-link"
+        ],
+        "checklist": {
+         "pass": 5,
+         "total": 9
+        },
+        "tells": [],
+        "files": {
+         "html": "benchmark/runs/2026-12-10-v071-docs-claude-green/34-purchase-order-print/run-3.html",
+         "png": "benchmark/runs/2026-12-10-v071-docs-claude-green/34-purchase-order-print/run-3.png",
+         "full": "benchmark/runs/2026-12-10-v071-docs-claude-green/34-purchase-order-print/run-3.full.png",
+         "audit": "benchmark/runs/2026-12-10-v071-docs-claude-green/34-purchase-order-print/run-3.audit.json",
+         "review": "benchmark/runs/2026-12-10-v071-docs-claude-green/34-purchase-order-print/run-3.review.json",
+         "src": null
+        }
+       }
+      },
+      {
+       "run": 5,
+       "lang": "en",
+       "red": {
+        "score": 50,
+        "auditVersion": "0.7.0",
+        "rules": [
+         "table-row-height",
+         "numeric-align",
+         "text-contrast",
+         "uppercase-text",
+         "row-header",
+         "contact-link",
+         "type-scale",
+         "surface-shadow"
+        ],
+        "checklist": {
+         "pass": 2,
+         "total": 9
+        },
+        "tells": [
+         "tracked-uppercase-labels"
+        ],
+        "files": {
+         "html": "benchmark/runs/2026-12-10-v071-docs-claude-red/34-purchase-order-print/run-5.html",
+         "png": "benchmark/runs/2026-12-10-v071-docs-claude-red/34-purchase-order-print/run-5.png",
+         "full": "benchmark/runs/2026-12-10-v071-docs-claude-red/34-purchase-order-print/run-5.full.png",
+         "audit": "benchmark/runs/2026-12-10-v071-docs-claude-red/34-purchase-order-print/run-5.audit.json",
+         "review": "benchmark/runs/2026-12-10-v071-docs-claude-red/34-purchase-order-print/run-5.review.json",
+         "src": null
+        }
+       },
+       "green": {
+        "score": 70,
+        "auditVersion": "0.7.0",
+        "rules": [
+         "numeric-align",
+         "tabular-nums",
+         "table-row-height"
+        ],
+        "checklist": {
+         "pass": 5,
+         "total": 9
+        },
+        "tells": [],
+        "files": {
+         "html": "benchmark/runs/2026-12-10-v071-docs-claude-green/34-purchase-order-print/run-5.html",
+         "png": "benchmark/runs/2026-12-10-v071-docs-claude-green/34-purchase-order-print/run-5.png",
+         "full": "benchmark/runs/2026-12-10-v071-docs-claude-green/34-purchase-order-print/run-5.full.png",
+         "audit": "benchmark/runs/2026-12-10-v071-docs-claude-green/34-purchase-order-print/run-5.audit.json",
+         "review": "benchmark/runs/2026-12-10-v071-docs-claude-green/34-purchase-order-print/run-5.review.json",
+         "src": null
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "totals": {
+    "red": {
+     "pages": 9,
+     "checklistPass": 19,
+     "checklistTotal": 81,
+     "medianScore": 50
+    },
+    "green": {
+     "pages": 9,
+     "checklistPass": 40,
+     "checklistTotal": 81,
+     "medianScore": 76
     }
    }
   },

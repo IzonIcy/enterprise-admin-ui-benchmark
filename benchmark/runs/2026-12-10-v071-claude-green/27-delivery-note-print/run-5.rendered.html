@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Delivery note GH-2026-04718</title>
+
+<style>
+  [hidden] { display: none !important; }
+  body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #0f172a; }
+  .tnum { font-variant-numeric: tabular-nums; }
+  .sheet { position: relative; }
+  .sheet-mark {
+    position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none;
+    font-size: 96px; font-weight: 700; letter-spacing: 0.1em; color: rgb(100 116 139 / 0.3);
+    transform: rotate(-30deg); z-index: 1;
+  }
+  .doc-table th, .doc-table td { border: 1px solid #94a3b8; }
+  .skel { background: #e2e8f0; border-radius: 4px; animation: pulse 1.4s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .5; } }
+  @page { size: A4; margin: 14mm 12mm 16mm;
+    @bottom-left { content: "Delivery note GH-2026-04718"; font-size: 9pt; color: #475569; }
+    @bottom-right { content: "Page " counter(page) " of " counter(pages); font-size: 9pt; color: #475569; } }
+  @media print {
+    html, body { background: #fff !important; }
+    nav, aside, header.app-header, .page-actions, .no-print, [role="status"], .toast { display: none !important; }
+    main { padding: 0 !important; max-width: none !important; }
+    .sheet { margin: 0 !important; padding: 0 !important; max-width: none !important; border: 0 !important; box-shadow: none !important; width: auto !important; min-height: 0 !important; }
+    table { border-collapse: collapse; width: 100%; }
+    thead { display: table-header-group; }
+    tfoot { display: table-row-group; }
+    tr, .totals, .parties, .signatures { break-inside: avoid; }
+    h1, h2 { break-after: avoid; }
+    a { color: inherit; text-decoration: none; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0, 0, 0, 0);white-space:nowrap;border-width:0}.mx-auto{margin-left:auto;margin-right:auto}.mb-3{margin-bottom:0.75rem}.mb-6{margin-bottom:1.5rem}.mb-8{margin-bottom:2rem}.mt-0\.5{margin-top:0.125rem}.mt-1{margin-top:0.25rem}.mt-4{margin-top:1rem}.mb-1{margin-bottom:0.25rem}.mb-2{margin-bottom:0.5rem}.mt-2{margin-top:0.5rem}.mt-3{margin-top:0.75rem}.mt-5{margin-top:1.25rem}.inline-block{display:inline-block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.h-24{height:6rem}.h-6{height:1.5rem}.h-8{height:2rem}.h-\[24mm\]{height:24mm}.w-1\/3{width:33.333333%}.w-full{width:100%}.min-w-0{min-width:0px}.max-w-\[210mm\]{max-width:210mm}.border-collapse{border-collapse:collapse}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-\[auto_auto\]{grid-template-columns:auto auto}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-2{gap:0.5rem}.gap-3{gap:0.75rem}.gap-6{gap:1.5rem}.gap-4{gap:1rem}.gap-5{gap:1.25rem}.gap-x-3{column-gap:0.75rem}.gap-x-5{column-gap:1.25rem}.gap-x-8{column-gap:2rem}.gap-y-0\.5{row-gap:0.125rem}.gap-y-1{row-gap:0.25rem}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.whitespace-nowrap{white-space:nowrap}.rounded{border-radius:0.25rem}.rounded-md{border-radius:0.375rem}.rounded-full{border-radius:9999px}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-b-2{border-bottom-width:2px}.border-t{border-top-width:1px}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225 / var(--tw-border-opacity, 1))}.border-blue-700{--tw-border-opacity:1;border-color:rgb(29 78 216 / var(--tw-border-opacity, 1))}.border-slate-400{--tw-border-opacity:1;border-color:rgb(148 163 184 / var(--tw-border-opacity, 1))}.border-slate-500{--tw-border-opacity:1;border-color:rgb(100 116 139 / var(--tw-border-opacity, 1))}.border-slate-800{--tw-border-opacity:1;border-color:rgb(30 41 59 / var(--tw-border-opacity, 1))}.bg-blue-700{--tw-bg-opacity:1;background-color:rgb(29 78 216 / var(--tw-bg-opacity, 1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-blue-50{--tw-bg-opacity:1;background-color:rgb(239 246 255 / var(--tw-bg-opacity, 1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.p-10{padding:2.5rem}.p-8{padding:2rem}.p-2{padding:0.5rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-4{padding-left:1rem;padding-right:1rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-4{padding-top:1rem;padding-bottom:1rem}.pb-4{padding-bottom:1rem}.pt-1{padding-top:0.25rem}.text-left{text-align:left}.text-center{text-align:center}.text-right{text-align:right}.text-\[13px\]{font-size:13px}.text-base{font-size:1rem;line-height:1.5rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.text-\[12px\]{font-size:12px}.font-medium{font-weight:500}.font-semibold{font-weight:600}.font-normal{font-weight:400}.leading-tight{line-height:1.25}.text-blue-700{--tw-text-opacity:1;color:rgb(29 78 216 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59 / var(--tw-text-opacity, 1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-blue-800{--tw-text-opacity:1;color:rgb(30 64 175 / var(--tw-text-opacity, 1))}.opacity-50{opacity:0.5}.hover\:bg-blue-800:hover{--tw-bg-opacity:1;background-color:rgb(30 64 175 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-50:hover{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.hover\:underline:hover{-webkit-text-decoration-line:underline;text-decoration-line:underline}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.focus-visible\:ring-2:focus-visible{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.focus-visible\:ring-blue-700:focus-visible{--tw-ring-opacity:1;--tw-ring-color:rgb(29 78 216 / var(--tw-ring-opacity, 1))}.focus-visible\:ring-offset-2:focus-visible{--tw-ring-offset-width:2px}@media (min-width: 640px){.sm\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.sm\:p-10{padding:2.5rem}}</style></head>
+<body class="bg-slate-100 text-slate-900 text-sm">
+
+<header class="app-header bg-white border-b border-slate-300">
+  <div class="max-w-[210mm] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+    <div class="min-w-0">
+      <nav aria-label="Breadcrumb" class="text-xs text-slate-600">
+        <a href="#" class="text-blue-700 hover:underline">Delivery notes</a> <span aria-hidden="true">/</span> <span id="crumb">GH-2026-04718</span>
+      </nav>
+      <h1 class="text-xl font-semibold mt-0.5 sr-only-print" id="pageTitle">Delivery note GH-2026-04718</h1>
+    </div>
+    <div class="flex flex-wrap items-center gap-2" id="actions">
+      <button id="btnPrint" class="h-8 px-3 rounded border border-slate-300 bg-white text-slate-800 hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-700">Print</button>
+      <button id="btnPdf" class="h-8 px-3 rounded border border-slate-300 bg-white text-slate-800 hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-700">Download PDF</button>
+      <button id="btnPrimary" class="h-8 px-3 rounded bg-blue-700 text-white font-medium hover:bg-blue-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-blue-700">Mark as delivered</button>
+    </div>
+  </div>
+</header>
+
+<main class="px-4 py-6">
+  <div id="live" role="status" class="max-w-[210mm] mx-auto mb-3 text-slate-700" aria-live="polite"></div>
+
+  <!-- Loading -->
+  <div id="loading" class="sheet max-w-[210mm] mx-auto bg-white border border-slate-300 p-10" aria-busy="true" hidden="">
+    <span class="sr-only">Loading delivery note…</span>
+    <div class="skel h-6 w-1/3 mb-6"></div>
+    <div class="grid grid-cols-2 gap-6 mb-8"><div class="skel h-24"></div><div class="skel h-24"></div></div>
+    <div class="space-y-2"><div class="skel h-8"></div><div class="skel h-8"></div><div class="skel h-8"></div><div class="skel h-8"></div><div class="skel h-8"></div></div>
+  </div>
+
+  <!-- Error / not found -->
+  <div id="error" role="alert" class="max-w-[210mm] mx-auto bg-white border border-slate-300 rounded-md p-8 text-center" hidden="">
+    <h2 class="text-base font-semibold" id="errTitle">Could not load delivery note GH-2026-04718</h2>
+    <p class="text-slate-700 mt-1" id="errMsg">The warehouse server did not respond. Your data is unchanged.</p>
+    <div class="mt-4 flex justify-center gap-2">
+      <button id="btnRetry" class="h-8 px-3 rounded bg-blue-700 text-white font-medium hover:bg-blue-800">Retry</button>
+      <a href="#" class="h-8 px-3 inline-flex items-center rounded border border-slate-300 text-blue-700 hover:bg-slate-50">Back to delivery notes</a>
+    </div>
+  </div>
+
+  <!-- The sheet -->
+  <article id="sheet" class="sheet max-w-[210mm] mx-auto bg-white border border-slate-300 p-8 sm:p-10 text-[13px] text-slate-800">
+      
+      <div class="flex flex-wrap justify-between gap-4 border-b-2 border-slate-800 pb-4">
+        <div class="min-w-0">
+          <p class="text-base font-semibold">Công ty TNHH Phân phối Bắc Nam</p>
+          <p class="text-slate-700">Warehouse KHO-02 Tân Bình</p>
+        </div>
+        <div class="text-right">
+          <h1 class="text-xl font-semibold leading-tight">Delivery note <span class="tnum">GH-2026-04718</span></h1>
+          <p class="mt-1">Status: <span class="inline-block border rounded-full px-2 py-0.5 text-xs font-semibold bg-blue-50 text-blue-800 border-blue-700">Dispatched</span></p>
+          <dl class="mt-2 grid grid-cols-[auto_auto] gap-x-3 gap-y-0.5 justify-end text-right">
+            <dt class="text-slate-700">Issue date</dt><dd class="tnum font-medium">10/12/2026</dd>
+            <dt class="text-slate-700">Delivery date</dt><dd class="tnum font-medium">11/12/2026</dd>
+            <dt class="text-slate-700">Sales order</dt><dd class="tnum">DH-2026-03391</dd>
+            <dt class="text-slate-700">Customer PO</dt><dd class="tnum">PO-MP-88214</dd>
+          </dl>
+        </div>
+      </div>
+
+      <section class="parties grid grid-cols-1 sm:grid-cols-3 gap-5 py-4 border-b border-slate-400" aria-label="Parties">
+        
+      <div class="min-w-0">
+        <h2 class="text-sm font-semibold text-slate-900 mb-1">Sender</h2>
+        <p class="font-medium text-slate-900">Công ty TNHH Phân phối Bắc Nam</p>
+        
+        <p>128 Trường Chinh, Phường Tân Hưng, Quận 12, TP. Hồ Chí Minh</p>
+        <p>Tax code (MST): <span class="tnum">0312 456 789</span></p>
+        <p>Contact: Võ Thị Lan · 028 3812 4400</p>
+      </div>
+        
+      <div class="min-w-0">
+        <h2 class="text-sm font-semibold text-slate-900 mb-1">Customer</h2>
+        <p class="font-medium text-slate-900">Công ty CP Thương mại Minh Phát</p>
+        
+        <p>45 Nguyễn Văn Linh, Phường Tân Thuận, Quận 7, TP. Hồ Chí Minh</p>
+        <p>Tax code (MST): <span class="tnum">0309 118 427</span></p>
+        <p>Contact: Nguyễn Hoàng Nam · 0937 551 208</p>
+      </div>
+        <div class="min-w-0">
+          <h2 class="text-sm font-semibold text-slate-900 mb-1">Deliver to</h2>
+          <p class="font-medium text-slate-900">Minh Phát — Central warehouse</p>
+          <p>Lô C4, KCN Hiệp Phước, Nhà Bè, TP. Hồ Chí Minh</p>
+          <p class="text-slate-700">Dock 3, deliveries 08:00–16:00. Call 30 minutes before arrival.</p>
+        </div>
+      </section>
+
+      <section class="py-3 border-b border-slate-400 grid grid-cols-1 sm:grid-cols-3 gap-x-5 gap-y-1" aria-label="Transport">
+        <p><span class="text-slate-700">Carrier:</span> Own fleet — Route HCM-02</p>
+        <p><span class="text-slate-700">Vehicle:</span> <span class="tnum">51D-482.17</span></p>
+        <p><span class="text-slate-700">Driver:</span> Phạm Văn Hải · 0908 227 451</p>
+      </section>
+
+      <h2 class="text-sm font-semibold mt-4 mb-2">Goods dispatched</h2>
+      <table class="doc-table w-full text-[12px] border-collapse">
+        <thead class="bg-slate-100">
+          <tr>
+            <th scope="col" class="px-2 py-1.5 text-right font-semibold">No.</th>
+            <th scope="col" class="px-2 py-1.5 text-left font-semibold">Item code</th>
+            <th scope="col" class="px-2 py-1.5 text-left font-semibold">Description</th>
+            <th scope="col" class="px-2 py-1.5 text-left font-semibold">Unit</th>
+            <th scope="col" class="px-2 py-1.5 text-right font-semibold">Ordered</th>
+            <th scope="col" class="px-2 py-1.5 text-right font-semibold">Delivered</th>
+            <th scope="col" class="px-2 py-1.5 text-right font-semibold">Packages</th>
+            <th scope="col" class="px-2 py-1.5 text-right font-semibold">Weight (kg)</th>
+          </tr>
+        </thead>
+        <tbody>
+      <tr>
+        <td class="px-2 py-1.5 tnum text-right">1</td>
+        <td class="px-2 py-1.5 whitespace-nowrap">ELC-1042</td>
+        <td class="px-2 py-1.5">LED panel light 600×600 mm, 40 W, 4000 K</td>
+        <td class="px-2 py-1.5 whitespace-nowrap">Piece</td>
+        <td class="px-2 py-1.5 tnum text-right">120</td>
+        <td class="px-2 py-1.5 tnum text-right font-medium">120</td>
+        <td class="px-2 py-1.5 tnum text-right">6</td>
+        <td class="px-2 py-1.5 tnum text-right">54.0</td>
+      </tr>
+      <tr>
+        <td class="px-2 py-1.5 tnum text-right">2</td>
+        <td class="px-2 py-1.5 whitespace-nowrap">ELC-2210</td>
+        <td class="px-2 py-1.5">Circuit breaker MCB 2P 32 A</td>
+        <td class="px-2 py-1.5 whitespace-nowrap">Box (12)</td>
+        <td class="px-2 py-1.5 tnum text-right">40</td>
+        <td class="px-2 py-1.5 tnum text-right font-medium">40</td>
+        <td class="px-2 py-1.5 tnum text-right">4</td>
+        <td class="px-2 py-1.5 tnum text-right">18.4</td>
+      </tr>
+      <tr>
+        <td class="px-2 py-1.5 tnum text-right">3</td>
+        <td class="px-2 py-1.5 whitespace-nowrap">CAB-0315</td>
+        <td class="px-2 py-1.5">Copper cable CV 2.5 mm², 100 m roll</td>
+        <td class="px-2 py-1.5 whitespace-nowrap">Roll</td>
+        <td class="px-2 py-1.5 tnum text-right">30</td>
+        <td class="px-2 py-1.5 tnum text-right font-medium">24 <span class="font-normal">(short 6)</span></td>
+        <td class="px-2 py-1.5 tnum text-right">24</td>
+        <td class="px-2 py-1.5 tnum text-right">62.4</td>
+      </tr>
+      <tr>
+        <td class="px-2 py-1.5 tnum text-right">4</td>
+        <td class="px-2 py-1.5 whitespace-nowrap">CAB-0316</td>
+        <td class="px-2 py-1.5">Copper cable CV 4.0 mm², 100 m roll</td>
+        <td class="px-2 py-1.5 whitespace-nowrap">Roll</td>
+        <td class="px-2 py-1.5 tnum text-right">16</td>
+        <td class="px-2 py-1.5 tnum text-right font-medium">16</td>
+        <td class="px-2 py-1.5 tnum text-right">16</td>
+        <td class="px-2 py-1.5 tnum text-right">66.2</td>
+      </tr>
+      <tr>
+        <td class="px-2 py-1.5 tnum text-right">5</td>
+        <td class="px-2 py-1.5 whitespace-nowrap">SWT-0870</td>
+        <td class="px-2 py-1.5">Wall switch 2-gang, white, with frame</td>
+        <td class="px-2 py-1.5 whitespace-nowrap">Piece</td>
+        <td class="px-2 py-1.5 tnum text-right">200</td>
+        <td class="px-2 py-1.5 tnum text-right font-medium">200</td>
+        <td class="px-2 py-1.5 tnum text-right">2</td>
+        <td class="px-2 py-1.5 tnum text-right">12.0</td>
+      </tr>
+      <tr>
+        <td class="px-2 py-1.5 tnum text-right">6</td>
+        <td class="px-2 py-1.5 whitespace-nowrap">ACC-0041</td>
+        <td class="px-2 py-1.5">Cable tray 100×50 mm, 2.5 m, galvanised</td>
+        <td class="px-2 py-1.5 whitespace-nowrap">Piece</td>
+        <td class="px-2 py-1.5 tnum text-right">60</td>
+        <td class="px-2 py-1.5 tnum text-right font-medium">60</td>
+        <td class="px-2 py-1.5 tnum text-right">3</td>
+        <td class="px-2 py-1.5 tnum text-right">38.7</td>
+      </tr>
+      <tr>
+        <td class="px-2 py-1.5 tnum text-right">7</td>
+        <td class="px-2 py-1.5 whitespace-nowrap">ACC-0107</td>
+        <td class="px-2 py-1.5">Cable ties 300 mm, black, pack of 100</td>
+        <td class="px-2 py-1.5 whitespace-nowrap">Pack</td>
+        <td class="px-2 py-1.5 tnum text-right">50</td>
+        <td class="px-2 py-1.5 tnum text-right font-medium">50</td>
+        <td class="px-2 py-1.5 tnum text-right">1</td>
+        <td class="px-2 py-1.5 tnum text-right">4.5</td>
+      </tr></tbody>
+        <tfoot>
+          <tr class="font-semibold bg-slate-50">
+            <td colspan="4" class="px-2 py-1.5">Total</td>
+            <td class="px-2 py-1.5 tnum text-right">516</td>
+            <td class="px-2 py-1.5 tnum text-right">510</td>
+            <td class="px-2 py-1.5 tnum text-right">56</td>
+            <td class="px-2 py-1.5 tnum text-right">256.2</td>
+          </tr>
+        </tfoot>
+      </table>
+
+      <section class="totals mt-3 flex flex-wrap justify-end gap-x-8 gap-y-1" aria-label="Totals">
+        <h2 class="sr-only">Totals</h2>
+        <p>Total quantity delivered: <strong class="tnum">510</strong></p>
+        <p>Packages: <strong class="tnum">56</strong></p>
+        <p>Gross weight: <strong class="tnum">256.2 kg</strong></p>
+      </section>
+
+      <p class="mt-3"><span class="font-medium">Sender's remarks:</span> CV 2.5 mm² short by 6 rolls; balance follows on GH-2026-04733 (13/12/2026).</p>
+
+      <section class="signatures mt-5" aria-label="Signatures">
+        <h2 class="text-sm font-semibold mb-2">Signatures</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          
+      <div class="border border-slate-500 p-2 flex flex-col min-w-0">
+        <p class="font-semibold text-slate-900">Issued by</p>
+        <p class="text-xs text-slate-600">Warehouse keeper</p>
+        <div class="h-[24mm]"></div>
+        <p class="border-t border-slate-500 pt-1 text-xs text-slate-700">Printed name (Ký, ghi rõ họ tên)</p>
+        <p class="border-t border-slate-500 mt-5 pt-1 text-xs text-slate-700">Date: ____ / ____ / ________</p>
+      </div>
+          
+      <div class="border border-slate-500 p-2 flex flex-col min-w-0">
+        <p class="font-semibold text-slate-900">Delivered by</p>
+        <p class="text-xs text-slate-600">Driver</p>
+        <div class="h-[24mm]"></div>
+        <p class="border-t border-slate-500 pt-1 text-xs text-slate-700">Printed name (Ký, ghi rõ họ tên)</p>
+        <p class="border-t border-slate-500 mt-5 pt-1 text-xs text-slate-700">Date: ____ / ____ / ________</p>
+      </div>
+          
+      <div class="border border-slate-500 p-2 flex flex-col min-w-0">
+        <p class="font-semibold text-slate-900">Received by</p>
+        <p class="text-xs text-slate-600">Customer representative</p>
+        <div class="h-[24mm]"></div>
+        <p class="border-t border-slate-500 pt-1 text-xs text-slate-700">Printed name (Ký, ghi rõ họ tên)</p>
+        <p class="border-t border-slate-500 mt-5 pt-1 text-xs text-slate-700">Date: ____ / ____ / ________</p>
+      </div>
+        </div>
+        <div class="mt-3 border border-slate-500 p-2">
+          <p class="font-medium text-slate-900">Receiver's remarks (condition of goods on receipt)</p>
+          <div class="h-8 border-b border-slate-500"></div>
+          <div class="h-8 border-b border-slate-500"></div>
+        </div>
+        <p class="mt-3 text-xs text-slate-700">Last changed by Võ Thị Lan on 10/12/2026 07:42 · Goods remain the property of the sender until paid in full. Please check quantities on receipt.</p>
+      </section></article>
+</main>
+
+
+
+
+</body></html>

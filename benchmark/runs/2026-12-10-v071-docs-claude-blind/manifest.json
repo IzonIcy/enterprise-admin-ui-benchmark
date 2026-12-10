@@ -1,0 +1,95 @@
+{
+  "seed": 20261213,
+  "pages": [
+    {
+      "code": "P2QV4",
+      "brief": "33-asset-handover-record",
+      "source": "page.html"
+    },
+    {
+      "code": "PGQ08",
+      "brief": "33-asset-handover-record",
+      "source": "page.html"
+    },
+    {
+      "code": "PTW57",
+      "brief": "32-goods-receipt-note",
+      "source": "page.html"
+    },
+    {
+      "code": "P2C6H",
+      "brief": "32-goods-receipt-note",
+      "source": "page.html"
+    },
+    {
+      "code": "P0ULP",
+      "brief": "33-asset-handover-record",
+      "source": "page.html"
+    },
+    {
+      "code": "PUT22",
+      "brief": "33-asset-handover-record",
+      "source": "page.html"
+    },
+    {
+      "code": "PQCV0",
+      "brief": "34-purchase-order-print",
+      "source": "page.html"
+    },
+    {
+      "code": "P6D8B",
+      "brief": "34-purchase-order-print",
+      "source": "page.html"
+    },
+    {
+      "code": "P2M10",
+      "brief": "34-purchase-order-print",
+      "source": "page.html"
+    },
+    {
+      "code": "PV16B",
+      "brief": "32-goods-receipt-note",
+      "source": "page.html"
+    },
+    {
+      "code": "PPMDW",
+      "brief": "32-goods-receipt-note",
+      "source": "page.html"
+    },
+    {
+      "code": "PDCRZ",
+      "brief": "33-asset-handover-record",
+      "source": "page.html"
+    },
+    {
+      "code": "PZUTV",
+      "brief": "34-purchase-order-print",
+      "source": "page.html"
+    },
+    {
+      "code": "PV14A",
+      "brief": "33-asset-handover-record",
+      "source": "page.html"
+    },
+    {
+      "code": "PJCSV",
+      "brief": "32-goods-receipt-note",
+      "source": "page.html"
+    },
+    {
+      "code": "PHL7C",
+      "brief": "34-purchase-order-print",
+      "source": "page.html"
+    },
+    {
+      "code": "PP9ZU",
+      "brief": "34-purchase-order-print",
+      "source": "page.html"
+    },
+    {
+      "code": "PJAW2",
+      "brief": "32-goods-receipt-note",
+      "source": "page.html"
+    }
+  ]
+}

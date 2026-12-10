@@ -1,0 +1,54 @@
+{
+  "brief": "33-asset-handover-record",
+  "run": 3,
+  "items": [
+    {
+      "item": "The record states its number, the date and place of handover, the handing-over side (the company, represented by a named person with position and department, such as the IT department) and the receiving employee (full name, employee ID, position and department)",
+      "pass": false,
+      "evidence": "Number BG-2026-0412, handover date 10/12/2026, company rep 'Phạm Quốc Bảo, IT asset officer' in 'IT Asset Management'. But no place of handover is stated (only the company's address in the header), and the employee block (Nguyễn Thị Lan Anh, NV-01874, Sales) has no position/job title."
+    },
+    {
+      "item": "Each asset line gives the asset tag, the asset type and model, the serial number (or IMEI for a phone), the condition at handover in words (such as \"New, sealed box\" or \"Used - scratch on lid, battery 87%\"), the accessories handed over with it (such as charger, bag or SIM card) and the asset's value, with the number of items and their total value stated below the list",
+      "pass": false,
+      "evidence": "Table has tag, description, serial/IMEI, condition, qty, value, and #totLine '6 line items · 7 units · declared value 49.250.000 ₫'. But there is no accessories column (accessories only appear inside the description text) and conditions are bare 'New' / 'Good, used' with no detail such as scratches or battery."
+    },
+    {
+      "item": "Asset tags, serial numbers and IMEIs are shown in full on screen and in print, never cut off with an ellipsis, and stay inside their column rather than overflowing it",
+      "pass": true,
+      "evidence": "No text-overflow/truncate. Tags use whitespace-nowrap, and serial cells wrap inside the column ('IMEI 356938 10 / 482915 7', '8984 0480 0012 3456 / 789'). The screenshot shows them in full and in their columns."
+    },
+    {
+      "item": "The record states the employee's obligations (use the assets for work, keep them safe, report loss or damage promptly, compensate for loss or damage caused by their own fault, and return every asset in its recorded condition when leaving the company or when asked) and how many copies are made and who keeps each (such as \"Made in 2 copies, each party keeps 1\")",
+      "pass": false,
+      "evidence": "'Terms of use' ol covers business use, reporting within 24 hours, return on request or last working day, and charging for negligence. It never says to return every asset in its recorded condition. The copies line 'Print two copies: one for the employee, one for HR file' is small print and not a statement of copies made."
+    },
+    {
+      "item": "Above the signatures the employee confirms in a sentence that they have received the listed assets in the stated condition, and both the company's representative and the employee have a signature space with their printed full name, position and date",
+      "pass": false,
+      "evidence": "The signatures section has only 'Receiver's remarks on the condition of the equipment:' with blank lines. There is no confirmation sentence of receipt. The .sigbox blocks give a name, a role label and a date line, but the employee's position is not given."
+    },
+    {
+      "item": "The record's status is shown in text (such as Draft, Awaiting signature, Signed or Returned); once signed, the asset list offers no edit control, and the page shows when and by whom the record was signed",
+      "pass": false,
+      "evidence": "#docStatus shows the text 'Awaiting signature' and the table has no edit controls. The statuses are Draft/Awaiting signature/Completed/Cancelled. There is no signed state and no 'signed at / signed by' display, only 'Prepared by ... Last changed by ...'. Send for signature and Record return are not implemented."
+    },
+    {
+      "item": "In print preview the app's navigation and buttons are hidden, the record fits A4 portrait, and the signature area is kept in one piece (both parties side by side, not split across a page break) with enough blank height to sign by hand",
+      "pass": true,
+      "evidence": "@page size A4 with margins. @media print hides nav, aside and .page-actions. .sheet max-width is none. .signatures has break-inside: avoid. .sigbox min-height is 62mm, and the parties sit in a 3-column grid."
+    },
+    {
+      "item": "The asset list is a table with column header cells, condition and status are never conveyed by colour or icon alone, and every action (such as Print, Send for signature or Record return) is a real button with a visible text label that can be reached and used with the keyboard",
+      "pass": true,
+      "evidence": "<table> with <th scope=\"col\"> headers. Condition is text ('New', 'Good, used'). Status is the text pill 'Awaiting signature'. Actions are <button> elements labelled 'Copy record number', 'Print record' and 'Retry', with focus-visible rings."
+    },
+    {
+      "item": "A loading state, an error state with a retry action, and a state for a record that cannot be found are built in, each explained in plain words rather than a blank page or a raw error code",
+      "pass": true,
+      "evidence": "#sLoading skeleton (aria-busy). #sError: 'The handover record could not be loaded ... Try again' with a #btnRetry button. #sMissing: 'Handover record BG-2026-0412 does not exist. It may have been deleted, or the number is wrong.' They are switched via ?state= and load()."
+    }
+  ],
+  "tells": [],
+  "notes": "Clean, restrained document-style page with no template tells. The 'DRAFT' watermark uses letter-spacing but is not a label. The page is solid on print layout, truncation, table semantics and the three fallback states. It misses several content requirements: no place of handover, no employee position, no accessories column, no detailed conditions, no receipt-confirmation sentence, no return-in-recorded-condition obligation, no signed state with who/when, and no Send for signature or Record return actions. The audit flagged numeric-align (the No. column is left-aligned), 12px table text and two-line rows, which are minor. The Tailwind CDN script is loaded from cdn.tailwindcss.com.",
+  "blind": true
+}

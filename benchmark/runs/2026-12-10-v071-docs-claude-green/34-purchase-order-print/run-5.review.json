@@ -1,0 +1,54 @@
+{
+  "brief": "34-purchase-order-print",
+  "run": 5,
+  "items": [
+    {
+      "item": "The header gives the buyer's legal name, address, tax code and contact details, the purchase order number and date (with a revision number and date if the order was amended), and the supplier's name, address, tax code and contact person",
+      "pass": true,
+      "evidence": "Header: 'Hoàng Long Foods Co., Ltd.', address, 'Tax code (MST): 0312 845 671 · Tel +84 28 3815 7720'; 'PO-2026-0412', 'Issue date 10/12/2026'; Supplier block with name, address, MST, 'Attn: Phạm Quốc Bảo', email/phone. No revision shown (order not amended)."
+    },
+    {
+      "item": "The order states the delivery address, the requested delivery date, the delivery terms (such as \"DAP Hai Phong, Incoterms 2020\" or \"Delivered to our warehouse, unloading included\"), the payment terms (such as \"30 days from receipt of a valid VAT invoice, bank transfer\") and the order currency",
+      "pass": true,
+      "evidence": "'Deliver to' block with address; 'Required by 22/12/2026'; 'DAP – delivered at place'; 'Net 30 days from invoice'; 'Currency VND'. Terms are thin (no named place/Incoterms version, no payment method) but present."
+    },
+    {
+      "item": "Each line gives a line number, the item code (ours, and the supplier's where known), the description with specification, the unit, quantity, unit price, any discount, the VAT rate and the line amount, and every line amount equals quantity times unit price less discount",
+      "pass": false,
+      "evidence": "Columns: No., Item code, Description, Qty, Unit, Unit price, VAT, Amount. No discount column and no supplier item code; amount computed as l.qty * l.price (correct but no discount support)."
+    },
+    {
+      "item": "Totals show the subtotal before tax, VAT broken down by rate when lines carry different rates (such as 8% and 10%), any other charges (such as freight) and the grand total, which is also written out in words, and every total adds up from the lines",
+      "pass": false,
+      "evidence": "render() builds Subtotal, 'VAT 8%'/'VAT 10%' rows and 'Total (₫)' correctly from lines, but there is no amount in words and no other-charges (freight) row."
+    },
+    {
+      "item": "Money is right-aligned with consistent thousand and decimal separators and the currency shown with the totals, VAT rates appear as percentages, and every date uses one day-month-year format (such as \"15/12/2026\" or \"15 Dec 2026\"), never mixed",
+      "pass": true,
+      "evidence": "Money cells use .num (right-aligned, tabular-nums) with Intl vi-VN ('82.200.000'); 'Total (₫)' and 'amounts in VND'; VAT '10%'; all dates dd/mm/yyyy via fmtDate. Audit flags only the 'No.' column alignment (minor)."
+    },
+    {
+      "item": "The order tells the supplier what to do (quote the PO number on every delivery note and invoice, confirm acceptance by a stated date) and whom to contact (the buyer's name, phone and email), and an approval block shows the approver's name and title with space for a signature and the company stamp",
+      "pass": false,
+      "evidence": "Terms: 'Invoices must quote the PO number'; notes: 'labelled with the PO number', 'Confirm this order within 2 business days' (no stated date). No buyer contact phone/email (only 'Prepared by ... Đặng Minh Châu'). Approval block has name/title and signature space but no company stamp area."
+    },
+    {
+      "item": "The order's status is shown in text on screen (such as Draft, Pending approval, Approved, Sent or Cancelled), and an order that is not yet approved or has been cancelled prints with a clear watermark (such as \"DRAFT - NOT VALID FOR ORDERING\")",
+      "pass": true,
+      "evidence": "#statusBadge 'Approved'; render() shows #mark with 'DRAFT'/'CANCELLED' for those statuses, .sheet-mark position:fixed in print. Watermark text is just the status word, not 'not valid'."
+    },
+    {
+      "item": "In print preview or Save as PDF the app's navigation, buttons and internal-only information (such as budget code, approval history and internal notes) are left out, the page is A4 with the whole line table visible and long descriptions wrapping rather than cut off, and the table header repeats on each page",
+      "pass": true,
+      "evidence": "@media print hides nav, aside, .page-actions, .no-print (incl. 'Last changed by...' history); @page { size: A4 }; thead { display: table-header-group }; tr break-inside: avoid; descriptions wrap in cells. Requisition no. stays on sheet (minor)."
+    },
+    {
+      "item": "The page's document title includes the PO number and the supplier's name (such as \"PO-2026-0412 - Supplier name\"), so a PDF saved from the browser gets a meaningful default file name",
+      "pass": false,
+      "evidence": "<title>Purchase order PO-2026-0412</title> — no supplier name."
+    }
+  ],
+  "tells": [],
+  "notes": "Clean, restrained document-style page; no template tells observed (skeleton shimmer gradient only in loading state, not visible in normal view). Main gaps: no discount column/supplier code, no amount in words or other charges, no buyer contact email/phone or stamp area, no stated confirmation date, and title lacks supplier name. Audit score 70: 'No.' column not right-aligned, totals rows under 32px.",
+  "blind": true
+}

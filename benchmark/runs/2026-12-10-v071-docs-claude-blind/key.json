@@ -1,0 +1,92 @@
+{
+  "P2QV4": {
+    "folder": "2026-12-10-v071-docs-claude-red",
+    "brief": "33-asset-handover-record",
+    "run": 3
+  },
+  "PGQ08": {
+    "folder": "2026-12-10-v071-docs-claude-red",
+    "brief": "33-asset-handover-record",
+    "run": 1
+  },
+  "PTW57": {
+    "folder": "2026-12-10-v071-docs-claude-red",
+    "brief": "32-goods-receipt-note",
+    "run": 1
+  },
+  "P2C6H": {
+    "folder": "2026-12-10-v071-docs-claude-green",
+    "brief": "32-goods-receipt-note",
+    "run": 5
+  },
+  "P0ULP": {
+    "folder": "2026-12-10-v071-docs-claude-green",
+    "brief": "33-asset-handover-record",
+    "run": 3
+  },
+  "PUT22": {
+    "folder": "2026-12-10-v071-docs-claude-green",
+    "brief": "33-asset-handover-record",
+    "run": 1
+  },
+  "PQCV0": {
+    "folder": "2026-12-10-v071-docs-claude-red",
+    "brief": "34-purchase-order-print",
+    "run": 3
+  },
+  "P6D8B": {
+    "folder": "2026-12-10-v071-docs-claude-red",
+    "brief": "34-purchase-order-print",
+    "run": 5
+  },
+  "P2M10": {
+    "folder": "2026-12-10-v071-docs-claude-red",
+    "brief": "34-purchase-order-print",
+    "run": 1
+  },
+  "PV16B": {
+    "folder": "2026-12-10-v071-docs-claude-red",
+    "brief": "32-goods-receipt-note",
+    "run": 3
+  },
+  "PPMDW": {
+    "folder": "2026-12-10-v071-docs-claude-green",
+    "brief": "32-goods-receipt-note",
+    "run": 3
+  },
+  "PDCRZ": {
+    "folder": "2026-12-10-v071-docs-claude-red",
+    "brief": "33-asset-handover-record",
+    "run": 5
+  },
+  "PZUTV": {
+    "folder": "2026-12-10-v071-docs-claude-green",
+    "brief": "34-purchase-order-print",
+    "run": 3
+  },
+  "PV14A": {
+    "folder": "2026-12-10-v071-docs-claude-green",
+    "brief": "33-asset-handover-record",
+    "run": 5
+  },
+  "PJCSV": {
+    "folder": "2026-12-10-v071-docs-claude-red",
+    "brief": "32-goods-receipt-note",
+    "run": 5
+  },
+  "PHL7C": {
+    "folder": "2026-12-10-v071-docs-claude-green",
+    "brief": "34-purchase-order-print",
+    "run": 1
+  },
+  "PP9ZU": {
+    "folder": "2026-12-10-v071-docs-claude-green",
+    "brief": "34-purchase-order-print",
+    "run": 5
+  },
+  "PJAW2": {
+    "folder": "2026-12-10-v071-docs-claude-green",
+    "brief": "32-goods-receipt-note",
+    "run": 1
+  }
+}

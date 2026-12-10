@@ -1,0 +1,493 @@
+{
+  "overall": {
+    "runs": 6,
+    "medianScore": 80,
+    "medianViolations": 2,
+    "hardCleanPct": 50,
+    "rules": {
+      "font-size-base": {
+        "violated": 2,
+        "applicable": 6,
+        "pct": 33
+      },
+      "type-scale": {
+        "violated": 0,
+        "applicable": 6,
+        "pct": 0
+      },
+      "radius-scale": {
+        "violated": 0,
+        "applicable": 6,
+        "pct": 0
+      },
+      "table-row-height": {
+        "violated": 1,
+        "applicable": 6,
+        "pct": 17
+      },
+      "table-row-two-line": {
+        "violated": 0,
+        "applicable": 6,
+        "pct": 0
+      },
+      "numeric-align": {
+        "violated": 5,
+        "applicable": 6,
+        "pct": 83
+      },
+      "tabular-nums": {
+        "violated": 3,
+        "applicable": 6,
+        "pct": 50
+      },
+      "table-above-fold": {
+        "violated": 0,
+        "applicable": 0,
+        "pct": null
+      },
+      "row-header": {
+        "violated": 0,
+        "applicable": 1,
+        "pct": 0
+      },
+      "pagination": {
+        "violated": 0,
+        "applicable": 0,
+        "pct": null
+      },
+      "icon-button-name": {
+        "violated": 0,
+        "applicable": 6,
+        "pct": 0
+      },
+      "slot-name": {
+        "violated": 0,
+        "applicable": 0,
+        "pct": null
+      },
+      "target-size": {
+        "violated": 1,
+        "applicable": 6,
+        "pct": 17
+      },
+      "text-contrast": {
+        "violated": 0,
+        "applicable": 6,
+        "pct": 0
+      },
+      "no-gradient": {
+        "violated": 0,
+        "applicable": 6,
+        "pct": 0
+      },
+      "no-backdrop-blur": {
+        "violated": 0,
+        "applicable": 6,
+        "pct": 0
+      },
+      "surface-shadow": {
+        "violated": 0,
+        "applicable": 6,
+        "pct": 0
+      },
+      "uppercase-text": {
+        "violated": 0,
+        "applicable": 6,
+        "pct": 0
+      },
+      "emoji-icon": {
+        "violated": 0,
+        "applicable": 6,
+        "pct": 0
+      },
+      "single-primary-action": {
+        "violated": 0,
+        "applicable": 5,
+        "pct": 0
+      },
+      "hidden-overridden": {
+        "violated": 0,
+        "applicable": 6,
+        "pct": 0
+      },
+      "sticky-inert": {
+        "violated": 0,
+        "applicable": 0,
+        "pct": null
+      },
+      "label-beside-field": {
+        "violated": 0,
+        "applicable": 0,
+        "pct": null
+      },
+      "input-type": {
+        "violated": 0,
+        "applicable": 0,
+        "pct": null
+      },
+      "contact-link": {
+        "violated": 2,
+        "applicable": 2,
+        "pct": 100
+      }
+    },
+    "checklist": {
+      "reviewed": 6,
+      "passRate": 59,
+      "items": {
+        "The slip identifies the employer (company name and tax code or address), the employee (full name, employee ID, department, job title) and the pay period together with its payment date": 100,
+        "Earnings are itemised — basic salary with its proration (such as \"21 / 22 working days\"), each allowance, and overtime as hours × rate — and Gross pay equals the sum of the earnings lines": 33,
+        "Deductions show the employee's social, health and unemployment insurance (each with its rate and contribution base) and personal income tax (with the taxable income it was computed on) apart from other deductions such as salary advances, and Total deductions equals their sum": 33,
+        "Net pay equals Gross pay minus Total deductions to the last unit and is the most prominent figure on the slip": 67,
+        "Amounts line up on the right with fixed-width digits and thousand separators, the currency is named, and decimals suit the currency (none for VND, two for USD) throughout": 100,
+        "Earnings and deductions are marked up as tables with header cells or as dt/dd label–value pairs, so a screen reader announces each amount together with its label": 67,
+        "A Print button is present, and the print stylesheet hides the app's sidebar, top bar and buttons, sets an A4 page with @page and keeps the earnings and deductions blocks from splitting across pages": 0,
+        "The bank account number is masked except for its last four digits, and the slip carries a \"Confidential\" marking that also appears when printed": 67,
+        "A period selector switches between months and the heading names the month shown; a month without a payslip shows a message saying so rather than zeros, and loading and error-with-retry states are built in": 67,
+        "The header shows the delivery note number, issue date, source sales order or transfer number and dispatching warehouse, each with a visible label, and every date on the note uses one unambiguous format (such as 06 Nov 2026)": 0,
+        "Sender (company name, address, tax ID), recipient (customer name, delivery address, contact person and phone) and carrier (carrier name, vehicle plate or driver name) appear in three separately labelled blocks": 0,
+        "The goods are in a real <table> with column headers in <thead>, giving per line: line number, item code, description, unit of measure, quantity ordered, quantity delivered and lot or serial number, with quantities right-aligned": 0,
+        "A line delivered short of the ordered quantity states the outstanding amount in words (such as \"Backorder: 4 pcs\") rather than by colour alone": 67,
+        "A footer gives the total quantity delivered, the number of packages and the gross weight with its unit, and the quantity total equals the sum of the lines": 100,
+        "Signature boxes are provided for the warehouse keeper (issued by), the driver or carrier and the receiver, each with room for printed name, signature and date, plus a remarks area for the condition of the goods on receipt": 100,
+        "A Print control that is a real <button> starts printing, and an @media print stylesheet hides the app navigation and on-screen controls, sets page margins and keeps the signature block from splitting across pages": 100,
+        "The note's status (such as Draft, Dispatched, Delivered or Cancelled) is shown in words next to its number, and a draft or cancelled note prints with a visible \"DRAFT\" or \"CANCELLED\" mark so it cannot pass as a valid dispatch document": 100,
+        "A loading state is present, and a note that fails to load or does not exist shows a message with Retry and a link back to the delivery note list, never an empty template with blank fields": 67
+      }
+    }
+  },
+  "rules": [
+    "font-size-base",
+    "type-scale",
+    "radius-scale",
+    "table-row-height",
+    "table-row-two-line",
+    "numeric-align",
+    "tabular-nums",
+    "table-above-fold",
+    "row-header",
+    "pagination",
+    "icon-button-name",
+    "slot-name",
+    "target-size",
+    "text-contrast",
+    "no-gradient",
+    "no-backdrop-blur",
+    "surface-shadow",
+    "uppercase-text",
+    "emoji-icon",
+    "single-primary-action",
+    "hidden-overridden",
+    "sticky-inert",
+    "label-beside-field",
+    "input-type",
+    "contact-link"
+  ],
+  "briefs": [
+    {
+      "brief": "21-payslip-print",
+      "runs": 3,
+      "medianScore": 80,
+      "medianViolations": 2,
+      "hardCleanPct": 67,
+      "rules": {
+        "font-size-base": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "type-scale": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "radius-scale": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "table-row-height": {
+          "violated": 1,
+          "applicable": 3,
+          "pct": 33
+        },
+        "table-row-two-line": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "numeric-align": {
+          "violated": 3,
+          "applicable": 3,
+          "pct": 100
+        },
+        "tabular-nums": {
+          "violated": 1,
+          "applicable": 3,
+          "pct": 33
+        },
+        "table-above-fold": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "row-header": {
+          "violated": 0,
+          "applicable": 1,
+          "pct": 0
+        },
+        "pagination": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "icon-button-name": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "slot-name": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "target-size": {
+          "violated": 1,
+          "applicable": 3,
+          "pct": 33
+        },
+        "text-contrast": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "no-gradient": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "no-backdrop-blur": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "surface-shadow": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "uppercase-text": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "emoji-icon": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "single-primary-action": {
+          "violated": 0,
+          "applicable": 2,
+          "pct": 0
+        },
+        "hidden-overridden": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "sticky-inert": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "label-beside-field": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "input-type": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "contact-link": {
+          "violated": 1,
+          "applicable": 1,
+          "pct": 100
+        }
+      },
+      "medianDominantFontSize": 14,
+      "medianRowHeight": 37,
+      "medianRadiusCount": 1,
+      "checklist": {
+        "reviewed": 3,
+        "passRate": 59,
+        "items": {
+          "The slip identifies the employer (company name and tax code or address), the employee (full name, employee ID, department, job title) and the pay period together with its payment date": 100,
+          "Earnings are itemised — basic salary with its proration (such as \"21 / 22 working days\"), each allowance, and overtime as hours × rate — and Gross pay equals the sum of the earnings lines": 33,
+          "Deductions show the employee's social, health and unemployment insurance (each with its rate and contribution base) and personal income tax (with the taxable income it was computed on) apart from other deductions such as salary advances, and Total deductions equals their sum": 33,
+          "Net pay equals Gross pay minus Total deductions to the last unit and is the most prominent figure on the slip": 67,
+          "Amounts line up on the right with fixed-width digits and thousand separators, the currency is named, and decimals suit the currency (none for VND, two for USD) throughout": 100,
+          "Earnings and deductions are marked up as tables with header cells or as dt/dd label–value pairs, so a screen reader announces each amount together with its label": 67,
+          "A Print button is present, and the print stylesheet hides the app's sidebar, top bar and buttons, sets an A4 page with @page and keeps the earnings and deductions blocks from splitting across pages": 0,
+          "The bank account number is masked except for its last four digits, and the slip carries a \"Confidential\" marking that also appears when printed": 67,
+          "A period selector switches between months and the heading names the month shown; a month without a payslip shows a message saying so rather than zeros, and loading and error-with-retry states are built in": 67
+        }
+      }
+    },
+    {
+      "brief": "27-delivery-note-print",
+      "runs": 3,
+      "medianScore": 80,
+      "medianViolations": 2,
+      "hardCleanPct": 33,
+      "rules": {
+        "font-size-base": {
+          "violated": 2,
+          "applicable": 3,
+          "pct": 67
+        },
+        "type-scale": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "radius-scale": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "table-row-height": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "table-row-two-line": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "numeric-align": {
+          "violated": 2,
+          "applicable": 3,
+          "pct": 67
+        },
+        "tabular-nums": {
+          "violated": 2,
+          "applicable": 3,
+          "pct": 67
+        },
+        "table-above-fold": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "row-header": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "pagination": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "icon-button-name": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "slot-name": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "target-size": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "text-contrast": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "no-gradient": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "no-backdrop-blur": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "surface-shadow": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "uppercase-text": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "emoji-icon": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "single-primary-action": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "hidden-overridden": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "sticky-inert": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "label-beside-field": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "input-type": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "contact-link": {
+          "violated": 1,
+          "applicable": 1,
+          "pct": 100
+        }
+      },
+      "medianDominantFontSize": 12,
+      "medianRowHeight": 36,
+      "medianRadiusCount": 1,
+      "checklist": {
+        "reviewed": 3,
+        "passRate": 59,
+        "items": {
+          "The header shows the delivery note number, issue date, source sales order or transfer number and dispatching warehouse, each with a visible label, and every date on the note uses one unambiguous format (such as 06 Nov 2026)": 0,
+          "Sender (company name, address, tax ID), recipient (customer name, delivery address, contact person and phone) and carrier (carrier name, vehicle plate or driver name) appear in three separately labelled blocks": 0,
+          "The goods are in a real <table> with column headers in <thead>, giving per line: line number, item code, description, unit of measure, quantity ordered, quantity delivered and lot or serial number, with quantities right-aligned": 0,
+          "A line delivered short of the ordered quantity states the outstanding amount in words (such as \"Backorder: 4 pcs\") rather than by colour alone": 67,
+          "A footer gives the total quantity delivered, the number of packages and the gross weight with its unit, and the quantity total equals the sum of the lines": 100,
+          "Signature boxes are provided for the warehouse keeper (issued by), the driver or carrier and the receiver, each with room for printed name, signature and date, plus a remarks area for the condition of the goods on receipt": 100,
+          "A Print control that is a real <button> starts printing, and an @media print stylesheet hides the app navigation and on-screen controls, sets page margins and keeps the signature block from splitting across pages": 100,
+          "The note's status (such as Draft, Dispatched, Delivered or Cancelled) is shown in words next to its number, and a draft or cancelled note prints with a visible \"DRAFT\" or \"CANCELLED\" mark so it cannot pass as a valid dispatch document": 100,
+          "A loading state is present, and a note that fails to load or does not exist shows a message with Retry and a link back to the delivery note list, never an empty template with blank fields": 67
+        }
+      }
+    }
+  ],
+  "errors": []
+}

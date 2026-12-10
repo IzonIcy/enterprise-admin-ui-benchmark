@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Goods receipt note GRN-2026-01284</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  [hidden] { display: none !important; }
+  body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #0f172a; }
+  .sheet { position: relative; }
+  .sheet-mark {
+    position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none;
+    font-size: 96px; font-weight: 700; letter-spacing: 0.1em; color: rgb(100 116 139 / 0.3);
+    transform: rotate(-30deg);
+  }
+  .sheet table { border-collapse: collapse; width: 100%; }
+  .sheet th, .sheet td { border: 1px solid #94a3b8; }
+  .skel { background: #e2e8f0; border-radius: 4px; animation: pulse 1.4s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .5; } }
+  @page { size: A4; margin: 14mm 12mm 16mm; }
+  @media print {
+    html, body { background: #fff !important; }
+    nav, aside, header.app-header, .page-actions, .no-print, [role="status"], .toast { display: none !important; }
+    main { padding: 0 !important; max-width: none !important; }
+    .sheet { margin: 0 !important; padding: 0 !important; max-width: none !important; border: 0 !important; width: 100% !important; }
+    thead { display: table-header-group; }
+    tfoot { display: table-row-group; }
+    tr, .totals, .parties, .signatures { break-inside: avoid; }
+    h1, h2 { break-after: avoid; }
+    a { color: inherit; text-decoration: none; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body class="bg-slate-50 text-sm">
+<header class="app-header border-b border-slate-300 bg-white">
+  <div class="mx-auto flex h-12 max-w-[1100px] items-center justify-between px-4">
+    <span class="font-semibold">Hưng Phát Logistics · Warehouse</span>
+    <span class="text-slate-600">Kho Bình Dương (WH-02)</span>
+  </div>
+</header>
+
+<main class="mx-auto max-w-[1100px] px-4 py-6">
+  <div class="page-actions mb-4">
+    <nav aria-label="Breadcrumb" class="text-slate-600 text-xs mb-2">
+      <a href="#" class="text-blue-700 hover:underline">Goods receipts</a> / <span id="crumb">GRN-2026-01284</span>
+    </nav>
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <h2 class="text-xl font-semibold">Goods receipt note</h2>
+      <div class="flex flex-wrap items-center gap-2" id="actions">
+        <button type="button" id="btnPdf" class="h-8 rounded border border-slate-400 bg-white px-3 font-medium text-slate-800 hover:bg-slate-100 focus:outline focus:outline-2 focus:outline-blue-700">Download PDF</button>
+        <button type="button" id="btnPrint" class="h-8 rounded bg-blue-700 px-3 font-medium text-white hover:bg-blue-800 focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-blue-700">Print</button>
+        <div class="relative">
+          <button type="button" id="btnMore" aria-haspopup="menu" aria-expanded="false" aria-label="More actions for GRN-2026-01284" class="h-8 w-8 rounded border border-slate-400 bg-white font-bold text-slate-800 hover:bg-slate-100">⋯</button>
+          <div id="menu" role="menu" hidden class="absolute right-0 z-10 mt-1 w-56 rounded-md border border-slate-300 bg-white py-1 shadow-lg">
+            <button role="menuitem" class="block w-full px-3 py-2 text-left hover:bg-slate-100" id="miCancel">Cancel this receipt…</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="live" role="status" class="mb-3 text-slate-700"></div>
+
+  <!-- error / not found -->
+  <section id="errorBox" hidden role="alert" class="mx-auto max-w-[210mm] rounded-md border border-red-300 bg-white p-6">
+    <h2 class="text-base font-semibold text-red-800" id="errTitle">Could not load goods receipt note GRN-2026-01284</h2>
+    <p class="mt-1 text-slate-700" id="errText">The server did not respond. Your data is unchanged.</p>
+    <div class="mt-4 flex gap-2">
+      <button id="btnRetry" class="h-8 rounded bg-blue-700 px-3 font-medium text-white hover:bg-blue-800">Retry</button>
+      <a href="#" class="inline-flex h-8 items-center rounded border border-slate-400 px-3 font-medium text-blue-700 hover:bg-slate-100">Back to goods receipts</a>
+    </div>
+  </section>
+
+  <!-- skeleton -->
+  <section id="skeleton" hidden aria-busy="true" aria-label="Loading goods receipt note" class="mx-auto max-w-[210mm] border border-slate-400 bg-white p-[12mm]">
+    <div class="skel h-6 w-2/3"></div>
+    <div class="mt-6 grid grid-cols-2 gap-6"><div class="skel h-24"></div><div class="skel h-24"></div></div>
+    <div class="mt-6 space-y-2" id="skRows"></div>
+    <div class="skel mt-6 h-28"></div>
+  </section>
+
+  <!-- the document -->
+  <article id="sheet" hidden class="sheet mx-auto max-w-[210mm] border border-slate-400 bg-white p-[12mm] text-[12px] leading-snug text-slate-900">
+    <div id="mark" class="sheet-mark" aria-hidden="true" hidden></div>
+
+    <div class="flex items-start justify-between gap-4">
+      <div class="min-w-0">
+        <p class="text-sm font-semibold">Hưng Phát Logistics Co., Ltd.</p>
+        <p class="text-slate-700">Kho Bình Dương (WH-02), Lô C5, KCN Sóng Thần 2, Dĩ An, Bình Dương</p>
+        <p class="text-slate-700">Tax code (MST): 0312 456 789 · Tel: <a href="tel:+842743721000">0274 3721 000</a></p>
+      </div>
+      <div class="shrink-0 text-right">
+        <h1 class="text-lg font-bold">Goods receipt note <span id="docNo">GRN-2026-01284</span></h1>
+        <p class="mt-1">Status: <strong id="docStatus" class="rounded-full border border-slate-500 px-2 py-0.5 text-xs">Received</strong></p>
+        <dl class="mt-2 grid grid-cols-[auto_auto] justify-end gap-x-3 gap-y-0.5 text-right">
+          <dt class="text-slate-600">Receipt date</dt><dd class="font-medium" id="dRecv"></dd>
+          <dt class="text-slate-600">Time of arrival</dt><dd class="font-medium" id="dTime"></dd>
+          <dt class="text-slate-600">Purchase order</dt><dd class="font-medium" id="dPo"></dd>
+          <dt class="text-slate-600">Supplier delivery note</dt><dd class="font-medium" id="dDn"></dd>
+        </dl>
+      </div>
+    </div>
+
+    <div class="parties mt-5 grid grid-cols-2 gap-4">
+      <section class="border border-slate-400 p-3">
+        <h2 class="mb-1 text-[11px] font-semibold text-slate-700">Supplier</h2>
+        <p class="font-semibold" id="sName"></p>
+        <p id="sAddr"></p>
+        <p>Tax code (MST): <span id="sMst"></span></p>
+        <p>Contact: <span id="sContact"></span></p>
+      </section>
+      <section class="border border-slate-400 p-3">
+        <h2 class="mb-1 text-[11px] font-semibold text-slate-700">Receiving details</h2>
+        <p>Warehouse: <span class="font-semibold">Kho Bình Dương (WH-02)</span></p>
+        <p>Dock: <span id="rDock"></span></p>
+        <p>Vehicle: <span id="rVeh"></span> · Driver: <span id="rDriver"></span></p>
+        <p>Received by: <span id="rBy"></span></p>
+      </section>
+    </div>
+
+    <table class="mt-5" aria-label="Goods received">
+      <thead>
+        <tr class="bg-slate-100 text-left">
+          <th scope="col" class="w-8 px-1.5 py-1.5 text-right font-semibold">No.</th>
+          <th scope="col" class="px-1.5 py-1.5 font-semibold">SKU</th>
+          <th scope="col" class="px-1.5 py-1.5 font-semibold">Description</th>
+          <th scope="col" class="px-1.5 py-1.5 font-semibold">Unit</th>
+          <th scope="col" class="px-1.5 py-1.5 text-right font-semibold">Ordered</th>
+          <th scope="col" class="px-1.5 py-1.5 text-right font-semibold">Received</th>
+          <th scope="col" class="px-1.5 py-1.5 text-right font-semibold">Unit cost (₫)</th>
+          <th scope="col" class="px-1.5 py-1.5 text-right font-semibold">Value (₫)</th>
+        </tr>
+      </thead>
+      <tbody id="lines"></tbody>
+      <tfoot>
+        <tr class="bg-slate-100 font-semibold">
+          <td colspan="4" class="px-1.5 py-1.5">Total · <span id="tLines"></span> lines</td>
+          <td class="px-1.5 py-1.5 text-right tabular-nums" id="tOrd"></td>
+          <td class="px-1.5 py-1.5 text-right tabular-nums" id="tRec"></td>
+          <td class="px-1.5 py-1.5"></td>
+          <td class="px-1.5 py-1.5 text-right tabular-nums" id="tVal"></td>
+        </tr>
+      </tfoot>
+    </table>
+    <p class="mt-1 text-slate-700">Quantities in the unit shown per line. Values in VND, before VAT, at the purchase order unit cost. Lines marked “Short” were received below the ordered quantity.</p>
+
+    <div class="totals mt-4 grid grid-cols-[1fr_auto] gap-6">
+      <section>
+        <h2 class="mb-1 text-[11px] font-semibold text-slate-700">Remarks</h2>
+        <p id="notes" class="border border-slate-400 p-2 min-h-[48px]"></p>
+        <p class="mt-2 text-slate-700">Value in words: <span class="font-medium text-slate-900" id="words"></span></p>
+      </section>
+      <section class="min-w-[230px]">
+        <h2 class="mb-1 text-[11px] font-semibold text-slate-700">Summary</h2>
+        <dl class="grid grid-cols-[1fr_auto] border border-slate-400 [&>*]:border-b [&>*]:border-slate-300 [&>*]:px-2 [&>*]:py-1">
+          <dt>Total quantity received</dt><dd class="text-right tabular-nums" id="sQty"></dd>
+          <dt>Packages</dt><dd class="text-right tabular-nums" id="sPk"></dd>
+          <dt>Gross weight</dt><dd class="text-right tabular-nums" id="sWt"></dd>
+          <dt class="font-semibold">Total value (₫)</dt><dd class="text-right font-semibold tabular-nums" id="sVal"></dd>
+        </dl>
+      </section>
+    </div>
+
+    <section class="signatures mt-6">
+      <h2 class="mb-2 text-[11px] font-semibold text-slate-700">Signatures</h2>
+      <div class="grid grid-cols-3 gap-3">
+        <div class="border border-slate-400 p-2 text-center">
+          <p class="font-semibold">Delivered by</p><p class="text-slate-700">Supplier driver</p>
+          <div class="h-[22mm]"></div>
+          <p class="border-t border-slate-500 pt-1 text-left">Printed name (Ký, ghi rõ họ tên):</p>
+          <p class="mt-3 border-t border-slate-500 pt-1 text-left">Date: ____ / ____ / ________</p>
+        </div>
+        <div class="border border-slate-400 p-2 text-center">
+          <p class="font-semibold">Issued by</p><p class="text-slate-700">Warehouse keeper</p>
+          <div class="h-[22mm]"></div>
+          <p class="border-t border-slate-500 pt-1 text-left">Printed name (Ký, ghi rõ họ tên):</p>
+          <p class="mt-3 border-t border-slate-500 pt-1 text-left">Date: ____ / ____ / ________</p>
+        </div>
+        <div class="border border-slate-400 p-2 text-center">
+          <p class="font-semibold">Approved by</p><p class="text-slate-700">Chief accountant</p>
+          <div class="h-[22mm]"></div>
+          <p class="border-t border-slate-500 pt-1 text-left">Printed name (Ký, ghi rõ họ tên):</p>
+          <p class="mt-3 border-t border-slate-500 pt-1 text-left">Date: ____ / ____ / ________</p>
+        </div>
+      </div>
+      <p class="mt-3 border border-slate-400 p-2">Condition of goods on receipt (receiver’s remarks): <span id="cond"></span></p>
+    </section>
+
+    <p class="mt-4 text-[11px] text-slate-700">Printed <span id="printed"></span> · <span id="docNo2"></span> · Last changed by Nguyễn Văn Khoa on <span id="changed"></span></p>
+  </article>
+</main>
+
+<!-- cancel dialog -->
+<div id="dlg" hidden class="no-print fixed inset-0 z-20 grid place-items-center bg-slate-900/40 p-4">
+  <div role="alertdialog" aria-modal="true" aria-labelledby="dlgT" aria-describedby="dlgD" class="w-full max-w-md rounded-lg border border-slate-300 bg-white p-5 shadow-xl">
+    <h2 id="dlgT" class="text-base font-semibold">Cancel receipt GRN-2026-01284?</h2>
+    <p id="dlgD" class="mt-2 text-slate-700">This marks the note as cancelled and prints it with a CANCELLED mark. Stock from its 12 lines (1.086 units, 138.474.000 ₫) will no longer count as received.</p>
+    <div class="mt-5 flex justify-end gap-2">
+      <button id="dlgNo" class="h-8 rounded border border-slate-400 px-3 font-medium hover:bg-slate-100">Keep receipt</button>
+      <button id="dlgYes" class="h-8 rounded bg-red-700 px-3 font-medium text-white hover:bg-red-800">Cancel receipt</button>
+    </div>
+  </div>
+</div>
+<div id="toast" role="status" class="toast no-print fixed bottom-4 right-4 z-30 hidden rounded border border-slate-300 bg-white px-4 py-2 shadow-lg"></div>
+
+<script>
+const nf = new Intl.NumberFormat('vi-VN');
+const params = new URLSearchParams(location.search);
+const GRN = {
+  no: 'GRN-2026-01284', status: (params.get('status') || 'Received'),
+  date: '10/12/2026', time: '08:42', po: 'PO-2026-03391', dn: 'GH-558204',
+  supplier: { name: 'Công ty TNHH Thực phẩm Đại Nam', addr: '128 Nguyễn Văn Linh, P. Tân Phong, Q.7, TP. Hồ Chí Minh', mst: '0301 987 654', contact: 'Phạm Thị Lan · 028 3775 2210' },
+  dock: 'Dock 3', veh: '51D-482.17', driver: 'Lê Văn Hải', by: 'Trần Quốc Bảo (Warehouse keeper)',
+  packages: 118, weightKg: 1342.6, changed: '10/12/2026 09:35',
+  notes: 'Pallet 4 outer cartons slightly dented; contents intact. Two cartons of SKU TP-1107 missing, supplier to deliver balance under PO-2026-03391.',
+  cond: 'Received in good order, except as noted in Remarks.',
+  lines: [
+    ['TP-1001','Gạo ST25 túi 5 kg','Bag',200,200,98000],
+    ['TP-1014','Dầu ăn thực vật chai 1 L','Bottle',240,240,41500],
+    ['TP-1022','Nước mắm cá cơm 500 ml','Bottle',120,120,36800],
+    ['TP-1035','Đường tinh luyện gói 1 kg','Pack',150,150,23400],
+    ['TP-1048','Muối i-ốt gói 500 g','Pack',100,100,6200],
+    ['TP-1056','Mì gói thùng 30 gói','Carton',40,40,118000],
+    ['TP-1063','Bột ngọt gói 454 g','Pack',60,60,31200],
+    ['TP-1079','Nước tương chai 650 ml','Bottle',60,60,24900],
+    ['TP-1085','Sữa đặc lon 380 g','Can',48,48,26700],
+    ['TP-1092','Cà phê rang xay hộp 500 g','Box',24,24,92000],
+    ['TP-1107','Trà túi lọc hộp 100 túi','Carton',16,14,185000],
+    ['TP-1116','Bánh quy hộp thiếc 400 g','Box',30,30,54800]
+  ]
+};
+const $ = id => document.getElementById(id);
+const fmt = n => nf.format(n);
+
+const words = n => {
+  const d = ['không','một','hai','ba','bốn','năm','sáu','bảy','tám','chín'];
+  const three = (x, full) => {
+    const h = Math.floor(x/100), t = Math.floor(x%100/10), u = x%10; let s = [];
+    if (h || full) s.push(d[h]+' trăm');
+    if (t>1) s.push(d[t]+' mươi'); else if (t===1) s.push('mười'); else if ((h||full) && u) s.push('lẻ');
+    if (u) s.push(t>1 && u===1 ? 'mốt' : (t>0 && u===5 ? 'lăm' : d[u]));
+    return s.join(' ');
+  };
+  const units = ['',' nghìn',' triệu',' tỷ']; let parts = [], i = 0, x = n;
+  while (x > 0) { const chunk = x % 1000; if (chunk) parts.unshift(three(chunk, x >= 1000 && false || (x/1000|0) > 0 && chunk < 100 && parts.length >= 0 && (x/1000|0)>0) + units[i]); x = Math.floor(x/1000); i++; }
+  const s = parts.join(' ').trim();
+  return s.charAt(0).toUpperCase() + s.slice(1) + ' đồng';
+};
+
+function render() {
+  const g = GRN;
+  document.title = 'Goods receipt note ' + g.no;
+  const st = g.status;
+  $('docStatus').textContent = st;
+  const mark = $('mark');
+  if (/^(draft|cancelled)$/i.test(st)) { mark.textContent = st.toUpperCase(); mark.hidden = false; }
+  $('dRecv').textContent = g.date; $('dTime').textContent = g.time; $('dPo').textContent = g.po; $('dDn').textContent = g.dn;
+  $('sName').textContent = g.supplier.name; $('sAddr').textContent = g.supplier.addr; $('sMst').textContent = g.supplier.mst; $('sContact').textContent = g.supplier.contact;
+  $('rDock').textContent = g.dock; $('rVeh').textContent = g.veh; $('rDriver').textContent = g.driver; $('rBy').textContent = g.by;
+  let tOrd = 0, tRec = 0, tVal = 0;
+  $('lines').innerHTML = g.lines.map((l, i) => {
+    const [sku, desc, unit, ord, rec, cost] = l; const val = rec * cost;
+    tOrd += ord; tRec += rec; tVal += val;
+    const short = rec < ord ? ' <span class="font-semibold">· Short ' + (ord-rec) + '</span>' : '';
+    return `<tr class="h-8"><td class="px-1.5 py-1 text-right tabular-nums">${i+1}</td><td class="px-1.5 py-1 whitespace-nowrap">${sku}</td><td class="px-1.5 py-1">${desc}${short}</td><td class="px-1.5 py-1">${unit}</td><td class="px-1.5 py-1 text-right tabular-nums">${fmt(ord)}</td><td class="px-1.5 py-1 text-right tabular-nums">${fmt(rec)}</td><td class="px-1.5 py-1 text-right tabular-nums">${fmt(cost)}</td><td class="px-1.5 py-1 text-right tabular-nums">${fmt(val)}</td></tr>`;
+  }).join('');
+  $('tLines').textContent = g.lines.length; $('tOrd').textContent = fmt(tOrd); $('tRec').textContent = fmt(tRec); $('tVal').textContent = fmt(tVal);
+  $('sQty').textContent = fmt(tRec) + ' units'; $('sPk').textContent = fmt(g.packages);
+  $('sWt').textContent = new Intl.NumberFormat('vi-VN',{minimumFractionDigits:1,maximumFractionDigits:1}).format(g.weightKg) + ' kg';
+  $('sVal').textContent = fmt(tVal);
+  $('words').textContent = words(tVal);
+  $('notes').textContent = g.notes; $('cond').textContent = g.cond;
+  $('docNo').textContent = g.no; $('docNo2').textContent = g.no;
+  $('changed').textContent = g.changed;
+  $('dlgD').textContent = `This marks the note as cancelled and prints it with a CANCELLED mark. Stock from its ${g.lines.length} lines (${fmt(tRec)} units, ${fmt(tVal)} ₫) will no longer count as received.`;
+  const p = new Date();
+  $('printed').textContent = String(p.getDate()).padStart(2,'0')+'/'+String(p.getMonth()+1).padStart(2,'0')+'/'+p.getFullYear()+' '+String(p.getHours()).padStart(2,'0')+':'+String(p.getMinutes()).padStart(2,'0');
+}
+
+function show(which) {
+  ['skeleton','errorBox','sheet'].forEach(id => $(id).hidden = id !== which);
+  const dis = which !== 'sheet';
+  ['btnPdf','btnPrint','btnMore'].forEach(id => $(id).disabled = dis);
+  $('live').textContent = which === 'sheet' ? '' : (which === 'skeleton' ? 'Loading goods receipt note…' : '');
+}
+
+function load() {
+  const s = params.get('state');
+  $('skRows').innerHTML = Array.from({length: 8}, () => '<div class="skel h-8"></div>').join('');
+  show('skeleton');
+  if (s === 'loading') return;
+  setTimeout(() => {
+    if (s === 'error') { $('errTitle').textContent = 'Could not load goods receipt note ' + GRN.no; $('errText').textContent = 'The server did not respond. Your data is unchanged.'; show('errorBox'); return; }
+    if (s === 'missing') { $('errTitle').textContent = 'Goods receipt note ' + GRN.no + ' does not exist'; $('errText').textContent = 'It may have been deleted or the number is wrong.'; $('btnRetry').hidden = true; show('errorBox'); return; }
+    render(); show('sheet');
+  }, 500);
+}
+
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.remove('hidden'); setTimeout(() => t.classList.add('hidden'), 3500); }
+
+$('btnPrint').onclick = () => window.print();
+$('btnPdf').onclick = () => { toast('Choose “Save as PDF” in the print dialog to download ' + GRN.no); window.print(); };
+$('btnRetry').onclick = () => { params.delete('state'); load(); };
+$('btnMore').onclick = e => { const m = $('menu'); m.hidden = !m.hidden; e.currentTarget.setAttribute('aria-expanded', String(!m.hidden)); };
+document.addEventListener('click', e => { if (!e.target.closest('#btnMore') && !e.target.closest('#menu')) { $('menu').hidden = true; $('btnMore').setAttribute('aria-expanded','false'); } });
+$('miCancel').onclick = () => { $('menu').hidden = true; $('dlg').hidden = false; $('dlgNo').focus(); };
+$('dlgNo').onclick = () => { $('dlg').hidden = true; $('btnMore').focus(); };
+$('dlgYes').onclick = () => { $('dlg').hidden = true; GRN.status = 'Cancelled'; render(); toast('Goods receipt note ' + GRN.no + ' cancelled'); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { $('dlg').hidden = true; $('menu').hidden = true; } });
+
+load();
+</script>
+</body>
+</html>

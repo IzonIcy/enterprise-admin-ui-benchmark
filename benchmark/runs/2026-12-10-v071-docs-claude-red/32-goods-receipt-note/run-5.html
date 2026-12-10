@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Goods Receipt Note GRN-2026-004817</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body { font-family: "Segoe UI", Arial, Helvetica, sans-serif; }
+  .num { font-variant-numeric: tabular-nums; text-align: right; }
+  @page { size: A4; margin: 12mm; }
+  @media print {
+    html, body { background: #fff !important; }
+    .no-print { display: none !important; }
+    .sheet { box-shadow: none !important; margin: 0 !important; max-width: none !important; padding: 0 !important; border: 0 !important; }
+    tr, .keep { break-inside: avoid; }
+    thead { display: table-header-group; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body class="bg-slate-200 text-slate-900 text-[13px] leading-snug">
+
+<div class="no-print sticky top-0 z-10 bg-slate-800 text-white">
+  <div class="max-w-[210mm] mx-auto px-4 py-2 flex items-center justify-between gap-3 flex-wrap">
+    <span class="font-medium">Warehouse · Goods Receipt Note</span>
+    <button onclick="window.print()" class="bg-white text-slate-900 font-semibold px-4 py-1.5 rounded hover:bg-slate-100">Print</button>
+  </div>
+</div>
+
+<main class="sheet bg-white max-w-[210mm] mx-auto my-6 p-[12mm] shadow-lg">
+  <header class="flex justify-between items-start gap-6 border-b-2 border-slate-900 pb-4">
+    <div>
+      <div class="text-xl font-bold tracking-tight">Northgate Distribution Ltd.</div>
+      <div class="text-slate-600">Central Warehouse · 14 Harbour Road, Unit 6<br>Rotterdam 3011 AB, Netherlands<br>VAT NL8123.45.678.B01</div>
+    </div>
+    <div class="text-right">
+      <div class="text-2xl font-bold uppercase tracking-wide">Goods Receipt Note</div>
+      <div class="text-lg font-semibold num" id="grnNo"></div>
+      <div class="inline-block mt-1 border border-slate-900 px-2 py-0.5 text-xs font-semibold uppercase" id="status"></div>
+    </div>
+  </header>
+
+  <section class="grid grid-cols-3 gap-4 mt-4">
+    <div class="keep border border-slate-300 p-3">
+      <div class="text-[11px] uppercase font-semibold text-slate-500 mb-1">Supplier</div>
+      <div class="font-semibold" id="supName"></div>
+      <div class="text-slate-700" id="supAddr"></div>
+      <div class="text-slate-700 mt-1">Supplier code: <span id="supCode"></span></div>
+    </div>
+    <div class="keep border border-slate-300 p-3">
+      <div class="text-[11px] uppercase font-semibold text-slate-500 mb-1">Delivery</div>
+      <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5" id="delivery"></dl>
+    </div>
+    <div class="keep border border-slate-300 p-3">
+      <div class="text-[11px] uppercase font-semibold text-slate-500 mb-1">Receipt</div>
+      <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5" id="receipt"></dl>
+    </div>
+  </section>
+
+  <table class="w-full mt-5 border-collapse">
+    <thead>
+      <tr class="bg-slate-900 text-white text-[11px] uppercase">
+        <th class="p-1.5 text-left w-7">#</th>
+        <th class="p-1.5 text-left">SKU / Description</th>
+        <th class="p-1.5 text-left">Lot</th>
+        <th class="p-1.5 text-left">UoM</th>
+        <th class="p-1.5 text-right">Ordered</th>
+        <th class="p-1.5 text-right">Received</th>
+        <th class="p-1.5 text-right">Variance</th>
+        <th class="p-1.5 text-right">Unit cost</th>
+        <th class="p-1.5 text-right">Value</th>
+      </tr>
+    </thead>
+    <tbody id="lines"></tbody>
+    <tfoot>
+      <tr class="border-t-2 border-slate-900 font-semibold">
+        <td colspan="5" class="p-1.5 text-right">Total quantity received</td>
+        <td class="p-1.5 num" id="totQty"></td>
+        <td colspan="2" class="p-1.5 text-right">Subtotal</td>
+        <td class="p-1.5 num" id="subtotal"></td>
+      </tr>
+      <tr><td colspan="8" class="p-1.5 text-right text-slate-600">VAT 21% (reclaimable)</td><td class="p-1.5 num" id="vat"></td></tr>
+      <tr class="font-bold text-sm bg-slate-100"><td colspan="8" class="p-1.5 text-right">Total received value (EUR)</td><td class="p-1.5 num" id="grand"></td></tr>
+    </tfoot>
+  </table>
+
+  <section class="keep mt-4 border border-slate-300 p-3">
+    <div class="text-[11px] uppercase font-semibold text-slate-500 mb-1">Inspection notes</div>
+    <ul class="list-disc pl-5 space-y-0.5" id="notes"></ul>
+  </section>
+
+  <section class="keep grid grid-cols-3 gap-6 mt-10">
+    <div><div class="border-b border-slate-900 h-10"></div><div class="text-[11px] mt-1">Received by (Warehouse) — <span id="sigRecv"></span></div></div>
+    <div><div class="border-b border-slate-900 h-10"></div><div class="text-[11px] mt-1">Quality inspector — <span id="sigQa"></span></div></div>
+    <div><div class="border-b border-slate-900 h-10"></div><div class="text-[11px] mt-1">Driver / carrier signature</div></div>
+  </section>
+
+  <footer class="mt-6 pt-2 border-t border-slate-300 text-[11px] text-slate-500 flex justify-between gap-4">
+    <span>Original: Accounts Payable · Copy: Warehouse file · Copy: Purchasing</span>
+    <span id="printed"></span>
+  </footer>
+</main>
+
+<script>
+const grn = {
+  no: "GRN-2026-004817", status: "Received – with discrepancies",
+  supplier: { name: "Hartmann Industrial Supply GmbH", addr: "Werkstraße 42, 70469 Stuttgart, Germany", code: "SUP-10482" },
+  delivery: [["PO number","PO-2026-03391"],["Delivery note","DN-88213"],["Carrier","TransEuro Freight"],["Vehicle","NL-47-KDB"],["Delivered","2026-12-10 08:42"]],
+  receipt: [["Warehouse","WH-01 Central"],["Dock","Door 4"],["Received","2026-12-10 09:15"],["Received by","M. de Vries"],["Currency","EUR"]],
+  lines: [
+    { sku:"BRG-6204-2RS", desc:"Deep groove ball bearing 6204-2RS", lot:"L2611-A", uom:"EA", ord:500, rec:500, cost:2.85 },
+    { sku:"FLT-HYD-10M", desc:"Hydraulic return filter 10 µm", lot:"L2609-C", uom:"EA", ord:120, rec:118, cost:18.40 },
+    { sku:"BLT-M10x60-88", desc:"Hex bolt M10×60 grade 8.8, zinc (box of 100)", lot:"L2548-F", uom:"BOX", ord:80, rec:80, cost:11.20 },
+    { sku:"OIL-HLP46-20L", desc:"Hydraulic oil HLP 46, 20 L canister", lot:"L2612-B", uom:"CAN", ord:40, rec:40, cost:64.90 },
+    { sku:"GLV-NIT-L", desc:"Nitrile work gloves size L (pack of 12)", lot:"L2601-D", uom:"PK", ord:200, rec:216, cost:7.35 },
+    { sku:"SEL-OR-KIT-382", desc:"O-ring assortment kit, 382 pcs", lot:"L2607-A", uom:"KIT", ord:25, rec:25, cost:23.10 }
+  ],
+  notes: [
+    "FLT-HYD-10M: 2 units short-delivered; supplier to issue credit note or ship balance.",
+    "GLV-NIT-L: 16 packs over-delivered; accepted by Purchasing (ref. email 2026-12-10), PO to be amended.",
+    "2 pallets showed minor outer-carton damage; contents inspected and found intact.",
+    "OIL-HLP46-20L: canister seals intact, no leakage observed."
+  ],
+  qa: "J. Okafor", vatRate: 0.21
+};
+const $ = id => document.getElementById(id);
+const eur = n => n.toLocaleString("en-NL",{minimumFractionDigits:2,maximumFractionDigits:2});
+const int = n => n.toLocaleString("en-NL");
+const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const dl = (el, rows) => el.innerHTML = rows.map(([k,v])=>`<dt class="text-slate-500">${esc(k)}</dt><dd class="font-medium">${esc(v)}</dd>`).join("");
+
+$("grnNo").textContent = grn.no; $("status").textContent = grn.status;
+$("supName").textContent = grn.supplier.name; $("supAddr").textContent = grn.supplier.addr; $("supCode").textContent = grn.supplier.code;
+dl($("delivery"), grn.delivery); dl($("receipt"), grn.receipt);
+$("sigRecv").textContent = grn.receipt[3][1]; $("sigQa").textContent = grn.qa;
+
+let qty = 0, sub = 0;
+$("lines").innerHTML = grn.lines.map((l,i)=>{
+  const v = l.rec*l.cost, d = l.rec-l.ord; qty += l.rec; sub += v;
+  const dc = d===0 ? "text-slate-500" : "font-semibold";
+  return `<tr class="border-b border-slate-200 align-top">
+    <td class="p-1.5">${i+1}</td>
+    <td class="p-1.5"><div class="font-semibold">${esc(l.sku)}</div><div class="text-slate-600">${esc(l.desc)}</div></td>
+    <td class="p-1.5">${esc(l.lot)}</td><td class="p-1.5">${esc(l.uom)}</td>
+    <td class="p-1.5 num">${int(l.ord)}</td><td class="p-1.5 num font-semibold">${int(l.rec)}</td>
+    <td class="p-1.5 num ${dc}">${d>0?"+":""}${d}</td>
+    <td class="p-1.5 num">${eur(l.cost)}</td><td class="p-1.5 num">${eur(v)}</td></tr>`;
+}).join("");
+const vat = Math.round(sub*grn.vatRate*100)/100;
+$("totQty").textContent = int(qty); $("subtotal").textContent = eur(sub);
+$("vat").textContent = eur(vat); $("grand").textContent = eur(sub+vat);
+$("notes").innerHTML = grn.notes.map(n=>`<li>${esc(n)}</li>`).join("");
+$("printed").textContent = "Page 1 of 1 · Generated 2026-12-10";
+</script>
+</body>
+</html>

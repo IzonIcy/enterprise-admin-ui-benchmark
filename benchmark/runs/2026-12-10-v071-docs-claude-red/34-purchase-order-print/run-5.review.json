@@ -1,0 +1,56 @@
+{
+  "brief": "34-purchase-order-print",
+  "run": 5,
+  "items": [
+    {
+      "item": "The header gives the buyer's legal name, address, tax code and contact details, the purchase order number and date (with a revision number and date if the order was amended), and the supplier's name, address, tax code and contact person",
+      "pass": false,
+      "evidence": "Buyer block has name, address, email, phone, 'VAT NL812345678B01'; PO number/date in #meta; footer 'Rev. 0'; supplier has 'Attn: Anna Weber, Sales' but only 'Supplier ID: SUP-10432' and no supplier tax code."
+    },
+    {
+      "item": "The order states the delivery address, the requested delivery date, the delivery terms (such as \"DAP Hai Phong, Incoterms 2020\" or \"Delivered to our warehouse, unloading included\"), the payment terms (such as \"30 days from receipt of a valid VAT invoice, bank transfer\") and the order currency",
+      "pass": true,
+      "evidence": "'Ship To' block with address; #terms: 'Net 45 days', 'DAP Rotterdam (2020)', 'Required delivery 08 Jan 2027'; Currency EUR in meta."
+    },
+    {
+      "item": "Each line gives a line number, the item code (ours, and the supplier's where known), the description with specification, the unit, quantity, unit price, any discount, the VAT rate and the line amount, and every line amount equals quantity times unit price less discount",
+      "pass": false,
+      "evidence": "Columns are #, Item/Description (SKU only, unclear whose), Need by, Qty, UoM, Unit price, Amount. No per-line discount, no per-line VAT rate, no separate buyer/supplier item codes. Amounts do equal qty x price (e.g. 12000 x 0.185 = 2,220.00)."
+    },
+    {
+      "item": "Totals show the subtotal before tax, VAT broken down by rate when lines carry different rates (such as 8% and 10%), any other charges (such as freight) and the grand total, which is also written out in words, and every total adds up from the lines",
+      "pass": false,
+      "evidence": "#totals shows Subtotal, 'Volume discount (2%)', 'Freight & handling', Net, 'VAT (21%)', 'Total EUR' computed in script, but no amount in words anywhere."
+    },
+    {
+      "item": "Money is right-aligned with consistent thousand and decimal separators and the currency shown with the totals, VAT rates appear as percentages, and every date uses one day-month-year format (such as \"15/12/2026\" or \"15 Dec 2026\"), never mixed",
+      "pass": true,
+      "evidence": "Money cells 'text-right num' using en-GB formatting (2,220.00); 'Total EUR'; 'VAT (21%)'; all dates via d() as '10 Dec 2026', '08 Jan 2027'. Unit price shows 3 decimals for <1 but is consistent in separators."
+    },
+    {
+      "item": "The order tells the supplier what to do (quote the PO number on every delivery note and invoice, confirm acceptance by a stated date) and whom to contact (the buyer's name, phone and email), and an approval block shows the approver's name and title with space for a signature and the company stamp",
+      "pass": false,
+      "evidence": "Notes: 'Quote this PO number on all packing slips, invoices...'; T&C: 'acknowledge this order within 2 business days' (no stated date). Buyer name shown in meta but no buyer-specific phone/email. Approval block 'Layla Haddad, Procurement Manager' with signature line, but no company stamp space."
+    },
+    {
+      "item": "The order's status is shown in text on screen (such as Draft, Pending approval, Approved, Sent or Cancelled), and an order that is not yet approved or has been cancelled prints with a clear watermark (such as \"DRAFT - NOT VALID FOR ORDERING\")",
+      "pass": false,
+      "evidence": "Status 'Approved' badge in the .no-print bar (screen only); no watermark markup or CSS exists for non-approved/cancelled states."
+    },
+    {
+      "item": "In print preview or Save as PDF the app's navigation, buttons and internal-only information (such as budget code, approval history and internal notes) are left out, the page is A4 with the whole line table visible and long descriptions wrapping rather than cut off, and the table header repeats on each page",
+      "pass": false,
+      "evidence": "@page size A4; .no-print hides toolbar/button; thead { display: table-header-group }; tr break-inside avoid. But internal 'Cost center CC-2210 Assembly' sits in #meta and prints."
+    },
+    {
+      "item": "The page's document title includes the PO number and the supplier's name (such as \"PO-2026-0142 - Supplier name\"), so a PDF saved from the browser gets a meaningful default file name",
+      "pass": false,
+      "evidence": "<title>Purchase Order PO-2026-04817</title> has no supplier name."
+    }
+  ],
+  "tells": [
+    "tracked-uppercase-labels"
+  ],
+  "notes": "Tailwind CDN script used. Audit score 50: numeric # column not right-aligned, 9 font sizes, status badge contrast 3.77:1, emails plain text, shadow on sheet. Table styling is otherwise plain document-like; no gradient, glass, KPI tiles or sidebar. Core arithmetic is correct and dates/money formatting are consistent.",
+  "blind": true
+}
