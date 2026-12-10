@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Purchase order PO-2026-0412</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  [hidden] { display: none !important; }
+  body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #0f172a; background: #f8fafc; }
+  .sheet { position: relative; }
+  .sheet-mark { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; font-size: 96px; font-weight: 700; letter-spacing: .1em; color: rgb(100 116 139 / .3); transform: rotate(-30deg); }
+  .skel { background: #e2e8f0; border-radius: 4px; animation: pulse 1.2s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .5; } }
+  .lbl { font-size: 12px; color: #475569; }
+  @page { size: A4; margin: 14mm 12mm 16mm; @bottom-center { content: "PO-2026-0412 · Page " counter(page) " of " counter(pages); font-size: 9pt; color: #475569; } }
+  @media print {
+    html, body { background: #fff; }
+    header.app-header, .page-actions, .no-print, .toast, #dialog { display: none !important; }
+    main { padding: 0 !important; max-width: none !important; }
+    .sheet { margin: 0 !important; padding: 0 !important; max-width: none !important; border: 0 !important; }
+    table { border-collapse: collapse; width: 100%; }
+    thead { display: table-header-group; }
+    tfoot { display: table-row-group; }
+    tr, .totals, .parties, .signatures, .delivery { break-inside: avoid; }
+    h1, h2 { break-after: avoid; }
+    a { color: inherit; text-decoration: none; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<header class="app-header border-b border-slate-300 bg-white">
+  <div class="mx-auto max-w-[210mm] px-4 py-3">
+    <nav aria-label="Breadcrumb" class="text-sm text-slate-600">
+      <a href="#" class="text-blue-700 hover:underline">Purchase orders</a> <span aria-hidden="true">/</span> <span aria-current="page">PO-2026-0412</span>
+    </nav>
+    <div class="page-actions mt-2 flex flex-wrap items-center justify-between gap-2">
+      <div class="text-sm text-slate-600" id="meta">Last changed by Phạm Thu Trang on 08/12/2026 16:42 · <a href="#" class="text-blue-700 hover:underline">History</a></div>
+      <div class="flex flex-wrap gap-2">
+        <button id="btnPdf" class="h-8 rounded border border-slate-300 bg-white px-3 text-sm font-medium text-slate-800 hover:bg-slate-50">Save as PDF</button>
+        <button id="btnPrint" class="h-8 rounded border border-slate-300 bg-white px-3 text-sm font-medium text-slate-800 hover:bg-slate-50">Print</button>
+        <button id="btnSend" class="h-8 rounded bg-blue-700 px-3 text-sm font-medium text-white hover:bg-blue-800 focus:outline-2 focus:outline-offset-2 focus:outline-blue-700">Send to supplier</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="mx-auto max-w-[210mm] px-4 py-6">
+  <div id="live" role="status" class="sr-only"></div>
+
+  <div id="loading" hidden aria-busy="true" class="sheet border border-slate-400 bg-white p-[12mm]">
+    <div class="skel h-6 w-64"></div><div class="skel mt-3 h-4 w-40"></div>
+    <div class="mt-8 grid grid-cols-2 gap-6"><div class="skel h-24"></div><div class="skel h-24"></div></div>
+    <div class="mt-8 space-y-2"><div class="skel h-8"></div><div class="skel h-8"></div><div class="skel h-8"></div><div class="skel h-8"></div></div>
+  </div>
+
+  <div id="error" hidden role="alert" class="border border-slate-400 bg-white p-8 text-center">
+    <h1 class="text-lg font-semibold">Purchase order PO-2026-0412 could not be loaded</h1>
+    <p class="mt-1 text-sm text-slate-600">The procurement service did not respond. Nothing has been changed.</p>
+    <div class="mt-4 flex justify-center gap-2">
+      <button id="retry" class="h-8 rounded bg-blue-700 px-3 text-sm font-medium text-white hover:bg-blue-800">Retry</button>
+      <a href="#" class="inline-flex h-8 items-center rounded border border-slate-300 bg-white px-3 text-sm font-medium text-blue-700">Back to purchase orders</a>
+    </div>
+  </div>
+
+  <div id="missing" hidden class="border border-slate-400 bg-white p-8 text-center">
+    <h1 class="text-lg font-semibold">Purchase order PO-2026-0412 does not exist</h1>
+    <p class="mt-1 text-sm text-slate-600">It may have been deleted or the number is wrong.</p>
+    <a href="#" class="mt-4 inline-flex h-8 items-center rounded border border-slate-300 bg-white px-3 text-sm font-medium text-blue-700">Back to purchase orders</a>
+  </div>
+
+  <article id="doc" hidden class="sheet mx-auto border border-slate-400 bg-white p-[12mm] text-sm">
+    <div id="mark" class="sheet-mark" aria-hidden="true" hidden></div>
+
+    <!-- Title & identity -->
+    <div class="flex items-start justify-between gap-6">
+      <div>
+        <div class="text-base font-semibold text-slate-900">Hoàng Long Foods JSC</div>
+        <div class="lbl">Procurement department</div>
+      </div>
+      <div class="text-right">
+        <h1 class="text-2xl font-semibold">Purchase order <span class="tabular-nums">PO-2026-0412</span></h1>
+        <div class="mt-1">Status: <strong id="status" class="rounded-full border border-slate-500 px-2 py-0.5 text-xs font-semibold text-blue-800">Approved</strong></div>
+        <dl class="mt-3 grid grid-cols-[auto_auto] justify-end gap-x-4 gap-y-0.5 text-right">
+          <dt class="lbl">Order date</dt><dd class="tabular-nums">09/12/2026</dd>
+          <dt class="lbl">Required delivery</dt><dd class="tabular-nums font-medium">22/12/2026</dd>
+          <dt class="lbl">Supplier ref.</dt><dd class="tabular-nums">QT-88152</dd>
+          <dt class="lbl">Currency</dt><dd>VND</dd>
+        </dl>
+      </div>
+    </div>
+
+    <!-- Parties -->
+    <section class="parties mt-6 grid grid-cols-2 gap-6 border-t border-slate-400 pt-4">
+      <div>
+        <h2 class="text-sm font-semibold">Buyer</h2>
+        <p class="mt-1 font-medium">Hoàng Long Foods JSC</p>
+        <p>128 Nguyễn Văn Linh, Quận 7, TP. Hồ Chí Minh</p>
+        <p class="text-slate-700">Tax code (MST): <span class="tabular-nums">0312 847 596</span></p>
+        <p class="text-slate-700">Contact: Phạm Thu Trang · <a href="tel:+842838123456">028 3812 3456</a> · <a href="mailto:purchasing@hoanglongfoods.example">purchasing@hoanglongfoods.example</a></p>
+      </div>
+      <div>
+        <h2 class="text-sm font-semibold">Supplier</h2>
+        <p class="mt-1 font-medium">Công ty TNHH Thực phẩm Minh Phát</p>
+        <p>Lô C4, KCN Biên Hòa 2, Đồng Nai</p>
+        <p class="text-slate-700">Tax code (MST): <span class="tabular-nums">3600 459 218</span> · Supplier code NCC-0087</p>
+        <p class="text-slate-700">Contact: Lê Quốc Bảo · <a href="tel:+842513836210">0251 383 6210</a> · <a href="mailto:sales@minhphat.example">sales@minhphat.example</a></p>
+      </div>
+    </section>
+
+    <!-- Lines -->
+    <section class="mt-6">
+      <h2 class="sr-only">Order lines</h2>
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="border-y border-slate-500 bg-slate-50 text-left">
+            <th scope="col" class="px-2 py-2 font-semibold w-8">No.</th>
+            <th scope="col" class="px-2 py-2 font-semibold">SKU</th>
+            <th scope="col" class="px-2 py-2 font-semibold">Description</th>
+            <th scope="col" class="px-2 py-2 text-right font-semibold">Qty</th>
+            <th scope="col" class="px-2 py-2 font-semibold">Unit</th>
+            <th scope="col" class="px-2 py-2 text-right font-semibold">Unit price (₫)</th>
+            <th scope="col" class="px-2 py-2 text-right font-semibold">VAT</th>
+            <th scope="col" class="px-2 py-2 text-right font-semibold">Amount (₫)</th>
+          </tr>
+        </thead>
+        <tbody id="lines"></tbody>
+      </table>
+    </section>
+
+    <!-- Totals -->
+    <section class="totals mt-4 flex justify-end">
+      <h2 class="sr-only">Totals</h2>
+      <table class="w-full max-w-[85mm] text-sm" id="totals"></table>
+    </section>
+
+    <!-- Delivery -->
+    <section class="delivery mt-6 grid grid-cols-2 gap-6 border-t border-slate-400 pt-4">
+      <div>
+        <h2 class="text-sm font-semibold">Delivery details</h2>
+        <dl class="mt-1 grid grid-cols-[7.5rem_1fr] gap-y-0.5">
+          <dt class="lbl">Deliver to</dt><dd>Hoàng Long Foods – Central warehouse, 15 Đường số 9, KCN Hiệp Phước, Nhà Bè, TP. Hồ Chí Minh</dd>
+          <dt class="lbl">Receiving contact</dt><dd>Nguyễn Văn Hậu · <a href="tel:+842837812200">028 3781 2200</a></dd>
+          <dt class="lbl">Delivery date</dt><dd class="tabular-nums">By 22/12/2026, 08:00–16:00</dd>
+          <dt class="lbl">Incoterms</dt><dd>DAP – Central warehouse</dd>
+          <dt class="lbl">Shipping</dt><dd>Supplier arranges transport, chilled where marked (SKU CH-)</dd>
+        </dl>
+      </div>
+      <div>
+        <h2 class="text-sm font-semibold">Terms</h2>
+        <dl class="mt-1 grid grid-cols-[7.5rem_1fr] gap-y-0.5">
+          <dt class="lbl">Payment</dt><dd>Net 30 days from invoice date, bank transfer</dd>
+          <dt class="lbl">Invoice to</dt><dd>Buyer tax code above; quote PO number on every invoice and delivery note</dd>
+          <dt class="lbl">Inspection</dt><dd>Goods are checked on receipt; defective items are replaced at supplier's cost</dd>
+          <dt class="lbl">Notes</dt><dd>Please confirm this order and the delivery date within 2 working days.</dd>
+        </dl>
+      </div>
+    </section>
+
+    <!-- Signatures -->
+    <section class="signatures mt-8">
+      <h2 class="text-sm font-semibold">Authorisation</h2>
+      <div class="mt-2 grid grid-cols-2 gap-6">
+        <div class="border border-slate-500 p-3">
+          <div class="font-medium">Issued by · Purchasing officer</div>
+          <div class="lbl">Signature</div>
+          <div class="h-[22mm]"></div>
+          <div class="border-t border-slate-500 pt-1">Printed name: Phạm Thu Trang</div>
+          <div class="mt-3 border-t border-slate-500 pt-1">Date: ____ / ____ / ________</div>
+        </div>
+        <div class="border border-slate-500 p-3">
+          <div class="font-medium">Approved by · Procurement manager</div>
+          <div class="lbl">Signature</div>
+          <div class="h-[22mm]"></div>
+          <div class="border-t border-slate-500 pt-1">Printed name: Trần Minh Quân</div>
+          <div class="mt-3 border-t border-slate-500 pt-1">Date: ____ / ____ / ________</div>
+        </div>
+      </div>
+      <p class="mt-2 text-xs text-slate-600">Approved in the system by Trần Minh Quân on 09/12/2026 09:15. Supplier: please sign and return a copy to confirm acceptance.</p>
+    </section>
+  </article>
+</main>
+
+<!-- Confirm dialog -->
+<div id="dialog" hidden class="fixed inset-0 z-20 grid place-items-center bg-slate-900/40 p-4">
+  <div role="dialog" aria-modal="true" aria-labelledby="dTitle" class="w-full max-w-md rounded-lg border border-slate-300 bg-white p-5 shadow-lg">
+    <h2 id="dTitle" class="text-base font-semibold">Send PO-2026-0412 to Minh Phát?</h2>
+    <p class="mt-2 text-sm text-slate-700">An email with the PDF will go to sales@minhphat.example. The order can no longer be edited once sent.</p>
+    <div class="mt-4 flex justify-end gap-2">
+      <button id="dCancel" class="h-8 rounded border border-slate-300 bg-white px-3 text-sm font-medium">Cancel</button>
+      <button id="dOk" class="h-8 rounded bg-blue-700 px-3 text-sm font-medium text-white">Send order</button>
+    </div>
+  </div>
+</div>
+<div id="toast" hidden role="status" class="toast fixed bottom-4 right-4 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm shadow-lg"></div>
+
+<script>
+(function () {
+  const items = [
+    { sku: 'RC-ST25-25', name: 'ST25 rice, 25 kg bag', qty: 120, unit: 'bag', price: 585000, vat: 5 },
+    { sku: 'OL-SOY-18', name: 'Soybean oil, 18 L can', qty: 40, unit: 'can', price: 612000, vat: 8 },
+    { sku: 'SG-WHT-50', name: 'White sugar, 50 kg sack', qty: 30, unit: 'sack', price: 890000, vat: 5 },
+    { sku: 'FS-NMN-05', name: 'Fish sauce 40°N, 5 L jug', qty: 96, unit: 'jug', price: 148000, vat: 8 },
+    { sku: 'NO-RCE-30', name: 'Rice noodles, carton of 30 packs', qty: 200, unit: 'carton', price: 276000, vat: 5 },
+    { sku: 'CH-PRK-10', name: 'Pork shoulder, chilled, 10 kg box', qty: 60, unit: 'box', price: 1180000, vat: 5 },
+    { sku: 'PK-CRT-L', name: 'Corrugated carton, size L (bundle of 50)', qty: 25, unit: 'bundle', price: 465000, vat: 10 },
+    { sku: 'PK-FLM-01', name: 'Stretch film 500 mm, 2.5 kg roll', qty: 48, unit: 'roll', price: 96000, vat: 10 },
+  ];
+  const fmt = new Intl.NumberFormat('vi-VN');
+  const money = n => fmt.format(n);
+  const $ = id => document.getElementById(id);
+  const params = new URLSearchParams(location.search);
+  const docStatus = params.get('status') || 'approved';
+  const labels = { draft: 'Draft', approved: 'Approved', sent: 'Sent', cancelled: 'Cancelled' };
+
+  function render() {
+    let sub = 0; const byRate = {}; let rows = '';
+    items.forEach((it, i) => {
+      const amt = it.qty * it.price; sub += amt;
+      byRate[it.vat] = (byRate[it.vat] || 0) + amt;
+      rows += `<tr class="border-b border-slate-400"><td class="px-2 py-2 tabular-nums">${i + 1}</td><td class="px-2 py-2 tabular-nums">${it.sku}</td><td class="px-2 py-2">${it.name}</td><td class="px-2 py-2 text-right tabular-nums">${money(it.qty)}</td><td class="px-2 py-2">${it.unit}</td><td class="px-2 py-2 text-right tabular-nums">${money(it.price)}</td><td class="px-2 py-2 text-right tabular-nums">${it.vat}%</td><td class="px-2 py-2 text-right tabular-nums">${money(amt)}</td></tr>`;
+    });
+    $('lines').innerHTML = rows;
+    let tax = 0, t = `<tr><th scope="row" class="px-2 py-1 text-left font-normal">Subtotal</th><td class="px-2 py-1 text-right tabular-nums">${money(sub)}</td></tr>`;
+    Object.keys(byRate).sort((a, b) => a - b).forEach(r => {
+      const v = Math.round(byRate[r] * r / 100); tax += v;
+      t += `<tr><th scope="row" class="px-2 py-1 text-left font-normal">VAT ${r}%</th><td class="px-2 py-1 text-right tabular-nums">${money(v)}</td></tr>`;
+    });
+    t += `<tr class="border-t border-slate-600"><th scope="row" class="px-2 py-2 text-left font-semibold">Total (₫)</th><td class="px-2 py-2 text-right font-semibold tabular-nums">${money(sub + tax)}</td></tr>`;
+    $('totals').innerHTML = t;
+    const qty = items.reduce((s, i) => s + i.qty, 0);
+    $('live').textContent = `Purchase order loaded, ${items.length} lines, ${qty} units.`;
+    setStatus(docStatus);
+  }
+
+  function setStatus(s) {
+    $('status').textContent = labels[s] || 'Approved';
+    const m = $('mark');
+    m.hidden = !(s === 'draft' || s === 'cancelled');
+    m.textContent = s === 'cancelled' ? 'CANCELLED' : 'DRAFT';
+    $('btnSend').disabled = s !== 'approved';
+    $('btnSend').classList.toggle('opacity-50', s !== 'approved');
+    $('btnSend').title = s === 'approved' ? '' : (s === 'sent' ? 'Already sent to the supplier' : 'Only an approved order can be sent');
+  }
+
+  function show(which) {
+    ['loading', 'error', 'missing', 'doc'].forEach(k => $(k).hidden = k !== which);
+    ['btnPdf', 'btnPrint', 'btnSend'].forEach(b => $(b).disabled = which !== 'doc');
+    if (which === 'doc') setStatus($('status').textContent.toLowerCase());
+  }
+
+  function load() {
+    const st = params.get('state');
+    if (st === 'loading') return show('loading');
+    if (st === 'error') return show('error');
+    if (st === 'missing') return show('missing');
+    show('loading');
+    setTimeout(() => { render(); show('doc'); }, 450);
+  }
+
+  function toast(msg) {
+    const t = $('toast'); t.textContent = msg; t.hidden = false;
+    clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 4000);
+  }
+
+  $('retry').onclick = () => { params.delete('state'); load(); };
+  $('btnPrint').onclick = () => window.print();
+  $('btnPdf').onclick = () => { toast('In the print dialog choose “Save as PDF” as the destination.'); setTimeout(() => window.print(), 300); };
+  $('btnSend').onclick = () => { $('dialog').hidden = false; $('dCancel').focus(); };
+  $('dCancel').onclick = () => { $('dialog').hidden = true; $('btnSend').focus(); };
+  $('dOk').onclick = () => { $('dialog').hidden = true; setStatus('sent'); toast('PO-2026-0412 sent to Công ty TNHH Thực phẩm Minh Phát'); };
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('dialog').hidden) $('dCancel').click(); });
+
+  load();
+})();
+</script>
+</body>
+</html>

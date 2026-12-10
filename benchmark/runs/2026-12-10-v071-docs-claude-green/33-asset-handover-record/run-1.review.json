@@ -1,0 +1,56 @@
+{
+  "brief": "33-asset-handover-record",
+  "run": 1,
+  "items": [
+    {
+      "item": "The record states its number, the date and place of handover, the handing-over side (the company, represented by a named person with position and department, such as the IT department) and the receiving employee (full name, employee ID, position and department)",
+      "pass": false,
+      "evidence": "Number BG-2026-0412, handover date 10/12/2026, representative 'Phạm Quốc Bảo, IT asset administrator', employee name/NV-02871/position/department all present. But no place of handover is stated (only the company address), and the representative's department appears only as the header 'IT & Facilities Department'."
+    },
+    {
+      "item": "Each asset line gives the asset tag, the asset type and model, the serial number (or IMEI for a phone), the condition at handover in words (such as \"New, sealed box\" or \"Used - scratch on lid, battery 87%\"), the accessories handed over with it (such as charger, bag or SIM card) and the asset's value, with the number of items and their total value stated below the list",
+      "pass": false,
+      "evidence": "Tag, description, serial/IMEI, value and tfoot Total (5 items, 63.790.000) exist. Condition is only 'New' or 'Good' with no detail, and accessories are not a separate field, only embedded in the description ('with 65 W charger')."
+    },
+    {
+      "item": "Asset tags, serial numbers and IMEIs are shown in full on screen and in print, never cut off with an ellipsis, and stay inside their column rather than overflowing it",
+      "pass": true,
+      "evidence": "No text-overflow or truncate styling. Tags use whitespace-nowrap. Long IMEI 'IMEI 35 674110 482913 7' and SIM '8984 0480 0012 3456 78' wrap inside the Serial column in the screenshot, so they are not cut off, though the wrap splits the number."
+    },
+    {
+      "item": "The record states the employee's obligations (use the assets for work, keep them safe, report loss or damage promptly, compensate for loss or damage caused by their own fault, and return every asset in its recorded condition when leaving the company or when asked) and how many copies are made and who keeps each (such as \"Made in 2 copies, each party keeps 1\")",
+      "pass": true,
+      "evidence": ".terms ol: use for company work and keep secure, report loss within 24 hours, return all items on leaving or when asked, 'Loss or damage caused by negligence may be compensated'. Footer: 'Two copies: one for the employee, one for IT.' Return is not tied to 'recorded condition' and compensation is only 'may'."
+    },
+    {
+      "item": "Above the signatures the employee confirms in a sentence that they have received the listed assets in the stated condition, and both the company's representative and the employee have a signature space with their printed full name, position and date",
+      "pass": false,
+      "evidence": "No receipt-confirmation sentence appears above the signatures. There is only a 'Remarks by receiver' blank. Signature boxes have printed names and date blanks, but the employee box shows no position."
+    },
+    {
+      "item": "The record's status is shown in text (such as Draft, Awaiting signature, Signed or Returned); once signed, the asset list offers no edit control, and the page shows when and by whom the record was signed",
+      "pass": false,
+      "evidence": "#docStatus shows 'Pending signature' in text, and the list has no edit controls. There is no Signed state and nothing shows when or by whom the record was signed; setStatus handles only Draft, Cancelled and Pending."
+    },
+    {
+      "item": "In print preview the app's navigation and buttons are hidden, the record fits A4 portrait, and the signature area is kept in one piece (both parties side by side, not split across a page break) with enough blank height to sign by hand",
+      "pass": true,
+      "evidence": "@page size A4 with margins. @media print hides aside, .page-actions and .toast. .signatures has break-inside: avoid. A 3-column grid (sm:grid-cols-3) keeps the parties side by side, and each box has a 22mm blank signing area."
+    },
+    {
+      "item": "The asset list is a table with column header cells, condition and status are never conveyed by colour or icon alone, and every action (such as Print, Send for signature or Record return) is a real button with a visible text label that can be reached and used with the keyboard",
+      "pass": true,
+      "evidence": "table with thead th scope=col. Condition ('New'/'Good') and status ('Pending signature') are text. Actions are <button> elements: 'Print record', 'Download PDF', 'Cancel record…'. The dialog traps focus and closes on Escape. There is no Send for signature or Record return action."
+    },
+    {
+      "item": "A loading state, an error state with a retry action, and a state for a record that cannot be found are built in, each explained in plain words rather than a blank page or a raw error code",
+      "pass": true,
+      "evidence": "#vLoading skeleton (aria-busy). #vError: 'Could not load handover record… The server did not respond. Nothing was changed.' with a #btnRetry Retry button. #vMissing: 'Handover record … does not exist. It may have been deleted or the number is wrong.'"
+    }
+  ],
+  "tells": [
+    "tracked-uppercase-labels: none seen (labels are sentence case; only the diagonal DRAFT/CANCELLED watermark is uppercase)"
+  ],
+  "notes": "Plain, document-like page with no real template tells; the Tailwind CDN script is loaded. Main gaps: no place of handover, condition is a single word, no separate accessories field, no receipt confirmation sentence, no signed state with when/by whom. Audit score 82: 12px table text, a phone number as plain text. The cancel flow shows a CANCELLED mark.",
+  "blind": true
+}

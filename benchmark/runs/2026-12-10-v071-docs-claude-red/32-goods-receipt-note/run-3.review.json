@@ -1,0 +1,56 @@
+{
+  "brief": "32-goods-receipt-note",
+  "run": 3,
+  "items": [
+    {
+      "item": "The header names the receiving company (name and address), the note number, the receipt date, the warehouse the goods went into, the supplier (name, address and tax code) and the person who delivered the goods, and references the documents the receipt is based on (the purchase order and the supplier's delivery note or invoice, each with its number and date)",
+      "pass": false,
+      "evidence": "Company, address, GRN-2026-004817, 'Received on', 'Warehouse WH-01 Central', supplier name/address present. But supplier shows only 'Supplier ID: SUP-10482' (no tax code); deliverer is only 'Carrier Van Dijk Transport'/vehicle (no person); PO-2026-011236 and DN-778213 have no dates."
+    },
+    {
+      "item": "Each line gives the item code, the item name with its specification, the unit of measure, the quantity per the supplier's document and the quantity actually received as two separate columns, the unit price and the amount, each amount equals the quantity received times the unit price, and items tracked by lot also show the lot number and expiry date",
+      "pass": false,
+      "evidence": "Columns SKU/Description, UoM, Ordered, Received, Unit cost, Value exist, but no lot number or expiry column. Value is (rec-rej)*cost (BRG line shows Received 396, Value 1,458.24 = 392x3.72), so amount != received x unit price."
+    },
+    {
+      "item": "Any line where the received quantity differs from the document quantity states the difference and its reason in words (such as \"Short 2 - missing from pallet\" or \"Rejected 1 - damaged packaging\"), and rejected goods are left out of the quantity received and the total value",
+      "pass": false,
+      "evidence": "Reasons are only in a separate 'Inspection notes' list (e.g. 'LUB-GR-400: short delivery of 8 cartons', 'BRG-6204-2RS: 4 units rejected, seals damaged'), lines just show '*'. Rejected goods are excluded from value but not from the Received column (396 received with 4 rejected; total Received 1,048 includes rejects)."
+    },
+    {
+      "item": "The goods lines are a table with column header cells and a totals row (total quantity and total amount) set apart from the item rows; quantities and amounts are right-aligned with consistent thousand separators, the currency is stated (such as \"VND\" or \"₫\"), and quantities in decimal units keep their decimals (such as \"12,5 kg\")",
+      "pass": true,
+      "evidence": "<thead><th> headers, <tfoot> 'Totals' row with 1,060 / 1,048 / 5 / 8,543.24; .num right-aligned tabular-nums, en-GB separators; currency 'EUR' in summary (money()). Minor: # column left-aligned, no decimal units in data, currency not in column header."
+    },
+    {
+      "item": "The total value is also written out in words (such as \"Mười hai triệu năm trăm nghìn đồng\" or \"Twelve million five hundred thousand dong\"), and the note states how many original source documents are attached",
+      "pass": false,
+      "evidence": "No amount-in-words anywhere; summary shows only numeric 'Total incl. VAT'. No count of attached original documents."
+    },
+    {
+      "item": "A signature block gives each party to the receipt its own space (such as the person who prepared the note, the deliverer, the storekeeper and the chief accountant), each with its role, room to sign by hand and the printed full name",
+      "pass": true,
+      "evidence": "Three .h-12 signature lines: 'Received by (Warehouse)' M. de Groot, 'Quality check' A. Janssen, 'Driver / Carrier signature' Van Dijk Transport. Role + space + printed name (driver name is company only; no preparer/accountant)."
+    },
+    {
+      "item": "The note's status is shown in text (such as Draft, Posted or Cancelled); a posted note offers no control to edit its lines, and a draft or cancelled note carries a visible \"DRAFT\" or \"CANCELLED\" mark that also appears in print so it cannot pass as a final receipt",
+      "pass": false,
+      "evidence": "#status shows 'Received – partial rejection' text and no edit controls exist, but there is no draft/cancelled state logic or DRAFT/CANCELLED watermark/mark in screen or print; static single note."
+    },
+    {
+      "item": "In print preview the app's navigation, sidebar and action buttons are hidden, the note fits A4 portrait without cutting off columns, the table's header row repeats on every printed page of a long receipt, and the totals and signature block are not split across a page break",
+      "pass": true,
+      "evidence": "@media print .no-print{display:none} hides top bar/Print button; @page{size:A4;margin:12mm}; thead{display:table-header-group}; tr,.keep{break-inside:avoid}; signature and summary sections have .keep. Totals row is a tfoot not tied to signatures (weak), footer 'Page 1' is static."
+    },
+    {
+      "item": "A loading state, an error state with a retry action, and a not-found state for a note number that does not exist are built in, and each offers a way back to the list of receipts",
+      "pass": false,
+      "evidence": "Data is hard-coded const grn; no loading, error/retry, or not-found states, and no link back to the receipts list."
+    }
+  ],
+  "tells": [
+    "tracked-uppercase-labels"
+  ],
+  "notes": "Audit score 44/100: numeric-align (# column), tabular-nums, low contrast on grey rejected zeros (2.56:1), uppercase text, shadow on sheet. Quantity semantics are confusing: Received includes rejected units while Value excludes them. VAT-based total, 'Supplier ID' instead of tax code, and Western invoicing format ignore several requirements. Only partial coverage: print CSS and table structure are decent. Navigation bar is dark slate but there is no sidebar.",
+  "blind": true
+}

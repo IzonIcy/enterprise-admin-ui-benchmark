@@ -1,0 +1,214 @@
+{
+  "tool": "enterprise-admin-ui-audit",
+  "version": "0.7.0",
+  "url": "benchmark/runs/2026-12-10-v071-docs-claude-green/34-purchase-order-print/run-3.html",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "options": {
+    "pageType": "detail"
+  },
+  "score": 72,
+  "metrics": {
+    "dominantFontSize": 13,
+    "tableFontSize": 13,
+    "fontSizeShare": {
+      "12": 0.05,
+      "13": 0.83,
+      "14": 0.09,
+      "16": 0.02,
+      "20": 0.01
+    },
+    "fontSizes": [
+      12,
+      13,
+      14,
+      16,
+      20
+    ],
+    "fontFamilies": [
+      "system-ui"
+    ],
+    "radii": [
+      4
+    ],
+    "rows": {
+      "single": 8,
+      "double": 6,
+      "multi": 0,
+      "medianHeight": 32,
+      "minHeight": 28,
+      "maxHeight": 49
+    },
+    "numericCells": {
+      "total": 54,
+      "misaligned": 10,
+      "nonTabular": 0
+    },
+    "firstTableTop": 451,
+    "smallTargets": 0,
+    "contrast": {
+      "checked": 161,
+      "unknown": 0
+    },
+    "hardStopGradients": 0,
+    "pageHeader": null,
+    "applicable": {
+      "font-size-base": 1,
+      "type-scale": 1,
+      "radius-scale": 1,
+      "table-row-height": 14,
+      "table-row-two-line": 14,
+      "numeric-align": 54,
+      "tabular-nums": 54,
+      "table-above-fold": 0,
+      "row-header": 4,
+      "pagination": 0,
+      "icon-button-name": 3,
+      "slot-name": 0,
+      "target-size": 3,
+      "text-contrast": 161,
+      "no-gradient": 1,
+      "no-backdrop-blur": 1,
+      "surface-shadow": 1,
+      "uppercase-text": 1,
+      "emoji-icon": 10,
+      "single-primary-action": 0,
+      "hidden-overridden": 5,
+      "sticky-inert": 0,
+      "label-beside-field": 0,
+      "input-type": 0,
+      "contact-link": 3
+    }
+  },
+  "violations": [
+    {
+      "rule": "numeric-align",
+      "severity": "error",
+      "count": 10,
+      "message": "Right-align numeric cells and their column headers",
+      "examples": [
+        {
+          "selector": "tbody#lines > tr.border-b.border-slate-300:nth-of-type(1) > td.tnum.px-2:nth-of-type(1)",
+          "actual": "not right-aligned: 1",
+          "expected": "right-aligned"
+        },
+        {
+          "selector": "tbody#lines > tr.border-b.border-slate-300:nth-of-type(2) > td.tnum.px-2:nth-of-type(1)",
+          "actual": "not right-aligned: 2",
+          "expected": "right-aligned"
+        },
+        {
+          "selector": "tbody#lines > tr.border-b.border-slate-300:nth-of-type(3) > td.tnum.px-2:nth-of-type(1)",
+          "actual": "not right-aligned: 3",
+          "expected": "right-aligned"
+        },
+        {
+          "selector": "tbody#lines > tr.border-b.border-slate-300:nth-of-type(4) > td.tnum.px-2:nth-of-type(1)",
+          "actual": "not right-aligned: 4",
+          "expected": "right-aligned"
+        },
+        {
+          "selector": "tbody#lines > tr.border-b.border-slate-300:nth-of-type(5) > td.tnum.px-2:nth-of-type(1)",
+          "actual": "not right-aligned: 5",
+          "expected": "right-aligned"
+        }
+      ]
+    },
+    {
+      "rule": "table-row-height",
+      "severity": "error",
+      "count": 7,
+      "message": "Table rows: single-line 32–48px (40px default, 32px compact); two-line rows at most 64px",
+      "examples": [
+        {
+          "selector": "tbody#lines > tr.border-b.border-slate-300:nth-of-type(4)",
+          "actual": "31px single-line",
+          "expected": "32–48px"
+        },
+        {
+          "selector": "tbody#lines > tr.border-b.border-slate-300:nth-of-type(6)",
+          "actual": "31px single-line",
+          "expected": "32–48px"
+        },
+        {
+          "selector": "tbody#lines > tr.border-b.border-slate-300:nth-of-type(7)",
+          "actual": "31px single-line",
+          "expected": "32–48px"
+        },
+        {
+          "selector": "tbody#lines > tr.border-b.border-slate-300:nth-of-type(8)",
+          "actual": "31px single-line",
+          "expected": "32–48px"
+        },
+        {
+          "selector": "tbody#totals > tr:nth-of-type(1)",
+          "actual": "28px single-line",
+          "expected": "32–48px"
+        }
+      ]
+    },
+    {
+      "rule": "row-header",
+      "severity": "warn",
+      "count": 4,
+      "message": "In a label–value table, each label is a row header: <th scope=\"row\">, so a screen reader reads the value with its label",
+      "examples": [
+        {
+          "selector": "tbody#totals > tr:nth-of-type(1) > td.py-1.pr-3:nth-of-type(1)",
+          "actual": "<td> label",
+          "expected": "<th scope=\"row\">"
+        },
+        {
+          "selector": "tbody#totals > tr:nth-of-type(2) > td.py-1.pr-3:nth-of-type(1)",
+          "actual": "<td> label",
+          "expected": "<th scope=\"row\">"
+        },
+        {
+          "selector": "tbody#totals > tr:nth-of-type(3) > td.py-1.pr-3:nth-of-type(1)",
+          "actual": "<td> label",
+          "expected": "<th scope=\"row\">"
+        },
+        {
+          "selector": "tbody#totals > tr.border-t-2.border-slate-900:nth-of-type(4) > td.py-1.pr-3:nth-of-type(1)",
+          "actual": "<td> label",
+          "expected": "<th scope=\"row\">"
+        }
+      ]
+    },
+    {
+      "rule": "contact-link",
+      "severity": "warn",
+      "count": 3,
+      "message": "Email addresses and phone numbers are links: `mailto:` and `tel:` (the tel: href in international form)",
+      "examples": [
+        {
+          "selector": "div#buyerBlock > p:nth-of-type(3) > span.tnum",
+          "actual": "phone as plain text",
+          "expected": "a tel: link"
+        },
+        {
+          "selector": "div#buyerBlock > p:nth-of-type(5)",
+          "actual": "email as plain text",
+          "expected": "a mailto: link"
+        },
+        {
+          "selector": "div#supplierBlock > p:nth-of-type(5)",
+          "actual": "email as plain text",
+          "expected": "a mailto: link"
+        }
+      ]
+    }
+  ],
+  "summary": "Score 72/100 — 4 rule(s) violated:\n✗ numeric-align ×10: Right-align numeric cells and their column headers — e.g. tbody#lines > tr.border-b.border-slate-300:nth-of-type(1) > td.tnum.px-2:nth-of-type(1): not right-aligned: 1 (expected right-aligned)\n✗ table-row-height ×7: Table rows: single-line 32–48px (40px default, 32px compact); two-line rows at most 64px — e.g. tbody#lines > tr.border-b.border-slate-300:nth-of-type(4): 31px single-line (expected 32–48px)\n! row-header ×4: In a label–value table, each label is a row header: <th scope=\"row\">, so a screen reader reads the value with its label — e.g. tbody#totals > tr:nth-of-type(1) > td.py-1.pr-3:nth-of-type(1): <td> label (expected <th scope=\"row\">)\n! contact-link ×3: Email addresses and phone numbers are links: `mailto:` and `tel:` (the tel: href in international form) — e.g. div#buyerBlock > p:nth-of-type(3) > span.tnum: phone as plain text (expected a tel: link)",
+  "env": {
+    "tailwindLoaded": true,
+    "networkIdle": true,
+    "loadEvent": "load",
+    "pageErrors": [],
+    "failedRequests": [],
+    "settleMs": 849,
+    "loadingPlaceholders": 0
+  }
+}

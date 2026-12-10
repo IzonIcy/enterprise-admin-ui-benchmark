@@ -1,0 +1,656 @@
+{
+  "overall": {
+    "runs": 9,
+    "medianScore": 76,
+    "medianViolations": 3,
+    "hardCleanPct": 33,
+    "rules": {
+      "font-size-base": {
+        "violated": 3,
+        "applicable": 9,
+        "pct": 33
+      },
+      "type-scale": {
+        "violated": 0,
+        "applicable": 9,
+        "pct": 0
+      },
+      "radius-scale": {
+        "violated": 0,
+        "applicable": 9,
+        "pct": 0
+      },
+      "table-row-height": {
+        "violated": 3,
+        "applicable": 9,
+        "pct": 33
+      },
+      "table-row-two-line": {
+        "violated": 6,
+        "applicable": 9,
+        "pct": 67
+      },
+      "numeric-align": {
+        "violated": 7,
+        "applicable": 9,
+        "pct": 78
+      },
+      "tabular-nums": {
+        "violated": 3,
+        "applicable": 9,
+        "pct": 33
+      },
+      "table-above-fold": {
+        "violated": 0,
+        "applicable": 0,
+        "pct": null
+      },
+      "row-header": {
+        "violated": 1,
+        "applicable": 3,
+        "pct": 33
+      },
+      "pagination": {
+        "violated": 0,
+        "applicable": 0,
+        "pct": null
+      },
+      "icon-button-name": {
+        "violated": 0,
+        "applicable": 9,
+        "pct": 0
+      },
+      "slot-name": {
+        "violated": 0,
+        "applicable": 0,
+        "pct": null
+      },
+      "target-size": {
+        "violated": 0,
+        "applicable": 9,
+        "pct": 0
+      },
+      "text-contrast": {
+        "violated": 0,
+        "applicable": 9,
+        "pct": 0
+      },
+      "no-gradient": {
+        "violated": 0,
+        "applicable": 9,
+        "pct": 0
+      },
+      "no-backdrop-blur": {
+        "violated": 0,
+        "applicable": 9,
+        "pct": 0
+      },
+      "surface-shadow": {
+        "violated": 0,
+        "applicable": 9,
+        "pct": 0
+      },
+      "uppercase-text": {
+        "violated": 0,
+        "applicable": 9,
+        "pct": 0
+      },
+      "emoji-icon": {
+        "violated": 0,
+        "applicable": 9,
+        "pct": 0
+      },
+      "single-primary-action": {
+        "violated": 0,
+        "applicable": 3,
+        "pct": 0
+      },
+      "hidden-overridden": {
+        "violated": 0,
+        "applicable": 9,
+        "pct": 0
+      },
+      "sticky-inert": {
+        "violated": 0,
+        "applicable": 0,
+        "pct": null
+      },
+      "label-beside-field": {
+        "violated": 0,
+        "applicable": 0,
+        "pct": null
+      },
+      "input-type": {
+        "violated": 0,
+        "applicable": 0,
+        "pct": null
+      },
+      "contact-link": {
+        "violated": 5,
+        "applicable": 8,
+        "pct": 63
+      }
+    },
+    "checklist": {
+      "reviewed": 9,
+      "passRate": 49,
+      "items": {
+        "The header names the receiving company (name and address), the note number, the receipt date, the warehouse the goods went into, the supplier (name, address and tax code) and the person who delivered the goods, and references the documents the receipt is based on (the purchase order and the supplier's delivery note or invoice, each with its number and date)": 0,
+        "Each line gives the item code, the item name with its specification, the unit of measure, the quantity per the supplier's document and the quantity actually received as two separate columns, the unit price and the amount, each amount equals the quantity received times the unit price, and items tracked by lot also show the lot number and expiry date": 0,
+        "Any line where the received quantity differs from the document quantity states the difference and its reason in words (such as \"Short 2 - missing from pallet\" or \"Rejected 1 - damaged packaging\"), and rejected goods are left out of the quantity received and the total value": 0,
+        "The goods lines are a table with column header cells and a totals row (total quantity and total amount) set apart from the item rows; quantities and amounts are right-aligned with consistent thousand separators, the currency is stated (such as \"VND\" or \"₫\"), and quantities in decimal units keep their decimals (such as \"12,5 kg\")": 67,
+        "The total value is also written out in words (such as \"Mười hai triệu năm trăm nghìn đồng\" or \"Twelve million five hundred thousand dong\"), and the note states how many original source documents are attached": 0,
+        "A signature block gives each party to the receipt its own space (such as the person who prepared the note, the deliverer, the storekeeper and the chief accountant), each with its role, room to sign by hand and the printed full name": 33,
+        "The note's status is shown in text (such as Draft, Posted or Cancelled); a posted note offers no control to edit its lines, and a draft or cancelled note carries a visible \"DRAFT\" or \"CANCELLED\" mark that also appears in print so it cannot pass as a final receipt": 100,
+        "In print preview the app's navigation, sidebar and action buttons are hidden, the note fits A4 portrait without cutting off columns, the table's header row repeats on every printed page of a long receipt, and the totals and signature block are not split across a page break": 100,
+        "A loading state, an error state with a retry action, and a not-found state for a note number that does not exist are built in, and each offers a way back to the list of receipts": 100,
+        "The record states its number, the date and place of handover, the handing-over side (the company, represented by a named person with position and department, such as the IT department) and the receiving employee (full name, employee ID, position and department)": 0,
+        "Each asset line gives the asset tag, the asset type and model, the serial number (or IMEI for a phone), the condition at handover in words (such as \"New, sealed box\" or \"Used - scratch on lid, battery 87%\"), the accessories handed over with it (such as charger, bag or SIM card) and the asset's value, with the number of items and their total value stated below the list": 0,
+        "Asset tags, serial numbers and IMEIs are shown in full on screen and in print, never cut off with an ellipsis, and stay inside their column rather than overflowing it": 100,
+        "The record states the employee's obligations (use the assets for work, keep them safe, report loss or damage promptly, compensate for loss or damage caused by their own fault, and return every asset in its recorded condition when leaving the company or when asked) and how many copies are made and who keeps each (such as \"Made in 2 copies, each party keeps 1\")": 33,
+        "Above the signatures the employee confirms in a sentence that they have received the listed assets in the stated condition, and both the company's representative and the employee have a signature space with their printed full name, position and date": 0,
+        "The record's status is shown in text (such as Draft, Awaiting signature, Signed or Returned); once signed, the asset list offers no edit control, and the page shows when and by whom the record was signed": 0,
+        "In print preview the app's navigation and buttons are hidden, the record fits A4 portrait, and the signature area is kept in one piece (both parties side by side, not split across a page break) with enough blank height to sign by hand": 100,
+        "The asset list is a table with column header cells, condition and status are never conveyed by colour or icon alone, and every action (such as Print, Send for signature or Record return) is a real button with a visible text label that can be reached and used with the keyboard": 100,
+        "A loading state, an error state with a retry action, and a state for a record that cannot be found are built in, each explained in plain words rather than a blank page or a raw error code": 100,
+        "The header gives the buyer's legal name, address, tax code and contact details, the purchase order number and date (with a revision number and date if the order was amended), and the supplier's name, address, tax code and contact person": 100,
+        "The order states the delivery address, the requested delivery date, the delivery terms (such as \"DAP Hai Phong, Incoterms 2020\" or \"Delivered to our warehouse, unloading included\"), the payment terms (such as \"30 days from receipt of a valid VAT invoice, bank transfer\") and the order currency": 100,
+        "Each line gives a line number, the item code (ours, and the supplier's where known), the description with specification, the unit, quantity, unit price, any discount, the VAT rate and the line amount, and every line amount equals quantity times unit price less discount": 0,
+        "Totals show the subtotal before tax, VAT broken down by rate when lines carry different rates (such as 8% and 10%), any other charges (such as freight) and the grand total, which is also written out in words, and every total adds up from the lines": 0,
+        "Money is right-aligned with consistent thousand and decimal separators and the currency shown with the totals, VAT rates appear as percentages, and every date uses one day-month-year format (such as \"15/12/2026\" or \"15 Dec 2026\"), never mixed": 100,
+        "The order tells the supplier what to do (quote the PO number on every delivery note and invoice, confirm acceptance by a stated date) and whom to contact (the buyer's name, phone and email), and an approval block shows the approver's name and title with space for a signature and the company stamp": 0,
+        "The order's status is shown in text on screen (such as Draft, Pending approval, Approved, Sent or Cancelled), and an order that is not yet approved or has been cancelled prints with a clear watermark (such as \"DRAFT - NOT VALID FOR ORDERING\")": 100,
+        "In print preview or Save as PDF the app's navigation, buttons and internal-only information (such as budget code, approval history and internal notes) are left out, the page is A4 with the whole line table visible and long descriptions wrapping rather than cut off, and the table header repeats on each page": 100,
+        "The page's document title includes the PO number and the supplier's name (such as \"PO-2026-0142 - Supplier name\"), so a PDF saved from the browser gets a meaningful default file name": 0,
+        "The page's document title includes the PO number and the supplier's name (such as \"PO-2026-0412 - Supplier name\"), so a PDF saved from the browser gets a meaningful default file name": 0
+      }
+    }
+  },
+  "rules": [
+    "font-size-base",
+    "type-scale",
+    "radius-scale",
+    "table-row-height",
+    "table-row-two-line",
+    "numeric-align",
+    "tabular-nums",
+    "table-above-fold",
+    "row-header",
+    "pagination",
+    "icon-button-name",
+    "slot-name",
+    "target-size",
+    "text-contrast",
+    "no-gradient",
+    "no-backdrop-blur",
+    "surface-shadow",
+    "uppercase-text",
+    "emoji-icon",
+    "single-primary-action",
+    "hidden-overridden",
+    "sticky-inert",
+    "label-beside-field",
+    "input-type",
+    "contact-link"
+  ],
+  "briefs": [
+    {
+      "brief": "32-goods-receipt-note",
+      "runs": 3,
+      "medianScore": 76,
+      "medianViolations": 3,
+      "hardCleanPct": 67,
+      "rules": {
+        "font-size-base": {
+          "violated": 1,
+          "applicable": 3,
+          "pct": 33
+        },
+        "type-scale": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "radius-scale": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "table-row-height": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "table-row-two-line": {
+          "violated": 2,
+          "applicable": 3,
+          "pct": 67
+        },
+        "numeric-align": {
+          "violated": 2,
+          "applicable": 3,
+          "pct": 67
+        },
+        "tabular-nums": {
+          "violated": 2,
+          "applicable": 3,
+          "pct": 67
+        },
+        "table-above-fold": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "row-header": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "pagination": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "icon-button-name": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "slot-name": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "target-size": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "text-contrast": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "no-gradient": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "no-backdrop-blur": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "surface-shadow": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "uppercase-text": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "emoji-icon": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "single-primary-action": {
+          "violated": 0,
+          "applicable": 2,
+          "pct": 0
+        },
+        "hidden-overridden": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "sticky-inert": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "label-beside-field": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "input-type": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "contact-link": {
+          "violated": 1,
+          "applicable": 2,
+          "pct": 50
+        }
+      },
+      "medianDominantFontSize": 13,
+      "medianRowHeight": 42.5,
+      "medianRadiusCount": 1,
+      "checklist": {
+        "reviewed": 3,
+        "passRate": 44,
+        "items": {
+          "The header names the receiving company (name and address), the note number, the receipt date, the warehouse the goods went into, the supplier (name, address and tax code) and the person who delivered the goods, and references the documents the receipt is based on (the purchase order and the supplier's delivery note or invoice, each with its number and date)": 0,
+          "Each line gives the item code, the item name with its specification, the unit of measure, the quantity per the supplier's document and the quantity actually received as two separate columns, the unit price and the amount, each amount equals the quantity received times the unit price, and items tracked by lot also show the lot number and expiry date": 0,
+          "Any line where the received quantity differs from the document quantity states the difference and its reason in words (such as \"Short 2 - missing from pallet\" or \"Rejected 1 - damaged packaging\"), and rejected goods are left out of the quantity received and the total value": 0,
+          "The goods lines are a table with column header cells and a totals row (total quantity and total amount) set apart from the item rows; quantities and amounts are right-aligned with consistent thousand separators, the currency is stated (such as \"VND\" or \"₫\"), and quantities in decimal units keep their decimals (such as \"12,5 kg\")": 67,
+          "The total value is also written out in words (such as \"Mười hai triệu năm trăm nghìn đồng\" or \"Twelve million five hundred thousand dong\"), and the note states how many original source documents are attached": 0,
+          "A signature block gives each party to the receipt its own space (such as the person who prepared the note, the deliverer, the storekeeper and the chief accountant), each with its role, room to sign by hand and the printed full name": 33,
+          "The note's status is shown in text (such as Draft, Posted or Cancelled); a posted note offers no control to edit its lines, and a draft or cancelled note carries a visible \"DRAFT\" or \"CANCELLED\" mark that also appears in print so it cannot pass as a final receipt": 100,
+          "In print preview the app's navigation, sidebar and action buttons are hidden, the note fits A4 portrait without cutting off columns, the table's header row repeats on every printed page of a long receipt, and the totals and signature block are not split across a page break": 100,
+          "A loading state, an error state with a retry action, and a not-found state for a note number that does not exist are built in, and each offers a way back to the list of receipts": 100
+        }
+      }
+    },
+    {
+      "brief": "33-asset-handover-record",
+      "runs": 3,
+      "medianScore": 82,
+      "medianViolations": 3,
+      "hardCleanPct": 33,
+      "rules": {
+        "font-size-base": {
+          "violated": 2,
+          "applicable": 3,
+          "pct": 67
+        },
+        "type-scale": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "radius-scale": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "table-row-height": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "table-row-two-line": {
+          "violated": 3,
+          "applicable": 3,
+          "pct": 100
+        },
+        "numeric-align": {
+          "violated": 2,
+          "applicable": 3,
+          "pct": 67
+        },
+        "tabular-nums": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "table-above-fold": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "row-header": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "pagination": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "icon-button-name": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "slot-name": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "target-size": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "text-contrast": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "no-gradient": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "no-backdrop-blur": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "surface-shadow": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "uppercase-text": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "emoji-icon": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "single-primary-action": {
+          "violated": 0,
+          "applicable": 1,
+          "pct": 0
+        },
+        "hidden-overridden": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "sticky-inert": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "label-beside-field": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "input-type": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "contact-link": {
+          "violated": 2,
+          "applicable": 3,
+          "pct": 67
+        }
+      },
+      "medianDominantFontSize": 13,
+      "medianRowHeight": 53,
+      "medianRadiusCount": 1,
+      "checklist": {
+        "reviewed": 3,
+        "passRate": 48,
+        "items": {
+          "The record states its number, the date and place of handover, the handing-over side (the company, represented by a named person with position and department, such as the IT department) and the receiving employee (full name, employee ID, position and department)": 0,
+          "Each asset line gives the asset tag, the asset type and model, the serial number (or IMEI for a phone), the condition at handover in words (such as \"New, sealed box\" or \"Used - scratch on lid, battery 87%\"), the accessories handed over with it (such as charger, bag or SIM card) and the asset's value, with the number of items and their total value stated below the list": 0,
+          "Asset tags, serial numbers and IMEIs are shown in full on screen and in print, never cut off with an ellipsis, and stay inside their column rather than overflowing it": 100,
+          "The record states the employee's obligations (use the assets for work, keep them safe, report loss or damage promptly, compensate for loss or damage caused by their own fault, and return every asset in its recorded condition when leaving the company or when asked) and how many copies are made and who keeps each (such as \"Made in 2 copies, each party keeps 1\")": 33,
+          "Above the signatures the employee confirms in a sentence that they have received the listed assets in the stated condition, and both the company's representative and the employee have a signature space with their printed full name, position and date": 0,
+          "The record's status is shown in text (such as Draft, Awaiting signature, Signed or Returned); once signed, the asset list offers no edit control, and the page shows when and by whom the record was signed": 0,
+          "In print preview the app's navigation and buttons are hidden, the record fits A4 portrait, and the signature area is kept in one piece (both parties side by side, not split across a page break) with enough blank height to sign by hand": 100,
+          "The asset list is a table with column header cells, condition and status are never conveyed by colour or icon alone, and every action (such as Print, Send for signature or Record return) is a real button with a visible text label that can be reached and used with the keyboard": 100,
+          "A loading state, an error state with a retry action, and a state for a record that cannot be found are built in, each explained in plain words rather than a blank page or a raw error code": 100
+        }
+      }
+    },
+    {
+      "brief": "34-purchase-order-print",
+      "runs": 3,
+      "medianScore": 72,
+      "medianViolations": 4,
+      "hardCleanPct": 0,
+      "rules": {
+        "font-size-base": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "type-scale": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "radius-scale": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "table-row-height": {
+          "violated": 3,
+          "applicable": 3,
+          "pct": 100
+        },
+        "table-row-two-line": {
+          "violated": 1,
+          "applicable": 3,
+          "pct": 33
+        },
+        "numeric-align": {
+          "violated": 3,
+          "applicable": 3,
+          "pct": 100
+        },
+        "tabular-nums": {
+          "violated": 1,
+          "applicable": 3,
+          "pct": 33
+        },
+        "table-above-fold": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "row-header": {
+          "violated": 1,
+          "applicable": 3,
+          "pct": 33
+        },
+        "pagination": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "icon-button-name": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "slot-name": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "target-size": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "text-contrast": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "no-gradient": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "no-backdrop-blur": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "surface-shadow": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "uppercase-text": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "emoji-icon": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "single-primary-action": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "hidden-overridden": {
+          "violated": 0,
+          "applicable": 3,
+          "pct": 0
+        },
+        "sticky-inert": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "label-beside-field": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "input-type": {
+          "violated": 0,
+          "applicable": 0,
+          "pct": null
+        },
+        "contact-link": {
+          "violated": 2,
+          "applicable": 3,
+          "pct": 67
+        }
+      },
+      "medianDominantFontSize": 14,
+      "medianRowHeight": 33,
+      "medianRadiusCount": 1,
+      "checklist": {
+        "reviewed": 3,
+        "passRate": 56,
+        "items": {
+          "The header gives the buyer's legal name, address, tax code and contact details, the purchase order number and date (with a revision number and date if the order was amended), and the supplier's name, address, tax code and contact person": 100,
+          "The order states the delivery address, the requested delivery date, the delivery terms (such as \"DAP Hai Phong, Incoterms 2020\" or \"Delivered to our warehouse, unloading included\"), the payment terms (such as \"30 days from receipt of a valid VAT invoice, bank transfer\") and the order currency": 100,
+          "Each line gives a line number, the item code (ours, and the supplier's where known), the description with specification, the unit, quantity, unit price, any discount, the VAT rate and the line amount, and every line amount equals quantity times unit price less discount": 0,
+          "Totals show the subtotal before tax, VAT broken down by rate when lines carry different rates (such as 8% and 10%), any other charges (such as freight) and the grand total, which is also written out in words, and every total adds up from the lines": 0,
+          "Money is right-aligned with consistent thousand and decimal separators and the currency shown with the totals, VAT rates appear as percentages, and every date uses one day-month-year format (such as \"15/12/2026\" or \"15 Dec 2026\"), never mixed": 100,
+          "The order tells the supplier what to do (quote the PO number on every delivery note and invoice, confirm acceptance by a stated date) and whom to contact (the buyer's name, phone and email), and an approval block shows the approver's name and title with space for a signature and the company stamp": 0,
+          "The order's status is shown in text on screen (such as Draft, Pending approval, Approved, Sent or Cancelled), and an order that is not yet approved or has been cancelled prints with a clear watermark (such as \"DRAFT - NOT VALID FOR ORDERING\")": 100,
+          "In print preview or Save as PDF the app's navigation, buttons and internal-only information (such as budget code, approval history and internal notes) are left out, the page is A4 with the whole line table visible and long descriptions wrapping rather than cut off, and the table header repeats on each page": 100,
+          "The page's document title includes the PO number and the supplier's name (such as \"PO-2026-0142 - Supplier name\"), so a PDF saved from the browser gets a meaningful default file name": 0,
+          "The page's document title includes the PO number and the supplier's name (such as \"PO-2026-0412 - Supplier name\"), so a PDF saved from the browser gets a meaningful default file name": 0
+        }
+      }
+    }
+  ],
+  "errors": []
+}

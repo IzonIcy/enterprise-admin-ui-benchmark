@@ -1,0 +1,184 @@
+{
+  "tool": "enterprise-admin-ui-audit",
+  "version": "0.7.0",
+  "url": "benchmark/runs/2026-12-10-v071-claude-green/27-delivery-note-print/run-3.html",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "options": {
+    "pageType": "detail"
+  },
+  "score": 70,
+  "metrics": {
+    "dominantFontSize": 12,
+    "tableFontSize": 12,
+    "fontSizeShare": {
+      "11": 0.04,
+      "12": 0.86,
+      "14": 0.06,
+      "16": 0.01,
+      "18": 0.02,
+      "20": 0.02
+    },
+    "fontSizes": [
+      11,
+      12,
+      14,
+      16,
+      18,
+      20
+    ],
+    "fontFamilies": [
+      "ui-sans-serif"
+    ],
+    "radii": [
+      4
+    ],
+    "rows": {
+      "single": 8,
+      "double": 0,
+      "multi": 0,
+      "medianHeight": 36,
+      "minHeight": 36,
+      "maxHeight": 36
+    },
+    "numericCells": {
+      "total": 40,
+      "misaligned": 8,
+      "nonTabular": 8
+    },
+    "firstTableTop": 578,
+    "smallTargets": 0,
+    "contrast": {
+      "checked": 137,
+      "unknown": 0
+    },
+    "hardStopGradients": 0,
+    "pageHeader": "body.bg-slate-100.text-sm > main.mx-auto.max-w-\\[230mm\\] > div.page-actions.mb-4:nth-of-type(1) > div.flex.flex-wrap",
+    "headerPrimaryActions": 1,
+    "applicable": {
+      "font-size-base": 1,
+      "type-scale": 1,
+      "radius-scale": 1,
+      "table-row-height": 8,
+      "table-row-two-line": 8,
+      "numeric-align": 40,
+      "tabular-nums": 40,
+      "table-above-fold": 0,
+      "row-header": 0,
+      "pagination": 0,
+      "icon-button-name": 3,
+      "slot-name": 0,
+      "target-size": 2,
+      "text-contrast": 137,
+      "no-gradient": 1,
+      "no-backdrop-blur": 1,
+      "surface-shadow": 1,
+      "uppercase-text": 1,
+      "emoji-icon": 8,
+      "single-primary-action": 1,
+      "hidden-overridden": 6,
+      "sticky-inert": 0,
+      "label-beside-field": 0,
+      "input-type": 0,
+      "contact-link": 0
+    }
+  },
+  "violations": [
+    {
+      "rule": "numeric-align",
+      "severity": "error",
+      "count": 8,
+      "message": "Right-align numeric cells and their column headers",
+      "examples": [
+        {
+          "selector": "tbody#lines > tr.border-b.border-slate-400:nth-of-type(1) > td.px-2.py-1\\.5:nth-of-type(1)",
+          "actual": "not right-aligned: 1",
+          "expected": "right-aligned"
+        },
+        {
+          "selector": "tbody#lines > tr.border-b.border-slate-400:nth-of-type(2) > td.px-2.py-1\\.5:nth-of-type(1)",
+          "actual": "not right-aligned: 2",
+          "expected": "right-aligned"
+        },
+        {
+          "selector": "tbody#lines > tr.border-b.border-slate-400:nth-of-type(3) > td.px-2.py-1\\.5:nth-of-type(1)",
+          "actual": "not right-aligned: 3",
+          "expected": "right-aligned"
+        },
+        {
+          "selector": "tbody#lines > tr.border-b.border-slate-400:nth-of-type(4) > td.px-2.py-1\\.5:nth-of-type(1)",
+          "actual": "not right-aligned: 4",
+          "expected": "right-aligned"
+        },
+        {
+          "selector": "tbody#lines > tr.border-b.border-slate-400:nth-of-type(5) > td.px-2.py-1\\.5:nth-of-type(1)",
+          "actual": "not right-aligned: 5",
+          "expected": "right-aligned"
+        }
+      ]
+    },
+    {
+      "rule": "tabular-nums",
+      "severity": "error",
+      "count": 8,
+      "message": "Numeric cells use tabular figures (font-variant-numeric: tabular-nums)",
+      "examples": [
+        {
+          "selector": "tbody#lines > tr.border-b.border-slate-400:nth-of-type(1) > td.px-2.py-1\\.5:nth-of-type(1)",
+          "actual": "normal",
+          "expected": "tabular-nums"
+        },
+        {
+          "selector": "tbody#lines > tr.border-b.border-slate-400:nth-of-type(2) > td.px-2.py-1\\.5:nth-of-type(1)",
+          "actual": "normal",
+          "expected": "tabular-nums"
+        },
+        {
+          "selector": "tbody#lines > tr.border-b.border-slate-400:nth-of-type(3) > td.px-2.py-1\\.5:nth-of-type(1)",
+          "actual": "normal",
+          "expected": "tabular-nums"
+        },
+        {
+          "selector": "tbody#lines > tr.border-b.border-slate-400:nth-of-type(4) > td.px-2.py-1\\.5:nth-of-type(1)",
+          "actual": "normal",
+          "expected": "tabular-nums"
+        },
+        {
+          "selector": "tbody#lines > tr.border-b.border-slate-400:nth-of-type(5) > td.px-2.py-1\\.5:nth-of-type(1)",
+          "actual": "normal",
+          "expected": "tabular-nums"
+        }
+      ]
+    },
+    {
+      "rule": "font-size-base",
+      "severity": "error",
+      "count": 2,
+      "message": "Body and table text is 13–14px (14px default); 12px only for labels and captions",
+      "examples": [
+        {
+          "selector": "body.bg-slate-100.text-sm > main.mx-auto.max-w-\\[230mm\\] > div.page-actions.mb-4:nth-of-type(1) > nav.text-slate-600.text-xs",
+          "actual": "12px body text",
+          "expected": "13–14px"
+        },
+        {
+          "selector": "tbody#lines > tr.border-b.border-slate-400:nth-of-type(1) > td.px-2.py-1\\.5:nth-of-type(1)",
+          "actual": "12px table text",
+          "expected": "13–14px"
+        }
+      ]
+    }
+  ],
+  "summary": "Score 70/100 — 3 rule(s) violated:\n✗ numeric-align ×8: Right-align numeric cells and their column headers — e.g. tbody#lines > tr.border-b.border-slate-400:nth-of-type(1) > td.px-2.py-1\\.5:nth-of-type(1): not right-aligned: 1 (expected right-aligned)\n✗ tabular-nums ×8: Numeric cells use tabular figures (font-variant-numeric: tabular-nums) — e.g. tbody#lines > tr.border-b.border-slate-400:nth-of-type(1) > td.px-2.py-1\\.5:nth-of-type(1): normal (expected tabular-nums)\n✗ font-size-base ×2: Body and table text is 13–14px (14px default); 12px only for labels and captions — e.g. body.bg-slate-100.text-sm > main.mx-auto.max-w-\\[230mm\\] > div.page-actions.mb-4:nth-of-type(1) > nav.text-slate-600.text-xs: 12px body text (expected 13–14px)",
+  "env": {
+    "tailwindLoaded": true,
+    "networkIdle": true,
+    "loadEvent": "load",
+    "pageErrors": [],
+    "failedRequests": [],
+    "settleMs": 1000,
+    "loadingPlaceholders": 0
+  }
+}

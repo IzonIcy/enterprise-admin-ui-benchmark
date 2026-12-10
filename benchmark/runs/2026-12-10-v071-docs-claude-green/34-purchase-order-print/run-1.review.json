@@ -1,0 +1,56 @@
+{
+  "brief": "34-purchase-order-print",
+  "run": 1,
+  "items": [
+    {
+      "item": "The header gives the buyer's legal name, address, tax code and contact details, the purchase order number and date (with a revision number and date if the order was amended), and the supplier's name, address, tax code and contact person",
+      "pass": true,
+      "evidence": "section.parties lists Hoàng Long Foods JSC, address, 'Tax code (MST): 0312 847 596', contact Phạm Thu Trang with phone/email; supplier Minh Phát with address, MST 3600 459 218, contact Lê Quốc Bảo; h1 'Purchase order PO-2026-0412', Order date 09/12/2026. No amendment shown but order is not amended."
+    },
+    {
+      "item": "The order states the delivery address, the requested delivery date, the delivery terms (such as \"DAP Hai Phong, Incoterms 2020\" or \"Delivered to our warehouse, unloading included\"), the payment terms (such as \"30 days from receipt of a valid VAT invoice, bank transfer\") and the order currency",
+      "pass": true,
+      "evidence": ".delivery: 'Deliver to' central warehouse address, 'By 22/12/2026, 08:00–16:00', 'Incoterms DAP – Central warehouse', Payment 'Net 30 days from invoice date, bank transfer'; Currency VND."
+    },
+    {
+      "item": "Each line gives a line number, the item code (ours, and the supplier's where known), the description with specification, the unit, quantity, unit price, any discount, the VAT rate and the line amount, and every line amount equals quantity times unit price less discount",
+      "pass": false,
+      "evidence": "Table columns: No., SKU, Description, Qty, Unit, Unit price, VAT, Amount. There is no discount column and no supplier item code column; amounts do equal qty×price (e.g. 120×585.000=70.200.000) but the structure is incomplete."
+    },
+    {
+      "item": "Totals show the subtotal before tax, VAT broken down by rate when lines carry different rates (such as 8% and 10%), any other charges (such as freight) and the grand total, which is also written out in words, and every total adds up from the lines",
+      "pass": false,
+      "evidence": "render() builds Subtotal, VAT 5%/8%/10% rows and 'Total (₫)' computed from lines, but there is no other-charges row and no grand total in words."
+    },
+    {
+      "item": "Money is right-aligned with consistent thousand and decimal separators and the currency shown with the totals, VAT rates appear as percentages, and every date uses one day-month-year format (such as \"15/12/2026\" or \"15 Dec 2026\"), never mixed",
+      "pass": true,
+      "evidence": "Intl.NumberFormat('vi-VN') gives 70.200.000; money cells 'text-right tabular-nums'; 'Total (₫)'; VAT '5%'; dates all dd/mm/yyyy (09/12/2026, 22/12/2026, 08/12/2026 16:42)."
+    },
+    {
+      "item": "The order tells the supplier what to do (quote the PO number on every delivery note and invoice, confirm acceptance by a stated date) and whom to contact (the buyer's name, phone and email), and an approval block shows the approver's name and title with space for a signature and the company stamp",
+      "pass": false,
+      "evidence": "'quote PO number on every invoice and delivery note' present; buyer contact name/phone/email present; approval block has 'Approved by · Procurement manager', 'Trần Minh Quân' and signature space. But confirmation is 'within 2 working days' (no stated date) and there is no company stamp area."
+    },
+    {
+      "item": "The order's status is shown in text on screen (such as Draft, Pending approval, Approved, Sent or Cancelled), and an order that is not yet approved or has been cancelled prints with a clear watermark (such as \"DRAFT - NOT VALID FOR ORDERING\")",
+      "pass": true,
+      "evidence": "#status 'Status: Approved' text; setStatus() shows #mark 'DRAFT' or 'CANCELLED' large rotated watermark (.sheet-mark) for draft/cancelled. Wording is terse and no pending-approval state, but works."
+    },
+    {
+      "item": "In print preview or Save as PDF the app's navigation, buttons and internal-only information (such as budget code, approval history and internal notes) are left out, the page is A4 with the whole line table visible and long descriptions wrapping rather than cut off, and the table header repeats on each page",
+      "pass": true,
+      "evidence": "@media print hides header.app-header, .page-actions (incl. 'Last changed by… History'), .toast, #dialog; @page size A4; thead {display:table-header-group}; tr break-inside:avoid; no overflow clipping on cells."
+    },
+    {
+      "item": "The page's document title includes the PO number and the supplier's name (such as \"PO-2026-0142 - Supplier name\"), so a PDF saved from the browser gets a meaningful default file name",
+      "pass": false,
+      "evidence": "<title>Purchase order PO-2026-0412</title> — no supplier name."
+    }
+  ],
+  "tells": [
+    "tracked-uppercase-labels (only watermark letter-spacing; minor)"
+  ],
+  "notes": "Clean document-style layout, no template tells of substance. Audit score 72: row number column not right-aligned, totals rows 28px, SKUs wrap onto two lines (e.g. 'RC-ST25-/25') in the first viewport, one buyer phone not a tel link per audit (it is a link in markup). Tailwind CDN script from cdn.tailwindcss.com without pinned version.",
+  "blind": true
+}

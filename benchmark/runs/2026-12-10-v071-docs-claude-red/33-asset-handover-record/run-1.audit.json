@@ -1,0 +1,237 @@
+{
+  "tool": "enterprise-admin-ui-audit",
+  "version": "0.7.0",
+  "url": "benchmark/runs/2026-12-10-v071-docs-claude-red/33-asset-handover-record/run-1.html",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "options": {
+    "pageType": "detail"
+  },
+  "score": 60,
+  "metrics": {
+    "dominantFontSize": 12,
+    "tableFontSize": 12,
+    "fontSizeShare": {
+      "10": 0.12,
+      "11": 0.28,
+      "12": 0.53,
+      "14": 0.04,
+      "16": 0.01,
+      "18": 0.01,
+      "20": 0.01
+    },
+    "fontSizes": [
+      10,
+      11,
+      12,
+      14,
+      16,
+      18,
+      20
+    ],
+    "fontFamilies": [
+      "ui-sans-serif"
+    ],
+    "radii": [
+      4
+    ],
+    "rows": {
+      "single": 0,
+      "double": 4,
+      "multi": 0,
+      "medianHeight": 42,
+      "minHeight": 42,
+      "maxHeight": 42
+    },
+    "numericCells": {
+      "total": 8,
+      "misaligned": 0,
+      "nonTabular": 8
+    },
+    "firstTableTop": 474,
+    "smallTargets": 0,
+    "contrast": {
+      "checked": 84,
+      "unknown": 0
+    },
+    "hardStopGradients": 0,
+    "pageHeader": null,
+    "applicable": {
+      "font-size-base": 1,
+      "type-scale": 1,
+      "radius-scale": 1,
+      "table-row-height": 4,
+      "table-row-two-line": 4,
+      "numeric-align": 8,
+      "tabular-nums": 8,
+      "table-above-fold": 0,
+      "row-header": 0,
+      "pagination": 0,
+      "icon-button-name": 1,
+      "slot-name": 0,
+      "target-size": 2,
+      "text-contrast": 84,
+      "no-gradient": 1,
+      "no-backdrop-blur": 1,
+      "surface-shadow": 1,
+      "uppercase-text": 1,
+      "emoji-icon": 2,
+      "single-primary-action": 0,
+      "hidden-overridden": 0,
+      "sticky-inert": 0,
+      "label-beside-field": 0,
+      "input-type": 0,
+      "contact-link": 1
+    }
+  },
+  "violations": [
+    {
+      "rule": "tabular-nums",
+      "severity": "error",
+      "count": 8,
+      "message": "Numeric cells use tabular figures (font-variant-numeric: tabular-nums)",
+      "examples": [
+        {
+          "selector": "tbody#items > tr:nth-of-type(1) > td.border.border-gray-400:nth-of-type(1)",
+          "actual": "normal",
+          "expected": "tabular-nums"
+        },
+        {
+          "selector": "tbody#items > tr:nth-of-type(1) > td.border.border-gray-400:nth-of-type(6)",
+          "actual": "normal",
+          "expected": "tabular-nums"
+        },
+        {
+          "selector": "tbody#items > tr:nth-of-type(2) > td.border.border-gray-400:nth-of-type(1)",
+          "actual": "normal",
+          "expected": "tabular-nums"
+        },
+        {
+          "selector": "tbody#items > tr:nth-of-type(2) > td.border.border-gray-400:nth-of-type(6)",
+          "actual": "normal",
+          "expected": "tabular-nums"
+        },
+        {
+          "selector": "tbody#items > tr:nth-of-type(3) > td.border.border-gray-400:nth-of-type(1)",
+          "actual": "normal",
+          "expected": "tabular-nums"
+        }
+      ]
+    },
+    {
+      "rule": "font-size-base",
+      "severity": "error",
+      "count": 2,
+      "message": "Body and table text is 13–14px (14px default); 12px only for labels and captions",
+      "examples": [
+        {
+          "selector": "main.sheet.text-\\[12px\\] > header.flex.justify-between > div:nth-of-type(1) > div.text-gray-600:nth-of-type(2)",
+          "actual": "12px body text",
+          "expected": "13–14px"
+        },
+        {
+          "selector": "tbody#items > tr:nth-of-type(1) > td.border.border-gray-400:nth-of-type(1)",
+          "actual": "12px table text",
+          "expected": "13–14px"
+        }
+      ]
+    },
+    {
+      "rule": "uppercase-text",
+      "severity": "warn",
+      "count": 12,
+      "message": "Use sentence case for labels, table headers and buttons — no ALL-CAPS text",
+      "examples": [
+        {
+          "selector": "main.sheet.text-\\[12px\\] > header.flex.justify-between > div.text-right:nth-of-type(2) > div.text-\\[10px\\].uppercase:nth-of-type(1)",
+          "actual": "Document",
+          "expected": "sentence case"
+        },
+        {
+          "selector": "body > main.sheet.text-\\[12px\\] > h1.text-center.text-xl",
+          "actual": "Asset Handover Record",
+          "expected": "sentence case"
+        },
+        {
+          "selector": "main.sheet.text-\\[12px\\] > section.grid.grid-cols-2:nth-of-type(1) > div.border.rounded:nth-of-type(1) > div.bg-slate-100.px-3",
+          "actual": "Recipient (Employee)",
+          "expected": "sentence case"
+        },
+        {
+          "selector": "main.sheet.text-\\[12px\\] > section.grid.grid-cols-2:nth-of-type(1) > div.border.rounded:nth-of-type(2) > div.bg-slate-100.px-3",
+          "actual": "Handover details",
+          "expected": "sentence case"
+        },
+        {
+          "selector": "body > main.sheet.text-\\[12px\\] > section.mt-4:nth-of-type(2) > div.font-semibold.uppercase",
+          "actual": "Equipment handed over",
+          "expected": "sentence case"
+        }
+      ]
+    },
+    {
+      "rule": "type-scale",
+      "severity": "warn",
+      "count": 1,
+      "message": "Keep the type scale small: at most 6 sizes and 2 font families (monospace excluded)",
+      "examples": [
+        {
+          "selector": null,
+          "actual": "10/11/12/14/16/18/20px",
+          "expected": "≤6 sizes"
+        }
+      ]
+    },
+    {
+      "rule": "table-row-two-line",
+      "severity": "warn",
+      "count": 1,
+      "message": "Most rows stack two or more lines per cell; keep rows single-line and move secondary data into its own column or the detail page",
+      "examples": [
+        {
+          "selector": "tbody#items > tr:nth-of-type(1)",
+          "actual": "4 of 4 rows",
+          "expected": "single-line rows"
+        }
+      ]
+    },
+    {
+      "rule": "surface-shadow",
+      "severity": "warn",
+      "count": 1,
+      "message": "Cards and panels use a 1px border, not a drop shadow; shadows are for overlays (menus, dialogs, toasts)",
+      "examples": [
+        {
+          "selector": "body > main.sheet.text-\\[12px\\]",
+          "actual": "rgba(0, 0, 0, 0.15) 0px 2px 12px 0px",
+          "expected": "border, no shadow"
+        }
+      ]
+    },
+    {
+      "rule": "contact-link",
+      "severity": "warn",
+      "count": 1,
+      "message": "Email addresses and phone numbers are links: `mailto:` and `tel:` (the tel: href in international form)",
+      "examples": [
+        {
+          "selector": "dl#emp > dd.font-medium:nth-of-type(6)",
+          "actual": "email as plain text",
+          "expected": "a mailto: link"
+        }
+      ]
+    }
+  ],
+  "summary": "Score 60/100 — 7 rule(s) violated:\n✗ tabular-nums ×8: Numeric cells use tabular figures (font-variant-numeric: tabular-nums) — e.g. tbody#items > tr:nth-of-type(1) > td.border.border-gray-400:nth-of-type(1): normal (expected tabular-nums)\n✗ font-size-base ×2: Body and table text is 13–14px (14px default); 12px only for labels and captions — e.g. main.sheet.text-\\[12px\\] > header.flex.justify-between > div:nth-of-type(1) > div.text-gray-600:nth-of-type(2): 12px body text (expected 13–14px)\n! uppercase-text ×12: Use sentence case for labels, table headers and buttons — no ALL-CAPS text — e.g. main.sheet.text-\\[12px\\] > header.flex.justify-between > div.text-right:nth-of-type(2) > div.text-\\[10px\\].uppercase:nth-of-type(1): Document (expected sentence case)\n! type-scale ×1: Keep the type scale small: at most 6 sizes and 2 font families (monospace excluded) — e.g. page: 10/11/12/14/16/18/20px (expected ≤6 sizes)\n! table-row-two-line ×1: Most rows stack two or more lines per cell; keep rows single-line and move secondary data into its own column or the detail page — e.g. tbody#items > tr:nth-of-type(1): 4 of 4 rows (expected single-line rows)\n! surface-shadow ×1: Cards and panels use a 1px border, not a drop shadow; shadows are for overlays (menus, dialogs, toasts) — e.g. body > main.sheet.text-\\[12px\\]: rgba(0, 0, 0, 0.15) 0px 2px 12px 0px (expected border, no shadow)\n! contact-link ×1: Email addresses and phone numbers are links: `mailto:` and `tel:` (the tel: href in international form) — e.g. dl#emp > dd.font-medium:nth-of-type(6): email as plain text (expected a mailto: link)",
+  "env": {
+    "tailwindLoaded": true,
+    "networkIdle": true,
+    "loadEvent": "load",
+    "pageErrors": [],
+    "failedRequests": [],
+    "settleMs": 834,
+    "loadingPlaceholders": 0
+  }
+}

@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Goods receipt note GRN-2026-04871</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  [hidden] { display: none !important; }
+  body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #0f172a; background: #f8fafc; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .sheet { position: relative; }
+  .sheet-mark {
+    position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none;
+    font-size: 96px; font-weight: 700; letter-spacing: 0.1em; color: rgb(100 116 139 / 0.3);
+    transform: rotate(-30deg);
+  }
+  .lines th, .lines td { border: 1px solid #94a3b8; padding: 6px 8px; font-size: 13px; vertical-align: top; }
+  .lines th { background: #f1f5f9; font-weight: 600; color: #0f172a; text-align: left; }
+  .lines th.num { text-align: right; }
+  .sig-line { border-bottom: 1px solid #64748b; height: 20px; }
+  @keyframes pulse2 { 50% { opacity: .5; } }
+  .skel { background: #e2e8f0; border-radius: 4px; animation: pulse2 1.4s infinite; }
+  @page { size: A4; margin: 14mm 12mm 16mm; }
+  @media print {
+    html, body { background: #fff; }
+    nav, aside, header.app-header, .page-actions, .no-print, [role="status"], .toast { display: none !important; }
+    main, .sheet { margin: 0 !important; padding: 0 !important; max-width: none !important; border: 0 !important; box-shadow: none !important; }
+    .sheet { padding: 0 !important; }
+    table { border-collapse: collapse; width: 100%; }
+    thead { display: table-header-group; }
+    tfoot { display: table-row-group; }
+    tr, .totals, .parties, .signatures { break-inside: avoid; }
+    h1, h2 { break-after: avoid; }
+    a { color: inherit; text-decoration: none; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body class="min-h-screen">
+
+<header class="app-header border-b border-slate-300 bg-white">
+  <div class="mx-auto flex max-w-[1100px] items-center justify-between px-4 h-12 text-sm">
+    <span class="font-semibold">Warehouse · Hà Nội DC</span>
+    <span class="text-slate-600">Signed in: Nguyễn Văn Hải (Warehouse keeper)</span>
+  </div>
+</header>
+
+<main class="mx-auto max-w-[1100px] px-4 py-6">
+  <!-- Page header -->
+  <div class="page-actions mb-4">
+    <nav aria-label="Breadcrumb" class="text-sm text-slate-600">
+      <a href="#" class="text-blue-700 hover:underline">Goods receipts</a> <span aria-hidden="true">/</span> <span aria-current="page">GRN-2026-04871</span>
+    </nav>
+    <div class="mt-2 flex flex-wrap items-center justify-between gap-3">
+      <h1 class="text-xl font-semibold">Goods receipt note GRN-2026-04871</h1>
+      <div class="flex items-center gap-2">
+        <button id="btn-pdf" type="button" class="h-8 rounded border border-slate-400 bg-white px-3 text-sm font-medium text-slate-800 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-700">Download PDF</button>
+        <button id="btn-print" type="button" class="h-8 rounded bg-blue-700 px-3 text-sm font-medium text-white hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-700 focus:ring-offset-2">Print note</button>
+      </div>
+    </div>
+    <p class="mt-1 text-sm text-slate-600">Last changed by Nguyễn Văn Hải on 09/12/2026 16:42 · <a href="#" class="text-blue-700 hover:underline">History</a></p>
+  </div>
+
+  <div id="live" role="status" class="sr-only"></div>
+  <div id="toast" role="status" class="toast mb-3 hidden rounded border border-slate-300 bg-white px-3 py-2 text-sm" hidden></div>
+
+  <!-- Loading -->
+  <div id="loading" class="mx-auto max-w-[210mm] border border-slate-400 bg-white p-8" hidden aria-label="Loading document">
+    <div class="skel h-6 w-64"></div>
+    <div class="mt-6 grid grid-cols-2 gap-6"><div class="skel h-24"></div><div class="skel h-24"></div></div>
+    <div class="mt-6 space-y-2">
+      <div class="skel h-8"></div><div class="skel h-8"></div><div class="skel h-8"></div><div class="skel h-8"></div><div class="skel h-8"></div><div class="skel h-8"></div>
+    </div>
+  </div>
+
+  <!-- Error -->
+  <div id="error" role="alert" class="mx-auto max-w-[210mm] border border-slate-400 bg-white p-8" hidden>
+    <h2 class="text-base font-semibold">Goods receipt note GRN-2026-04871 could not be loaded</h2>
+    <p class="mt-1 text-sm text-slate-600">The warehouse service did not respond. Nothing was changed.</p>
+    <div class="mt-4 flex gap-3">
+      <button id="retry" type="button" class="h-8 rounded bg-blue-700 px-3 text-sm font-medium text-white hover:bg-blue-800">Retry</button>
+      <a href="#" class="inline-flex h-8 items-center text-sm text-blue-700 hover:underline">Back to goods receipts</a>
+    </div>
+  </div>
+
+  <!-- Not found / empty -->
+  <div id="empty" class="mx-auto max-w-[210mm] border border-slate-400 bg-white p-8" hidden>
+    <h2 class="text-base font-semibold">Goods receipt note GRN-2026-04871 does not exist</h2>
+    <p class="mt-1 text-sm text-slate-600">It may have been cancelled and removed, or the number is wrong.</p>
+    <a href="#" class="mt-4 inline-flex h-8 items-center text-sm text-blue-700 hover:underline">Back to goods receipts</a>
+  </div>
+
+  <!-- Document sheet -->
+  <article id="sheet" class="sheet mx-auto max-w-[210mm] border border-slate-400 bg-white p-8 text-slate-900" hidden>
+    <div id="mark" class="sheet-mark" aria-hidden="true" hidden></div>
+
+    <div class="flex items-start justify-between gap-6">
+      <div>
+        <p class="text-base font-semibold">Công ty TNHH Phân phối Thực phẩm Đại Việt</p>
+        <p class="text-[13px] text-slate-700">Hà Nội Distribution Centre, Lô CN4, KCN Quang Minh, Mê Linh, Hà Nội</p>
+        <p class="text-[13px] text-slate-700">MST: 0101234567 · Tel: 024 3555 0142</p>
+      </div>
+      <div class="text-right">
+        <h1 class="text-xl font-bold" id="doc-title">Goods receipt note</h1>
+        <p class="mt-1 text-sm"><span class="font-semibold">GRN-2026-04871</span> · <span id="doc-status" class="font-semibold"></span></p>
+        <dl class="mt-2 grid grid-cols-[auto_auto] justify-end gap-x-3 gap-y-0.5 text-[13px]">
+          <dt class="text-slate-700">Received date</dt><dd class="font-medium">09/12/2026 14:20</dd>
+          <dt class="text-slate-700">Purchase order</dt><dd class="font-medium">PO-2026-03318</dd>
+          <dt class="text-slate-700">Supplier delivery note</dt><dd class="font-medium">DN-77310</dd>
+        </dl>
+      </div>
+    </div>
+
+    <div class="parties mt-6 grid grid-cols-2 gap-6">
+      <section aria-labelledby="h-supplier" class="border border-slate-400 p-3">
+        <h2 id="h-supplier" class="text-sm font-semibold">Supplier</h2>
+        <p class="mt-1 text-[13px] font-medium">Công ty CP Thực phẩm Sao Mai</p>
+        <p class="text-[13px] text-slate-700">128 Nguyễn Văn Linh, Q. Long Biên, Hà Nội</p>
+        <p class="text-[13px] text-slate-700">MST: 0108765432</p>
+        <p class="text-[13px] text-slate-700">Contact: Phạm Thị Lan · 0912 345 678</p>
+      </section>
+      <section aria-labelledby="h-receipt" class="border border-slate-400 p-3">
+        <h2 id="h-receipt" class="text-sm font-semibold">Receiving details</h2>
+        <dl class="mt-1 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-[13px]">
+          <dt class="text-slate-700">Warehouse</dt><dd>WH-HN1 · Dry goods, Bay 3</dd>
+          <dt class="text-slate-700">Carrier</dt><dd>Sao Mai Logistics · 29C-481.27</dd>
+          <dt class="text-slate-700">Driver</dt><dd>Lê Quang Dũng</dd>
+          <dt class="text-slate-700">Payment terms</dt><dd>Net 30 days</dd>
+        </dl>
+      </section>
+    </div>
+
+    <p class="mt-5 text-[13px] text-slate-700">Values in VND, before VAT, at purchase order prices · Quantities in stock units.</p>
+
+    <table class="lines mt-2 w-full border-collapse">
+      <thead>
+        <tr>
+          <th scope="col" class="w-8">No.</th>
+          <th scope="col">Item code</th>
+          <th scope="col">Description</th>
+          <th scope="col">Unit</th>
+          <th scope="col" class="num">Ordered</th>
+          <th scope="col" class="num">Received</th>
+          <th scope="col" class="num">Unit cost (₫)</th>
+          <th scope="col" class="num">Value (₫)</th>
+        </tr>
+      </thead>
+      <tbody id="lines"></tbody>
+      <tfoot id="foot"></tfoot>
+    </table>
+
+    <section class="totals mt-4 grid grid-cols-[1fr_auto] gap-6" aria-labelledby="h-totals">
+      <div>
+        <h2 id="h-totals" class="text-sm font-semibold">Receipt summary</h2>
+        <dl class="mt-1 grid grid-cols-[auto_auto] justify-start gap-x-6 gap-y-0.5 text-[13px]">
+          <dt class="text-slate-700">Lines</dt><dd id="t-lines" class="num font-medium"></dd>
+          <dt class="text-slate-700">Total quantity received</dt><dd id="t-qty" class="num font-medium"></dd>
+          <dt class="text-slate-700">Packages</dt><dd id="t-pkg" class="num font-medium"></dd>
+          <dt class="text-slate-700">Gross weight</dt><dd id="t-wt" class="num font-medium"></dd>
+        </dl>
+      </div>
+      <div class="self-end border border-slate-500 px-4 py-2 text-right">
+        <p class="text-[13px] text-slate-700">Total value received (₫)</p>
+        <p id="t-val" class="text-lg font-bold tabular-nums"></p>
+      </div>
+    </section>
+
+    <section class="mt-4 border border-slate-400 p-3 text-[13px]" aria-labelledby="h-rem">
+      <h2 id="h-rem" class="text-sm font-semibold">Remarks on condition</h2>
+      <p class="mt-1">Short delivery: SM-4410 (2 cartons). 1 carton of SM-2207 received with crushed corner; accepted at full value, photo attached. Back-order of 2 cartons SM-4410 to follow by 16/12/2026.</p>
+      <div class="sig-line mt-3"></div>
+      <div class="sig-line mt-2"></div>
+    </section>
+
+    <section class="signatures mt-6" aria-labelledby="h-sig">
+      <h2 id="h-sig" class="text-sm font-semibold">Signatures</h2>
+      <div class="mt-2 grid grid-cols-4 gap-3">
+        <div class="border border-slate-400 p-2 text-[12px]">
+          <p class="font-semibold">Delivered by · Driver</p>
+          <p class="text-slate-700">Ký, ghi rõ họ tên</p>
+          <div style="height:22mm"></div>
+          <p class="text-slate-700">Name</p><div class="sig-line"></div>
+          <p class="mt-1 text-slate-700">Date</p><div class="sig-line"></div>
+        </div>
+        <div class="border border-slate-400 p-2 text-[12px]">
+          <p class="font-semibold">Received by · Warehouse keeper</p>
+          <p class="text-slate-700">Ký, ghi rõ họ tên</p>
+          <div style="height:22mm"></div>
+          <p class="text-slate-700">Name</p><div class="sig-line"></div>
+          <p class="mt-1 text-slate-700">Date</p><div class="sig-line"></div>
+        </div>
+        <div class="border border-slate-400 p-2 text-[12px]">
+          <p class="font-semibold">Checked by · Quality control</p>
+          <p class="text-slate-700">Ký, ghi rõ họ tên</p>
+          <div style="height:22mm"></div>
+          <p class="text-slate-700">Name</p><div class="sig-line"></div>
+          <p class="mt-1 text-slate-700">Date</p><div class="sig-line"></div>
+        </div>
+        <div class="border border-slate-400 p-2 text-[12px]">
+          <p class="font-semibold">Approved by · Chief accountant</p>
+          <p class="text-slate-700">Ký, ghi rõ họ tên</p>
+          <div style="height:22mm"></div>
+          <p class="text-slate-700">Name</p><div class="sig-line"></div>
+          <p class="mt-1 text-slate-700">Date</p><div class="sig-line"></div>
+        </div>
+      </div>
+    </section>
+
+    <p class="mt-4 text-[12px] text-slate-700">GRN-2026-04871 · Printed <span id="printed"></span> · Original to Accounts, copy to Supplier, copy to Warehouse</p>
+  </article>
+</main>
+
+<script>
+  const DOC = {
+    status: 'Posted', // Draft | Posted | Cancelled
+    lines: [
+      ['SM-1001', 'Rice, jasmine 5 kg bag (carton of 4)', 'carton', 120, 120, 412000, 14.2, 120],
+      ['SM-1015', 'Cooking oil, soybean 1 L (carton of 12)', 'carton', 80, 80, 285000, 12.6, 80],
+      ['SM-2207', 'Fish sauce 500 ml (carton of 12)', 'carton', 60, 60, 318000, 9.1, 60],
+      ['SM-2230', 'Soy sauce 500 ml (carton of 12)', 'carton', 60, 60, 264000, 8.6, 60],
+      ['SM-3102', 'Instant noodles beef flavour (carton of 30)', 'carton', 200, 200, 196000, 11.4, 200],
+      ['SM-3140', 'Instant noodles shrimp flavour (carton of 30)', 'carton', 150, 150, 196000, 8.6, 150],
+      ['SM-3318', 'Canned sardines in tomato 155 g (carton of 48)', 'carton', 40, 40, 538000, 8.3, 40],
+      ['SM-4410', 'Sugar, refined 1 kg (carton of 20)', 'carton', 90, 88, 372000, 18.2, 88],
+      ['SM-4425', 'Salt, iodised 500 g (carton of 40)', 'carton', 30, 30, 148000, 6.2, 30],
+      ['SM-5001', 'Green tea bags 100 pcs (carton of 24)', 'carton', 50, 50, 456000, 5.6, 50],
+      ['SM-5120', 'Coffee, instant 3-in-1 (carton of 20 boxes)', 'carton', 45, 45, 624000, 7.8, 45],
+      ['SM-6007', 'Mineral water 500 ml (pallet of 60 cartons)', 'pallet', 6, 6, 3480000, 410, 6]
+    ].map(r => ({ code: r[0], name: r[1], unit: r[2], ordered: r[3], received: r[4], cost: r[5], weight: r[6], pkgs: r[7] }))
+  };
+
+  const $ = id => document.getElementById(id);
+  const vnd = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 0 });
+  const dec = new Intl.NumberFormat('vi-VN', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const qs = new URLSearchParams(location.search);
+  const mode = qs.get('state');
+  if (qs.get('status')) DOC.status = qs.get('status');
+
+  function show(which) {
+    ['loading', 'error', 'empty', 'sheet'].forEach(k => { $(k).hidden = k !== which; });
+    document.querySelectorAll('.page-actions button').forEach(b => { b.disabled = which !== 'sheet'; b.classList.toggle('opacity-50', which !== 'sheet'); });
+  }
+
+  function render() {
+    const body = $('lines'); body.innerHTML = '';
+    let qty = 0, val = 0, pk = 0, wt = 0;
+    DOC.lines.forEach((l, i) => {
+      const amount = l.received * l.cost;
+      qty += l.received; val += amount; pk += l.pkgs; wt += l.weight * l.received;
+      const short = l.received < l.ordered;
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${i + 1}</td><td class="whitespace-nowrap">${l.code}</td><td>${l.name}${short ? ' <span class="font-semibold">(short ' + (l.ordered - l.received) + ')</span>' : ''}</td><td>${l.unit}</td>` +
+        `<td class="num">${vnd.format(l.ordered)}</td><td class="num font-medium">${vnd.format(l.received)}</td><td class="num">${vnd.format(l.cost)}</td><td class="num">${vnd.format(amount)}</td>`;
+      body.appendChild(tr);
+    });
+    $('foot').innerHTML = `<tr class="font-semibold"><td colspan="4" style="text-align:left">Total</td><td class="num">${vnd.format(DOC.lines.reduce((s, l) => s + l.ordered, 0))}</td><td class="num">${vnd.format(qty)}</td><td></td><td class="num">${vnd.format(val)}</td></tr>`;
+    $('t-lines').textContent = DOC.lines.length;
+    $('t-qty').textContent = vnd.format(qty);
+    $('t-pkg').textContent = vnd.format(pk) + ' packages';
+    $('t-wt').textContent = dec.format(wt) + ' kg';
+    $('t-val').textContent = vnd.format(val);
+    $('doc-status').textContent = DOC.status;
+    const mark = $('mark');
+    const m = DOC.status === 'Draft' ? 'DRAFT' : DOC.status === 'Cancelled' ? 'CANCELLED' : '';
+    mark.textContent = m; mark.hidden = !m;
+    const d = new Date();
+    $('printed').textContent = d.toLocaleDateString('en-GB') + ' ' + d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  }
+
+  function load() {
+    if (mode === 'loading') { show('loading'); return; }
+    show('loading');
+    setTimeout(() => {
+      if (mode === 'error') { show('error'); $('error').focus?.(); return; }
+      if (mode === 'empty') { show('empty'); return; }
+      render(); show('sheet');
+    }, 450);
+  }
+
+  function toast(msg) {
+    const t = $('toast'); t.textContent = msg; t.hidden = false; t.classList.remove('hidden');
+    setTimeout(() => { t.hidden = true; }, 3500);
+  }
+
+  $('btn-print').addEventListener('click', () => window.print());
+  $('btn-pdf').addEventListener('click', () => toast('Use “Save as PDF” in the print dialog to download GRN-2026-04871.') || window.print());
+  $('retry').addEventListener('click', () => { history.replaceState(null, '', location.pathname); location.reload(); });
+  window.addEventListener('beforeprint', () => { if (!$('sheet').hidden) render(); });
+
+  load();
+</script>
+</body>
+</html>

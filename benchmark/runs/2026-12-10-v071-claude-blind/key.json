@@ -1,0 +1,32 @@
+{
+  "P010N": {
+    "folder": "2026-12-10-v071-claude-green",
+    "brief": "27-delivery-note-print",
+    "run": 3
+  },
+  "PPB98": {
+    "folder": "2026-12-10-v071-claude-green",
+    "brief": "27-delivery-note-print",
+    "run": 5
+  },
+  "PH8NN": {
+    "folder": "2026-12-10-v071-claude-green",
+    "brief": "21-payslip-print",
+    "run": 1
+  },
+  "P1EYE": {
+    "folder": "2026-12-10-v071-claude-green",
+    "brief": "21-payslip-print",
+    "run": 3
+  },
+  "PX2Y4": {
+    "folder": "2026-12-10-v071-claude-green",
+    "brief": "21-payslip-print",
+    "run": 5
+  },
+  "PCADE": {
+    "folder": "2026-12-10-v071-claude-green",
+    "brief": "27-delivery-note-print",
+    "run": 1
+  }
+}

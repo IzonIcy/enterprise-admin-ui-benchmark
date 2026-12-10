@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asset handover record BG-2026-0412</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  [hidden] { display: none !important; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #0f172a; background: #f8fafc; }
+  .tnum { font-variant-numeric: tabular-nums; }
+  .sheet { position: relative; }
+  .sheet-mark { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; font-size: 96px; font-weight: 700; letter-spacing: .1em; color: rgb(100 116 139 / .3); transform: rotate(-30deg); }
+  .skel { background: linear-gradient(90deg,#e2e8f0,#f1f5f9,#e2e8f0); background-size: 200% 100%; animation: sh 1.2s infinite; border-radius: 4px; }
+  @keyframes sh { to { background-position: -200% 0; } }
+  .sigline { border-bottom: 1px solid #475569; height: 20px; }
+  @page { size: A4; margin: 14mm 12mm 16mm; }
+  @media print {
+    html, body { background: #fff; }
+    aside, header.app-header, .page-actions, .no-print, [role="status"], .toast { display: none !important; }
+    .shell { display: block !important; }
+    main { margin: 0 !important; padding: 0 !important; }
+    .sheet { margin: 0 !important; padding: 0 !important; max-width: none !important; border: 0 !important; }
+    table { border-collapse: collapse; width: 100%; }
+    thead { display: table-header-group; }
+    tfoot { display: table-row-group; }
+    tr, .totals, .parties, .signatures, .terms { break-inside: avoid; }
+    h1, h2 { break-after: avoid; }
+    a { color: inherit; text-decoration: none; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<div class="shell flex min-h-screen">
+  <aside class="hidden w-56 shrink-0 border-r border-slate-300 bg-slate-50 p-3 md:block" aria-label="Main navigation">
+    <div class="px-2 py-2 text-sm font-semibold">Hoàng Long Corp · IT</div>
+    <nav class="mt-2 space-y-1 text-sm">
+      <a href="#" class="block rounded px-2 py-1.5 text-slate-700 hover:bg-slate-100">Assets</a>
+      <a href="#" class="block rounded bg-slate-200 px-2 py-1.5 font-medium text-slate-900" aria-current="page">Handover records</a>
+      <a href="#" class="block rounded px-2 py-1.5 text-slate-700 hover:bg-slate-100">Employees</a>
+      <a href="#" class="block rounded px-2 py-1.5 text-slate-700 hover:bg-slate-100">Returns</a>
+    </nav>
+  </aside>
+
+  <main class="min-w-0 flex-1 px-4 py-6 md:px-8">
+    <div class="page-actions mx-auto max-w-[210mm]">
+      <nav aria-label="Breadcrumb" class="text-sm text-slate-600">
+        <a href="#" class="text-blue-700 hover:underline">Handover records</a> <span aria-hidden="true">/</span> <span id="crumb">BG-2026-0412</span>
+      </nav>
+      <div class="mt-2 flex flex-wrap items-center justify-between gap-3">
+        <h2 class="text-xl font-semibold">Handover record <span id="hdrNo">BG-2026-0412</span></h2>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnPdf" class="h-8 rounded border border-slate-400 bg-white px-3 text-sm hover:bg-slate-50">Download PDF</button>
+          <button id="btnCancel" class="h-8 rounded border border-slate-400 bg-white px-3 text-sm text-red-700 hover:bg-red-50">Cancel record…</button>
+          <button id="btnPrint" class="h-8 rounded bg-blue-700 px-3 text-sm font-medium text-white hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-700 focus:ring-offset-2">Print record</button>
+        </div>
+      </div>
+      <p class="mt-2 text-xs text-slate-600">Last changed by Phạm Quốc Bảo on 08/12/2026 16:42 · <a href="#" class="text-blue-700 underline">View history</a></p>
+    </div>
+
+    <div id="live" role="status" class="mx-auto mt-3 max-w-[210mm] text-sm" aria-live="polite"></div>
+
+    <!-- Loading -->
+    <div id="vLoading" class="mx-auto mt-4 max-w-[210mm] space-y-4 border border-slate-300 bg-white p-8" hidden aria-busy="true">
+      <div class="skel h-6 w-2/3"></div><div class="skel h-4 w-1/3"></div>
+      <div class="grid grid-cols-2 gap-6"><div class="skel h-24"></div><div class="skel h-24"></div></div>
+      <div class="skel h-40"></div><div class="skel h-28"></div>
+    </div>
+    <!-- Error -->
+    <div id="vError" class="mx-auto mt-4 max-w-[210mm] border border-red-300 bg-white p-8" role="alert" hidden>
+      <h1 class="text-base font-semibold text-red-800">Could not load handover record BG-2026-0412</h1>
+      <p class="mt-1 text-sm text-slate-700">The server did not respond. Nothing was changed.</p>
+      <div class="mt-4 flex gap-3"><button id="btnRetry" class="h-8 rounded bg-blue-700 px-3 text-sm font-medium text-white">Retry</button><a href="#" class="inline-flex h-8 items-center text-sm text-blue-700 underline">Back to handover records</a></div>
+    </div>
+    <!-- Not found -->
+    <div id="vMissing" class="mx-auto mt-4 max-w-[210mm] border border-slate-300 bg-white p-8" hidden>
+      <h1 class="text-base font-semibold">Handover record <span id="missNo"></span> does not exist</h1>
+      <p class="mt-1 text-sm text-slate-700">It may have been deleted or the number is wrong.</p>
+      <a href="#" class="mt-4 inline-block text-sm text-blue-700 underline">Back to handover records</a>
+    </div>
+
+    <!-- Sheet -->
+    <article id="sheet" class="sheet mx-auto mt-4 max-w-[210mm] border border-slate-400 bg-white p-8 text-sm" hidden>
+      <div id="mark" class="sheet-mark" aria-hidden="true" hidden></div>
+
+      <header class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-400 pb-4">
+        <div>
+          <p class="text-sm font-semibold">Hoàng Long Trading &amp; Technology JSC</p>
+          <p class="text-xs text-slate-700">IT &amp; Facilities Department</p>
+        </div>
+        <div class="text-right">
+          <h1 class="text-xl font-semibold">Asset handover record <span id="docNo" class="tnum"></span></h1>
+          <p class="mt-1">Status: <strong id="docStatus" class="rounded-full border border-slate-500 px-2 py-0.5 text-xs font-semibold"></strong></p>
+          <dl class="mt-2 grid grid-cols-[auto_auto] justify-end gap-x-3 gap-y-0.5 text-xs">
+            <dt class="text-slate-700">Issue date</dt><dd class="tnum font-medium" id="issueDate"></dd>
+            <dt class="text-slate-700">Handover date</dt><dd class="tnum font-medium" id="handDate"></dd>
+            <dt class="text-slate-700">Return due</dt><dd class="tnum font-medium" id="retDate"></dd>
+          </dl>
+        </div>
+      </header>
+
+      <section class="parties mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2" aria-labelledby="partiesH">
+        <h2 id="partiesH" class="sr-only">Parties</h2>
+        <div class="border border-slate-400 p-3">
+          <h3 class="text-xs font-semibold text-slate-700">Handing over party (Company)</h3>
+          <p class="mt-1 font-semibold">Hoàng Long Trading &amp; Technology JSC</p>
+          <p>Tax code (MST): <span class="tnum">0312 456 789</span></p>
+          <p>28 Nguyễn Văn Linh, Tân Phong, District 7, Ho Chi Minh City</p>
+          <p class="mt-1">Representative: <strong>Phạm Quốc Bảo</strong>, IT asset administrator</p>
+          <p>Ext. 214 · <a class="text-blue-700 underline" href="mailto:it-assets@hoanglong.example">it-assets@hoanglong.example</a></p>
+        </div>
+        <div class="border border-slate-400 p-3">
+          <h3 class="text-xs font-semibold text-slate-700">Receiving party (Employee)</h3>
+          <p class="mt-1 font-semibold">Nguyễn Thị Lan Anh</p>
+          <p>Employee ID: <span class="tnum">NV-02871</span> · Joined <span class="tnum">01/12/2026</span></p>
+          <p>Position: Senior Account Manager</p>
+          <p>Department: Sales – Enterprise · Manager: Trần Minh Quân</p>
+          <p><a class="text-blue-700 underline" href="mailto:lananh.nguyen@hoanglong.example">lananh.nguyen@hoanglong.example</a> · <a class="text-blue-700 underline" href="tel:+84903555012">0903 555 012</a></p>
+        </div>
+      </section>
+
+      <p class="mt-5 text-sm">The Company hands over the equipment listed below to the Employee for work purposes. The equipment remains the property of the Company.</p>
+
+      <section class="mt-3" aria-labelledby="itemsH">
+        <h2 id="itemsH" class="mb-2 text-sm font-semibold">Equipment handed over</h2>
+        <table class="w-full border-collapse text-xs">
+          <thead>
+            <tr class="border-y border-slate-500 bg-slate-50 text-left">
+              <th scope="col" class="px-2 py-2 text-right font-semibold">No.</th>
+              <th scope="col" class="px-2 py-2 font-semibold">Asset tag</th>
+              <th scope="col" class="px-2 py-2 font-semibold">Description</th>
+              <th scope="col" class="px-2 py-2 font-semibold">Serial / IMEI</th>
+              <th scope="col" class="px-2 py-2 font-semibold">Condition</th>
+              <th scope="col" class="px-2 py-2 text-right font-semibold">Qty</th>
+              <th scope="col" class="px-2 py-2 text-right font-semibold">Value (₫)</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+          <tfoot>
+            <tr class="border-t border-slate-500 font-medium">
+              <th scope="row" colspan="5" class="px-2 py-2 text-left">Total</th>
+              <td class="tnum px-2 py-2 text-right" id="totQty"></td>
+              <td class="tnum px-2 py-2 text-right" id="totVal"></td>
+            </tr>
+          </tfoot>
+        </table>
+        <p class="mt-2 text-xs text-slate-700">Accessories are listed in the description. Value is the book value at handover, before VAT.</p>
+        <p class="mt-1 text-xs">In words: <span id="words"></span></p>
+      </section>
+
+      <section class="terms mt-5" aria-labelledby="termsH">
+        <h2 id="termsH" class="text-sm font-semibold">Employee responsibilities</h2>
+        <ol class="mt-1 list-decimal space-y-0.5 pl-5 text-xs text-slate-800">
+          <li>Use the equipment for company work and keep it secure; report loss or theft to IT within 24 hours.</li>
+          <li>Do not install unlicensed software or change the configuration without IT approval.</li>
+          <li>Return all items, with accessories, on leaving the company or when asked by IT.</li>
+          <li>Loss or damage caused by negligence may be compensated according to company policy.</li>
+        </ol>
+      </section>
+
+      <section class="signatures mt-6" aria-labelledby="sigH">
+        <h2 id="sigH" class="text-sm font-semibold">Signatures</h2>
+        <div class="mt-2 border border-slate-400 p-3 text-xs">
+          <p class="font-medium">Remarks by receiver on condition of the equipment:</p>
+          <div class="sigline"></div><div class="sigline"></div>
+        </div>
+        <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div class="border border-slate-400 p-3 text-xs">
+            <p class="font-semibold">Issued by · IT asset administrator</p>
+            <p class="text-slate-700">(Sign, write full name)</p>
+            <div style="height:22mm"></div>
+            <p>Printed name: <span class="font-medium">Phạm Quốc Bảo</span></p>
+            <p class="mt-2">Date: ____ / ____ / ________</p>
+          </div>
+          <div class="border border-slate-400 p-3 text-xs">
+            <p class="font-semibold">Received by · Employee</p>
+            <p class="text-slate-700">(Sign, write full name)</p>
+            <div style="height:22mm"></div>
+            <p>Printed name: <span class="font-medium">Nguyễn Thị Lan Anh</span></p>
+            <p class="mt-2">Date: ____ / ____ / ________</p>
+          </div>
+          <div class="border border-slate-400 p-3 text-xs">
+            <p class="font-semibold">Acknowledged · Line manager</p>
+            <p class="text-slate-700">(Sign, write full name)</p>
+            <div style="height:22mm"></div>
+            <p>Printed name: <span class="font-medium">Trần Minh Quân</span></p>
+            <p class="mt-2">Date: ____ / ____ / ________</p>
+          </div>
+        </div>
+        <p class="mt-4 text-xs text-slate-700">Record <span class="tnum" id="footNo"></span> · Printed from the asset system on <span class="tnum" id="printed"></span> · Two copies: one for the employee, one for IT.</p>
+      </section>
+    </article>
+  </main>
+</div>
+
+<div id="toast" class="toast fixed bottom-4 right-4 z-50 rounded border border-slate-400 bg-white px-4 py-2 text-sm shadow-lg" role="status" hidden></div>
+
+<!-- Cancel dialog -->
+<div id="dlg" class="no-print fixed inset-0 z-40 grid place-items-center bg-slate-900/40 p-4" hidden>
+  <div role="dialog" aria-modal="true" aria-labelledby="dlgT" class="w-full max-w-md rounded-lg border border-slate-300 bg-white p-5 shadow-xl">
+    <h2 id="dlgT" class="text-base font-semibold">Cancel handover record BG-2026-0412?</h2>
+    <p class="mt-2 text-sm text-slate-700">The record for Nguyễn Thị Lan Anh will be marked Cancelled and print with a CANCELLED mark. The 5 assets (total 63.790.000 ₫) go back to In stock.</p>
+    <div class="mt-4 flex justify-end gap-2">
+      <button id="dlgNo" class="h-8 rounded border border-slate-400 px-3 text-sm">Keep record</button>
+      <button id="dlgYes" class="h-8 rounded bg-red-700 px-3 text-sm font-medium text-white">Cancel record</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const fmt = new Intl.NumberFormat('vi-VN');
+  const rec = {
+    no: 'BG-2026-0412', status: 'Pending signature',
+    issue: '09/12/2026', handover: '10/12/2026', ret: 'On leaving the company',
+    items: [
+      { tag: 'LT-00931', desc: 'Dell Latitude 7440 laptop, 16 GB / 512 GB, with 65 W charger', sn: '7X3K9M3', cond: 'New', qty: 1, val: 32500000 },
+      { tag: 'MN-00218', desc: 'Dell P2422H 24" monitor, with HDMI cable', sn: 'CN0F7K2R', cond: 'Good', qty: 1, val: 4200000 },
+      { tag: 'PH-00455', desc: 'iPhone 15 128 GB, with case and cable', sn: 'IMEI 35 674110 482913 7', cond: 'New', qty: 1, val: 19800000 },
+      { tag: 'SM-00127', desc: 'Viettel SIM, postpaid plan 5G', sn: '8984 0480 0012 3456 78', cond: 'New', qty: 1, val: 90000 },
+      { tag: 'AC-00644', desc: 'Logitech MX Keys + MX Master 3S set', sn: 'LGT-2241887', cond: 'Good', qty: 1, val: 7200000 }
+    ]
+  };
+  // Draft / Cancelled drive the on-sheet mark; try ?doc=draft or ?doc=cancelled
+  const q = new URLSearchParams(location.search);
+  const $ = id => document.getElementById(id);
+  const total = rec.items.reduce((s, i) => s + i.qty * i.val, 0);
+  const qty = rec.items.reduce((s, i) => s + i.qty, 0);
+
+  function words(n) {
+    // 63.790.000 -> Vietnamese words kept simple for mock data
+    return n === 63790000 ? 'Sixty-three million seven hundred ninety thousand dong' : fmt.format(n) + ' dong';
+  }
+  function render() {
+    $('rows').innerHTML = rec.items.map((i, k) =>
+      '<tr class="border-b border-slate-400 align-top">' +
+      '<td class="tnum px-2 py-2 text-right">' + (k + 1) + '</td>' +
+      '<td class="tnum whitespace-nowrap px-2 py-2 font-medium">' + i.tag + '</td>' +
+      '<td class="px-2 py-2">' + i.desc + '</td>' +
+      '<td class="tnum px-2 py-2">' + i.sn + '</td>' +
+      '<td class="px-2 py-2">' + i.cond + '</td>' +
+      '<td class="tnum px-2 py-2 text-right">' + i.qty + '</td>' +
+      '<td class="tnum px-2 py-2 text-right">' + fmt.format(i.qty * i.val) + '</td></tr>').join('');
+    $('totQty').textContent = qty;
+    $('totVal').textContent = fmt.format(total);
+    $('words').textContent = words(total);
+    $('docNo').textContent = rec.no; $('footNo').textContent = rec.no;
+    $('issueDate').textContent = rec.issue; $('handDate').textContent = rec.handover; $('retDate').textContent = rec.ret;
+    $('printed').textContent = new Date().toLocaleDateString('en-GB');
+    setStatus(q.get('doc') === 'draft' ? 'Draft' : q.get('doc') === 'cancelled' ? 'Cancelled' : rec.status);
+  }
+  function setStatus(s) {
+    $('docStatus').textContent = s;
+    const m = $('mark');
+    if (s === 'Draft' || s === 'Cancelled') { m.textContent = s.toUpperCase(); m.hidden = false; } else m.hidden = true;
+    $('btnCancel').hidden = s === 'Cancelled';
+    $('btnPrint').textContent = 'Print record';
+    $('btnCancel').disabled = false;
+    rec.status = s === 'Draft' || s === 'Cancelled' ? rec.status : s;
+  }
+  function show(v) {
+    ['vLoading', 'vError', 'vMissing', 'sheet'].forEach(id => $(id).hidden = id !== v);
+    const actions = v === 'sheet';
+    [$('btnPrint'), $('btnPdf'), $('btnCancel')].forEach(b => b.disabled = !actions);
+    if (v === 'vMissing') { $('missNo').textContent = rec.no; $('crumb').textContent = rec.no; }
+  }
+  function toast(msg) {
+    const t = $('toast'); t.textContent = msg; t.hidden = false;
+    clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 3500);
+  }
+  function load() {
+    const st = q.get('state');
+    show('vLoading');
+    if (st === 'loading') return;
+    setTimeout(() => {
+      if (st === 'error') show('vError');
+      else if (st === 'missing' || st === 'empty') show('vMissing');
+      else { render(); show('sheet'); }
+    }, st ? 200 : 500);
+  }
+
+  $('btnPrint').onclick = () => window.print();
+  $('btnPdf').onclick = () => { toast('Use Print → Save as PDF to download BG-2026-0412'); window.print(); };
+  $('btnRetry').onclick = () => { q.delete('state'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '')); load(); };
+
+  let opener;
+  function openDlg() { opener = document.activeElement; $('dlg').hidden = false; $('dlgNo').focus(); }
+  function closeDlg() { $('dlg').hidden = true; if (opener) opener.focus(); }
+  $('btnCancel').onclick = openDlg;
+  $('dlgNo').onclick = closeDlg;
+  $('dlgYes').onclick = () => {
+    $('dlg').hidden = true; setStatus('Cancelled'); q.set('doc', 'cancelled');
+    toast('Handover record BG-2026-0412 cancelled');
+    $('live').textContent = 'Handover record BG-2026-0412 cancelled. Assets returned to stock.';
+  };
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !$('dlg').hidden) closeDlg();
+    if (e.key === 'Tab' && !$('dlg').hidden) {
+      const f = [...$('dlg').querySelectorAll('button')];
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+  load();
+})();
+</script>
+</body>
+</html>

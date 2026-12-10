@@ -1,0 +1,57 @@
+{
+  "brief": "32-goods-receipt-note",
+  "run": 1,
+  "items": [
+    {
+      "item": "The header names the receiving company (name and address), the note number, the receipt date, the warehouse the goods went into, the supplier (name, address and tax code) and the person who delivered the goods, and references the documents the receipt is based on (the purchase order and the supplier's delivery note or invoice, each with its number and date)",
+      "pass": false,
+      "evidence": "Has company name/address, #grnNo, 'Received 10 Dec 2026', 'Warehouse WH-01 Central', supplier name/address. But supplier shows 'Supplier code: SUP-01482', not a tax code; deliverer is only 'Carrier'/'Driver' (J. Kowalski in signatures), not clearly the person delivering; PO-2026-011562, INV-9920314 and DN-77310 have no dates."
+    },
+    {
+      "item": "Each line gives the item code, the item name with its specification, the unit of measure, the quantity per the supplier's document and the quantity actually received as two separate columns, the unit price and the amount, each amount equals the quantity received times the unit price, and items tracked by lot also show the lot number and expiry date",
+      "pass": false,
+      "evidence": "Columns Ordered/Received/Rejected/Unit price/Value, SKU shown. But amount = (rec - rej)*price (e.g. line 2: 76 shown, value 2,512.80 = 72*34.90), so amount does not equal Received × price. No lot number or expiry columns, though food items (incl. frozen) would be lot tracked."
+    },
+    {
+      "item": "Any line where the received quantity differs from the document quantity states the difference and its reason in words (such as \"Short 2 - missing from pallet\" or \"Rejected 1 - damaged packaging\"), and rejected goods are left out of the quantity received and the total value",
+      "pass": false,
+      "evidence": "Reasons are only in a separate #remarks paragraph ('Line 2: 4 cases rejected – leaking bottles'), not on the line. Line 2 ordered 80, received 76, rejected 4: rejected goods are inside Received (and total quantity tOrd/tRec/tRej), though excluded from value. Line 5 shows Received 60 with 2 rejected. Inconsistent."
+    },
+    {
+      "item": "The goods lines are a table with column header cells and a totals row (total quantity and total amount) set apart from the item rows; quantities and amounts are right-aligned with consistent thousand separators, the currency is stated (such as \"VND\" or \"₫\"), and quantities in decimal units keep their decimals (such as \"12,5 kg\")",
+      "pass": true,
+      "evidence": "<thead> with <th>, <tfoot id=totals> with 'Total quantity' and 'Total received value (EUR)', .num right-aligned tabular, en-GB separators (3,408.00), EUR stated. No decimal-unit quantities exist in data; minor: # column misaligned per audit."
+    },
+    {
+      "item": "The total value is also written out in words (such as \"Mười hai triệu năm trăm nghìn đồng\" or \"Twelve million five hundred thousand dong\"), and the note states how many original source documents are attached",
+      "pass": false,
+      "evidence": "No amount-in-words anywhere and no count of attached original documents; footer only says 'Goods are accepted subject to inspection...'."
+    },
+    {
+      "item": "A signature block gives each party to the receipt its own space (such as the person who prepared the note, the deliverer, the storekeeper and the chief accountant), each with its role, room to sign by hand and the printed full name",
+      "pass": false,
+      "evidence": "Three blocks (Received by (Warehouse), Quality inspector, Driver / Carrier) with border-b h-10 signing space and date lines, but names are abbreviated ('M. de Vries', 'S. Okafor', 'J. Kowalski') and there is no preparer or accountant/approver."
+    },
+    {
+      "item": "The note's status is shown in text (such as Draft, Posted or Cancelled); a posted note offers no control to edit its lines, and a draft or cancelled note carries a visible \"DRAFT\" or \"CANCELLED\" mark that also appears in print so it cannot pass as a final receipt",
+      "pass": false,
+      "evidence": "#status shows 'Partially received' (text, in print too) and there are no edit controls, but the status is not one of Draft/Posted/Cancelled and there is no DRAFT/CANCELLED watermark logic."
+    },
+    {
+      "item": "In print preview the app's navigation, sidebar and action buttons are hidden, the note fits A4 portrait without cutting off columns, the table's header row repeats on every printed page of a long receipt, and the totals and signature block are not split across a page break",
+      "pass": true,
+      "evidence": "@page size A4 margin 12mm; .no-print hides the top bar with Print button; thead {display: table-header-group}; tr, .keep {break-inside: avoid}; signature section has .keep; sheet padding reset in print. Totals are in tfoot (tfoot also repeats) and are not explicitly kept together."
+    },
+    {
+      "item": "A loading state, an error state with a retry action, and a not-found state for a note number that does not exist are built in, and each offers a way back to the list of receipts",
+      "pass": false,
+      "evidence": "Data is hard-coded in the const grn; no loading, error/retry or not-found states, and no link back to the receipts list."
+    }
+  ],
+  "tells": [
+    "tracked-uppercase-labels",
+    "navy-sidebar-indigo-accent"
+  ],
+  "notes": "Static print-style document; layout and print CSS are sound and the audit score is 58/100. Audit flags: contrast 2.45–2.56:1 on the zero Rejected values (text-slate-400), # column not right-aligned, two-line rows, shadow on the sheet. Missing: tax code, document dates, lot/expiry, amount in words, attached-documents count, full signature roles, DRAFT/CANCELLED marks, and loading/error/not-found states. Received quantity includes rejected goods while the value excludes them. The dark slate top bar is not an indigo-accented sidebar, so navy-sidebar-indigo-accent is a weak match; the tracked-uppercase labels are real (uppercase tracking-wider in the section headings and table headers).",
+  "blind": true
+}

@@ -1,0 +1,54 @@
+{
+  "brief": "21-payslip-print",
+  "run": 1,
+  "items": [
+    {
+      "item": "The slip identifies the employer (company name and tax code or address), the employee (full name, employee ID, department, job title) and the pay period together with its payment date",
+      "pass": true,
+      "evidence": "Header shows 'Northwind Vietnam Co., Ltd.', address and 'Tax code (MST): 0312 456 789'. The Employee dl has Name, Employee ID NV-00418, Position (Senior accountant) and Department (Finance). dl #pPeriod and #pDate give 'November 2026' and '05/12/2026'."
+    },
+    {
+      "item": "Earnings are itemised — basic salary with its proration (such as \"21 / 22 working days\"), each allowance, and overtime as hours × rate — and Gross pay equals the sum of the earnings lines",
+      "pass": false,
+      "evidence": "Allowances and overtime ('6 h × 150% × 159.091 ₫/h') are itemised, and gross is computed by compute() as the sum of the lines, so that part passes. The 'Base salary' row only says 'Monthly contract salary' and is always the full BASE (28.000.000). For '2026-09' with days '21 / 22' the base is not prorated. Days worked is a separate field, not part of the salary line. The total row is labelled 'Total earnings', not 'Gross pay'."
+    },
+    {
+      "item": "Deductions show the employee's social, health and unemployment insurance (each with its rate and contribution base) and personal income tax (with the taxable income it was computed on) apart from other deductions such as salary advances, and Total deductions equals their sum",
+      "pass": true,
+      "evidence": "Rows are '8% × 28.000.000 ₫' (BHXH), '1,5% × …' (BHYT), '1% × …' (BHTN), and PIT with 'Taxable income … ₫'. 'Trade union fee' is a separate line. #tDed is computed as the sum of the deduction rows via dTotal."
+    },
+    {
+      "item": "Net pay equals Gross pay minus Total deductions to the last unit and is the most prominent figure on the slip",
+      "pass": true,
+      "evidence": "net = gross − dTotal, with integer rounding, shown in #sNet. The Net pay row has text-base font-semibold, a bg-slate-100 fill and a border-t-2. It is the largest and boldest amount (16px against 14px for the other amounts). The emphasis is modest and the row sits below the first viewport."
+    },
+    {
+      "item": "Amounts line up on the right with fixed-width digits and thousand separators, the currency is named, and decimals suit the currency (none for VND, two for USD) throughout",
+      "pass": true,
+      "evidence": "Amount cells use text-right tabular-nums. money() uses Intl vi-VN with Math.round, so there are no decimals and dot separators. Column headers read 'Amount (₫)' and the summary appends ' ₫'. The audit's tabular-nums and numeric-align errors only concern the 'No.' index column."
+    },
+    {
+      "item": "Earnings and deductions are marked up as tables with header cells or as dt/dd label–value pairs, so a screen reader announces each amount together with its label",
+      "pass": false,
+      "evidence": "The tables have thead th scope=col and tfoot th scope=row. The body rows built in rows() put the label in a plain <td> and the amount in a <td>, with no th scope=row, so the amount is not tied to its row label (audit 'row-header' applicable: 0). The Summary block (Total earnings, Total deductions, Net pay) is made of spans, not a table or dl."
+    },
+    {
+      "item": "A Print button is present, and the print stylesheet hides the app's sidebar, top bar and buttons, sets an A4 page with @page and keeps the earnings and deductions blocks from splitting across pages",
+      "pass": false,
+      "evidence": "#print calls window.print(). The @page{size:A4} rule is present. The print CSS hides nav, aside, header.app-header, .page-actions (which holds the buttons) and .no-print. The break-inside:avoid rule covers only tr, .totals, .parties and .signatures. The earnings and deductions sections/tables are not protected (no break-inside:avoid on them or on the section), so a table can split across pages between rows."
+    },
+    {
+      "item": "The bank account number is masked except for its last four digits, and the slip carries a \"Confidential\" marking that also appears when printed",
+      "pass": true,
+      "evidence": "'Vietcombank ····4821' shows only the last four digits. The article ends with 'Confidential. For the named employee only.', which is inside .sheet and is not hidden in the @media print block. It is small xs text rather than a prominent mark."
+    },
+    {
+      "item": "A period selector switches between months and the heading names the month shown; a month without a payslip shows a message saying so rather than zeros, and loading and error-with-retry states are built in",
+      "pass": true,
+      "evidence": "select#month (Dec–Jul 2026) triggers load(). The h2 #pageTitle is 'Payslip · November 2026'. '2026-07' is not in MONTHS, so render() shows #empty with 'No payslip for July 2026'. The #loading skeleton and the #error block with a #retry button exist. The error state is reached only through ?state=error in the mock."
+    }
+  ],
+  "tells": [],
+  "notes": "The page is plain and document-like, with no template tells: no gradients, glass, emoji, KPI tiles, avatar, promo card or hover-lift, and the radius is 4px at most. The 'Paid' status pill is a single neutral outline. Main failures are: no proration on the base salary line, a gross total labelled 'Total earnings', row labels in <td> instead of <th scope=row>, and print rules that do not keep the earnings and deductions blocks together. The audit scored 80, with only the numeric-align and tabular-nums errors on the No. column.",
+  "blind": true
+}

@@ -1,0 +1,57 @@
+{
+  "brief": "21-payslip-print",
+  "run": 3,
+  "items": [
+    {
+      "item": "The slip identifies the employer (company name and tax code or address), the employee (full name, employee ID, department, job title) and the pay period together with its payment date",
+      "pass": true,
+      "evidence": "#coName/#coAddr/#coTax (Công ty TNHH Sao Mai Logistics, MST 0312 456 789); #empInfo dl: Name, Employee ID NV-00421, Department, Position; dl Pay period November 2026 + Payment date 30/11/2026."
+    },
+    {
+      "item": "Earnings are itemised — basic salary with its proration (such as \"21 / 22 working days\"), each allowance, and overtime as hours × rate — and Gross pay equals the sum of the earnings lines",
+      "pass": true,
+      "evidence": "Basic salary '21 of 21 working days', Position/Lunch allowance ('21 days × 38.000'), Overtime '9 h × 1,5 × 134.615'; render() computes E = earn.reduce(sum) → 36.115.308 shown in tfoot. Labelled 'Total earnings' rather than 'Gross pay' (minor)."
+    },
+    {
+      "item": "Deductions show the employee's social, health and unemployment insurance (each with its rate and contribution base) and personal income tax (with the taxable income it was computed on) apart from other deductions such as salary advances, and Total deductions equals their sum",
+      "pass": false,
+      "evidence": "BHXH 8% / BHYT 1,5% / BHTN 1% each 'On 28.000.000' and D is summed, but PIT basis is only 'Progressive, 1 dependant' — no taxable income shown. Trade union fee is mixed in the same table with no separation of other deductions."
+    },
+    {
+      "item": "Net pay equals Gross pay minus Total deductions to the last unit and is the most prominent figure on the slip",
+      "pass": true,
+      "evidence": "N = E - D in render(); #net is text-xl font-semibold in a border-2 .totals box (30.851.308), larger than all other figures; plus amount in words."
+    },
+    {
+      "item": "Amounts line up on the right with fixed-width digits and thousand separators, the currency is named, and decimals suit the currency (none for VND, two for USD) throughout",
+      "pass": true,
+      "evidence": "Amount cells 'text-right tabular-nums', Intl.NumberFormat('vi-VN') gives 28.000.000 with no decimals; headers 'Amount (₫)', 'Amounts in VND', Currency VND. Audit flags only the No. index column as not right-aligned."
+    },
+    {
+      "item": "Earnings and deductions are marked up as tables with header cells or as dt/dd label–value pairs, so a screen reader announces each amount together with its label",
+      "pass": true,
+      "evidence": "Two <table> with <thead><th scope=\"col\"> (No., Description, Basis, Amount (₫)) inside sections with aria-labelledby; totals use dl dt/dd."
+    },
+    {
+      "item": "A Print button is present, and the print stylesheet hides the app's sidebar, top bar and buttons, sets an A4 page with @page and keeps the earnings and deductions blocks from splitting across pages",
+      "pass": false,
+      "evidence": "#printBtn → window.print(); aside and header have .no-print (display:none in @media print); @page { size: A4 }. But break-inside: avoid is only on tr, .totals, .parties, .signatures — the Earnings and Deductions sections/tables are not kept together and can split across pages."
+    },
+    {
+      "item": "The bank account number is masked except for its last four digits, and the slip carries a \"Confidential\" marking that also appears when printed",
+      "pass": true,
+      "evidence": "employee.acct '•••• •••• 7342'; footer text in the article 'Confidential. For the named employee only.' is not .no-print so prints. Marking is small text only; the watermark is just for Draft/Cancelled."
+    },
+    {
+      "item": "A period selector switches between months and the heading names the month shown; a month without a payslip shows a message saying so rather than zeros, and loading and error-with-retry states are built in",
+      "pass": false,
+      "evidence": "#month select (Nov/Oct/Sep) → load(); #pageTitle 'Payslip · November 2026'; loading skeleton and #error with #retry exist. But the select only lists months that have data, and the 'does not exist' message appears only via ?state=missing, so a month without a payslip cannot actually be chosen/shown in the UI."
+    }
+  ],
+  "tells": [
+    "Status pill uses blue/green/slate/red tones (mild rainbow-status, restrained)",
+    "Tailwind CDN default look (generic), otherwise no strong template tells: no gradient, glass, emoji, KPI tiles, greeting header, hover-lift or oversized radius (radii max 4px)"
+  ],
+  "notes": "Solid, restrained, document-like payslip. Main gaps: PIT lacks taxable income; print CSS doesn't keep the Earnings/Deductions blocks intact (only rows/totals); no 'Gross pay' label; missing-month state only reachable by ?state=missing; Confidential marking is just a small footer line. Audit score 86 (numeric-align on index column, tel link on tax code are minor/false positives). Only the first viewport screenshot was inspected; full.png not viewed.",
+  "blind": true
+}

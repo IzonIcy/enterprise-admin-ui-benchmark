@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Delivery note DN-2026-04218</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  [hidden] { display: none !important; }
+  body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #0f172a; }
+  .sheet { position: relative; }
+  .sheet-mark { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; font-size: 96px; font-weight: 700; letter-spacing: .1em; color: rgb(100 116 139 / .3); transform: rotate(-30deg); }
+  .num { font-variant-numeric: tabular-nums; text-align: right; }
+  .skel { background: #e2e8f0; border-radius: 4px; animation: pulse 1.4s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .5; } }
+  @page { size: A4; margin: 14mm 12mm 16mm; }
+  @media print {
+    html, body { background: #fff !important; }
+    nav, aside, header.app-header, .page-actions, .no-print, [role="status"], [role="alert"].toast, .toast, dialog { display: none !important; }
+    main { margin: 0 !important; padding: 0 !important; max-width: none !important; }
+    .sheet { margin: 0 !important; padding: 0 !important; max-width: none !important; border: 0 !important; box-shadow: none !important; }
+    table { border-collapse: collapse; width: 100%; }
+    thead { display: table-header-group; }
+    tfoot { display: table-row-group; }
+    tr, .totals, .parties, .signatures { break-inside: avoid; }
+    h1, h2 { break-after: avoid; }
+    a { color: inherit; text-decoration: none; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body class="bg-slate-100 text-sm">
+<header class="app-header bg-white border-b border-slate-300">
+  <div class="mx-auto max-w-[210mm] px-4 py-3 flex items-center gap-3">
+    <span class="font-semibold">Northport Warehouse</span>
+    <span class="text-slate-600">· Outbound</span>
+  </div>
+</header>
+
+<main class="mx-auto max-w-[230mm] px-4 py-6">
+  <div class="page-actions mb-4">
+    <nav aria-label="Breadcrumb" class="text-slate-600 text-xs mb-2">
+      <a href="#" class="hover:underline text-blue-700">Delivery notes</a> / <span id="crumb">DN-2026-04218</span>
+    </nav>
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <h1 class="text-xl font-semibold" id="pageTitle">Delivery note DN-2026-04218</h1>
+      <div class="flex items-center gap-2 relative">
+        <button id="btnPrint" class="h-8 px-3 rounded bg-blue-700 text-white font-medium hover:bg-blue-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2">Print delivery note</button>
+        <button id="btnMenu" aria-haspopup="menu" aria-expanded="false" aria-label="Actions for delivery note DN-2026-04218" class="h-8 w-8 rounded border border-slate-400 bg-white hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-700">⋯</button>
+        <div id="menu" role="menu" hidden class="absolute right-0 top-9 z-20 w-56 rounded-md border border-slate-300 bg-white shadow-lg py-1">
+          <button role="menuitem" id="miCancel" class="w-full text-left px-3 h-9 text-red-700 hover:bg-slate-50">Cancel delivery note…</button>
+        </div>
+      </div>
+    </div>
+    <p class="text-slate-600 text-xs mt-1" id="lastChanged"></p>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite" class="toast no-print fixed bottom-4 right-4 z-30 rounded-md border border-slate-300 bg-white shadow-lg px-4 py-2" hidden></div>
+
+  <!-- loading -->
+  <div id="stLoading" class="sheet bg-white border border-slate-400 p-[12mm] min-h-[200mm]" hidden aria-busy="true">
+    <div class="skel h-6 w-1/3 mb-6"></div>
+    <div class="grid grid-cols-2 gap-6 mb-8"><div class="skel h-24"></div><div class="skel h-24"></div></div>
+    <div class="space-y-2"><div class="skel h-8"></div><div class="skel h-10"></div><div class="skel h-10"></div><div class="skel h-10"></div><div class="skel h-10"></div></div>
+  </div>
+
+  <!-- error -->
+  <div id="stError" role="alert" class="no-print bg-white border border-slate-400 rounded-md p-8 text-center" hidden>
+    <p class="font-medium">Delivery note DN-2026-04218 could not be loaded.</p>
+    <p class="text-slate-600 mt-1">The warehouse service did not respond. Nothing has been changed.</p>
+    <div class="mt-4 flex justify-center gap-3">
+      <button id="btnRetry" class="h-8 px-3 rounded bg-blue-700 text-white font-medium hover:bg-blue-800">Retry</button>
+      <a href="#" class="h-8 px-3 inline-flex items-center rounded border border-slate-400 bg-white hover:bg-slate-50">Back to delivery notes</a>
+    </div>
+  </div>
+
+  <!-- not found -->
+  <div id="stEmpty" class="no-print bg-white border border-slate-400 rounded-md p-8 text-center" hidden>
+    <p class="font-medium">Delivery note DN-2026-04218 does not exist.</p>
+    <p class="text-slate-600 mt-1">It may have been deleted, or the number is mistyped.</p>
+    <a href="#" class="mt-4 h-8 px-3 inline-flex items-center rounded border border-slate-400 bg-white hover:bg-slate-50">Back to delivery notes</a>
+  </div>
+
+  <!-- document -->
+  <article id="doc" class="sheet bg-white border border-slate-400 p-[12mm] min-h-[270mm]" hidden>
+    <div id="mark" class="sheet-mark" aria-hidden="true" hidden></div>
+
+    <div class="flex justify-between gap-6 items-start border-b-2 border-slate-900 pb-4">
+      <div>
+        <p class="text-lg font-semibold" id="fromName"></p>
+        <p class="text-slate-700 text-xs mt-1" id="fromMeta"></p>
+      </div>
+      <div class="text-right">
+        <h1 class="text-xl font-semibold leading-tight">Delivery note</h1>
+        <p class="text-base font-semibold mt-1"><span id="dnNo"></span> <span id="dnStatus" class="ml-1 text-xs font-semibold border border-slate-700 rounded-full px-2 py-0.5 align-middle"></span></p>
+        <dl class="mt-2 text-xs grid grid-cols-[auto_auto] gap-x-3 gap-y-0.5 justify-end">
+          <dt class="text-slate-600">Issue date</dt><dd class="font-medium" id="issue"></dd>
+          <dt class="text-slate-600">Delivery date</dt><dd class="font-medium" id="deliv"></dd>
+          <dt class="text-slate-600">Sales order</dt><dd class="font-medium" id="so"></dd>
+          <dt class="text-slate-600">Customer PO</dt><dd class="font-medium" id="po"></dd>
+        </dl>
+      </div>
+    </div>
+
+    <div class="parties grid grid-cols-2 gap-6 mt-5">
+      <section>
+        <h2 class="text-xs font-semibold text-slate-700 mb-1">Customer</h2>
+        <p class="font-semibold" id="toName"></p>
+        <p class="text-slate-700 text-xs" id="toMeta"></p>
+        <p class="text-xs mt-1"><span class="text-slate-600">Contact:</span> <span id="toContact"></span></p>
+      </section>
+      <section>
+        <h2 class="text-xs font-semibold text-slate-700 mb-1">Delivery address</h2>
+        <p class="font-semibold" id="shipName"></p>
+        <p class="text-slate-700 text-xs" id="shipAddr"></p>
+        <p class="text-xs mt-1"><span class="text-slate-600">Receiving hours:</span> <span id="shipHours"></span></p>
+      </section>
+    </div>
+
+    <div class="mt-4 grid grid-cols-3 gap-4 border border-slate-400 rounded px-3 py-2 text-xs">
+      <div><span class="text-slate-600 block">Carrier</span><span class="font-medium" id="carrier"></span></div>
+      <div><span class="text-slate-600 block">Vehicle · driver</span><span class="font-medium" id="vehicle"></span></div>
+      <div><span class="text-slate-600 block">Dispatched from</span><span class="font-medium" id="dock"></span></div>
+    </div>
+
+    <table class="mt-5 w-full text-xs border border-slate-400">
+      <thead class="bg-slate-100">
+        <tr class="border-b border-slate-400">
+          <th scope="col" class="px-2 py-2 text-left font-semibold w-8">No.</th>
+          <th scope="col" class="px-2 py-2 text-left font-semibold">SKU</th>
+          <th scope="col" class="px-2 py-2 text-left font-semibold">Description</th>
+          <th scope="col" class="px-2 py-2 text-right font-semibold">Ordered</th>
+          <th scope="col" class="px-2 py-2 text-right font-semibold">Shipped</th>
+          <th scope="col" class="px-2 py-2 text-left font-semibold">Unit</th>
+          <th scope="col" class="px-2 py-2 text-right font-semibold">Packages</th>
+          <th scope="col" class="px-2 py-2 text-right font-semibold">Weight (kg)</th>
+        </tr>
+      </thead>
+      <tbody id="lines"></tbody>
+      <tfoot>
+        <tr class="border-t-2 border-slate-700 font-semibold">
+          <td colspan="4" class="px-2 py-2">Total</td>
+          <td class="px-2 py-2 num" id="tQty"></td>
+          <td class="px-2 py-2">units</td>
+          <td class="px-2 py-2 num" id="tPk"></td>
+          <td class="px-2 py-2 num" id="tWt"></td>
+        </tr>
+      </tfoot>
+    </table>
+
+    <div class="totals mt-3 flex flex-wrap justify-between gap-3 text-xs">
+      <p class="max-w-[60%] text-slate-700"><span class="font-semibold">Notes:</span> <span id="notes"></span></p>
+      <p class="text-right font-semibold" id="summary"></p>
+    </div>
+
+    <section class="signatures mt-6" style="break-inside:avoid">
+      <h2 class="text-xs font-semibold text-slate-700 mb-2">Signatures</h2>
+      <div class="grid grid-cols-3 gap-3">
+        <div class="border border-slate-500 p-2 text-xs"><p class="font-semibold">Issued by</p><p class="text-slate-700">Warehouse keeper</p><div class="h-[22mm]"></div><p class="border-t border-slate-500 pt-1">Name: <span id="sig1"></span></p><p class="border-t border-slate-500 mt-3 pt-1">Date: ____ / ____ / ________</p></div>
+        <div class="border border-slate-500 p-2 text-xs"><p class="font-semibold">Delivered by</p><p class="text-slate-700">Driver</p><div class="h-[22mm]"></div><p class="border-t border-slate-500 pt-1">Name: <span id="sig2"></span></p><p class="border-t border-slate-500 mt-3 pt-1">Date: ____ / ____ / ________</p></div>
+        <div class="border border-slate-500 p-2 text-xs"><p class="font-semibold">Received by</p><p class="text-slate-700">Customer representative</p><div class="h-[22mm]"></div><p class="border-t border-slate-500 pt-1">Name: </p><p class="border-t border-slate-500 mt-3 pt-1">Date: ____ / ____ / ________</p></div>
+      </div>
+      <p class="text-xs text-slate-700 mt-2">Sign, print full name and date.</p>
+      <div class="mt-2 border border-slate-500 p-2 text-xs"><p class="font-semibold">Receiver's remarks (condition of goods, shortages, damage)</p><div class="h-[14mm]"></div><div class="border-t border-slate-500"></div></div>
+    </section>
+
+    <p class="mt-4 text-[11px] text-slate-600 border-t border-slate-400 pt-2" id="foot"></p>
+  </article>
+</main>
+
+<dialog id="dlg" class="rounded-lg border border-slate-300 shadow-xl p-0 w-[min(28rem,92vw)]" aria-labelledby="dlgTitle">
+  <div class="p-5">
+    <h2 id="dlgTitle" class="font-semibold text-base">Cancel delivery note DN-2026-04218?</h2>
+    <p class="text-slate-700 mt-2">The note will be marked CANCELLED and can no longer be used as proof of delivery. The 8 reserved lines (642 units) will be released back to stock.</p>
+  </div>
+  <div class="flex justify-end gap-2 border-t border-slate-300 px-5 py-3">
+    <button id="dlgKeep" autofocus class="h-8 px-3 rounded border border-slate-400 bg-white hover:bg-slate-50">Keep delivery note</button>
+    <button id="dlgOk" class="h-8 px-3 rounded bg-red-700 text-white font-medium hover:bg-red-800">Cancel delivery note</button>
+  </div>
+</dialog>
+
+<script>
+const params = new URLSearchParams(location.search);
+const nf = new Intl.NumberFormat('en-GB');
+const nf1 = new Intl.NumberFormat('en-GB', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const DN = {
+  no: 'DN-2026-04218', status: params.get('status') === 'draft' ? 'Draft' : 'Issued',
+  from: { name: 'Northport Distribution Co., Ltd.', meta: 'Warehouse 2, 118 Dong Tay Road, Hai Phong 180000 · Tax code (MST) 0201 456 789 · Tel +84 225 3 612 400' },
+  to: { name: 'Minh Phat Trading JSC', meta: '27 Nguyen Hue Street, District 1, Ho Chi Minh City 700000 · Tax code (MST) 0312 884 507', contact: 'Le Thu Ha, Purchasing manager · +84 28 3822 1190' },
+  ship: { name: 'Minh Phat – Distribution Centre Binh Tan', addr: 'Lot C4, 52 Tan Ky Tan Quy Street, Binh Tan District, Ho Chi Minh City 700000', hours: 'Mon–Sat, 07:30–16:30' },
+  issue: '09/12/2026', deliv: '11/12/2026', so: 'SO-2026-11873', po: 'PO-MP-55012',
+  carrier: 'Viet Fast Logistics', vehicle: '51D-482.17 · Pham Van Tuan', dock: 'Dock 3, Warehouse 2',
+  notes: 'Deliver to the goods-in gate. Pallets of frozen items must be unloaded within 30 minutes. Return empty pallets (6) to driver.',
+  keeper: 'Tran Minh Quan', driver: 'Pham Van Tuan',
+  changedBy: 'Tran Minh Quan', changedAt: '09/12/2026 16:42',
+  lines: [
+    ['SKU-10442','Arabica coffee beans, 1 kg bag',400,400,'bags',20,400.0],
+    ['SKU-10587','Instant coffee 3-in-1, box of 24 sachets',120,120,'boxes',10,64.8],
+    ['SKU-20215','Green tea, loose leaf 500 g',200,180,'packs',9,92.0],
+    ['SKU-20318','Oolong tea bags, box of 50',150,150,'boxes',5,31.5],
+    ['SKU-30771','Whole milk UHT 1 L, carton of 12',60,60,'cartons',6,775.0 / 10],
+    ['SKU-30902','Oat drink 1 L, carton of 6',48,48,'cartons',4,300.0 / 10],
+    ['SKU-41120','Paper cups 8 oz, sleeve of 50',100,100,'sleeves',4,19.2],
+    ['SKU-41233','Stainless steel milk jug 600 ml',24,24,'pieces',2,12.5],
+  ]
+};
+const $ = id => document.getElementById(id);
+const lastChange = DN.status === 'Draft' ? 'Draft saved' : 'Issued';
+function fill() {
+  $('fromName').textContent = DN.from.name; $('fromMeta').textContent = DN.from.meta;
+  $('dnNo').textContent = DN.no; $('issue').textContent = DN.issue; $('deliv').textContent = DN.deliv;
+  $('so').textContent = DN.so; $('po').textContent = DN.po;
+  $('toName').textContent = DN.to.name; $('toMeta').textContent = DN.to.meta; $('toContact').textContent = DN.to.contact;
+  $('shipName').textContent = DN.ship.name; $('shipAddr').textContent = DN.ship.addr; $('shipHours').textContent = DN.ship.hours;
+  $('carrier').textContent = DN.carrier; $('vehicle').textContent = DN.vehicle; $('dock').textContent = DN.dock;
+  $('notes').textContent = DN.notes; $('sig1').textContent = DN.keeper; $('sig2').textContent = DN.driver;
+  let q = 0, p = 0, w = 0;
+  $('lines').innerHTML = DN.lines.map((l, i) => {
+    q += l[3]; p += l[5]; w += l[6];
+    const short = l[3] < l[2] ? ' <span class="font-semibold">(short ' + (l[2] - l[3]) + ')</span>' : '';
+    return `<tr class="border-b border-slate-400 h-9">
+      <td class="px-2 py-1.5">${i + 1}</td><td class="px-2 py-1.5 whitespace-nowrap">${l[0]}</td><td class="px-2 py-1.5">${l[1]}${short}</td>
+      <td class="px-2 py-1.5 num">${nf.format(l[2])}</td><td class="px-2 py-1.5 num font-medium">${nf.format(l[3])}</td>
+      <td class="px-2 py-1.5">${l[4]}</td><td class="px-2 py-1.5 num">${nf.format(l[5])}</td><td class="px-2 py-1.5 num">${nf1.format(l[6])}</td></tr>`;
+  }).join('');
+  $('tQty').textContent = nf.format(q); $('tPk').textContent = nf.format(p); $('tWt').textContent = nf1.format(w);
+  $('summary').textContent = `${DN.lines.length} lines · ${nf.format(q)} units · ${p} packages · Gross weight: ${nf1.format(w)} kg`;
+  $('foot').textContent = `${DN.no} · Printed from Northport WMS · Delivery note issued ${DN.issue}`;
+  $('lastChanged').textContent = `Last changed by ${DN.changedBy} on ${DN.changedAt}`;
+  setStatus(DN.status);
+}
+function setStatus(s) {
+  DN.status = s;
+  $('dnStatus').textContent = s;
+  const mark = $('mark');
+  if (s === 'Draft' || s === 'Cancelled') { mark.hidden = false; mark.textContent = s.toUpperCase(); } else mark.hidden = true;
+  $('miCancel').disabled = s === 'Cancelled';
+  $('btnPrint').disabled = s === 'Cancelled';
+  $('btnPrint').classList.toggle('opacity-50', s === 'Cancelled');
+  $('dnStatus').className = 'ml-1 text-xs font-semibold border rounded-full px-2 py-0.5 align-middle ' +
+    (s === 'Cancelled' ? 'border-red-700 text-red-700' : s === 'Draft' ? 'border-slate-600 text-slate-700' : 'border-blue-700 text-blue-800');
+}
+function show(which) {
+  ['stLoading', 'stError', 'stEmpty', 'doc'].forEach(k => $(k).hidden = k !== which);
+  document.querySelectorAll('.page-actions button').forEach(b => { if (which !== 'doc') b.disabled = true; else if (b.id !== 'miCancel') b.disabled = false; });
+  if (which === 'doc') setStatus(DN.status);
+}
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 4000); }
+function load() {
+  const st = params.get('state');
+  fill();
+  if (st === 'loading') return show('stLoading');
+  if (st === 'error') return show('stError');
+  if (st === 'empty') return show('stEmpty');
+  show('stLoading');
+  setTimeout(() => show('doc'), 450);
+}
+$('btnPrint').onclick = () => window.print();
+$('btnRetry').onclick = () => { params.delete('state'); history.replaceState(null, '', location.pathname + (params.toString() ? '?' + params : '')); load(); };
+$('btnMenu').onclick = e => { const o = $('menu').hidden; $('menu').hidden = !o; e.currentTarget.setAttribute('aria-expanded', o); };
+document.addEventListener('click', e => { if (!e.target.closest('#menu, #btnMenu')) { $('menu').hidden = true; $('btnMenu').setAttribute('aria-expanded', 'false'); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { $('menu').hidden = true; } });
+$('miCancel').onclick = () => { $('menu').hidden = true; $('dlg').showModal(); $('dlgKeep').focus(); };
+$('dlgKeep').onclick = () => $('dlg').close();
+$('dlgOk').onclick = () => { $('dlg').close(); setStatus('Cancelled'); $('lastChanged').textContent = 'Last changed by You on ' + new Date().toLocaleDateString('en-GB') + ' ' + new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); toast(`Delivery note ${DN.no} cancelled`); };
+load();
+</script>
+</body>
+</html>

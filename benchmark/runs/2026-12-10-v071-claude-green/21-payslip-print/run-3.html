@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Payslip</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  [hidden] { display: none !important; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #0f172a; background: #f8fafc; }
+  .sheet { position: relative; }
+  .sheet-mark { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; font-size: 96px; font-weight: 700; letter-spacing: .1em; color: rgb(100 116 139 / .3); transform: rotate(-30deg); }
+  .skel { background: #e2e8f0; border-radius: 4px; animation: p 1.2s ease-in-out infinite; }
+  @keyframes p { 50% { opacity: .5; } }
+  @page { size: A4; margin: 14mm 12mm 16mm; }
+  @media print {
+    html, body { background: #fff; }
+    .no-print, [role="status"], .toast { display: none !important; }
+    main { padding: 0 !important; max-width: none !important; }
+    .sheet { margin: 0; padding: 0 !important; max-width: none !important; border: 0 !important; }
+    table { border-collapse: collapse; width: 100%; }
+    thead { display: table-header-group; }
+    tfoot { display: table-row-group; }
+    tr, .totals, .parties, .signatures { break-inside: avoid; }
+    h1, h2 { break-after: avoid; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<div class="flex min-h-screen">
+  <aside class="no-print hidden md:flex w-56 shrink-0 flex-col border-r border-slate-200 bg-white p-3 gap-1 text-sm">
+    <div class="px-2 py-2 font-semibold text-base">Sao Mai Payroll</div>
+    <nav aria-label="Main" class="flex flex-col gap-1">
+      <a href="#" class="rounded px-2 py-1.5 text-slate-700 hover:bg-slate-100">Dashboard</a>
+      <a href="#" class="rounded px-2 py-1.5 text-slate-700 hover:bg-slate-100">Timesheet</a>
+      <a href="#" aria-current="page" class="rounded px-2 py-1.5 bg-slate-100 font-medium text-blue-700">My payslips</a>
+      <a href="#" class="rounded px-2 py-1.5 text-slate-700 hover:bg-slate-100">Leave</a>
+      <a href="#" class="rounded px-2 py-1.5 text-slate-700 hover:bg-slate-100">Profile</a>
+    </nav>
+  </aside>
+
+  <main class="flex-1 min-w-0 px-4 py-6 md:px-8">
+    <div class="mx-auto max-w-[210mm]">
+      <header class="no-print mb-4">
+        <nav aria-label="Breadcrumb" class="text-sm text-slate-600 mb-2">
+          <a href="#" class="text-blue-700 underline" id="backLink">My payslips</a> / <span id="crumb">Payslip</span>
+        </nav>
+        <div class="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h1 class="text-xl font-semibold" id="pageTitle">Payslip</h1>
+            <p class="text-sm text-slate-600">Amounts in VND · Updated 30/11/2026 17:00</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="text-sm font-medium" for="month">Pay period</label>
+            <select id="month" class="h-8 rounded border border-slate-400 bg-white px-2 text-sm"></select>
+            <button id="printBtn" class="h-8 rounded bg-blue-700 px-3 text-sm font-medium text-white hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-700 focus:ring-offset-2">Print payslip</button>
+          </div>
+        </div>
+      </header>
+
+      <div id="live" role="status" class="sr-only"></div>
+
+      <!-- loading -->
+      <div id="loading" class="border border-slate-300 bg-white p-8 space-y-4" aria-busy="true" hidden>
+        <div class="skel h-6 w-1/3"></div><div class="skel h-4 w-1/2"></div>
+        <div class="skel h-24 w-full"></div><div class="skel h-40 w-full"></div><div class="skel h-40 w-full"></div>
+      </div>
+
+      <!-- error -->
+      <div id="error" role="alert" class="border border-red-300 bg-white p-6" hidden>
+        <p class="font-medium text-red-700" id="errTitle">Could not load this payslip</p>
+        <p class="text-sm text-slate-600 mt-1" id="errMsg">The payroll service did not respond. Nothing was changed.</p>
+        <div class="mt-4 flex gap-3 items-center">
+          <button id="retry" class="h-8 rounded border border-slate-400 bg-white px-3 text-sm font-medium hover:bg-slate-50">Retry</button>
+          <a href="#" class="text-sm text-blue-700 underline">Back to my payslips</a>
+        </div>
+      </div>
+
+      <!-- sheet -->
+      <article id="sheet" class="sheet border border-slate-400 bg-white p-8 text-sm" hidden>
+        <div class="sheet-mark" id="mark" aria-hidden="true" hidden></div>
+
+        <div class="flex flex-wrap justify-between gap-4 border-b border-slate-400 pb-4">
+          <div>
+            <p class="text-base font-semibold" id="coName"></p>
+            <p class="text-slate-600" id="coAddr"></p>
+            <p class="text-slate-600">Tax code (MST): <span id="coTax" class="tabular-nums"></span></p>
+          </div>
+          <div class="text-right">
+            <h1 class="text-lg font-semibold">Payslip <span id="psNo" class="tabular-nums"></span></h1>
+            <p>Status: <span id="psStatus" class="inline-block rounded-full border px-2 py-0.5 text-xs font-medium"></span></p>
+            <dl class="mt-2 grid grid-cols-[auto_auto] gap-x-3 justify-end text-slate-700">
+              <dt>Pay period</dt><dd class="font-medium text-slate-900" id="psPeriod"></dd>
+              <dt>Payment date</dt><dd class="font-medium text-slate-900 tabular-nums" id="psPaid"></dd>
+              <dt>Working days</dt><dd class="font-medium text-slate-900 tabular-nums" id="psDays"></dd>
+            </dl>
+          </div>
+        </div>
+
+        <section class="parties mt-4 grid gap-4 sm:grid-cols-2" aria-labelledby="empH">
+          <div>
+            <h2 id="empH" class="font-semibold mb-1">Employee</h2>
+            <dl class="grid grid-cols-[7.5rem_1fr] gap-y-0.5 text-slate-700" id="empInfo"></dl>
+          </div>
+          <div>
+            <h2 class="font-semibold mb-1">Payment</h2>
+            <dl class="grid grid-cols-[7.5rem_1fr] gap-y-0.5 text-slate-700" id="payInfo"></dl>
+          </div>
+        </section>
+
+        <section class="mt-6" aria-labelledby="earnH">
+          <h2 id="earnH" class="font-semibold mb-1">Earnings</h2>
+          <table class="w-full border-collapse">
+            <thead><tr class="border-y border-slate-400 text-left text-slate-700">
+              <th scope="col" class="py-2 pr-2 w-10 font-medium">No.</th>
+              <th scope="col" class="py-2 pr-2 font-medium">Description</th>
+              <th scope="col" class="py-2 pr-2 font-medium">Basis</th>
+              <th scope="col" class="py-2 text-right font-medium">Amount (₫)</th>
+            </tr></thead>
+            <tbody id="earnBody"></tbody>
+            <tfoot><tr class="border-t border-slate-600 font-semibold"><td colspan="3" class="py-2">Total earnings</td><td class="py-2 text-right tabular-nums" id="earnTotal"></td></tr></tfoot>
+          </table>
+        </section>
+
+        <section class="mt-6" aria-labelledby="dedH">
+          <h2 id="dedH" class="font-semibold mb-1">Deductions</h2>
+          <table class="w-full border-collapse">
+            <thead><tr class="border-y border-slate-400 text-left text-slate-700">
+              <th scope="col" class="py-2 pr-2 w-10 font-medium">No.</th>
+              <th scope="col" class="py-2 pr-2 font-medium">Description</th>
+              <th scope="col" class="py-2 pr-2 font-medium">Basis</th>
+              <th scope="col" class="py-2 text-right font-medium">Amount (₫)</th>
+            </tr></thead>
+            <tbody id="dedBody"></tbody>
+            <tfoot><tr class="border-t border-slate-600 font-semibold"><td colspan="3" class="py-2">Total deductions</td><td class="py-2 text-right tabular-nums" id="dedTotal"></td></tr></tfoot>
+          </table>
+        </section>
+
+        <section class="totals mt-6 border-2 border-slate-700 p-4" aria-labelledby="netH">
+          <h2 id="netH" class="sr-only">Net pay</h2>
+          <dl class="grid grid-cols-[1fr_auto] gap-y-1 tabular-nums">
+            <dt>Total earnings</dt><dd class="text-right" id="sumE"></dd>
+            <dt>Total deductions</dt><dd class="text-right" id="sumD"></dd>
+            <dt class="border-t border-slate-500 pt-2 text-base font-semibold">Net pay (₫)</dt>
+            <dd class="border-t border-slate-500 pt-2 text-right text-xl font-semibold" id="net"></dd>
+          </dl>
+          <p class="mt-2 text-slate-700"><span class="font-medium">In words:</span> <span id="words"></span></p>
+        </section>
+
+        <p class="mt-3 text-xs text-slate-600" id="assume"></p>
+
+        <section class="signatures mt-8" aria-labelledby="sigH">
+          <h2 id="sigH" class="font-semibold mb-2">Confirmation</h2>
+          <div class="grid grid-cols-2 gap-4">
+            <div class="border border-slate-500 p-3">
+              <p class="font-medium">Issued by · Payroll accountant</p>
+              <div class="h-20"></div>
+              <p class="border-t border-slate-500 pt-1 text-slate-700">Full name: <span id="sigPay"></span></p>
+              <p class="border-t border-slate-500 mt-4 pt-1 text-slate-700">Date: ____ / ____ / ________</p>
+            </div>
+            <div class="border border-slate-500 p-3">
+              <p class="font-medium">Received by · Employee</p>
+              <div class="h-20"></div>
+              <p class="border-t border-slate-500 pt-1 text-slate-700">Full name: <span id="sigEmp"></span></p>
+              <p class="border-t border-slate-500 mt-4 pt-1 text-slate-700">Date: ____ / ____ / ________</p>
+            </div>
+          </div>
+          <p class="mt-3 text-xs text-slate-600">Confidential. For the named employee only. Questions about this payslip: hr-payroll@saomai.example · <span id="footNo"></span></p>
+        </section>
+      </article>
+    </div>
+  </main>
+</div>
+
+<script>
+const fmt = new Intl.NumberFormat('vi-VN');
+const money = n => fmt.format(n);
+const dmy = s => s.split('-').reverse().join('/');
+
+const company = { name: 'Công ty TNHH Sao Mai Logistics', addr: '82 Nguyễn Thị Minh Khai, Quận 3, TP. Hồ Chí Minh', tax: '0312 456 789' };
+const employee = { name: 'Nguyễn Thị Lan Anh', code: 'NV-00421', dept: 'Finance · Accounting', title: 'Senior accountant', start: '2021-03-15', bank: 'Vietcombank', acct: '•••• •••• 7342', mst: '8412 905 316' };
+const BASE = 28000000;
+
+// Line items per period. Social insurance is 8% / 1.5% / 1% of BASE (assumed rates, shown on the sheet).
+const periods = {
+  '2026-11': { label: 'November 2026', no: 'PS-2026-11-0421', status: 'Issued', paid: '2026-11-30', days: '21 / 21',
+    earn: [['Basic salary', '21 of 21 working days', BASE], ['Position allowance', 'Fixed', 3000000], ['Lunch allowance', '21 days × 38.000', 798000], ['Overtime', '9 h × 1,5 × 134.615', 1817308], ['Performance bonus', 'Q4 advance', 2500000]],
+    ded: [['Social insurance (BHXH) 8%', 'On ' + money(BASE), Math.round(BASE * .08)], ['Health insurance (BHYT) 1,5%', 'On ' + money(BASE), Math.round(BASE * .015)], ['Unemployment insurance (BHTN) 1%', 'On ' + money(BASE), Math.round(BASE * .01)], ['Personal income tax (PIT)', 'Progressive, 1 dependant', 2184000], ['Trade union fee', 'Fixed', 140000]] },
+  '2026-10': { label: 'October 2026', no: 'PS-2026-10-0421', status: 'Paid', paid: '2026-10-30', days: '22 / 22',
+    earn: [['Basic salary', '22 of 22 working days', BASE], ['Position allowance', 'Fixed', 3000000], ['Lunch allowance', '22 days × 38.000', 836000], ['Overtime', '4 h × 1,5 × 134.615', 807690]],
+    ded: [['Social insurance (BHXH) 8%', 'On ' + money(BASE), Math.round(BASE * .08)], ['Health insurance (BHYT) 1,5%', 'On ' + money(BASE), Math.round(BASE * .015)], ['Unemployment insurance (BHTN) 1%', 'On ' + money(BASE), Math.round(BASE * .01)], ['Personal income tax (PIT)', 'Progressive, 1 dependant', 1362000], ['Trade union fee', 'Fixed', 140000]] },
+  '2026-09': { label: 'September 2026', no: 'PS-2026-09-0421', status: 'Paid', paid: '2026-09-30', days: '21 / 22',
+    earn: [['Basic salary', '21 of 22 working days', Math.round(BASE * 21 / 22)], ['Position allowance', 'Fixed', 3000000], ['Lunch allowance', '21 days × 38.000', 798000]],
+    ded: [['Social insurance (BHXH) 8%', 'On ' + money(BASE), Math.round(BASE * .08)], ['Health insurance (BHYT) 1,5%', 'On ' + money(BASE), Math.round(BASE * .015)], ['Unemployment insurance (BHTN) 1%', 'On ' + money(BASE), Math.round(BASE * .01)], ['Personal income tax (PIT)', 'Progressive, 1 dependant', 1105000], ['Trade union fee', 'Fixed', 140000]] }
+};
+const statusTone = { Issued: 'border-blue-700 bg-blue-50 text-blue-800', Paid: 'border-green-700 bg-green-50 text-green-800', Draft: 'border-slate-500 bg-slate-100 text-slate-700', Cancelled: 'border-red-700 bg-red-50 text-red-800' };
+
+// Vietnamese number to words
+function words(n) {
+  const d = ['không','một','hai','ba','bốn','năm','sáu','bảy','tám','chín'];
+  const three = (x, full) => {
+    const h = Math.floor(x / 100), t = Math.floor(x % 100 / 10), u = x % 10; let s = [];
+    if (h || full) s.push(d[h] + ' trăm');
+    if (t > 1) s.push(d[t] + ' mươi'); else if (t === 1) s.push('mười'); else if ((h || full) && u) s.push('lẻ');
+    if (u) s.push(t > 1 && u === 1 ? 'mốt' : (t > 0 && u === 5 ? 'lăm' : d[u]));
+    return s.join(' ');
+  };
+  const units = ['', ' nghìn', ' triệu', ' tỷ']; let parts = [], i = 0, full = false;
+  const chunks = []; while (n > 0) { chunks.push(n % 1000); n = Math.floor(n / 1000); }
+  for (let k = chunks.length - 1; k >= 0; k--) { if (chunks[k]) { parts.push(three(chunks[k], k < chunks.length - 1) + units[k]); } }
+  const r = parts.join(' ') + ' đồng';
+  return r.charAt(0).toUpperCase() + r.slice(1);
+}
+
+const $ = id => document.getElementById(id);
+const qs = new URLSearchParams(location.search);
+let currentKey = '2026-11';
+
+$('month').innerHTML = Object.entries(periods).map(([k, p]) => `<option value="${k}">${p.label}</option>`).join('');
+$('month').addEventListener('change', e => load(e.target.value));
+$('printBtn').addEventListener('click', () => window.print());
+$('retry').addEventListener('click', () => { history.replaceState(null, '', location.pathname); load(currentKey, true); });
+
+function show(which) { ['loading', 'error', 'sheet'].forEach(id => $(id).hidden = id !== which); $('printBtn').disabled = which !== 'sheet'; $('printBtn').classList.toggle('opacity-50', which !== 'sheet'); }
+
+function row(i, a) { return `<tr class="border-b border-slate-300 h-10"><td class="pr-2 tabular-nums text-slate-700">${i + 1}</td><td class="pr-2">${a[0]}</td><td class="pr-2 text-slate-700">${a[1]}</td><td class="text-right tabular-nums">${money(a[2])}</td></tr>`; }
+
+function render(key) {
+  const p = periods[key];
+  const E = p.earn.reduce((s, a) => s + a[2], 0), D = p.ded.reduce((s, a) => s + a[2], 0), N = E - D;
+  $('crumb').textContent = p.no; $('pageTitle').textContent = 'Payslip · ' + p.label;
+  document.title = 'Payslip ' + p.no;
+  $('coName').textContent = company.name; $('coAddr').textContent = company.addr; $('coTax').textContent = company.tax;
+  $('psNo').textContent = p.no; $('footNo').textContent = 'Payslip ' + p.no;
+  $('psStatus').textContent = p.status; $('psStatus').className = 'inline-block rounded-full border px-2 py-0.5 text-xs font-medium ' + statusTone[p.status];
+  $('psPeriod').textContent = p.label; $('psPaid').textContent = dmy(p.paid); $('psDays').textContent = p.days;
+  const dl = (el, rows) => el.innerHTML = rows.map(r => `<dt>${r[0]}</dt><dd class="text-slate-900">${r[1]}</dd>`).join('');
+  dl($('empInfo'), [['Name', `<span class="font-medium">${employee.name}</span>`], ['Employee ID', employee.code], ['Department', employee.dept], ['Position', employee.title], ['Start date', dmy(employee.start)], ['Personal tax code', `<span class="tabular-nums">${employee.mst}</span>`]]);
+  dl($('payInfo'), [['Method', 'Bank transfer'], ['Bank', employee.bank], ['Account', `<span class="tabular-nums">${employee.acct}</span>`], ['Reference', `LUONG ${key.slice(5)}/${key.slice(0, 4)} ${employee.code}`], ['Currency', 'VND']]);
+  $('earnBody').innerHTML = p.earn.map((a, i) => row(i, a)).join('');
+  $('dedBody').innerHTML = p.ded.map((a, i) => row(i, a)).join('');
+  $('earnTotal').textContent = $('sumE').textContent = money(E);
+  $('dedTotal').textContent = money(D); $('sumD').textContent = '− ' + money(D);
+  $('net').textContent = money(N); $('words').textContent = words(N);
+  $('sigPay').textContent = 'Phạm Quỳnh Chi'; $('sigEmp').textContent = employee.name;
+  $('assume').textContent = 'Assumed rules: insurance rates BHXH 8%, BHYT 1,5%, BHTN 1% on the contract salary; PIT shown as computed by payroll. Confirm with HR if any figure differs from your contract.';
+  const mark = $('mark'); mark.hidden = !['Draft', 'Cancelled'].includes(p.status); mark.textContent = p.status.toUpperCase();
+  $('live').textContent = `Payslip ${p.no} loaded. Net pay ${money(N)} dong.`;
+}
+
+function load(key, quick) {
+  currentKey = key; $('month').value = key;
+  const st = qs.get('state');
+  if (st === 'loading') { show('loading'); return; }
+  if (st === 'error') { $('errTitle').textContent = 'Could not load payslip for ' + periods[key].label; show('error'); return; }
+  if (st === 'missing') { $('errTitle').textContent = 'Payslip ' + periods[key].no + ' does not exist'; $('errMsg').textContent = 'It may have been withdrawn or never issued to you.'; $('retry').hidden = true; show('error'); return; }
+  show('loading');
+  setTimeout(() => { render(key); show('sheet'); }, quick ? 150 : 450);
+}
+load(currentKey);
+</script>
+</body>
+</html>

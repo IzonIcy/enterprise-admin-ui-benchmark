@@ -1,0 +1,35 @@
+{
+  "seed": 20261212,
+  "pages": [
+    {
+      "code": "P010N",
+      "brief": "27-delivery-note-print",
+      "source": "page.html"
+    },
+    {
+      "code": "PPB98",
+      "brief": "27-delivery-note-print",
+      "source": "page.html"
+    },
+    {
+      "code": "PH8NN",
+      "brief": "21-payslip-print",
+      "source": "page.html"
+    },
+    {
+      "code": "P1EYE",
+      "brief": "21-payslip-print",
+      "source": "page.html"
+    },
+    {
+      "code": "PX2Y4",
+      "brief": "21-payslip-print",
+      "source": "page.html"
+    },
+    {
+      "code": "PCADE",
+      "brief": "27-delivery-note-print",
+      "source": "page.html"
+    }
+  ]
+}

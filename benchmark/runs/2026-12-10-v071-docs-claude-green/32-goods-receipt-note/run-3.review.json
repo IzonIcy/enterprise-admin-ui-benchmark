@@ -1,0 +1,54 @@
+{
+  "brief": "32-goods-receipt-note",
+  "run": 3,
+  "items": [
+    {
+      "item": "The header names the receiving company (name and address), the note number, the receipt date, the warehouse the goods went into, the supplier (name, address and tax code) and the person who delivered the goods, and references the documents the receipt is based on (the purchase order and the supplier's delivery note or invoice, each with its number and date)",
+      "pass": false,
+      "evidence": "Company, address, GRN-2026-01284, Receipt date, Warehouse WH-02, supplier name/address/MST, driver Lê Văn Hải are present. But 'Purchase order' (PO-2026-03391) and 'Supplier delivery note' (GH-558204) show numbers only; no PO date or delivery note date."
+    },
+    {
+      "item": "Each line gives the item code, the item name with its specification, the unit of measure, the quantity per the supplier's document and the quantity actually received as two separate columns, the unit price and the amount, each amount equals the quantity received times the unit price, and items tracked by lot also show the lot number and expiry date",
+      "pass": false,
+      "evidence": "Columns SKU, Description (spec in name), Unit, Ordered, Received, Unit cost, Value; val = rec*cost is correct. The 'Ordered' column is the PO quantity, not the supplier's document quantity. There is no lot number or expiry column, although the goods are food items."
+    },
+    {
+      "item": "Any line where the received quantity differs from the document quantity states the difference and its reason in words (such as \"Short 2 - missing from pallet\" or \"Rejected 1 - damaged packaging\"), and rejected goods are left out of the quantity received and the total value",
+      "pass": false,
+      "evidence": "TP-1107 shows only '· Short 2' with no reason on the line. The reason ('Two cartons of SKU TP-1107 missing') is only in the general Remarks. There is no rejected-goods handling."
+    },
+    {
+      "item": "The goods lines are a table with column header cells and a totals row (total quantity and total amount) set apart from the item rows; quantities and amounts are right-aligned with consistent thousand separators, the currency is stated (such as \"VND\" or \"₫\"), and quantities in decimal units keep their decimals (such as \"12,5 kg\")",
+      "pass": true,
+      "evidence": "<thead> with th scope=col, <tfoot> totals row (1.088 / 1.086 / 53.915.600), tabular-nums right-aligned cells, vi-VN separators, 'Unit cost (₫)' and 'Value (₫)' headers, gross weight formatted '1.342,6 kg'. Audit: numericCells misaligned 0."
+    },
+    {
+      "item": "The total value is also written out in words (such as \"Mười hai triệu năm trăm nghìn đồng\" or \"Twelve million five hundred thousand dong\"), and the note states how many original source documents are attached",
+      "pass": false,
+      "evidence": "'Value in words' is produced by words(tVal), which by my trace gives 'Năm mươi ba triệu chín trăm mười lăm nghìn sáu trăm đồng'. Nowhere does the note state a count of attached original documents."
+    },
+    {
+      "item": "A signature block gives each party to the receipt its own space (such as the person who prepared the note, the deliverer, the storekeeper and the chief accountant), each with its role, room to sign by hand and the printed full name",
+      "pass": false,
+      "evidence": ".signatures has three boxes (Delivered by / Supplier driver, Issued by / Warehouse keeper, Approved by / Chief accountant), each with a 22mm signing space. The 'Printed name' line is empty even though names are known, and there is no preparer box."
+    },
+    {
+      "item": "The note's status is shown in text (such as Draft, Posted or Cancelled); a posted note offers no control to edit its lines, and a draft or cancelled note carries a visible \"DRAFT\" or \"CANCELLED\" mark that also appears in print so it cannot pass as a final receipt",
+      "pass": true,
+      "evidence": "#docStatus pill shows 'Received'. No line-edit controls exist. render() sets #mark text to DRAFT/CANCELLED for those statuses (.sheet-mark, inside the sheet and not hidden in print, print-color-adjust exact). The cancel action re-renders with the mark."
+    },
+    {
+      "item": "In print preview the app's navigation, sidebar and action buttons are hidden, the note fits A4 portrait without cutting off columns, the table's header row repeats on every printed page of a long receipt, and the totals and signature block are not split across a page break",
+      "pass": true,
+      "evidence": "@media print hides nav, aside, header.app-header, .page-actions and the toast. @page size A4 with margins, and .sheet is 100% width. thead is display: table-header-group. tr, .totals, .parties and .signatures have break-inside: avoid. The tfoot row is kept whole by the tr rule."
+    },
+    {
+      "item": "A loading state, an error state with a retry action, and a not-found state for a note number that does not exist are built in, and each offers a way back to the list of receipts",
+      "pass": true,
+      "evidence": "#skeleton (aria-busy, ?state=loading); #errorBox with #btnRetry for ?state=error; ?state=missing shows 'does not exist' with Retry hidden. Each has a 'Back to goods receipts' link. Loading has only the breadcrumb 'Goods receipts' link as a route back."
+    }
+  ],
+  "tells": [],
+  "notes": "Plain, document-like layout with no template tells found: no gradients, glass, emoji, KPI tiles, avatars or tracked uppercase labels (the only letter-spacing is on the watermark). Audit score 86: 12px body/table text and the supplier MST flagged as not a tel: link, which is a false positive. The main gaps are the missing PO and delivery-note dates, no lot/expiry, no reason on the short line, no attached-documents count, and empty printed-name lines. Status and error states are driven by URL query params.",
+  "blind": true
+}

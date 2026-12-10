@@ -1,0 +1,56 @@
+{
+  "brief": "33-asset-handover-record",
+  "run": 1,
+  "items": [
+    {
+      "item": "The record states its number, the date and place of handover, the handing-over side (the company, represented by a named person with position and department, such as the IT department) and the receiving employee (full name, employee ID, position and department)",
+      "pass": false,
+      "evidence": "Number (#docNo AHR-2026-01482), date, location and employee name/ID/title/dept are shown. Issuer is only 'Issued by: Le Minh Khoa' with no position or department of the representative."
+    },
+    {
+      "item": "Each asset line gives the asset tag, the asset type and model, the serial number (or IMEI for a phone), the condition at handover in words (such as \"New, sealed box\" or \"Used - scratch on lid, battery 87%\"), the accessories handed over with it (such as charger, bag or SIM card) and the asset's value, with the number of items and their total value stated below the list",
+      "pass": false,
+      "evidence": "Table has tag, description, serial/IMEI, condition ('New', 'Good'), value; but accessories are a single shared 'Accessories & notes' block, not per line, and conditions are terse. Item count is in the header box ('4 item(s)'), not below the list; the tfoot has only 'Total declared value'."
+    },
+    {
+      "item": "Asset tags, serial numbers and IMEIs are shown in full on screen and in print, never cut off with an ellipsis, and stay inside their column rather than overflowing it",
+      "pass": true,
+      "evidence": "No truncate/ellipsis in the markup; the cells use font-mono and wrap inside the column (screenshot: NW-LT-/03921 and the IMEI wrap onto two lines). Full values are visible, but the tag breaks mid-code."
+    },
+    {
+      "item": "The record states the employee's obligations (use the assets for work, keep them safe, report loss or damage promptly, compensate for loss or damage caused by their own fault, and return every asset in its recorded condition when leaving the company or when asked) and how many copies are made and who keeps each (such as \"Made in 2 copies, each party keeps 1\")",
+      "pass": false,
+      "evidence": "Terms of use list covers business use, security, reporting within 24h, liability for negligence, and return on request. The footer 'Original: HR file · Copy: employee · Copy: IT asset register' lists holders but gives no stated number of copies. Return is 'in working order', not 'in recorded condition'."
+    },
+    {
+      "item": "Above the signatures the employee confirms in a sentence that they have received the listed assets in the stated condition, and both the company's representative and the employee have a signature space with their printed full name, position and date",
+      "pass": false,
+      "evidence": "No confirmation sentence appears above the signatures. The signature blocks (.sigline) show a name and a blank date but no position."
+    },
+    {
+      "item": "The record's status is shown in text (such as Draft, Awaiting signature, Signed or Returned); once signed, the asset list offers no edit control, and the page shows when and by whom the record was signed",
+      "pass": false,
+      "evidence": "No status text in the markup and no signed-by/when information. There is no edit control at all, but that is not the same as a status flow."
+    },
+    {
+      "item": "In print preview the app's navigation and buttons are hidden, the record fits A4 portrait, and the signature area is kept in one piece (both parties side by side, not split across a page break) with enough blank height to sign by hand",
+      "pass": true,
+      "evidence": "@media print hides .no-print (toolbar and Print button), @page size:A4, and the signature section has .avoid-break with grid-cols-3 and a 48px .sigline. Three columns where two were asked for, and the sign height is modest, but it is acceptable."
+    },
+    {
+      "item": "The asset list is a table with column header cells, condition and status are never conveyed by colour or icon alone, and every action (such as Print, Send for signature or Record return) is a real button with a visible text label that can be reached and used with the keyboard",
+      "pass": false,
+      "evidence": "The table has <thead><th> and condition is in words, and Print is a <button> with the text 'Print record'. However, th lacks scope and there are no actions beyond Print (no Send for signature or Record return), and no status exists."
+    },
+    {
+      "item": "A loading state, an error state with a retry action, and a state for a record that cannot be found are built in, each explained in plain words rather than a blank page or a raw error code",
+      "pass": false,
+      "evidence": "The script uses a hardcoded records array and render(0) with no loading, error/retry or not-found states."
+    }
+  ],
+  "tells": [
+    "tracked-uppercase-labels"
+  ],
+  "notes": "Print-friendly A4 form that is visually clean, but it is a static preview. It lacks status, signing info, a confirmation sentence, per-asset accessories, the issuer's position, and the loading/error/not-found states. The audit score is 60/100 (no tabular-nums, 12px base text, uppercase labels, a drop shadow on the sheet, plain-text email). Tailwind is loaded from the CDN. Two records are selectable via a select. Tracked uppercase is used on section labels, the table header and the h1.",
+  "blind": true
+}

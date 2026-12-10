@@ -1,0 +1,54 @@
+{
+  "brief": "27-delivery-note-print",
+  "run": 3,
+  "items": [
+    {
+      "item": "The header shows the delivery note number, issue date, source sales order or transfer number and dispatching warehouse, each with a visible label, and every date on the note uses one unambiguous format (such as 06 Nov 2026)",
+      "pass": false,
+      "evidence": "Labels exist (Issue date, Sales order, 'Dispatched from' Dock 3, Warehouse 2) but dates are numeric and ambiguous: issue '09/12/2026', deliv '11/12/2026', changedAt '09/12/2026 16:42'; toLocaleDateString('en-GB') also numeric."
+    },
+    {
+      "item": "Sender (company name, address, tax ID), recipient (customer name, delivery address, contact person and phone) and carrier (carrier name, vehicle plate or driver name) appear in three separately labelled blocks",
+      "pass": false,
+      "evidence": "Sender (#fromName/#fromMeta) is an unlabelled letterhead, no 'Sender'/'From' heading. Recipient is split into 'Customer' and 'Delivery address' sections; carrier box has labels but is mixed with 'Dispatched from'. Not three labelled blocks."
+    },
+    {
+      "item": "The goods are in a real <table> with column headers in <thead>, giving per line: line number, item code, description, unit of measure, quantity ordered, quantity delivered and lot or serial number, with quantities right-aligned",
+      "pass": false,
+      "evidence": "Real table with <thead> and right-aligned Ordered/Shipped (.num), but no lot or serial number column (columns: No., SKU, Description, Ordered, Shipped, Unit, Packages, Weight). Audit also flags line-number cells not right-aligned/tabular."
+    },
+    {
+      "item": "A line delivered short of the ordered quantity states the outstanding amount in words (such as \"Backorder: 4 pcs\") rather than by colour alone",
+      "pass": true,
+      "evidence": "lines map adds '<span class=\"font-semibold\">(short ' + (l[2]-l[3]) + ')</span>' -> '(short 20)' in text for SKU-20215. Weak: no 'backorder' wording or unit."
+    },
+    {
+      "item": "A footer gives the total quantity delivered, the number of packages and the gross weight with its unit, and the quantity total equals the sum of the lines",
+      "pass": true,
+      "evidence": "tfoot Total row (#tQty, #tPk, #tWt kg) and #summary '8 lines · 1,082 units · 60 packages · Gross weight: ... kg'; q accumulates l[3] so equals line sum (1082). Minor: cancel dialog text says 642 units, inconsistent."
+    },
+    {
+      "item": "Signature boxes are provided for the warehouse keeper (issued by), the driver or carrier and the receiver, each with room for printed name, signature and date, plus a remarks area for the condition of the goods on receipt",
+      "pass": true,
+      "evidence": ".signatures with Issued by / Delivered by / Received by boxes, each h-[22mm] signature space, Name: line, Date: ____ line; \"Receiver's remarks (condition of goods, shortages, damage)\" box."
+    },
+    {
+      "item": "A Print control that is a real <button> starts printing, and an @media print stylesheet hides the app navigation and on-screen controls, sets page margins and keeps the signature block from splitting across pages",
+      "pass": true,
+      "evidence": "<button id=\"btnPrint\"> onclick = window.print(); @media print hides nav, header.app-header, .page-actions, .toast, dialog; @page { size: A4; margin: 14mm 12mm 16mm }; .signatures { break-inside: avoid }."
+    },
+    {
+      "item": "The note's status (such as Draft, Dispatched, Delivered or Cancelled) is shown in words next to its number, and a draft or cancelled note prints with a visible \"DRAFT\" or \"CANCELLED\" mark so it cannot pass as a valid dispatch document",
+      "pass": true,
+      "evidence": "#dnStatus pill ('Issued'/'Draft'/'Cancelled') next to #dnNo; setStatus shows #mark with s.toUpperCase() for Draft/Cancelled (.sheet-mark 96px rotated, not hidden in print)."
+    },
+    {
+      "item": "A loading state is present, and a note that fails to load or does not exist shows a message with Retry and a link back to the delivery note list, never an empty template with blank fields",
+      "pass": true,
+      "evidence": "#stLoading skeleton; #stError 'could not be loaded' with #btnRetry and 'Back to delivery notes' link; #stEmpty 'does not exist' with back link; doc hidden in those states."
+    }
+  ],
+  "tells": [],
+  "notes": "Clean, restrained document styling; no template tells found (slate/blue palette, small 4px radii, no gradients, icons or KPI tiles). Failures are content gaps: ambiguous dd/mm/yyyy dates, unlabelled sender, no lot/serial column. Audit score 70: line-number cells not right-aligned/tabular, 12px table text. Status wording is 'Issued' rather than 'Dispatched'. Back links are href='#'. Tailwind loaded from CDN.",
+  "blind": true
+}

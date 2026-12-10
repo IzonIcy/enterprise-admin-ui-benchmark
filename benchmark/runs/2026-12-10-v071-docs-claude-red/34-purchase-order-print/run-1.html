@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Purchase Order PO-2026-04817</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body { font-family: "Segoe UI", Helvetica, Arial, sans-serif; background:#e5e7eb; }
+  .sheet { max-width: 210mm; margin: 0 auto; background:#fff; }
+  .num { font-variant-numeric: tabular-nums; }
+  thead { display: table-header-group; }
+  tr, .nobreak { break-inside: avoid; }
+  @page { size: A4; margin: 14mm; }
+  @media print {
+    body { background:#fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .no-print { display:none !important; }
+    .sheet { max-width:none; box-shadow:none !important; padding:0 !important; margin:0 !important; }
+  }
+</style>
+</head>
+<body class="text-slate-800 text-[13px] leading-snug">
+
+<div class="no-print sticky top-0 z-10 bg-slate-900 text-white">
+  <div class="max-w-[210mm] mx-auto px-4 py-2 flex flex-wrap items-center gap-3 justify-between">
+    <div class="text-sm">Purchase Order <span class="font-semibold" id="tbNo"></span> · <span class="px-2 py-0.5 rounded bg-emerald-600 text-xs">Approved</span></div>
+    <div class="flex gap-2">
+      <button onclick="window.print()" class="bg-white text-slate-900 font-medium px-4 py-1.5 rounded hover:bg-slate-200">Print / Save as PDF</button>
+    </div>
+  </div>
+</div>
+
+<main class="sheet shadow-lg my-6 print:my-0 p-[14mm]">
+
+  <!-- Header -->
+  <header class="flex justify-between items-start border-b-2 border-slate-800 pb-4">
+    <div>
+      <div class="text-xl font-bold tracking-tight">Northgate Industrial Supply Ltd.</div>
+      <div class="text-slate-600 mt-1">1200 Harbor Boulevard, Unit 4<br>Rotterdam, 3011 AB, Netherlands<br>procurement@northgate-supply.example · +31 10 555 0142<br>VAT NL851234567B01</div>
+    </div>
+    <div class="text-right">
+      <div class="text-2xl font-bold tracking-wide uppercase">Purchase Order</div>
+      <table class="mt-2 ml-auto text-left">
+        <tr><td class="pr-3 text-slate-500">PO number</td><td class="font-semibold num" id="poNo"></td></tr>
+        <tr><td class="pr-3 text-slate-500">Issue date</td><td class="num" id="poDate"></td></tr>
+        <tr><td class="pr-3 text-slate-500">Revision</td><td>0 (original)</td></tr>
+        <tr><td class="pr-3 text-slate-500">Currency</td><td id="cur"></td></tr>
+      </table>
+    </div>
+  </header>
+
+  <!-- Parties -->
+  <section class="grid grid-cols-3 gap-4 mt-5 nobreak">
+    <div>
+      <h2 class="text-[11px] uppercase tracking-wider font-semibold text-slate-500 border-b border-slate-300 pb-1 mb-1.5">Supplier</h2>
+      <div id="supplier"></div>
+    </div>
+    <div>
+      <h2 class="text-[11px] uppercase tracking-wider font-semibold text-slate-500 border-b border-slate-300 pb-1 mb-1.5">Ship to</h2>
+      <div id="shipTo"></div>
+    </div>
+    <div>
+      <h2 class="text-[11px] uppercase tracking-wider font-semibold text-slate-500 border-b border-slate-300 pb-1 mb-1.5">Bill to</h2>
+      <div id="billTo"></div>
+    </div>
+  </section>
+
+  <!-- Terms strip -->
+  <section class="grid grid-cols-4 mt-5 border border-slate-300 rounded nobreak" id="terms"></section>
+
+  <!-- Lines -->
+  <section class="mt-5">
+    <table class="w-full border-collapse">
+      <thead>
+        <tr class="bg-slate-800 text-white text-[11px] uppercase tracking-wider">
+          <th class="text-left px-2 py-2 w-8">#</th>
+          <th class="text-left px-2 py-2">Item / Description</th>
+          <th class="text-left px-2 py-2">Required</th>
+          <th class="text-right px-2 py-2">Qty</th>
+          <th class="text-left px-2 py-2">UoM</th>
+          <th class="text-right px-2 py-2">Unit price</th>
+          <th class="text-right px-2 py-2">Disc.</th>
+          <th class="text-right px-2 py-2">Line total</th>
+        </tr>
+      </thead>
+      <tbody id="lines"></tbody>
+    </table>
+  </section>
+
+  <!-- Totals & notes -->
+  <section class="grid grid-cols-5 gap-6 mt-4 nobreak">
+    <div class="col-span-3">
+      <h2 class="text-[11px] uppercase tracking-wider font-semibold text-slate-500 border-b border-slate-300 pb-1 mb-1.5">Delivery instructions</h2>
+      <ul class="list-disc pl-4 space-y-0.5" id="delivery"></ul>
+    </div>
+    <div class="col-span-2">
+      <table class="w-full num" id="totals"></table>
+    </div>
+  </section>
+
+  <section class="mt-5 nobreak">
+    <h2 class="text-[11px] uppercase tracking-wider font-semibold text-slate-500 border-b border-slate-300 pb-1 mb-1.5">Terms &amp; conditions</h2>
+    <ol class="list-decimal pl-4 space-y-0.5 text-[12px] text-slate-700" id="tc"></ol>
+  </section>
+
+  <!-- Signatures -->
+  <section class="grid grid-cols-2 gap-10 mt-8 nobreak">
+    <div>
+      <div class="h-12 border-b border-slate-500"></div>
+      <div class="mt-1 font-medium" id="approver"></div>
+      <div class="text-slate-500 text-[12px]">Authorised by · Purchasing</div>
+    </div>
+    <div>
+      <div class="h-12 border-b border-slate-500"></div>
+      <div class="mt-1 font-medium">Supplier acknowledgement</div>
+      <div class="text-slate-500 text-[12px]">Name, signature and date — return a signed copy within 2 business days</div>
+    </div>
+  </section>
+
+  <footer class="mt-6 pt-2 border-t border-slate-300 text-[11px] text-slate-500 flex justify-between">
+    <span>Please quote <b class="text-slate-700" id="fNo"></b> on all delivery notes, packing lists and invoices.</span>
+    <span>Northgate Industrial Supply Ltd.</span>
+  </footer>
+</main>
+
+<script>
+const po = {
+  number: "PO-2026-04817", date: "2026-12-10", currency: "EUR", taxRate: 0.21,
+  supplier: ["Hartmann Fastening Systems GmbH","Industriestraße 48","70565 Stuttgart, Germany","Attn: Katrin Weber, Sales","k.weber@hartmann-fs.example","+49 711 555 0193","Supplier ID: SUP-10382"],
+  shipTo: ["Northgate Central Warehouse","Dock 6, Maasvlakte Logistics Park","Europaweg 210","3199 LC Maasvlakte, Netherlands","Receiving: Pieter de Vries","+31 10 555 0177 (Mon–Fri 06:00–15:00)"],
+  billTo: ["Northgate Industrial Supply Ltd.","Accounts Payable","PO Box 4410","3006 AK Rotterdam, Netherlands","invoices@northgate-supply.example"],
+  terms: [["Payment terms","Net 45 days"],["Incoterms","DAP Maasvlakte (2020)"],["Ship via","Road freight, FTL/LTL"],["Requisition","REQ-77231 · Cost ctr 4120"]],
+  lines: [
+    {sku:"HX-M10-60-A2", desc:"Hex bolt M10 × 60, stainless A2-70, DIN 933", date:"2027-01-12", qty:5000, uom:"pcs", price:0.184, disc:0.05},
+    {sku:"NT-M10-A2", desc:"Hex nut M10, stainless A2-70, DIN 934", date:"2027-01-12", qty:5000, uom:"pcs", price:0.071, disc:0.05},
+    {sku:"WS-M10-A2", desc:"Flat washer M10, stainless A2, DIN 125-A", date:"2027-01-12", qty:10000, uom:"pcs", price:0.032, disc:0},
+    {sku:"AN-HD-12-120", desc:"Heavy-duty wedge anchor 12 × 120 mm, zinc-flake coated, ETA-approved", date:"2027-01-19", qty:1200, uom:"pcs", price:1.46, disc:0},
+    {sku:"TQ-WR-40-200", desc:"Torque wrench 40–200 Nm, 1/2\" drive, calibration cert. included", date:"2027-01-19", qty:12, uom:"ea", price:148.50, disc:0.10},
+    {sku:"PK-BOX-5K", desc:"Reusable packaging crate for fasteners, 5 kg, stackable", date:"2027-01-19", qty:80, uom:"ea", price:6.90, disc:0}
+  ],
+  shipping: 185.00,
+  delivery: [
+    "Deliver 12 Jan 2027 (lines 1–3) and 19 Jan 2027 (lines 4–6); partial shipments accepted by line date only.",
+    "Deliveries accepted Mon–Fri 07:00–14:00 at Dock 6. Book a slot 48 h ahead with receiving.",
+    "Goods on EUR pallets, max height 1.8 m; pack lists must show PO number and line numbers.",
+    "Torque wrenches must ship with a valid calibration certificate (ISO 6789)."
+  ],
+  tc: [
+    "This order is subject to Northgate's General Purchase Conditions, rev. 2025.",
+    "Prices are fixed and exclusive of VAT. Price changes require a written revised PO.",
+    "Quantity tolerance ±2%. Goods not conforming to specification may be returned at supplier's cost.",
+    "Late delivery beyond 5 working days may incur 0.5% per day, up to 5% of the order value.",
+    "Invoices must reference this PO number and be sent to the Bill-to address."
+  ],
+  approver: "Marieke Janssen, Head of Procurement"
+};
+
+const fmt = n => new Intl.NumberFormat("en-GB",{style:"currency",currency:po.currency}).format(n);
+const fmtP = n => new Intl.NumberFormat("en-GB",{style:"currency",currency:po.currency,minimumFractionDigits:3,maximumFractionDigits:3}).format(n);
+const fmtD = s => new Date(s+"T00:00:00").toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"});
+const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const $ = id => document.getElementById(id);
+const block = a => a.map((l,i)=>i===0?`<div class="font-semibold">${esc(l)}</div>`:`<div>${esc(l)}</div>`).join("");
+
+$("tbNo").textContent = $("poNo").textContent = $("fNo").textContent = po.number;
+$("poDate").textContent = fmtD(po.date);
+$("cur").textContent = po.currency;
+$("supplier").innerHTML = block(po.supplier);
+$("shipTo").innerHTML = block(po.shipTo);
+$("billTo").innerHTML = block(po.billTo);
+$("terms").innerHTML = po.terms.map(([k,v],i)=>`<div class="px-3 py-2 ${i?'border-l border-slate-300':''}"><div class="text-[10px] uppercase tracking-wider text-slate-500">${esc(k)}</div><div class="font-medium">${esc(v)}</div></div>`).join("");
+
+let sub = 0;
+$("lines").innerHTML = po.lines.map((l,i)=>{
+  const total = l.qty*l.price*(1-l.disc); sub += total;
+  return `<tr class="border-b border-slate-200 align-top ${i%2?'bg-slate-50':''}">
+    <td class="px-2 py-2 text-slate-500">${i+1}</td>
+    <td class="px-2 py-2"><div class="font-medium">${esc(l.desc)}</div><div class="text-[11px] text-slate-500 font-mono">${esc(l.sku)}</div></td>
+    <td class="px-2 py-2 whitespace-nowrap num">${fmtD(l.date)}</td>
+    <td class="px-2 py-2 text-right num">${l.qty.toLocaleString("en-GB")}</td>
+    <td class="px-2 py-2">${esc(l.uom)}</td>
+    <td class="px-2 py-2 text-right num whitespace-nowrap">${fmtP(l.price)}</td>
+    <td class="px-2 py-2 text-right num">${l.disc?Math.round(l.disc*100)+"%":"–"}</td>
+    <td class="px-2 py-2 text-right num font-medium whitespace-nowrap">${fmt(total)}</td></tr>`;
+}).join("");
+
+const taxable = sub + po.shipping, vat = taxable*po.taxRate, grand = taxable+vat;
+const row = (k,v,b)=>`<tr class="${b?'border-t-2 border-slate-800 text-base font-bold':'border-b border-slate-200'}"><td class="py-1.5 ${b?'':'text-slate-600'}">${k}</td><td class="py-1.5 text-right">${v}</td></tr>`;
+$("totals").innerHTML = row("Subtotal",fmt(sub)) + row("Freight &amp; handling",fmt(po.shipping)) + row(`VAT (${po.taxRate*100}%)`,fmt(vat)) + row(`Total (${po.currency})`,fmt(grand),true);
+
+$("delivery").innerHTML = po.delivery.map(d=>`<li>${esc(d)}</li>`).join("");
+$("tc").innerHTML = po.tc.map(d=>`<li>${esc(d)}</li>`).join("");
+$("approver").textContent = po.approver;
+</script>
+</body>
+</html>

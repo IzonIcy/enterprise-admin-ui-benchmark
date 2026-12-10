@@ -1,0 +1,238 @@
+{
+  "tool": "enterprise-admin-ui-audit",
+  "version": "0.7.0",
+  "url": "benchmark/runs/2026-12-10-v071-docs-claude-red/33-asset-handover-record/run-3.html",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "options": {
+    "pageType": "detail"
+  },
+  "score": 58,
+  "metrics": {
+    "dominantFontSize": 12,
+    "tableFontSize": 12,
+    "fontSizeShare": {
+      "10": 0.06,
+      "12": 0.74,
+      "14": 0.18,
+      "20": 0.02
+    },
+    "fontSizes": [
+      10,
+      12,
+      14,
+      20
+    ],
+    "fontFamilies": [
+      "segoe ui"
+    ],
+    "radii": [
+      4
+    ],
+    "rows": {
+      "single": 4,
+      "double": 0,
+      "multi": 0,
+      "medianHeight": 33,
+      "minHeight": 33,
+      "maxHeight": 33
+    },
+    "numericCells": {
+      "total": 8,
+      "misaligned": 4,
+      "nonTabular": 8
+    },
+    "firstTableTop": 494,
+    "smallTargets": 0,
+    "contrast": {
+      "checked": 96,
+      "unknown": 0
+    },
+    "hardStopGradients": 0,
+    "pageHeader": null,
+    "applicable": {
+      "font-size-base": 1,
+      "type-scale": 1,
+      "radius-scale": 1,
+      "table-row-height": 4,
+      "table-row-two-line": 4,
+      "numeric-align": 8,
+      "tabular-nums": 8,
+      "table-above-fold": 0,
+      "row-header": 0,
+      "pagination": 0,
+      "icon-button-name": 1,
+      "slot-name": 0,
+      "target-size": 2,
+      "text-contrast": 96,
+      "no-gradient": 1,
+      "no-backdrop-blur": 1,
+      "surface-shadow": 1,
+      "uppercase-text": 1,
+      "emoji-icon": 7,
+      "single-primary-action": 0,
+      "hidden-overridden": 0,
+      "sticky-inert": 1,
+      "label-beside-field": 0,
+      "input-type": 0,
+      "contact-link": 1
+    }
+  },
+  "violations": [
+    {
+      "rule": "tabular-nums",
+      "severity": "error",
+      "count": 8,
+      "message": "Numeric cells use tabular figures (font-variant-numeric: tabular-nums)",
+      "examples": [
+        {
+          "selector": "tbody#items > tr.border-t.border-slate-200:nth-of-type(1) > td.p-2:nth-of-type(1)",
+          "actual": "normal",
+          "expected": "tabular-nums"
+        },
+        {
+          "selector": "tbody#items > tr.border-t.border-slate-200:nth-of-type(1) > td.p-2.text-right:nth-of-type(7)",
+          "actual": "normal",
+          "expected": "tabular-nums"
+        },
+        {
+          "selector": "tbody#items > tr.border-t.border-slate-200:nth-of-type(2) > td.p-2:nth-of-type(1)",
+          "actual": "normal",
+          "expected": "tabular-nums"
+        },
+        {
+          "selector": "tbody#items > tr.border-t.border-slate-200:nth-of-type(2) > td.p-2.text-right:nth-of-type(7)",
+          "actual": "normal",
+          "expected": "tabular-nums"
+        },
+        {
+          "selector": "tbody#items > tr.border-t.border-slate-200:nth-of-type(3) > td.p-2:nth-of-type(1)",
+          "actual": "normal",
+          "expected": "tabular-nums"
+        }
+      ]
+    },
+    {
+      "rule": "numeric-align",
+      "severity": "error",
+      "count": 5,
+      "message": "Right-align numeric cells and their column headers",
+      "examples": [
+        {
+          "selector": "tbody#items > tr.border-t.border-slate-200:nth-of-type(1) > td.p-2:nth-of-type(1)",
+          "actual": "not right-aligned: 1",
+          "expected": "right-aligned"
+        },
+        {
+          "selector": "tbody#items > tr.border-t.border-slate-200:nth-of-type(2) > td.p-2:nth-of-type(1)",
+          "actual": "not right-aligned: 2",
+          "expected": "right-aligned"
+        },
+        {
+          "selector": "tbody#items > tr.border-t.border-slate-200:nth-of-type(3) > td.p-2:nth-of-type(1)",
+          "actual": "not right-aligned: 3",
+          "expected": "right-aligned"
+        },
+        {
+          "selector": "tbody#items > tr.border-t.border-slate-200:nth-of-type(4) > td.p-2:nth-of-type(1)",
+          "actual": "not right-aligned: 4",
+          "expected": "right-aligned"
+        },
+        {
+          "selector": "table.w-full.border > thead.bg-slate-100.text-left > tr > th.p-2.border-b:nth-of-type(1)",
+          "actual": "header not right-aligned",
+          "expected": "right-aligned like its numbers"
+        }
+      ]
+    },
+    {
+      "rule": "font-size-base",
+      "severity": "error",
+      "count": 2,
+      "message": "Body and table text is 13–14px (14px default); 12px only for labels and captions",
+      "examples": [
+        {
+          "selector": "main.sheet.max-w-4xl > header.flex.justify-between > div:nth-of-type(1) > div.text-xs.text-slate-500:nth-of-type(2)",
+          "actual": "12px body text",
+          "expected": "13–14px"
+        },
+        {
+          "selector": "tbody#items > tr.border-t.border-slate-200:nth-of-type(1) > td.p-2:nth-of-type(1)",
+          "actual": "12px table text",
+          "expected": "13–14px"
+        }
+      ]
+    },
+    {
+      "rule": "uppercase-text",
+      "severity": "warn",
+      "count": 11,
+      "message": "Use sentence case for labels, table headers and buttons — no ALL-CAPS text",
+      "examples": [
+        {
+          "selector": "main.sheet.max-w-4xl > header.flex.justify-between > div.text-right:nth-of-type(2) > div.text-xs.uppercase:nth-of-type(1)",
+          "actual": "Document",
+          "expected": "sentence case"
+        },
+        {
+          "selector": "main.sheet.max-w-4xl > section.grid.grid-cols-2:nth-of-type(1) > div:nth-of-type(1) > div.text-slate-500.uppercase:nth-of-type(1)",
+          "actual": "Record No.",
+          "expected": "sentence case"
+        },
+        {
+          "selector": "main.sheet.max-w-4xl > section.grid.grid-cols-2:nth-of-type(1) > div:nth-of-type(2) > div.text-slate-500.uppercase:nth-of-type(1)",
+          "actual": "Handover Date",
+          "expected": "sentence case"
+        },
+        {
+          "selector": "main.sheet.max-w-4xl > section.grid.grid-cols-2:nth-of-type(1) > div:nth-of-type(3) > div.text-slate-500.uppercase:nth-of-type(1)",
+          "actual": "Type",
+          "expected": "sentence case"
+        },
+        {
+          "selector": "main.sheet.max-w-4xl > section.grid.grid-cols-2:nth-of-type(1) > div:nth-of-type(4) > div.text-slate-500.uppercase:nth-of-type(1)",
+          "actual": "Status",
+          "expected": "sentence case"
+        }
+      ]
+    },
+    {
+      "rule": "surface-shadow",
+      "severity": "warn",
+      "count": 1,
+      "message": "Cards and panels use a 1px border, not a drop shadow; shadows are for overlays (menus, dialogs, toasts)",
+      "examples": [
+        {
+          "selector": "body.bg-slate-100.text-slate-800 > main.sheet.max-w-4xl",
+          "actual": "rgba(0, 0, 0, 0.1) 0px 1px 3px 0px",
+          "expected": "border, no shadow"
+        }
+      ]
+    },
+    {
+      "rule": "contact-link",
+      "severity": "warn",
+      "count": 1,
+      "message": "Email addresses and phone numbers are links: `mailto:` and `tel:` (the tel: href in international form)",
+      "examples": [
+        {
+          "selector": "dl#iss > dd.font-medium:nth-of-type(5)",
+          "actual": "email as plain text",
+          "expected": "a mailto: link"
+        }
+      ]
+    }
+  ],
+  "summary": "Score 58/100 — 6 rule(s) violated:\n✗ tabular-nums ×8: Numeric cells use tabular figures (font-variant-numeric: tabular-nums) — e.g. tbody#items > tr.border-t.border-slate-200:nth-of-type(1) > td.p-2:nth-of-type(1): normal (expected tabular-nums)\n✗ numeric-align ×5: Right-align numeric cells and their column headers — e.g. tbody#items > tr.border-t.border-slate-200:nth-of-type(1) > td.p-2:nth-of-type(1): not right-aligned: 1 (expected right-aligned)\n✗ font-size-base ×2: Body and table text is 13–14px (14px default); 12px only for labels and captions — e.g. main.sheet.max-w-4xl > header.flex.justify-between > div:nth-of-type(1) > div.text-xs.text-slate-500:nth-of-type(2): 12px body text (expected 13–14px)\n! uppercase-text ×11: Use sentence case for labels, table headers and buttons — no ALL-CAPS text — e.g. main.sheet.max-w-4xl > header.flex.justify-between > div.text-right:nth-of-type(2) > div.text-xs.uppercase:nth-of-type(1): Document (expected sentence case)\n! surface-shadow ×1: Cards and panels use a 1px border, not a drop shadow; shadows are for overlays (menus, dialogs, toasts) — e.g. body.bg-slate-100.text-slate-800 > main.sheet.max-w-4xl: rgba(0, 0, 0, 0.1) 0px 1px 3px 0px (expected border, no shadow)\n! contact-link ×1: Email addresses and phone numbers are links: `mailto:` and `tel:` (the tel: href in international form) — e.g. dl#iss > dd.font-medium:nth-of-type(5): email as plain text (expected a mailto: link)",
+  "env": {
+    "tailwindLoaded": true,
+    "networkIdle": true,
+    "loadEvent": "load",
+    "pageErrors": [],
+    "failedRequests": [],
+    "settleMs": 822,
+    "loadingPlaceholders": 0
+  }
+}

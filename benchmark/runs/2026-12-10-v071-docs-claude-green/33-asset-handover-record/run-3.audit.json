@@ -1,0 +1,159 @@
+{
+  "tool": "enterprise-admin-ui-audit",
+  "version": "0.7.0",
+  "url": "benchmark/runs/2026-12-10-v071-docs-claude-green/33-asset-handover-record/run-3.html",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "options": {
+    "pageType": "detail"
+  },
+  "score": 76,
+  "metrics": {
+    "dominantFontSize": 13,
+    "tableFontSize": 12,
+    "fontSizeShare": {
+      "12": 0.36,
+      "13": 0.53,
+      "14": 0.07,
+      "16": 0.01,
+      "18": 0.01,
+      "20": 0.01
+    },
+    "fontSizes": [
+      12,
+      13,
+      14,
+      16,
+      18,
+      20
+    ],
+    "fontFamilies": [
+      "ui-sans-serif"
+    ],
+    "radii": [
+      4
+    ],
+    "rows": {
+      "single": 2,
+      "double": 4,
+      "multi": 0,
+      "medianHeight": 53,
+      "minHeight": 33,
+      "maxHeight": 53
+    },
+    "numericCells": {
+      "total": 17,
+      "misaligned": 6,
+      "nonTabular": 0
+    },
+    "firstTableTop": 467,
+    "smallTargets": 0,
+    "contrast": {
+      "checked": 127,
+      "unknown": 0
+    },
+    "hardStopGradients": 0,
+    "pageHeader": "div.shell.flex:nth-of-type(1) > main.min-w-0.flex-1 > div.page-actions.mx-auto:nth-of-type(1) > div.mt-2.flex",
+    "headerPrimaryActions": 1,
+    "applicable": {
+      "font-size-base": 1,
+      "type-scale": 1,
+      "radius-scale": 1,
+      "table-row-height": 6,
+      "table-row-two-line": 6,
+      "numeric-align": 17,
+      "tabular-nums": 17,
+      "table-above-fold": 0,
+      "row-header": 0,
+      "pagination": 0,
+      "icon-button-name": 10,
+      "slot-name": 0,
+      "target-size": 10,
+      "text-contrast": 127,
+      "no-gradient": 1,
+      "no-backdrop-blur": 1,
+      "surface-shadow": 1,
+      "uppercase-text": 1,
+      "emoji-icon": 17,
+      "single-primary-action": 1,
+      "hidden-overridden": 4,
+      "sticky-inert": 0,
+      "label-beside-field": 0,
+      "input-type": 0,
+      "contact-link": 3
+    }
+  },
+  "violations": [
+    {
+      "rule": "numeric-align",
+      "severity": "error",
+      "count": 6,
+      "message": "Right-align numeric cells and their column headers",
+      "examples": [
+        {
+          "selector": "tbody#rows > tr.border-b.border-slate-400:nth-of-type(1) > td.num.px-2:nth-of-type(1)",
+          "actual": "not right-aligned: 1",
+          "expected": "right-aligned"
+        },
+        {
+          "selector": "tbody#rows > tr.border-b.border-slate-400:nth-of-type(2) > td.num.px-2:nth-of-type(1)",
+          "actual": "not right-aligned: 2",
+          "expected": "right-aligned"
+        },
+        {
+          "selector": "tbody#rows > tr.border-b.border-slate-400:nth-of-type(3) > td.num.px-2:nth-of-type(1)",
+          "actual": "not right-aligned: 3",
+          "expected": "right-aligned"
+        },
+        {
+          "selector": "tbody#rows > tr.border-b.border-slate-400:nth-of-type(4) > td.num.px-2:nth-of-type(1)",
+          "actual": "not right-aligned: 4",
+          "expected": "right-aligned"
+        },
+        {
+          "selector": "tbody#rows > tr.border-b.border-slate-400:nth-of-type(5) > td.num.px-2:nth-of-type(1)",
+          "actual": "not right-aligned: 5",
+          "expected": "right-aligned"
+        }
+      ]
+    },
+    {
+      "rule": "font-size-base",
+      "severity": "error",
+      "count": 1,
+      "message": "Body and table text is 13–14px (14px default); 12px only for labels and captions",
+      "examples": [
+        {
+          "selector": "tbody#rows > tr.border-b.border-slate-400:nth-of-type(1) > td.num.px-2:nth-of-type(1)",
+          "actual": "12px table text",
+          "expected": "13–14px"
+        }
+      ]
+    },
+    {
+      "rule": "table-row-two-line",
+      "severity": "warn",
+      "count": 1,
+      "message": "Most rows stack two or more lines per cell; keep rows single-line and move secondary data into its own column or the detail page",
+      "examples": [
+        {
+          "selector": "tbody#rows > tr.border-b.border-slate-400:nth-of-type(1)",
+          "actual": "4 of 6 rows",
+          "expected": "single-line rows"
+        }
+      ]
+    }
+  ],
+  "summary": "Score 76/100 — 3 rule(s) violated:\n✗ numeric-align ×6: Right-align numeric cells and their column headers — e.g. tbody#rows > tr.border-b.border-slate-400:nth-of-type(1) > td.num.px-2:nth-of-type(1): not right-aligned: 1 (expected right-aligned)\n✗ font-size-base ×1: Body and table text is 13–14px (14px default); 12px only for labels and captions — e.g. tbody#rows > tr.border-b.border-slate-400:nth-of-type(1) > td.num.px-2:nth-of-type(1): 12px table text (expected 13–14px)\n! table-row-two-line ×1: Most rows stack two or more lines per cell; keep rows single-line and move secondary data into its own column or the detail page — e.g. tbody#rows > tr.border-b.border-slate-400:nth-of-type(1): 4 of 6 rows (expected single-line rows)",
+  "env": {
+    "tailwindLoaded": true,
+    "networkIdle": true,
+    "loadEvent": "load",
+    "pageErrors": [],
+    "failedRequests": [],
+    "settleMs": 870,
+    "loadingPlaceholders": 0
+  }
+}

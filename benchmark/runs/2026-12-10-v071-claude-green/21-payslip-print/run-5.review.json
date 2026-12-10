@@ -1,0 +1,54 @@
+{
+  "brief": "21-payslip-print",
+  "run": 5,
+  "items": [
+    {
+      "item": "The slip identifies the employer (company name and tax code or address), the employee (full name, employee ID, department, job title) and the pay period together with its payment date",
+      "pass": true,
+      "evidence": "Header shows 'Công ty TNHH Minh Phát', address, 'Tax code (MST): 0312345678'; Employee dl has Name, Employee ID NV-0187, Department, Position; dl has Pay period 01/11/2026 – 30/11/2026 and Payment date 05/12/2026."
+    },
+    {
+      "item": "Earnings are itemised — basic salary with its proration (such as \"21 / 22 working days\"), each allowance, and overtime as hours × rate — and Gross pay equals the sum of the earnings lines",
+      "pass": false,
+      "evidence": "Overtime '8 h × 1,5 × 120.192 ₫' and allowances are itemised, and the total is computed via reduce in render(). But the Basic salary row's basis is just 'Contract salary'; proration appears only in a separate 'Working days 22 / 22' field. The total is labelled 'Total earnings', never 'Gross pay'."
+    },
+    {
+      "item": "Deductions show the employee's social, health and unemployment insurance (each with its rate and contribution base) and personal income tax (with the taxable income it was computed on) apart from other deductions such as salary advances, and Total deductions equals their sum",
+      "pass": false,
+      "evidence": "BHXH '8% of 25.000.000 ₫', BHYT '1,5% of …', BHTN '1% of …' are fine, and the total is a computed sum. But the TNCN basis is 'Per tax declaration' with no taxable income. 'Trade union fee' sits in the same table with no separation from the statutory lines."
+    },
+    {
+      "item": "Net pay equals Gross pay minus Total deductions to the last unit and is the most prominent figure on the slip",
+      "pass": false,
+      "evidence": "net = earn - ded is computed correctly, but #s-net is only 'text-base font-semibold' (16px) in a small right-hand table. The 20px h1 'Payslip PS-2026-11-0187' and 20px page title are larger, so net pay is not the most prominent figure."
+    },
+    {
+      "item": "Amounts line up on the right with fixed-width digits and thousand separators, the currency is named, and decimals suit the currency (none for VND, two for USD) throughout",
+      "pass": true,
+      "evidence": "Amount cells are 'text-right tabular-nums', formatted with Intl.NumberFormat('vi-VN') as 25.000.000 with no decimals; headers read 'Amount (VND)' and 'Net pay (VND)'. The audit's misaligned numeric cells are only the 'No.' index column."
+    },
+    {
+      "item": "Earnings and deductions are marked up as tables with header cells or as dt/dd label–value pairs, so a screen reader announces each amount together with its label",
+      "pass": true,
+      "evidence": "Two <table> elements with <th scope=\"col\"> headers (No., Description, Basis, Amount (VND)); the totals table uses <th scope=\"row\">; the sections use aria-labelledby."
+    },
+    {
+      "item": "A Print button is present, and the print stylesheet hides the app's sidebar, top bar and buttons, sets an A4 page with @page and keeps the earnings and deductions blocks from splitting across pages",
+      "pass": false,
+      "evidence": "#print 'Print payslip' calls window.print(); @page { size: A4 } is set; header.app-header, .page-actions and .toast are hidden in print. But break-inside: avoid is applied only to tr, .totals, .parties and .signatures. The Earnings and Deductions sections and tables are not kept whole and can split across pages."
+    },
+    {
+      "item": "The bank account number is masked except for its last four digits, and the slip carries a \"Confidential\" marking that also appears when printed",
+      "pass": false,
+      "evidence": "The bank account shows 'Vietcombank •••• 4821', which is masked correctly. The only 'Confidential. Only you and Payroll…' text is inside .page-actions, which @media print hides with display:none. The .sheet-mark watermark shows only for Draft or Cancelled status, so a printed Paid slip carries no Confidential marking."
+    },
+    {
+      "item": "A period selector switches between months and the heading names the month shown; a month without a payslip shows a message saying so rather than zeros, and loading and error-with-retry states are built in",
+      "pass": true,
+      "evidence": "#month select plus #prev/#next buttons call load(); h1 #page-title is set to 'Payslip · ' + monthName(key). December 2026 shows #empty 'No payslip for December 2026' with explanatory text. #loading skeleton and #error with a #retry button are present (the error state is reached via ?state=error)."
+    }
+  ],
+  "tells": [],
+  "notes": "Plain document-style layout with no template tells: no greeting header, KPI tiles, gradients, glass, emoji icons, hover-lift or promo card. Radii are 4px. The audit scored 70/100 with these violations: numeric-align on the 'No.' column (minor), totals-table rows of 28–29px, and prev/next buttons of 20×32px (below the 24px target size). The main functional gaps are that the Confidential marking disappears in print, net pay is not the most prominent figure, PIT shows no taxable income, basic-salary proration is not on the salary line, there is no 'Gross pay' label, and the earnings and deductions tables can split across pages.",
+  "blind": true
+}
