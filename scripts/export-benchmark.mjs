@@ -29,11 +29,13 @@ function claudeAccountEmail() {
 export function redactList() {
   const home = os.homedir();
   const user = os.userInfo().username;
+  const emails = [claudeAccountEmail(), gitEmail()];
   const pairs = [
     [home, '<home>'],
     [home.split(path.sep).join('/'), '<home>'],
-    [claudeAccountEmail(), 'user@example.com'],
-    [gitEmail(), 'user@example.com'],
+    ...emails.map((e) => [e, 'user@example.com']),
+    // A page may also build a user name, or an address at another domain, from the email's local part.
+    ...emails.map((e) => [e.split('@')[0], 'user']),
     ...String(process.env.BENCH_REDACT || '').split(',').map((s) => [s.trim(), s.includes('@') ? 'user@example.com' : 'redacted']),
     [user, 'user'],
   ];
