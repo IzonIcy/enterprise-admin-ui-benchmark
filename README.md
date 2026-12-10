@@ -6,7 +6,7 @@ Each screen was built twice by the same model from the same brief: once as the a
 
 **Browse the pages side by side:** <https://vietit2002.github.io/enterprise-admin-ui-benchmark/>. The gallery shows each screen without and with the skill, its audit score, its checklist result and links to the live page.
 
-Start with [benchmark/REPORT.md](benchmark/REPORT.md) for the results and their limitations. The latest measurement, of v0.7.0, is in [V070.md](benchmark/runs/2026-12-10-v070-claude-green/V070.md). v0.7.1, which fixes printed documents, is measured in [V071.md](benchmark/runs/2026-12-10-v071-docs-claude-green/V071.md).
+Start with [benchmark/REPORT.md](benchmark/REPORT.md) for the results and their limitations. The latest measurement, of v0.7.0, is in [V070.md](benchmark/runs/2026-12-10-v070-claude-green/V070.md). v0.7.1, which fixes printed documents, is measured in [V071.md](benchmark/runs/2026-12-10-v071-docs-claude-green/V071.md). Codex compatibility, from install to the audit, is in [COMPAT.md](benchmark/runs/2026-12-10-codex-compat/COMPAT.md).
 
 ## Contents
 

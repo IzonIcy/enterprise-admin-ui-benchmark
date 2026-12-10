@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit log – Northwind Admin</title>
+<style>
+/*
+ * enterprise-admin-ui tokens — MIT License
+ * Variable names follow shadcn/ui, so this file can replace the colour block of a shadcn globals.css.
+ * Plain CSS: the :root/.dark variables work everywhere; the @theme block is read only by Tailwind v4.
+ * Change the accent in DESIGN.md, then update --primary, --ring and --sidebar-primary together and re-check their contrast (references/tokens.md).
+ */
+:root {
+  --font-sans: system-ui, "Segoe UI", -apple-system, "SF Pro Text", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --radius: 6px;
+  --control-height: 32px;
+  --row-height: 40px;
+  --row-height-compact: 32px;
+
+  --background: #ffffff;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
+  --primary: #1d4ed8;
+  --primary-foreground: #ffffff;
+  --secondary: #f1f5f9;
+  --secondary-foreground: #0f172a;
+  --muted: #f8fafc;
+  --muted-foreground: #475569;
+  --accent: #eff6ff;
+  --accent-foreground: #1e3a8a;
+  --destructive: #b91c1c;
+  --destructive-foreground: #ffffff;
+  --border: #e2e8f0;
+  --input: #8592a6;
+  --ring: #1d4ed8;
+
+  --success: #15803d;
+  --success-foreground: #ffffff;
+  --warning: #b45309;
+  --warning-foreground: #ffffff;
+  --info: #1d4ed8;
+  --info-foreground: #ffffff;
+  --neutral-subtle: #f1f5f9;
+  --neutral-subtle-foreground: #334155;
+  --info-subtle: #eff6ff;
+  --info-subtle-foreground: #1e40af;
+  --success-subtle: #f0fdf4;
+  --success-subtle-foreground: #166534;
+  --warning-subtle: #fffbeb;
+  --warning-subtle-foreground: #92400e;
+  --danger-subtle: #fef2f2;
+  --danger-subtle-foreground: #991b1b;
+
+  --chart-1: #1d4ed8;
+  --chart-2: #0f766e;
+  --chart-3: #b45309;
+  --chart-4: #7c3aed;
+  --chart-5: #64748b;
+
+  --sidebar: #f8fafc;
+  --sidebar-foreground: #0f172a;
+  --sidebar-primary: #1d4ed8;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e2e8f0;
+  --sidebar-accent-foreground: #0f172a;
+  --sidebar-border: #e2e8f0;
+  --sidebar-ring: #1d4ed8;
+}
+
+
+:root{--primary:#4338ca;--ring:#4338ca;--sidebar-primary:#4338ca}
+*{box-sizing:border-box} [hidden]{display:none!important}
+body{margin:0;background:var(--background);color:var(--foreground);font:14px/1.5 var(--font-sans)}
+button,input,select{font:inherit;color:inherit} button,a,input,select,summary{touch-action:manipulation}
+button,select,input{border:1px solid var(--input);border-radius:4px;min-height:32px;background:white;padding:4px 10px}
+button,summary{cursor:pointer}button:hover:not(:disabled){background:var(--muted)}button:disabled{color:var(--muted-foreground);cursor:not-allowed;background:var(--muted)}
+:focus-visible{outline:2px solid var(--ring);outline-offset:2px}a{color:var(--primary)}
+.primary{background:var(--primary);border-color:var(--primary);color:white}.primary:hover:not(:disabled){background:#3730a3}
+.text-button{border-color:transparent;color:var(--primary);background:transparent}
+.shell{display:flex;min-height:100vh}.sidebar{width:208px;flex-shrink:0;background:var(--sidebar);border-right:1px solid var(--border);padding:20px 12px}
+.brand{padding:0 12px 24px;font-weight:600}.brand span,.muted{color:var(--muted-foreground)}
+nav span,nav a{display:block;padding:8px 12px;margin:4px 0;border-radius:4px;text-decoration:none}nav span{color:var(--muted-foreground)}nav [aria-current]{background:var(--sidebar-accent);color:var(--primary);font-weight:500}
+.caption{font-size:12px;color:var(--muted-foreground)}main{flex:1;min-width:0;padding:24px 32px}
+header,.toolbar,.pager,.filter-row,.chips,.quick{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:20px}
+h1{font-size:24px;font-weight:600;margin:0}h2{font-size:20px;font-weight:600;margin:0}h3{font-size:14px;font-weight:600;margin:0 0 8px}p{margin:4px 0 0}
+.filters{margin-bottom:16px}.filter-row{align-items:end}.field{display:flex;flex-direction:column;gap:4px}.field label{font-weight:500}.search{flex:1;min-width:200px}.search input{width:100%}
+.views{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.views [aria-pressed="true"]{border-color:var(--primary);color:var(--primary);background:var(--muted)}
+.filter-row select{max-width:190px}.chips{gap:8px;margin-top:12px}.chip{display:inline-flex;align-items:center;border:1px solid var(--border);border-radius:999px;background:var(--muted);padding-left:10px;max-width:100%;overflow-wrap:anywhere}.chip button{border:0;background:none;padding:0;width:28px;min-height:28px}
+.panel{border:1px solid var(--border);border-radius:6px}.toolbar,.pager{justify-content:space-between;padding:12px 16px}.toolbar{border-bottom:1px solid var(--border)}.pager{border-top:1px solid var(--border)}.pager-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.table-scroll{overflow:auto;max-height:560px;scroll-padding-top:40px}table{border-collapse:separate;border-spacing:0;width:100%;text-align:left;font-size:14px}th{font-weight:500;background:var(--muted);color:var(--muted-foreground)}th,td{height:40px;padding:0 12px;white-space:nowrap;border-bottom:1px solid var(--border)}thead th{position:sticky;top:0;z-index:2;font-size:12px}th button{border:0;padding:0;background:none;font-weight:500;text-align:left}th:first-child,td:first-child{position:sticky;left:0;background:white;z-index:1}thead th:first-child{z-index:3;background:var(--muted)}tbody tr:hover td{background:var(--muted)}
+.event{padding:0;border:0;background:none;color:var(--primary);font-family:ui-monospace,monospace}.mono{font-family:ui-monospace,monospace}.summary{max-width:300px;overflow:hidden;text-overflow:ellipsis}.num{font-variant-numeric:tabular-nums}
+.badge{display:inline-flex;align-items:center;min-height:24px;border-radius:999px;padding:0 8px;font-size:12px;font-weight:500}.success{background:var(--success-subtle);color:var(--success-subtle-foreground)}.danger{background:var(--danger-subtle);color:var(--danger-subtle-foreground)}
+.state-cell{height:240px;text-align:center;white-space:normal!important}.state-cell p{margin-bottom:12px}.error{color:var(--destructive)}.skeleton{height:12px;width:75%;border-radius:4px;background:var(--border);animation:pulse 1.5s ease-in-out infinite}@keyframes pulse{50%{opacity:.5}}
+.skip{position:fixed;left:12px;top:-60px;background:white;padding:8px;z-index:10}.skip:focus{top:12px}
+dialog{color:var(--foreground);border:1px solid var(--border);border-radius:8px;padding:0;width:min(560px,calc(100% - 24px));max-height:90vh;overflow:auto}dialog::backdrop{background:rgb(15 23 42 / .4)}
+.dialog-head{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:16px}.dialog-body{padding:20px}.dialog-body section{margin-top:24px}dl{margin:16px 0}dt{color:var(--muted-foreground);font-size:12px;margin-top:12px}dd{margin:0;overflow-wrap:anywhere}.diff-scroll{overflow:auto}.diff-scroll td{white-space:normal;overflow-wrap:anywhere;min-width:110px;padding:8px 12px}.diff-scroll th{position:static}.diff-scroll td:first-child{position:static}.right{text-align:right;font-variant-numeric:tabular-nums}.quick{gap:8px;margin-top:12px}.notice{margin-top:12px}
+#filterForm .field+.field{margin-top:12px}
+footer{margin-top:16px}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:1000px){.sidebar{display:none}main{padding:20px 16px}}
+@media(pointer:coarse){button,input,select{min-height:40px}}
+@media(prefers-reduced-motion:reduce){.skeleton{animation:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to audit log</a>
+<div class="shell">
+<aside class="sidebar" aria-label="Application sidebar">
+  <div class="brand">Northwind <span>Admin</span></div>
+  <nav aria-label="Main navigation">
+    <span>Dashboard</span><span>Users &amp; roles</span><span>Orders</span><span>Billing</span><span>Settings</span>
+    <a href="audit-log.html" aria-current="page">Audit log</a>
+  </nav>
+  <p class="caption">Other screens are unavailable in this standalone preview.</p>
+</aside>
+<main id="main" tabindex="-1">
+  <header><div><h1>Audit log</h1><p class="muted">Who changed what, and when, across the system.</p></div>
+    <button id="exportBtn" class="primary" aria-describedby="exportScope">Export CSV</button>
+  </header>
+  <p class="caption" id="snapshot">Sample data · Snapshot: 09 Dec 2026, 16:40 UTC · All dates and times are UTC.</p>
+  <section class="filters" aria-label="Audit log filters">
+    <div id="views" class="views" role="group" aria-label="Outcome views"></div>
+    <div class="filter-row">
+      <div class="field search"><label for="q">Search audit entries</label><input id="q" type="search" placeholder="Actor, entity ID, IP address, summary…"></div>
+      <div class="field"><label for="fActor">Actor</label><select id="fActor"></select></div>
+      <div class="field"><label for="fEntity">Entity type</label><select id="fEntity"></select></div>
+      <button id="moreFilters" aria-haspopup="dialog">More filters</button>
+    </div>
+    <div id="chips" class="chips" aria-label="Applied filters" hidden></div>
+  </section>
+  <section class="panel" aria-label="Audit entries">
+    <div class="toolbar"><div id="count" role="status"></div><span class="caption" id="exportScope">Export includes all matching entries, across pages.</span></div>
+    <div class="table-scroll" role="region" aria-label="Audit entries table" tabindex="0">
+      <table id="auditTable" aria-label="Audit entries">
+        <thead><tr>
+          <th scope="col">Event ID</th>
+          <th scope="col"><button data-sort="ts">Timestamp (UTC) <span data-ind="ts" aria-hidden="true"></span></button></th>
+          <th scope="col"><button data-sort="actor">Actor <span data-ind="actor" aria-hidden="true"></span></button></th>
+          <th scope="col">Action</th>
+          <th scope="col"><button data-sort="entity">Entity type <span data-ind="entity" aria-hidden="true"></span></button></th>
+          <th scope="col">Entity ID</th><th scope="col">Outcome</th><th scope="col">Summary</th>
+        </tr></thead><tbody id="rows"></tbody>
+      </table>
+    </div>
+    <div class="pager"><span id="pageInfo" class="muted num"></span><div class="pager-controls">
+      <label for="pageSize">Rows per page</label><select id="pageSize"><option>15</option><option>25</option><option>50</option></select>
+      <button id="prev">Previous</button><span id="pageNumber" class="num"></span><button id="next">Next</button>
+      <label for="goPage">Go to page</label><input id="goPage" type="number" min="1" value="1" style="width:68px"><button id="go">Go</button>
+    </div></div>
+  </section>
+  <p id="announcement" role="status" class="notice"></p><p id="exportError" role="alert" class="error" hidden></p>
+  <footer class="caption">Entries are read-only and retained for 24 months. This preview contains 240 sample events.</footer>
+</main>
+</div>
+<dialog id="filtersDialog" aria-labelledby="filtersTitle">
+  <form id="filterForm">
+    <div class="dialog-head"><h2 id="filtersTitle">More filters</h2><button type="button" id="filterClose" aria-label="Close filters">✕</button></div>
+    <div class="dialog-body">
+      <div class="field"><label for="fAction">Action</label><select id="fAction"></select></div>
+      <div class="field"><label for="fResult">Outcome</label><select id="fResult"><option value="">All outcomes</option><option>Success</option><option>Failed</option><option>Denied</option></select></div>
+      <div class="field"><label for="fFrom">From date (UTC)</label><input id="fFrom" type="date" aria-describedby="dateError"></div>
+      <div class="field"><label for="fTo">To date (UTC)</label><input id="fTo" type="date" aria-describedby="dateError"></div>
+      <p id="dateError" role="alert" class="error" hidden></p>
+      <p class="caption">Date ranges include the entire start and end dates in UTC.</p>
+      <div id="quick" class="quick"><button type="button" data-days="1">Last 24 hours</button><button type="button" data-days="7">Last 7 days</button><button type="button" data-days="30">Last 30 days</button></div>
+      <p class="caption">Rolling presets end at the sample snapshot: 09 Dec 2026, 16:40 UTC.</p>
+    </div>
+    <div class="pager"><button type="button" id="resetMore">Reset</button><button type="submit" class="primary">Apply filters</button></div>
+  </form>
+</dialog>
+<dialog id="drawer" aria-labelledby="dTitle">
+  <div class="dialog-head"><div><div id="dId" class="caption mono"></div><h2 id="dTitle"></h2></div><button id="dClose" aria-label="Close event details" autofocus>✕</button></div>
+  <div id="dBody" class="dialog-body"></div>
+</dialog>
+<script>
+// Deterministic sample data. No remote services are called.
+
+let seed = 20261209;
+const rnd = () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296;
+const pick = a => a[Math.floor(rnd() * a.length)];
+
+const actors = [
+  {n:'Maria Okafor', r:'Super Admin'}, {n:'Daniel Reyes', r:'Billing Admin'}, {n:'Priya Nair', r:'Support Lead'},
+  {n:'Tomás Lindqvist', r:'Operations'}, {n:'Hannah Weiss', r:'Security Officer'}, {n:'Kenji Mori', r:'Catalog Manager'},
+  {n:'System (scheduler)', r:'Service account'}, {n:'API key ak_live_7f3c', r:'Integration'}
+];
+const ips = ['10.12.4.21','10.12.4.58','192.168.8.14','203.0.113.45','198.51.100.77','172.16.3.9'];
+const names = ['Elena Fischer','Marcus Bell','Aisha Rahman','Tom Hughes','Sofia Alvarez','Liam O\'Connor','Yuki Tanaka','Noah Williams'];
+
+const templates = [
+  {e:'User', a:'Update', fn:()=>{const u=pick(names);const f=pick([['role','Viewer','Editor'],['status','Active','Suspended'],['email','old@acme.io','new@acme.io'],['mfa_enabled','false','true']]);
+    return {id:'USR-'+(1000+Math.floor(rnd()*400)),label:u,sum:`Changed ${f[0]} for ${u}`,diff:[{f:f[0],b:f[1],a:f[2]}]}}},
+  {e:'User', a:'Create', fn:()=>{const u=pick(names);return {id:'USR-'+(1400+Math.floor(rnd()*90)),label:u,sum:`Created user account for ${u}`,diff:[{f:'name',b:null,a:u},{f:'role',b:null,a:pick(['Viewer','Editor'])}]}}},
+  {e:'User', a:'Delete', fn:()=>{const u=pick(names);return {id:'USR-'+(900+Math.floor(rnd()*90)),label:u,sum:`Deleted user account ${u}`,diff:[{f:'status',b:'Deactivated',a:null}]}}},
+  {e:'Role', a:'Update', fn:()=>{const r=pick(['Billing Admin','Support Lead','Catalog Manager']);return {id:'ROLE-'+(10+Math.floor(rnd()*6)),label:r,sum:`Modified permissions of role ${r}`,diff:[{f:'permissions',b:'orders.read',a:'orders.read, orders.refund'}]}}},
+  {e:'Order', a:'Update', fn:()=>{const o='ORD-'+(48000+Math.floor(rnd()*900));return {id:o,label:o,sum:`Changed order status`,diff:[{f:'status',b:'Processing',a:pick(['Shipped','Cancelled','On hold'])}]}}},
+  {e:'Order', a:'Refund', fn:()=>{const o='ORD-'+(48000+Math.floor(rnd()*900));const amt=(20+rnd()*480).toFixed(2);return {id:o,label:o,sum:`Issued refund of $${amt}`,diff:[{f:'refunded_amount',b:'0.00',a:amt},{f:'payment_status',b:'Paid',a:'Refunded'}]}}},
+  {e:'Product', a:'Update', fn:()=>{const p='SKU-'+(2000+Math.floor(rnd()*300));const p1=(10+rnd()*90).toFixed(2);return {id:p,label:p,sum:`Updated product price`,diff:[{f:'price',b:p1,a:(p1*1.08).toFixed(2)}]}}},
+  {e:'Setting', a:'Update', fn:()=>{const s=pick([['session_timeout_min','30','15'],['password_min_length','8','12'],['invoice_prefix','INV','NW-INV'],['maintenance_mode','false','true']]);return {id:'CFG-'+s[0],label:s[0],sum:`Changed system setting ${s[0]}`,diff:[{f:s[0],b:s[1],a:s[2]}]}}},
+  {e:'API Key', a:'Create', fn:()=>({id:'KEY-'+(300+Math.floor(rnd()*60)),label:'Reporting integration',sum:'Generated new API key',diff:[{f:'scopes',b:null,a:'reports.read'}]})},
+  {e:'API Key', a:'Revoke', fn:()=>({id:'KEY-'+(250+Math.floor(rnd()*40)),label:'Legacy webhook',sum:'Revoked API key',diff:[{f:'status',b:'Active',a:'Revoked'}]})},
+  {e:'Session', a:'Login', fn:()=>({id:'SES-'+Math.floor(rnd()*99999),label:'Admin console',sum:'Signed in to admin console',diff:[]})},
+  {e:'Session', a:'Export', fn:()=>({id:'EXP-'+(700+Math.floor(rnd()*99)),label:'Customer list',sum:'Exported customer list (CSV, 12,480 rows)',diff:[]})}
+];
+
+const now = new Date('2026-12-09T16:40:00Z').getTime();
+const data = [];
+for (let i = 0; i < 240; i++) {
+  const t = pick(templates), d = t.fn(), actor = pick(actors);
+  let res = 'Success', note = null;
+  const x = rnd();
+  if (x > 0.93) { res = 'Denied'; note = 'Insufficient permissions for this action'; }
+  else if (x > 0.88) { res = 'Failed'; note = pick(['Validation error: value out of range','Upstream timeout from payment gateway','Conflict: record modified by another user']); }
+  if (t.a === 'Login' && res === 'Failed') note = 'Invalid credentials (attempt 3)';
+  data.push({
+    id: 'AUD-' + (100000 + i), ts: now - Math.floor(rnd() * 60 * 86400000) - i * 1000,
+    actor: actor.n, role: actor.r, action: t.a, entity: t.e, eid: d.id, elabel: d.label, sum: d.sum, diff: d.diff,
+    result: res, note, ip: actor.r === 'Service account' || actor.r === 'Integration' ? '10.0.0.5' : pick(ips),
+    ua: pick(['Chrome 131 / Windows 11','Safari 18 / macOS','Firefox 133 / Ubuntu','Edge 131 / Windows 11']),
+    req: 'req_' + Math.floor(rnd() * 1e9).toString(36)
+  });
+}
+data.sort((a, b) => b.ts - a.ts);
+
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtDate = ts => new Date(ts).toLocaleString('en-GB', {day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',timeZone:'UTC'});
+const defaults = {q:'',actor:'',entity:'',action:'',result:'',from:'',to:'',days:'',page:1,size:15,sort:'ts',dir:'desc'};
+let st = {...defaults}, mode = 'loading', loadingTimer;
+const fields = {q:'q',actor:'fActor',entity:'fEntity',action:'fAction',result:'fResult',from:'fFrom',to:'fTo'};
+const labels = {q:'Search',actor:'Actor',entity:'Entity type',action:'Action',result:'Outcome',from:'From (UTC)',to:'To (UTC)',days:'Last days'};
+const uniq = k => [...new Set(data.map(r => r[k]))].sort();
+function fillSelect(id,label,values){$(id).innerHTML=`<option value="">${label}</option>`+values.map(v=>`<option>${esc(v)}</option>`).join('')}
+fillSelect('fActor','All actors',uniq('actor'));fillSelect('fEntity','All entities',uniq('entity'));fillSelect('fAction','All actions',uniq('action'));
+function validDate(v){return /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v)) && new Date(v).toISOString().slice(0,10)===v}
+function readURL(){
+  const p=new URLSearchParams(location.search); st={...defaults};
+  for(const k of Object.keys(fields)) st[k]=p.get(k)||'';
+  for(const k of ['actor','entity','action','result']) if(st[k] && !uniq(k).includes(st[k])) st[k]='';
+  for(const k of ['from','to']) if(st[k] && !validDate(st[k])) st[k]='';
+  if(st.from && st.to && st.from>st.to){st.from='';st.to=''}
+  st.page=Math.max(1,Math.floor(+p.get('page')||1));st.size=[15,25,50].includes(+p.get('size'))?+p.get('size'):15;
+  st.sort=['ts','actor','entity'].includes(p.get('sort'))?p.get('sort'):'ts';st.dir=p.get('dir')==='asc'?'asc':'desc';
+  st.days=['1','7','30'].includes(p.get('days'))?p.get('days'):'';
+  if(st.days){st.from='';st.to=''}
+  mode=['empty','error','loading'].includes(p.get('state'))?p.get('state'):'loading';
+}
+function syncControls(){for(const [k,id] of Object.entries(fields)) $(id).value=st[k];$('pageSize').value=st.size}
+function writeURL(){
+  const url=new URL(location.href);
+  for(const k of Object.keys(defaults)){if(st[k]!==defaults[k]) url.searchParams.set(k,st[k]);else url.searchParams.delete(k)}
+  if(url.href!==location.href) history.pushState(null,'',url);
+}
+function filtered(ignoreOutcome=false){
+  const q=st.q.trim().toLowerCase(), from=st.days?now-Number(st.days)*86400000:st.from?Date.parse(st.from+'T00:00:00Z'):-Infinity;
+  const to=st.days?now:st.to?Date.parse(st.to+'T00:00:00Z')+86400000:Infinity;
+  return data.filter(r=>(!st.actor||r.actor===st.actor)&&(!st.entity||r.entity===st.entity)&&(!st.action||r.action===st.action)&&(ignoreOutcome||!st.result||r.result===st.result)&&r.ts>=from&&(st.days?r.ts<=to:r.ts<to)&&(!q||[r.id,r.actor,r.entity,r.eid,r.elabel,r.sum,r.ip,r.action,r.req].some(v=>v.toLowerCase().includes(q))))
+    .sort((a,b)=>(st.sort==='ts'?a.ts-b.ts:String(a[st.sort]).localeCompare(String(b[st.sort]),'en'))*(st.dir==='asc'?1:-1));
+}
+const summary = r => r.result==='Success'?r.sum:`${r.result} attempt: ${r.action.toLowerCase()} ${r.entity.toLowerCase()} ${r.eid}`;
+const badge = r => `<span class="badge ${r.result==='Success'?'success':'danger'}">${esc(r.result)}</span>`;
+function render(){
+  const available=mode==='ready', all=available?filtered():[], pages=Math.max(1,Math.ceil(all.length/st.size));st.page=Math.min(st.page,pages);
+  const start=(st.page-1)*st.size, slice=all.slice(start,start+st.size);
+  $('auditTable').setAttribute('aria-busy',String(mode==='loading'));
+  if(mode==='loading') $('rows').innerHTML=Array.from({length:8},()=>`<tr aria-hidden="true">${'<td><div class="skeleton"></div></td>'.repeat(8)}</tr>`).join('');
+  else if(mode==='error') $('rows').innerHTML='<tr><td colspan="8" class="state-cell"><p role="alert">Could not load audit entries. Retry to reload the sample snapshot.</p><button id="retry">Retry</button></td></tr>';
+  else if(mode==='empty') $('rows').innerHTML='<tr><td colspan="8" class="state-cell"><h3>No audit entries yet</h3><p>System activity will appear here automatically. Entries cannot be added manually.</p><button id="refresh">Refresh audit log</button></td></tr>';
+  else if(!all.length) $('rows').innerHTML=`<tr><td colspan="8" class="state-cell"><h3>No audit entries match ${st.q?'“'+esc(st.q)+'”':'these filters'}</h3><p>Widen the date range or clear the filters.</p><button id="clearEmpty">Clear filters</button></td></tr>`;
+  else $('rows').innerHTML=slice.map(r=>`<tr><td><button class="event" data-id="${r.id}" aria-label="View event ${r.id}">${r.id}</button></td><td class="num">${fmtDate(r.ts)}</td><td>${esc(r.actor)}</td><td>${esc(r.action)}</td><td>${esc(r.entity)}</td><td class="mono">${esc(r.eid)}</td><td>${badge(r)}</td><td class="summary" title="${esc(summary(r))}">${esc(summary(r))}</td></tr>`).join('');
+  $('count').textContent=mode==='loading'?'Loading audit entries…':mode==='error'?'Audit entries unavailable':mode==='empty'?'0 entries':`${all.length} of ${data.length} entries`;
+  $('pageInfo').textContent=available?`${all.length?start+1:0}–${Math.min(start+st.size,all.length)} of ${all.length}`:'—';
+  $('pageNumber').textContent=`Page ${st.page} of ${pages}`;$('goPage').max=pages;$('goPage').value=st.page;
+  $('prev').disabled=!available||st.page===1;$('next').disabled=!available||st.page===pages;
+  $('go').disabled=$('goPage').disabled=$('pageSize').disabled=!available||!all.length;
+  $('exportBtn').disabled=!available||!all.length;
+  $('exportBtn').textContent=available?`Export ${all.length} entries (CSV)`:'Export CSV';
+  $('exportScope').textContent=!available?'Export is available when audit entries are loaded.':!all.length?'No matching entries to export.':`Export all ${all.length} matching entries, across pages.`;
+  for(const b of document.querySelectorAll('[data-sort]')){const active=b.dataset.sort===st.sort;b.closest('th').removeAttribute('aria-sort');if(active)b.closest('th').setAttribute('aria-sort',st.dir==='asc'?'ascending':'descending')}
+  for(const el of document.querySelectorAll('[data-ind]')) el.textContent=el.dataset.ind===st.sort?(st.dir==='asc'?'↑':'↓'):'';
+  const viewRows=available?filtered(true):[];
+  $('views').innerHTML=['','Success','Failed','Denied'].map(v=>`<button data-outcome="${v}" aria-pressed="${st.result===v}">${v||'All'}${available?' '+viewRows.filter(r=>!v||r.result===v).length:''}</button>`).join('');
+  const active=Object.keys(labels).filter(k=>st[k]);
+  $('chips').hidden=!active.length;
+  $('chips').innerHTML=active.map(k=>`<span class="chip">${esc(k==='days'?`Last ${st.days} days (snapshot UTC)`:labels[k]+': '+st[k])}<button data-remove="${k}" aria-label="Remove filter ${esc(labels[k]+': '+st[k])}">×</button></span>`).join('')+(active.length?'<button class="text-button" id="clearAll">Clear all</button>':'');
+  const more=['action','result','from','to','days'].filter(k=>st[k]).length;$('moreFilters').textContent=`More filters${more?' ('+more+')':''}`;
+}
+function commit(){st.page=1;syncControls();render();writeURL()}
+function clearFilters(){for(const k of Object.keys(labels))st[k]='';commit();$('q').focus()}
+function load(){clearTimeout(loadingTimer);mode='loading';render();loadingTimer=setTimeout(()=>{mode='ready';render()},400)}
+function recover(){const u=new URL(location.href);u.searchParams.delete('state');history.replaceState(null,'',u);load()}
+$('rows').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.id)openDrawer(b.dataset.id);else if(b.id==='clearEmpty')clearFilters();else if(['retry','refresh'].includes(b.id))recover()});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='clearAll')return clearFilters();if(b.dataset.remove){const nextKey=b.dataset.remove;st[nextKey]='';commit();($('chips').querySelector('button')||$('q')).focus()}});
+let searchTimer;
+function applySearch(){clearTimeout(searchTimer);st.q=$('q').value;commit()}
+$('q').addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(applySearch,300)});
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();applySearch()}});
+$('views').onclick=e=>{const b=e.target.closest('[data-outcome]');if(!b)return;st.result=b.dataset.outcome;commit()};
+for(const [id,k] of [['fActor','actor'],['fEntity','entity']]) $(id).addEventListener('change',()=>{st[k]=$(id).value;commit()});
+$('pageSize').addEventListener('change',()=>{st.size=+$('pageSize').value;commit()});
+function pageTo(n){st.page=Math.max(1,Math.min(Math.ceil(filtered().length/st.size)||1,n));render();writeURL();document.querySelector('.table-scroll').scrollTop=0}
+$('prev').onclick=()=>pageTo(st.page-1);$('next').onclick=()=>pageTo(st.page+1);$('go').onclick=()=>{if($('goPage').reportValidity())pageTo(Math.floor(+$('goPage').value))};
+$('goPage').addEventListener('keydown',e=>{if(e.key==='Enter')$('go').click()});
+for(const b of document.querySelectorAll('[data-sort]'))b.onclick=()=>{const k=b.dataset.sort;if(st.sort!==k){st.sort=k;st.dir='asc'}else if(st.dir==='asc')st.dir='desc';else{st.sort='ts';st.dir='desc'}st.page=1;render();writeURL()};
+let draftDays='';
+$('moreFilters').onclick=()=>{syncControls();draftDays=st.days;$('dateError').hidden=true;$('filtersDialog').showModal();$('fAction').focus()};
+$('filterClose').onclick=()=>$('filtersDialog').close();
+for(const id of ['fFrom','fTo'])$(id).addEventListener('input',()=>{draftDays='';validateRange()});
+function validateRange(){const bad=$('fFrom').value && $('fTo').value && $('fFrom').value>$('fTo').value;$('dateError').classList.add('error');$('dateError').textContent=bad?'From date must be on or before To date.':'';$('dateError').hidden=!bad;for(const id of ['fFrom','fTo'])$(id).setAttribute('aria-invalid',String(!!bad));return !bad}
+$('quick').onclick=e=>{if(!e.target.dataset.days)return;draftDays=e.target.dataset.days;$('fFrom').value='';$('fTo').value='';validateRange();$('dateError').hidden=false;$('dateError').classList.remove('error');$('dateError').textContent=`Last ${draftDays} days selected. Apply filters to update results.`};
+$('resetMore').onclick=()=>{for(const id of ['fAction','fResult','fFrom','fTo'])$(id).value='';draftDays='';validateRange()};
+$('filterForm').onsubmit=e=>{e.preventDefault();$('dateError').classList.add('error');if(!validateRange()){$('fFrom').focus();return}for(const k of ['action','result','from','to'])st[k]=$(fields[k]).value;st.days=draftDays;$('filtersDialog').close();commit();$('moreFilters').focus()};
+let returnEvent='';
+function openDrawer(id){
+  const r=data.find(r=>r.id===id);if(!r)return;returnEvent=id;
+  $('dId').textContent=r.id;$('dTitle').textContent=`${r.action} · ${r.entity}`;
+  const kv=(k,v)=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`;
+  const value=v=>v===null?'<span class="muted">(empty)</span>':esc(v);
+  const numeric=v=>v!==null && /^-?\d+(\.\d+)?$/.test(String(v));
+  const hasNumbers=r.diff.some(d=>numeric(d.b)||numeric(d.a));
+  $('dBody').innerHTML=`${badge(r)}<p>${esc(summary(r))}</p>${r.note?`<p class="error">${esc(r.note)}. No completed change is recorded.</p>`:''}
+    <dl>${kv('Timestamp (UTC)',fmtDate(r.ts))}${kv('Actor',r.actor)}${kv('Role',r.role)}${kv('Entity',r.entity+' · '+r.elabel)}${kv('Entity ID',r.eid)}${kv('IP address',r.ip)}${kv('Client',r.ua)}${kv('Request ID',r.req)}</dl>
+    <section><h3>${r.result==='Success'?'Changes':'Attempted changes (not applied)'}</h3>
+    ${r.diff.length?`<div class="diff-scroll"><table aria-label="${r.result==='Success'?'Recorded':'Attempted'} field changes"><thead><tr><th scope="col">Field</th><th scope="col"${hasNumbers?' class="right"':''}>Before</th><th scope="col"${hasNumbers?' class="right"':''}>${r.result==='Success'?'After':'Requested value'}</th></tr></thead><tbody>${r.diff.map(d=>`<tr><th scope="row">${esc(d.f)}</th><td${hasNumbers?' class="right"':''}>${value(d.b)}</td><td${hasNumbers?' class="right"':''}>${value(d.a)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">No field-level changes were recorded for this event.</p>'}</section>
+    <section><button data-related="entity">All activity for ${esc(r.eid)}</button> <button data-related="actor">More by this actor</button><p class="caption">Related activity replaces the current filters.</p></section>`;
+  $('drawer').dataset.event=id;$('drawer').showModal();$('dClose').focus();
+}
+$('dClose').onclick=()=>$('drawer').close();
+$('drawer').addEventListener('close',()=>{const b=document.querySelector(`[data-id="${returnEvent}"]`);(b||$('q')).focus()});
+$('dBody').onclick=e=>{const b=e.target.closest('[data-related]');if(!b)return;const r=data.find(r=>r.id===$('drawer').dataset.event);for(const k of Object.keys(labels))st[k]='';if(b.dataset.related==='entity')st.q=r.eid;else st.actor=r.actor;$('drawer').close();commit();$('q').focus()};
+function csvCell(v){let s=String(v??'');if(/^[\s]*[=+@-]/.test(s)||/^[\t\r\n]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}
+$('exportBtn').onclick=()=>{
+  try{const rows=filtered();if(mode!=='ready'||!rows.length)return;
+    const h=['id','timestamp_utc','actor','role','action','entity','entity_id','summary','outcome','ip'];
+    const csv='\uFEFF'+[h,...rows.map(r=>[r.id,new Date(r.ts).toISOString(),r.actor,r.role,r.action,r.entity,r.eid,summary(r),r.result,r.ip])].map(row=>row.map(csvCell).join(',')).join('\r\n');
+    const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='audit-log.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    $('exportError').hidden=true;$('announcement').textContent=`Audit log CSV prepared: ${rows.length} matching entries.`;
+  }catch(err){$('exportError').textContent='Could not export audit entries. Try Export CSV again.';$('exportError').hidden=false}
+};
+function start(){readURL();syncControls();render();if(mode==='loading' && new URLSearchParams(location.search).get('state')!=='loading')load()}
+window.addEventListener('popstate',()=>{clearTimeout(searchTimer);clearTimeout(loadingTimer);start()});start();
+</script>
+</body>
+</html>
