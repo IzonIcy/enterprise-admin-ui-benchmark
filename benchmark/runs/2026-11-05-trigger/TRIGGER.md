@@ -11,7 +11,7 @@ Spec §12 asks two questions. Does the skill load when someone asks for a manage
 | Skill | enterprise-admin-ui v0.5.1, copied into the test project's `.claude/skills/` |
 | Isolation | `--setting-sources project --strict-mcp-config`: no user plugins, hooks or MCP servers (init event: `plugins: []`, `mcp_servers: []`). Claude Code's built-in skills stay on (`artifact-design`, `dataviz`, `deep-research`…), as every user has them |
 | Prompts | [`benchmark/trigger/prompts.json`](../../trigger/prompts.json): 20 management screens (10 EN, 10 VI) and 10 landing, marketing or portfolio pages (5 EN, 5 VI). None names the skill |
-| Configs | `skill`: the skill only. `snippet`: the skill plus [`adapters/AGENTS.snippet.md`](../../../adapters/AGENTS.snippet.md) as the project's `CLAUDE.md` |
+| Configs | `skill`: the skill only. `snippet`: the skill plus [`adapters/AGENTS.snippet.md`](https://github.com/vietIT2002/enterprise-admin-ui/blob/main/adapters/AGENTS.snippet.md) as the project's `CLAUDE.md` |
 | Runs | 30 prompts × 2 configs × 1 run = 60, all valid (every transcript has an init and a result event) |
 | Limits | `--max-turns 2`, with Write, Edit, Bash, NotebookEdit, WebFetch and WebSearch disallowed, so nothing is built; only the first tool calls are observed |
 | Detection | A `Skill` tool call naming `enterprise-admin-ui`, or a `Read` of its `SKILL.md` ([`trigger-run.mjs`](../../tools/trigger-run.mjs), with tests in `tests/trigger.test.mjs`) |
