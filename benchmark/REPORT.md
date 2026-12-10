@@ -18,7 +18,7 @@ Detailed reports:
 - [HELDOUT4](runs/2026-11-06-heldout4-new-claude-green/HELDOUT4.md) (six more independent briefs; v0.5.8 against a check-before-finish candidate, reviewed blind)
 - [COMPARE](runs/2026-11-07-compare-blind/COMPARE.md) (this skill against frontend-design, ui-ux-pro-max and impeccable on the same 12 independent briefs, reviewed blind)
 
-![Orders list before and after](../docs/img/before-after-01-orders-list.png)
+![Orders list before and after](https://raw.githubusercontent.com/vietIT2002/enterprise-admin-ui/main/docs/img/before-after-01-orders-list.png)
 
 ## Contents
 
@@ -95,7 +95,7 @@ The new briefs were written after the rules, so the four targeted items show rul
 
 In 0.5.2 the one-column rule was tightened. A re-run of the onboarding form then passed it on 2/2 pages with an audit score of 100. Each re-run page failed one other item, a phone field without `type="tel"` and a sticky bar that never stuck; 0.5.2 adds a line for each, not yet re-measured. See [HELDOUT2.md](runs/2026-11-05-green-heldout2/HELDOUT2.md).
 
-![Operations dashboard before and after](../docs/img/before-after-07-ops-dashboard.png)
+![Operations dashboard before and after](https://raw.githubusercontent.com/vietIT2002/enterprise-admin-ui/main/docs/img/before-after-07-ops-dashboard.png)
 
 ## What changed on the screens
 
@@ -115,7 +115,7 @@ In 0.5.2 the one-column rule was tightened. A re-run of the onboarding form then
 | Card shadows | Fixed |
 | Rainbow status colours | Fixed (five-tone vocabulary) |
 
-![Invoice form before and after](../docs/img/before-after-03-invoice-form.png)
+![Invoice form before and after](https://raw.githubusercontent.com/vietIT2002/enterprise-admin-ui/main/docs/img/before-after-03-invoice-form.png)
 
 ## Fix rounds after GREEN
 
